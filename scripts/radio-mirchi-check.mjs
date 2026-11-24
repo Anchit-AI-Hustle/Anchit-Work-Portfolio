@@ -130,3 +130,12 @@ assert(contents['digital.html'].includes('Tele-MANAS 14416')&&contents['digital.
 assert(contents['digital.html'].includes('age-gate paid personal consultations'),'Adult-only paid consultations required');
 assert(contents['index.html'].includes('/radio-mirchi/digital#mirchi-product-separation'),'Relationship thesis visible from homepage');
 console.log('Mirchi: Q1 sources, two-product architecture, safeguarding, ranked pilots and interview synchronization passed.');
+
+// Verified Q1/Q2 FY27 investor slide register, lightbox coverage, lab prototypes and LifeCycle-OS Case Study Studio.
+assert(contents['initiatives.html'].includes('id="investor-deck-verified"')&&contents['initiatives.html'].includes('School is Cool')&&contents['initiatives.html'].includes('Mirchi Movie Nights'),'Verified Q1/Q2 FY27 slide register missing');
+assert(contents['platforms.html'].includes('id="evidence-coverage-summary"')&&contents['platforms.html'].includes('id="evidence-lightbox"'),'Evidence coverage summary and lightbox missing');
+assert(contents['lab.html'].includes('id="lab-prototypes"')&&contents['lab.html'].includes('id="proto-kpis"')&&contents['lab.html'].includes('id="proto-sponsor"'),'Interactive lab prototypes missing');
+const losCs = await readFile(join(root, 'lifecycle-os-case-study.html'), 'utf8');
+assert(losCs.includes('Case Study Studio')&&losCs.includes('lifecycle-os-case-study.js'),'LifeCycle-OS Case Study Studio missing');
+execFileSync(process.execPath,['--check',join(root,'lifecycle-os-case-study.js')],{stdio:'pipe'});
+console.log('Mirchi + LifeCycle-OS: Q1/Q2 investor slide register, evidence lightbox, interactive lab prototypes and Case Study Studio passed.');

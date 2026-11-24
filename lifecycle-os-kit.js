@@ -142,6 +142,7 @@ window.LOS = (function () {
     ask:       { ic: '💬', nm: 'Ask the Brand Brain', href: '/lifecycle-os-ask' },
     music:     { ic: '🎵', nm: 'Sonic Branding', href: '/lifecycle-os-music' },
     audit:     { ic: '🔍', nm: 'Growth Audit', href: '/lifecycle-os-audit' },
+    casestudy: { ic: '📑', nm: 'Case Study Studio', href: '/lifecycle-os-case-study' },
     connectors:{ ic: '🔌', nm: 'Connectors', href: '/lifecycle-os-connectors' },
   };
   var NEXT = {
@@ -152,7 +153,7 @@ window.LOS = (function () {
     cohorts: ['analysis', 'calendar', 'playbook'], brain: ['calendar', 'analysis', 'playbook'],
     playbook: ['calendar', 'studio', 'cohorts'], frameworks: ['analysis', 'playbook', 'brain'],
     ask: ['analysis', 'frameworks', 'playbook'], music: ['social', 'creative', 'landing'],
-    audit: ['analysis', 'intel', 'landing'], connectors: ['analysis', 'calendar', 'studio'],
+    audit: ['casestudy', 'analysis', 'intel'], casestudy: ['audit', 'analysis', 'intel'], connectors: ['analysis', 'calendar', 'studio'],
   };
 
   var _extra = { text: '', files: [] };

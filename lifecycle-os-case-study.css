@@ -1,0 +1,43 @@
+/* Lifecycle OS · Case Study Studio styles */
+.cs-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.cs-field{background:var(--bg-elev);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+.cs-field label{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-mute);margin-bottom:6px}
+.cs-field select,.cs-field input[type="text"],.cs-field input[type="number"]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.cs-platforms{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.cs-platforms label{display:inline-flex;align-items:center;gap:6px;margin:0;font-family:var(--font-sans);font-size:12.5px;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer}
+.cs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+.cs-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cs-btn{background:var(--bg-elev);color:var(--ink);border:1px solid var(--rule-strong);border-radius:9px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.cs-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cs-btn.primary{background:var(--accent);color:#0b0c10;border-color:var(--accent)}
+.cs-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 18px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.cs-tab{background:var(--bg-elev);color:var(--ink-dim);border:1px solid var(--rule);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+.cs-tab[aria-selected="true"]{background:var(--accent);color:#0b0c10;border-color:var(--accent)}
+.cs-panel{display:none}.cs-panel.active{display:block}
+.cs-card{background:var(--bg-elev);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.cs-card h3{margin:0 0 8px;font-size:16px;font-family:var(--font-display)}
+.cs-card p{font-size:13.5px;color:var(--ink-dim);line-height:1.6;margin:6px 0}
+.cs-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cs-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cs-table-wrap{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;margin:12px 0;background:var(--bg-elev)}
+.cs-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+.cs-table th,.cs-table td{padding:11px 13px;border-bottom:1px solid var(--rule);vertical-align:top}
+.cs-table thead th{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-mute);background:rgba(255,255,255,.03)}
+.cs-table tr:last-child td{border-bottom:0}
+.cs-pill{display:inline-block;font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--rule-strong);text-transform:uppercase;letter-spacing:.05em}
+.cs-pill.p0{border-color:#ff6a4a;color:#ff8f75}.cs-pill.p1{border-color:var(--gold);color:var(--gold)}.cs-pill.p2{border-color:var(--accent);color:var(--accent)}
+.cs-ev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.cs-ev-card{background:var(--bg);border:1px solid var(--rule);border-radius:11px;padding:10px}
+.cs-ev-card img,.cs-ev-card video{width:100%;height:140px;object-fit:cover;border-radius:8px;cursor:pointer;background:#000}
+.cs-ev-card .meta{font-size:12px;color:var(--ink-dim);margin-top:6px;line-height:1.45}
+.cs-slider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cs-slider-row{margin-bottom:10px}
+.cs-slider-row label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-dim);margin-bottom:4px}
+.cs-slider-row input[type="range"]{width:100%}
+.cs-dialog{max-width:min(92vw,760px);width:100%;background:var(--bg-elev);color:var(--ink);border:1px solid var(--rule-strong);border-radius:14px;padding:16px}
+.cs-dialog::backdrop{background:rgba(0,0,0,.78)}
+.cs-dialog img,.cs-dialog video{max-height:70vh;max-width:100%;display:block;margin:10px auto;border-radius:10px}
+.cs-qa details{background:var(--bg-elev);border:1px solid var(--rule);border-radius:11px;padding:12px 14px;margin-bottom:10px}
+.cs-qa summary{cursor:pointer;font-weight:600;font-size:14px}
+.cs-qa p{margin:8px 0 0;font-size:13.5px;color:var(--ink-dim);line-height:1.6}
+@media(max-width:860px){.cs-controls,.cs-grid-2,.cs-grid-3,.cs-slider-grid{grid-template-columns:1fr}}

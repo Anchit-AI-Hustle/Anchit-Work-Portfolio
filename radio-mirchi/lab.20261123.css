@@ -6,3 +6,24 @@
 .lab-inputs .fields input.lab-range{width:100%;height:30px;padding:0;margin:.5rem 0 .05rem;border:0;background:transparent;accent-color:#c51c36;cursor:pointer}
 .lab-inputs .fields .lab-range-value{display:inline-block;float:right;font-size:.86rem;font-weight:800;color:#b41f3b;font-variant-numeric:tabular-nums}
 @media(max-width:550px){.lab-price-context{font-size:.77rem}.lab-inputs .fields input.lab-range{min-height:38px}}
+
+/* Interactive product & analytics prototypes */
+.lab-prototypes{margin-top:2rem;padding-top:1.5rem;border-top:1px solid #dce2e9}
+.proto-switcher{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0 1.25rem}
+.proto-btn{background:#fff;color:#273850;border:1px solid #c5d0dc;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700}
+.proto-btn[aria-pressed="true"]{background:#c51c36;color:#fff;border-color:#c51c36}
+.proto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.proto-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.proto-card{background:#fff;border:1px solid #dce2e9;border-radius:14px;padding:18px;min-width:0}
+.proto-card h3{margin:0 0 8px;font-size:17px}
+.proto-note{font-size:13px;color:#526179;margin:0 0 12px;line-height:1.55}
+.proto-badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;color:#a81c35;background:#fff1f3;border:1px solid #f0ccd4;padding:3px 8px;border-radius:999px;margin-bottom:8px}
+.proto-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.proto-pill{background:#f3f6fa;color:#22344d;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:650}
+.proto-pill[aria-pressed="true"]{background:#172235;color:#fff;border-color:#172235}
+.proto-label{display:block;font-size:13px;font-weight:650;color:#2c3e55;margin:10px 0}
+.proto-label select{display:block;width:100%;margin-top:6px}
+.proto-output{background:#f5f7fa;border-left:4px solid #c51c36;border-radius:0 10px 10px 0;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#1b2a40;margin-top:10px}
+.proto-kpi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.proto-form button{margin-top:10px}
+@media(max-width:960px){.proto-grid,.proto-grid-3{grid-template-columns:1fr}}
