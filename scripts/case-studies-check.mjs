@@ -62,3 +62,18 @@ for(const f of ['img_3380.svg','img_3381.svg','img_3382.svg']){
  const s=await read('gaana-study/'+f); assert(/data:image\/webp;base64,UklGR/.test(s),'Audit image '+f);
 }
 console.log('PASS: both independent branded presentations, evidence, media permissions and recovered screenshots.');
+
+// Interview workbooks are unlisted, independently reachable, and never advertised.
+const interviews=['gaana','emergence-ai','careers360','medanta','pw','lenskart','amar-ujala','et','times-health','radio-mirchi'];
+const manifest=await read('scripts/build-www.mjs');
+for(const slug of interviews){
+ const route=slug+'-interview',page=await read(route+'.html');
+ assert(manifest.includes("'"+route+".html',"),route+' not in build');
+ assert(page.includes('name="robots" content="noindex,nofollow,noarchive"'),route+' indexing');
+ assert(!/<nav\\b/i.test(page),route+' must be standalone');
+ for(const id of ['orientation','case-pitch','questions','stories','first-90','mock','ask','sources'])assert(page.includes('id="'+id+'"'),route+' missing '+id);
+ for(const f of ['index.html','sitemap.xml','llms.txt','robots.txt'])assert(!(await read(f)).includes('/'+route+'"')&&!(await read(f)).includes('/'+route+'</loc>'),route+' advertised from '+f);
+}
+const emergenceInterview=await read('emergence-ai-interview.html');
+for(const phrase of ['Bernd Schoner','Product Owner, India','id="work-sample"','No independently verified prior Product Owner candidate questions found'])assert(emergenceInterview.includes(phrase),'Emergence interview missing '+phrase);
+console.log('PASS: ten unlisted interview workbooks and role-specific Emergence preparation.');
