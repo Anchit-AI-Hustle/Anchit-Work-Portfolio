@@ -51,6 +51,29 @@ try{
    await page.goto(BASE+'/'+slug+'/index.html',{waitUntil:'domcontentloaded'});
    assert.equal(await page.locator('.media-card').count(),slug==='gaana-study'?7:4);
    assert.equal(await page.locator('button[data-video]').count(),2);
+   for(const id of ['business','comparison','experiments','interview']) assert.equal(await page.locator('#'+id).count(),1,slug+' missing '+id);
+   if(slug==='gaana-study'){
+    await page.locator('#discover').click();
+    await page.locator('#save').click();
+    assert((await page.locator('#mix').innerText()).includes('Ritual saved'));
+    await page.locator('#compare').click();
+    assert(await page.locator('#confirm-plan').isEnabled());
+    await page.locator('#confirm-plan').click();
+    assert((await page.locator('#demo-subscription-status').innerText()).includes('No payment'));
+    await page.locator('#plan').selectOption('799');
+    assert(await page.locator('#confirm-plan').isDisabled());
+   }else{
+    await page.locator('#scope').selectOption('write');
+    await page.locator('#run').click();
+    assert.equal(await page.locator('.workflow-stage .done').count(),3);
+    assert(await page.locator('#approve').isEnabled());
+    await page.locator('#approve').click();
+    assert.equal(await page.locator('.workflow-stage .done').count(),4);
+    await page.locator('#scenario').selectOption('inject');
+    await page.locator('#run').click();
+    assert((await page.locator('#demo-run-status').innerText()).includes('Blocked'));
+    assert(await page.locator('#approve').isDisabled());
+   }
    if(slug==='gaana-study'){
     for(const img of await page.locator('.media-card.phone img').all()){
      await img.scrollIntoViewIfNeeded();
