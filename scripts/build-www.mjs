@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { deferGoogleFontsIn } from './defer-fonts.mjs';
 import { PAGE_TURN_MARKER, PAGE_TURN_TAG, PAGE_TURN_GUARD_TAG } from './page-turn.mjs';
 import { buildXazina } from './build-xazina.mjs';
+import { buildInterviewBooks } from './build-interview-books.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -571,6 +572,7 @@ async function main() {
     console.log(`[build-www] copied ${a}`);
   }
 
+  await buildInterviewBooks(WWW, ROOT);
   await patchHowToCardRoute();
   await buildHowTo();
   await buildXazina(WWW, ROOT);
