@@ -11,7 +11,7 @@ try{
   await page.waitForFunction(()=>typeof window.switchView==='function',{timeout:12000});
   await page.evaluate(()=>window.switchView('case-studies'));
   await page.locator('#view-case-studies.active').waitFor({state:'visible',timeout:12000});
-  assert.equal(await page.locator('#view-case-studies .case-studies-card').count(),7,'Seven case study cards');
+  assert.equal(await page.locator('#view-case-studies .case-studies-card').count(),9,'Nine case study cards');
   assert(await page.locator('#view-case-studies a.case-studies-card[href="/medanta-study"]').isVisible(),'Medanta card visible');
   assert(await page.locator('#view-case-studies a[href="/medanta-study#presentation-deck"]').isVisible(),'Presentation link visible');
   const css=await page.locator('.sidebar-item[data-view="case-studies"]').getAttribute('class');
@@ -33,13 +33,48 @@ try{
  const routes=[
   '/radio-mirchi/index.html','/radio-mirchi/lab.html','/radio-mirchi-interview-prep.html',
   '/ET_Study/index.html','/TimesHealth_Study/index.html','/pw-study/index.html',
-  '/lenskart-study/index.html','/amar-ujala/study.html','/medanta-study/index.html'
+  '/lenskart-study/index.html','/amar-ujala/study.html','/medanta-study/index.html',
+  '/gaana-study/index.html','/gaana-study/presentation.html','/emergence-ai-study/index.html','/emergence-ai-study/presentation.html'
  ];
  const ctx=await browser.newContext();
  for(const path of routes){
   const response=await ctx.request.get(BASE+path);
   assert.equal(response.status(),200,'Built case-study route not served: '+path);
  }
+ for(const slug of ['gaana-study','emergence-ai-study']){
+  for(const width of [390,1440]){
+   const page=await ctx.newPage({viewport:{width,height:900}});
+   await page.setViewportSize({width,height:900});
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));
+   // External CDN availability is not a deterministic CI prerequisite.
+   await page.route('https://**/*',route=>route.abort());
+   await page.goto(BASE+'/'+slug+'/index.html',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('.media-card').count(),slug==='gaana-study'?7:4);
+   assert.equal(await page.locator('button[data-video]').count(),2);
+   if(slug==='gaana-study'){
+    for(const img of await page.locator('.media-card.phone img').all()){
+     await img.scrollIntoViewIfNeeded();
+     await img.evaluate(el=>el.decode());
+     assert(await img.evaluate(el=>el.naturalWidth>0),'Local audit screenshot must decode');
+    }
+   }
+   await page.goto(BASE+'/'+slug+'/presentation.html',{waitUntil:'domcontentloaded'});
+   assert.equal(await page.locator('.slide').count(),10);
+   assert.equal(await page.locator('.slide.active').count(),1);
+   assert(await page.locator('.slide.active').isVisible());
+   await page.locator('#next').click();
+   assert.equal(await page.locator('#slidecount').innerText(),'2 / 10');
+   await page.keyboard.press('End');
+   assert.equal(await page.locator('#slidecount').innerText(),'10 / 10');
+   assert(await page.locator('#next').isDisabled());
+   await page.keyboard.press('Home');
+   assert.equal(await page.locator('#slidecount').innerText(),'1 / 10');
+   assert(await page.locator('#prev').isDisabled());
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Deck horizontal overflow '+slug+' '+width);
+   assert.deepEqual(errors,[],'JS errors '+slug+' '+width);
+   await page.close();
+  }
+ }
  await ctx.close();
- console.log('PASS: Case Studies works at 390, 768 and 1440 px; seven cards, navigation, linked routes and overlap.');
+ console.log('PASS: Case Studies works at 390, 768 and 1440 px; nine cards, navigation, linked routes and overlap.');
 }finally{await browser.close();}
