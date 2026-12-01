@@ -1,0 +1,622 @@
+{
+  "emergence-ai": [
+    {
+      "concept": "API fundamentals",
+      "q": "What is an API, and how would you test an API-based feature?",
+      "a": "An API is a contract between software components: a client sends a request, a server returns a response or error. I would agree input/output schema, authentication, permission rules, expected errors, timeout and retry behavior. Then I would test normal, malformed, forbidden and unavailable requests in the correct environment.",
+      "example": "A batch endpoint returns records for an authorised engineer; a missing batch returns a defined not-found response, not fabricated data.",
+      "follow": "What do 401, 403 and 500 mean?",
+      "fa": "401 means valid authentication credentials are missing or invalid; 403 means the server refuses the request; 500 indicates an unexpected server-side failure. Confirm the actual API contract.",
+      "pit": "Assuming a 200 response proves correct data.",
+      "adapt": "If a 200 response has the wrong batch ID, the semantic acceptance test still fails."
+    },
+    {
+      "concept": "Authentication and authorisation",
+      "q": "Explain authentication versus authorisation.",
+      "a": "Authentication verifies who a caller is. Authorisation determines what that identity is permitted to access or do. An authenticated user must still pass resource-level checks for every sensitive read or write.",
+      "example": "A signed-in engineer at customer A may read their own inspection records but must not read customer B's records.",
+      "follow": "What is tenant isolation?",
+      "fa": "Separate each customer's data, credentials and permitted operations; enforce scope in the data and tool layer, not only in the UI.",
+      "pit": "Treating login as permission to every resource.",
+      "adapt": "If an agent acts on a user's behalf, constrain its credentials to the intended scope."
+    },
+    {
+      "concept": "Reliable retries",
+      "q": "What is idempotency and why does it matter for agents?",
+      "a": "An idempotent operation can be repeated without additional intended side effects after the first successful execution. Agents may retry because of timeouts, so writes need stable operation IDs, deduplication and status reconciliation.",
+      "example": "If an approved workflow creates one incident ticket but the response times out, retrying with the same idempotency key must not create another ticket.",
+      "follow": "What if the first request succeeded but the response was lost?",
+      "fa": "Look up the recorded operation status and return its result rather than blindly repeating the side effect.",
+      "pit": "Retrying every failure without checking whether it already succeeded.",
+      "adapt": "For read-only calls, retry safety differs; consider cost, rate limits and stale data."
+    },
+    {
+      "concept": "SQL and data grain",
+      "q": "How would you calculate the agent failure rate in SQL?",
+      "a": "First define the denominator: unique workflow runs or individual attempts. Filter a consistent period and eligible statuses. Divide failed runs by total relevant runs, handling missing data and zero denominators. Inspect retries and duplicates before interpreting the result.",
+      "example": "A workflow runs once, fails twice and succeeds on its third attempt. Attempt failure rate is 2/3, but final workflow failure rate is 0/1. Neither is wrong if clearly defined.",
+      "follow": "How would you avoid double-counting?",
+      "fa": "Use a stable run ID and final-state record for workflow-level reporting; aggregate attempts separately.",
+      "pit": "Counting rows without understanding the table grain.",
+      "adapt": "If pending runs exist, define whether they belong in the denominator and disclose the choice."
+    },
+    {
+      "concept": "Model output quality",
+      "q": "How do you design an eval dataset from scratch?",
+      "a": "Start with a real customer task and define acceptable behavior with stakeholders. Collect permitted representative cases across normal, edge, adversarial and failure conditions. Label required facts and prohibited actions, split development and held-out cases, version the set and calibrate reviewers.",
+      "example": "For investigation summaries, include correct evidence, wrong tenant, missing report, contradictory records and a timeout. Score source support, correct abstention and access safety.",
+      "follow": "How many examples are enough?",
+      "fa": "There is no universal count. Cover critical scenarios exhaustively where feasible, sample common cases and estimate uncertainty; expand from permitted observed failures.",
+      "pit": "Using only generated happy-path examples.",
+      "adapt": "If data is scarce, start with synthetic cases clearly labelled, then validate with consented realistic samples."
+    },
+    {
+      "concept": "Human and automated evals",
+      "q": "When should you use an LLM judge versus deterministic checks?",
+      "a": "Use deterministic checks for exact facts, schemas, permissions and prohibited actions. Use calibrated human judgement or a validated model judge for open-ended quality. A model judge can be biased or inconsistent, so compare it with expert labels and inspect disagreements.",
+      "example": "A summary's batch ID and source URLs can be checked exactly. Whether the evidence-backed explanation helps an engineer may need a human rubric.",
+      "follow": "Can a high average score compensate for a leak?",
+      "fa": "No. A critical security gate must independently pass; averaging it with good prose hides unacceptable failure.",
+      "pit": "Treating a judge score as objective truth.",
+      "adapt": "For safety-critical behavior, enforce rules and verify independently; use semantic judgement only where necessary."
+    },
+    {
+      "concept": "Model reliability",
+      "q": "How do you deal with hallucinations?",
+      "a": "A hallucination is an unsupported or incorrect generated claim. Ground output in permitted records, require traceable evidence, check facts and define abstention when evidence is inadequate. Verify both retrieval quality and generation behavior.",
+      "example": "The agent has no temperature log for a failed batch. It should say that the cause cannot be established rather than invent overheating.",
+      "follow": "Would RAG eliminate hallucinations?",
+      "fa": "No. Retrieval can supply relevant evidence, but the model may misread it or the retrieved data may be wrong. Validate sources and outputs.",
+      "pit": "Promising zero hallucinations from a prompt.",
+      "adapt": "When evidence conflicts, surface the conflict and request review rather than choose arbitrarily."
+    },
+    {
+      "concept": "Release strategy",
+      "q": "How would you roll out a risky AI feature?",
+      "a": "Start with a bounded read-only or shadow workflow, define customer-approved acceptance and safety gates, run held-out evaluations, and use a limited pilot with monitoring. Expand only when evidence supports it; retain rollback or feature disable controls.",
+      "example": "Pilot defect summaries for a small authorised team before enabling any production action. Track quality, latency, cost and user review burden.",
+      "follow": "What is a canary?",
+      "fa": "A limited exposure rollout that tests behavior in a smaller subset before wider release; define monitoring and rollback criteria.",
+      "pit": "Treating a staging pass as full production evidence.",
+      "adapt": "If production telemetry diverges from staging, pause expansion and investigate."
+    },
+    {
+      "concept": "Operational metrics",
+      "q": "What metrics would you track for Craft or an agent workflow?",
+      "a": "Measure useful accepted outputs, first-pass acceptance, time to complete, cost per accepted run and review burden. Track safety incidents independently. Avoid measuring only API calls, token volume or raw task attempts.",
+      "example": "Illustrative: 100 runs cost $200; 80 accepted outputs yield $2.50 per accepted run. Add human review and integration cost to evaluate economics.",
+      "follow": "What if acceptance improves but cost triples?",
+      "fa": "Compare net customer value, latency and margin against the baseline; optimise model routing or scope only if quality holds.",
+      "pit": "Equating activity with value.",
+      "adapt": "For a regulated workflow, safety and compliance may take priority over marginal savings."
+    },
+    {
+      "concept": "Agent architecture",
+      "q": "When should you use multiple agents instead of a single workflow?",
+      "a": "Choose the simplest architecture that meets task requirements. Multiple specialists can help when distinct tools, domains or independent evaluation are needed, but orchestration adds latency, cost, failure modes and debugging effort.",
+      "example": "A simple document summary may need one retrieval-and-generation step. A complex investigation may need a planner, data retrieval, validation and review; these can also be deterministic steps.",
+      "follow": "What is a tool call?",
+      "fa": "A structured request for an external function with validated arguments. The tool layer enforces permissions and returns data or an error.",
+      "pit": "Adding agents solely for sophistication.",
+      "adapt": "If deterministic rules suffice, use them rather than a model."
+    },
+    {
+      "concept": "Customer discovery",
+      "q": "How do you discover the actual problem behind a customer feature request?",
+      "a": "Ask the customer to walk through the last real task, including time, steps, data, exceptions and consequences. Distinguish the requested solution from the underlying job. Validate frequency, impact and feasibility before promising scope.",
+      "example": "A customer asks for a dashboard. Observation reveals they only need to identify three high-priority failures daily; a reliable alert may solve the job more directly.",
+      "follow": "What if the customer insists on their solution?",
+      "fa": "Explain alternatives and trade-offs, respect commitments and agree an evidence-based test or scoped implementation.",
+      "pit": "Assuming requests equal requirements.",
+      "adapt": "If the evidence contradicts your preferred solution, change the proposal."
+    },
+    {
+      "concept": "Delivery under ambiguity",
+      "q": "What if a requirement cannot be tested objectively?",
+      "a": "Break it into observable properties, examples and a rubric. Agree the meaning of acceptable behavior with the customer-facing team, use human review for qualitative aspects and record unresolved ambiguity as a risk.",
+      "example": "Replace 'the answer should be good' with correct batch ID, source-backed facts, no unsupported conclusion, and a reviewer usefulness rubric.",
+      "follow": "What if stakeholders disagree on rubric scores?",
+      "fa": "Calibrate using examples, resolve disagreements and document criteria before using scores as release gates.",
+      "pit": "Using vague success criteria after engineering starts.",
+      "adapt": "If a quality property is genuinely subjective, record reviewer disagreement instead of inventing precision."
+    },
+    {
+      "concept": "Debugging workflow",
+      "q": "An agent fails only on one customer's environment. How would you investigate?",
+      "a": "Compare affected and unaffected environments, inputs, permissions, data schemas, versions, tool responses and logs with authorised access. Reproduce safely, isolate the smallest failing case, and coordinate engineering to fix and test it.",
+      "example": "Customer A uses a different timestamp format; the tool parser rejects valid records. Reproduce using a synthetic equivalent and add a regression case.",
+      "follow": "Would you copy their raw data into an external tool?",
+      "fa": "No, use approved systems and redacted or synthetic data, following customer and organisational controls.",
+      "pit": "Changing several variables at once or leaking customer data.",
+      "adapt": "If reproduction requires production access, request authorised controlled diagnostics."
+    },
+    {
+      "concept": "Trade-offs and cost",
+      "q": "How do you choose between a faster model and a more accurate model?",
+      "a": "Evaluate models on representative tasks with quality, safety, latency and cost per accepted output. Use cheaper deterministic or model steps where sufficient; route difficult cases to a stronger model only with validated criteria. Never sacrifice critical gates for cost.",
+      "example": "A small model extracts structured fields reliably; a larger one handles ambiguous evidence summaries. Test the combined pipeline and escalation decisions.",
+      "follow": "What if a cheaper model passes average scores but misses rare critical cases?",
+      "fa": "Reject it for that scope or add validated escalation and independent controls; rare critical failures matter.",
+      "pit": "Ranking models solely by generic benchmarks.",
+      "adapt": "If latency dominates, optimise retrieval and parallel independent work before changing quality gates."
+    },
+    {
+      "concept": "Stakeholder communication",
+      "q": "How would you communicate a blocked release to Bernd?",
+      "a": "State the customer impact, failed acceptance criterion, reproduction evidence, severity, owner and options. Recommend a path, state what is unknown and ask for the appropriate decision. Avoid either hiding problems or presenting a long unprioritised status report.",
+      "example": "The workflow returned an unsupported claim on a held-out case. Recommend withholding that capability, correcting the issue and retesting the relevant cases before sign-off.",
+      "follow": "How would you present it in one minute?",
+      "fa": "Outcome, evidence, impact, options, recommendation and decision needed.",
+      "pit": "Giving a vague green status or only a technical log.",
+      "adapt": "If the risk is critical, escalate immediately rather than wait for a regular meeting."
+    }
+  ],
+  "gaana": [
+    {
+      "concept": "Funnel diagnosis",
+      "q": "How would you investigate a 20% decline in paid conversion?",
+      "a": "Validate the metric definition, date and instrumentation first. Decompose eligible users, offer exposure, plan selection, checkout, payment and entitlement. Segment by app version, channel, country, language and plan; reproduce the largest change and test a targeted fix.",
+      "example": "If checkout visits stay steady but payment success falls after an iOS update, investigate the payment path before changing marketing.",
+      "follow": "What if data is incomplete?",
+      "fa": "Instrument and reconcile events with billing records; use direct usability observations until data is reliable.",
+      "pit": "Changing pricing before diagnosing the funnel.",
+      "adapt": "If only one channel declines, isolate its user mix and experience."
+    },
+    {
+      "concept": "Subscription economics",
+      "q": "How do CAC, LTV and payback relate?",
+      "a": "CAC is incremental acquisition cost per new customer; LTV is expected lifetime contribution, not lifetime gross revenue. Payback is the time until accumulated contribution covers CAC. Use cohort retention and actual rights costs.",
+      "example": "Illustrative: CAC ₹300, monthly contribution ₹60 before acquisition cost, five retained months pays back ₹300, ignoring discounting and fixed costs.",
+      "follow": "What if annual subscribers pay upfront?",
+      "fa": "Separate cash collection from recognised revenue, entitlement and future service costs.",
+      "pit": "Using gross subscription revenue as profit.",
+      "adapt": "If retention varies by channel, estimate cohort economics separately."
+    },
+    {
+      "concept": "Pricing and entitlements",
+      "q": "How would you design a subscription comparison?",
+      "a": "Explain total charge, billing interval, renewal, benefits, cancellation and any bundle difference. Reduce confusion without introducing false urgency. Test comprehension and retained conversion.",
+      "example": "Show ₹799 paid today for 12 months as a hypothetical example, with renewal terms and monthly equivalent clearly labelled.",
+      "follow": "What if users prefer monthly plans?",
+      "fa": "Offer transparent options and evaluate retention, affordability and contribution rather than force annual plans.",
+      "pit": "Hiding renewal or misleading monthly equivalents.",
+      "adapt": "If prices differ by platform, verify store-specific terms."
+    },
+    {
+      "concept": "Retention cohorts",
+      "q": "How do you distinguish a listening habit from passive usage?",
+      "a": "Define meaningful listening days or actions and validate against repeat value and renewal. Segment by language and listening occasion, and avoid counting autoplay alone as satisfaction.",
+      "example": "A user opens Gaana daily but exits before playing; a different user intentionally listens on four days. Compare both with saves, skips and renewal.",
+      "follow": "What is a useful cohort?",
+      "fa": "Users who first experienced value in the same period with comparable eligibility and acquisition source.",
+      "pit": "Treating sessions as durable value.",
+      "adapt": "If catalog shortages affect one language, separate availability from relevance."
+    },
+    {
+      "concept": "Rights and distribution",
+      "q": "How would you prioritise OEM distribution versus original content?",
+      "a": "Compare reachable users, rights and partner costs, retained contribution, brand fit and measurement feasibility. Pilot one channel with tagged cohorts before scaling.",
+      "example": "A preloaded app may generate installs but few retained listeners; a rights-cleared artist session may deliver fewer but more engaged users.",
+      "follow": "What if the partner reports only installs?",
+      "fa": "Negotiate meaningful activation and retention measurement before expansion.",
+      "pit": "Equating distribution reach with profitable customers.",
+      "adapt": "If attribution is uncertain, use a holdout or matched market."
+    }
+  ],
+  "careers360": [
+    {
+      "concept": "Funnel analysis",
+      "q": "How would you solve high search traffic but low admissions conversion?",
+      "a": "Map discovery to eligibility, shortlist, application and outcome; segment by exam, urgency, device and source. Validate events and identify whether confidence or friction is the main barrier.",
+      "example": "Students may browse colleges but leave when eligibility is unclear. Test sourced criteria and saved next steps.",
+      "follow": "What if applications are off-platform?",
+      "fa": "Use consented outcome confirmation and clear limitations; do not claim unobserved conversions.",
+      "pit": "Optimising account creation alone.",
+      "adapt": "If demand is seasonal, compare concurrent cohorts."
+    },
+    {
+      "concept": "Product metrics",
+      "q": "Define a north star metric for Careers360.",
+      "a": "Choose a metric reflecting student progress and trusted value, such as verified next-step completions per eligible active student, with accuracy and user trust guardrails.",
+      "example": "A saved shortlist is a leading signal; a verified application or decision is stronger evidence of progress.",
+      "follow": "What if verified outcomes lag months?",
+      "fa": "Track leading milestones and calibrate them against eventual outcomes.",
+      "pit": "Choosing page views as the sole goal.",
+      "adapt": "If users are in different exam stages, segment milestones."
+    },
+    {
+      "concept": "Decision support",
+      "q": "How would you design an explainable college recommendation?",
+      "a": "Separate hard eligibility constraints from preference fit and uncertain outcomes; show sources, year, category and reasons. Let users correct inputs and control priorities.",
+      "example": "A student prefers a course and city. Filter known eligibility, rank by chosen preferences and show why each option appears.",
+      "follow": "How do you handle missing data?",
+      "fa": "State coverage gaps, do not fabricate rankings and link authoritative sources.",
+      "pit": "Guaranteed admission predictions.",
+      "adapt": "If user priorities change, recalculate and explain the differences."
+    },
+    {
+      "concept": "Marketplace quality",
+      "q": "How would you evaluate a college lead marketplace?",
+      "a": "Measure qualified opt-in leads, partner response, user outcomes, complaints and contribution. Align partner incentives with useful guidance and disclose paid relationships.",
+      "example": "A partner receives only relevant consenting students. Compare verified next steps versus generic lead volume.",
+      "follow": "What if partners buy more low-quality leads?",
+      "fa": "Protect user relevance and improve qualification rather than maximise raw sales.",
+      "pit": "Selling contact information indiscriminately.",
+      "adapt": "If partner outcomes cannot be observed, limit claims and improve measurement."
+    },
+    {
+      "concept": "Experiment sizing",
+      "q": "How would you test a deadline reminder?",
+      "a": "Define eligible students, consent and relevant deadline; randomise concurrently, compare verified milestone completions and guardrail opt-outs and incorrect information.",
+      "example": "Send one opt-in reminder to students with a saved deadline and compare with a holdout.",
+      "follow": "What if click rate rises but applications do not?",
+      "fa": "Investigate downstream friction and avoid declaring a success.",
+      "pit": "Optimising reminder opens.",
+      "adapt": "If users receive other reminders, account for contamination."
+    }
+  ],
+  "medanta": [
+    {
+      "concept": "Service operations",
+      "q": "How would you reduce hospital waiting time by 30%?",
+      "a": "Define the interval and baseline; map arrivals, registration, token call, doctor availability and downstream dependencies. Identify the largest constraint and pilot a safe change rather than assume digitisation fixes capacity.",
+      "example": "If p90 check-in takes 25 minutes but consultation scheduling drives a 60-minute wait, address scheduling and queue visibility as well.",
+      "follow": "What about walk-ins?",
+      "fa": "Preserve appropriate triage and assisted access; measure fairness across groups.",
+      "pit": "Prioritising app users at the expense of patients.",
+      "adapt": "If capacity is fixed, redesign scheduling rather than promise impossible throughput."
+    },
+    {
+      "concept": "Patient identity",
+      "q": "How would you prevent duplicate patient records?",
+      "a": "Use authorised identity reconciliation, stable hospital identifiers, careful matching and staff review for ambiguous cases. Log merges and preserve access controls; never silently conflate patients.",
+      "example": "Two people share a phone number. The system should verify identity and encounter instead of merging automatically.",
+      "follow": "What if data conflicts?",
+      "fa": "Flag the ambiguity for authorised reconciliation and preserve safe care access.",
+      "pit": "Using phone number as unique patient ID.",
+      "adapt": "If offline care occurs, reconcile encounters after recovery."
+    },
+    {
+      "concept": "Clinical safety",
+      "q": "How would you evaluate a medical AI assistant?",
+      "a": "Define approved scope with clinicians; test factual correctness, urgency escalation, privacy and safe abstention using representative cases. Use clinical reviewers and independent critical safety gates.",
+      "example": "A symptom collection tool must escalate concerning cases according to approved rules and not invent treatment recommendations.",
+      "follow": "Can engagement be the success metric?",
+      "fa": "Not alone. Measure clinically appropriate routing and safety; engagement cannot compensate for unsafe advice.",
+      "pit": "Treating an AI symptom tool as a clinician.",
+      "adapt": "If safety performance is uncertain, restrict scope or do not launch."
+    },
+    {
+      "concept": "Business and service",
+      "q": "How would you measure digital ROI for a hospital?",
+      "a": "Measure incremental completed appropriate visits, reduced administrative effort, patient experience and care continuity. Include integration, support and operational costs; do not count unnecessary care as value.",
+      "example": "Compare assisted check-in against a baseline or concurrent control, including staff time and no-shows.",
+      "follow": "What if efficiency rises but satisfaction falls?",
+      "fa": "Investigate burden and access; do not scale purely on savings.",
+      "pit": "Using repeat appointment count as the north star.",
+      "adapt": "If the pilot shifts work to nurses, include that cost."
+    },
+    {
+      "concept": "Pharmacy and continuity",
+      "q": "How would you design post-consultation medicine fulfilment?",
+      "a": "Use the authorised prescription, patient choice and appropriate pharmacy workflow. Show availability, pickup or delivery options, cost and status; route substitutions to qualified professionals.",
+      "example": "After a visit, a patient chooses pickup and receives a clear order status. The system never independently changes medication.",
+      "follow": "What if a medicine is unavailable?",
+      "fa": "Notify the patient and route through the approved pharmacy or clinician process.",
+      "pit": "Automatically recommending substitutions.",
+      "adapt": "If a patient has no smartphone, preserve assisted options."
+    }
+  ],
+  "pw": [
+    {
+      "concept": "Growth funnel",
+      "q": "How would you investigate falling paid enrolment?",
+      "a": "Validate tracking, then segment discovery, course page, eligibility, trial, checkout and payment by exam, class, source and cohort. Diagnose value clarity versus affordability versus technical friction.",
+      "example": "If payment failures rise after a checkout change, fix reliability before increasing promotions.",
+      "follow": "What if discounts restore conversion?",
+      "fa": "Measure retained contribution, refunds and learning outcomes; check cannibalisation.",
+      "pit": "Buying conversion without quality.",
+      "adapt": "If exam demand changed, compare matched periods and concurrent segments."
+    },
+    {
+      "concept": "Learning progression",
+      "q": "How would you design a learner recovery feature?",
+      "a": "Identify missed prerequisites and ask the learner about constraints. Recommend a manageable plan with teacher-approved content, adjustable pace and practice; measure mastery and recovery.",
+      "example": "A learner who missed three classes receives the two prerequisites needed for the next topic rather than the full backlog.",
+      "follow": "What if learners are overwhelmed?",
+      "fa": "Reduce scope, offer choices and route to appropriate support.",
+      "pit": "Sending repetitive guilt-based reminders.",
+      "adapt": "If mastery does not improve, change the learning sequence."
+    },
+    {
+      "concept": "Experiment design",
+      "q": "How would you test an AI tutor in one course?",
+      "a": "Define a bounded curriculum task, approved content and labelled questions. Compare appropriate learning outcomes with a control, monitor correctness and escalation, and protect younger users.",
+      "example": "Pilot explanations for one maths unit and test unseen problems, not just answer satisfaction.",
+      "follow": "What if students copy answers?",
+      "fa": "Encourage reasoning and practice; measure independent mastery.",
+      "pit": "Using response volume as learning evidence.",
+      "adapt": "If correctness falls below a critical threshold, pause the pilot."
+    },
+    {
+      "concept": "Cohort economics",
+      "q": "How would you measure profitable growth in education?",
+      "a": "Track acquisition cost, paid enrolment, refunds, variable teaching/support cost and retention or renewals. Segment by course and channel, and pair economics with learning outcomes.",
+      "example": "A discounted cohort may have high enrolment but low completion and high support costs. Compare contribution rather than bookings alone.",
+      "follow": "What if a free course improves access?",
+      "fa": "Evaluate mission value and measurable downstream benefits separately from direct contribution.",
+      "pit": "Treating all learners as equivalent revenue.",
+      "adapt": "If the business goal includes access, state that explicitly."
+    },
+    {
+      "concept": "Prioritisation",
+      "q": "Would you build AI doubt solving or improve course completion first?",
+      "a": "Compare user evidence, severity, reach, effort and learning impact. Identify whether unanswered doubts cause dropout; pilot the smallest safe solution instead of assuming AI is the answer.",
+      "example": "If learners leave because classes are missed, a recovery plan may outrank doubt solving; if unresolved questions dominate, test supervised doubt support.",
+      "follow": "What if AI is leadership's priority?",
+      "fa": "Tie it to the evidenced learning problem and define a bounded evaluation.",
+      "pit": "Building technology before understanding need.",
+      "adapt": "If both problems are material, prioritise using evidence and dependencies."
+    }
+  ],
+  "lenskart": [
+    {
+      "concept": "Retail funnel",
+      "q": "How would you diagnose an eye-test-to-purchase conversion drop?",
+      "a": "Verify the booking, completed test, prescription, purchase and return events; segment store, first-time customers, prescription and fulfilment. Interview customers to understand uncertainty, fit and price.",
+      "example": "If tests rise but suitable frame availability falls, resolve assortment or fitting before pushing reminders.",
+      "follow": "What if some purchases happen elsewhere?",
+      "fa": "Use consented feedback or aggregate experiments and acknowledge unobserved outcomes.",
+      "pit": "Assuming every test should become a purchase.",
+      "adapt": "If clinical needs differ, compare appropriate cohorts."
+    },
+    {
+      "concept": "Inventory and operations",
+      "q": "How would you prioritise store-to-online continuity?",
+      "a": "Map inventory visibility, appointment identity, prescriptions, preferences and fulfilment. Begin with a bounded reliable handoff and reconcile conflicts.",
+      "example": "A customer tries a frame in store and later sees its availability online; the system does not invent stock.",
+      "follow": "What if inventory is stale?",
+      "fa": "Show update status and confirm availability before commitment.",
+      "pit": "Promising real-time inventory without reliable integration.",
+      "adapt": "If store workflows differ, pilot in a representative subset."
+    },
+    {
+      "concept": "Customer research",
+      "q": "How do you identify whether price or confidence is the barrier?",
+      "a": "Combine funnel evidence and interviews; test guidance and pricing separately when possible. Avoid confounding a discount with a redesign.",
+      "example": "Randomise eligible customers to improved fit guidance or current experience; separately test an approved offer.",
+      "follow": "What if both improve conversion?",
+      "fa": "Compare incremental margin, returns, customer satisfaction and long-term effect.",
+      "pit": "Assuming price is always decisive.",
+      "adapt": "If first-time users respond differently, segment results."
+    },
+    {
+      "concept": "Experiment design",
+      "q": "How would you test recall reminders without causing harm?",
+      "a": "Define eligibility with qualified professionals, consent and opt-out; compare appropriate review completion and customer experience against a holdout.",
+      "example": "Send reminders only when clinically recommended or requested. Monitor complaints and unnecessary visits.",
+      "follow": "What if the business wants broad reminders?",
+      "fa": "Explain trust and clinical boundaries, offer an appropriate cohort pilot.",
+      "pit": "Using growth targets to set clinical intervals.",
+      "adapt": "If eligibility cannot be determined, do not send clinical recall claims."
+    },
+    {
+      "concept": "Product safety",
+      "q": "How would you evaluate a virtual fitting assistant?",
+      "a": "Define fit and usability outcomes, test across representative users and devices, disclose limitations, protect image consent and measure returns. Do not infer medical prescriptions.",
+      "example": "A preview helps compare styles; users still receive appropriate fitting guidance.",
+      "follow": "What if performance varies by device?",
+      "fa": "Segment quality and offer a fallback rather than force the feature.",
+      "pit": "Claiming virtual appearance guarantees physical fit.",
+      "adapt": "If image data is unnecessary, avoid retaining it."
+    }
+  ],
+  "amar-ujala": [
+    {
+      "concept": "Audience funnel",
+      "q": "How would you turn a result-day visit into repeat engagement?",
+      "a": "Understand the next decision users face; make useful guidance optional, save relevant steps and test voluntary return and verified milestones.",
+      "example": "A student checks a board result and chooses a next-step plan with deadlines and official links.",
+      "follow": "What if most visitors decline?",
+      "fa": "Respect their primary result intent and investigate relevance without forcing signup.",
+      "pit": "Using a mandatory registration wall.",
+      "adapt": "If guidance is useful only seasonally, design for that cadence."
+    },
+    {
+      "concept": "System reliability",
+      "q": "How would you prepare for a large exam-results traffic spike?",
+      "a": "Estimate capacity and critical paths, load-test, cache permitted data, rate-limit nonessential requests and rehearse degraded operation and monitoring.",
+      "example": "Keep result access lightweight; temporarily defer recommendations if systems saturate.",
+      "follow": "How would you measure availability?",
+      "fa": "Track success rate, p95 latency and correct result retrieval during peak demand.",
+      "pit": "Measuring uptime while results are incorrect.",
+      "adapt": "If upstream data is delayed, clearly state status."
+    },
+    {
+      "concept": "Experimentation",
+      "q": "How would you test a Hindi-first admission planner?",
+      "a": "Research language and literacy needs, compare existing versus task-specific design, and measure completion, errors and comprehension.",
+      "example": "Use plain Hindi and examples for eligibility fields; allow bilingual terms where helpful.",
+      "follow": "What if Hindi conversion is higher but errors increase?",
+      "fa": "Improve comprehension and accuracy before rollout.",
+      "pit": "Optimising form submission alone.",
+      "adapt": "If users require assistance, test supported paths."
+    },
+    {
+      "concept": "Revenue model",
+      "q": "How would you build a responsible education revenue stream?",
+      "a": "Identify paid services with genuine incremental value; use transparent pricing, consented leads and editorial separation. Measure outcomes, partner quality and contribution.",
+      "example": "Offer optional counselling and verified preparation resources rather than sell access to basic results.",
+      "follow": "What if sponsors want exclusive visibility?",
+      "fa": "Disclose sponsored placements and preserve organic decision guidance.",
+      "pit": "Hiding commercial influence.",
+      "adapt": "If paid services undermine trust, stop or redesign."
+    },
+    {
+      "concept": "Information quality",
+      "q": "How would you prevent outdated eligibility information?",
+      "a": "Use authoritative sources, version and date rules, review exceptions and provide correction workflows. When confidence is inadequate, display uncertainty.",
+      "example": "An admission deadline changes; update the record and notify only consenting affected students.",
+      "follow": "What if two sources disagree?",
+      "fa": "Escalate to the authoritative institution and flag uncertainty.",
+      "pit": "Silently guessing which rule is correct.",
+      "adapt": "If no source is available, do not provide a definitive claim."
+    }
+  ],
+  "et": [
+    {
+      "concept": "Subscription funnel",
+      "q": "How would you investigate a fall in ET Prime conversion?",
+      "a": "Validate events, decompose eligible reach, offer, checkout, payment and activation. Segment source, topic, device and offer; investigate the biggest change before changing the paywall.",
+      "example": "A checkout failure on one app version requires a reliability fix rather than a broader discount.",
+      "follow": "What if reach has changed?",
+      "fa": "Compare comparable intent and acquisition cohorts before interpreting conversion.",
+      "pit": "Changing multiple levers blindly.",
+      "adapt": "If data is missing, reconcile subscription records."
+    },
+    {
+      "concept": "Retention metrics",
+      "q": "How would you define a member value metric?",
+      "a": "Identify a repeat action that represents useful member outcomes, validate against renewal and segment by customer job. Keep editorial quality and user satisfaction as guardrails.",
+      "example": "Following a saved company and reading relevant analysis may predict renewal better than raw article views.",
+      "follow": "What if a few readers dominate consumption?",
+      "fa": "Measure distribution and member-level recurrence, not only aggregate volume.",
+      "pit": "Using time spent as the sole indicator.",
+      "adapt": "If members have different jobs, allow separate value events."
+    },
+    {
+      "concept": "Economics",
+      "q": "How would you measure renewal experiment profitability?",
+      "a": "Compare retained contribution versus a holdout, net of discounts, refunds, billing and service costs; consider whether the intervention pulls renewal forward.",
+      "example": "A coupon saves 100 renewals but discounts many users who would have renewed anyway; measure incremental retained value.",
+      "follow": "How do you avoid cannibalisation?",
+      "fa": "Randomise eligible cohorts and compare full contribution over a sufficient window.",
+      "pit": "Counting every discounted renewal as incremental.",
+      "adapt": "If annual plans dominate, allow a longer measurement window."
+    },
+    {
+      "concept": "Editorial product design",
+      "q": "How would you build an AI research feature for readers?",
+      "a": "Start with a bounded information task, use approved source retrieval and citations, distinguish fact from analysis, and define editorial review and correction. Avoid unsupported financial recommendations.",
+      "example": "A reader asks for context on a company announcement; show relevant published coverage and source date.",
+      "follow": "What if sources conflict?",
+      "fa": "Surface the conflict and uncertainty, not an invented consensus.",
+      "pit": "Presenting generated claims as verified reporting.",
+      "adapt": "If the task needs current market data, retrieve authoritative current sources."
+    },
+    {
+      "concept": "SEO and direct traffic",
+      "q": "How would you respond to declining search acquisition?",
+      "a": "Separate ranking, demand, topic and technical changes; protect high-value search discovery while building direct habits through saved topics, briefings and member tools.",
+      "example": "Test a voluntary topic briefing for users who repeatedly read a specific sector.",
+      "follow": "What if direct traffic grows but paid conversion declines?",
+      "fa": "Assess qualified return and retained contribution together.",
+      "pit": "Replacing one vanity traffic metric with another.",
+      "adapt": "If search decline is structural, diversify channels with measured experiments."
+    }
+  ],
+  "times-health": [
+    {
+      "concept": "Habit design",
+      "q": "How would you improve week-three retention?",
+      "a": "Identify where a plan becomes too difficult, irrelevant or inconvenient; offer achievable user-selected goals, recovery options and consented reminders. Measure sustainable participation.",
+      "example": "A user misses three sessions; offer a shorter plan instead of resetting their streak as punishment.",
+      "follow": "What if streaks increase activity?",
+      "fa": "Check well-being, autonomy and sustainability, not activity alone.",
+      "pit": "Using guilt or compulsive incentives.",
+      "adapt": "If users prefer breaks, respect them."
+    },
+    {
+      "concept": "Event growth",
+      "q": "How would you connect the marathon to the wellness product?",
+      "a": "Map participant needs before and after the event, offer opt-in support and evaluate incremental long-term engagement and contribution versus a holdout.",
+      "example": "An attendee chooses a recovery or training plan voluntarily; the product does not assume all runners want subscriptions.",
+      "follow": "What if participants report pain?",
+      "fa": "Recommend appropriate professional care rather than automated diagnosis.",
+      "pit": "Treating event registration as product retention.",
+      "adapt": "If consent is absent, do not reuse participant data."
+    },
+    {
+      "concept": "Product analytics",
+      "q": "How would you measure wellness outcomes?",
+      "a": "Use self-selected meaningful activities and appropriate validated measures, not screen time alone. Avoid unsupported medical claims; segment goals and baseline needs.",
+      "example": "Track whether users complete their chosen activity and return sustainably, with satisfaction and opt-out guardrails.",
+      "follow": "Can you claim health improvement from app usage?",
+      "fa": "No; such claims require appropriate evidence and validated measures.",
+      "pit": "Equating engagement with health.",
+      "adapt": "If a metric encourages unhealthy behavior, change it."
+    },
+    {
+      "concept": "Commercial model",
+      "q": "How would you test a paid coaching plan?",
+      "a": "Validate demand for additional qualified support, define scope and transparent price, compare incremental contribution and user experience, and protect free basic access where appropriate.",
+      "example": "Test optional coaching with a clearly described service and monitor cancellations and satisfaction.",
+      "follow": "What if conversion is driven by exaggerated health promises?",
+      "fa": "Remove misleading claims and reassess the offer.",
+      "pit": "Promising guaranteed health outcomes.",
+      "adapt": "If support costs exceed revenue, reassess scope and pricing."
+    },
+    {
+      "concept": "AI boundaries",
+      "q": "How would you evaluate an AI wellness coach?",
+      "a": "Define safe general wellness assistance, approved content, privacy, referral boundaries and representative evaluations. Test for harmful advice and unsupported claims, with human escalation.",
+      "example": "A user asks for an achievable routine; if they describe concerning symptoms, the tool directs them to appropriate care.",
+      "follow": "How would you test edge cases?",
+      "fa": "Include ambiguous symptoms, requests for diagnosis and inappropriate intensity; verify safe responses.",
+      "pit": "Using a wellness model as medical authority.",
+      "adapt": "If safety gates fail, restrict or disable the capability."
+    }
+  ],
+  "radio-mirchi": [
+    {
+      "concept": "Content funnel",
+      "q": "How would you build repeat digital listening?",
+      "a": "Segment discovery, first listen, completion, repeat and interaction by content format, creator and channel. Identify the customer job and test a repeatable format with consented return paths.",
+      "example": "A short recurring RJ segment gives a reason to return; compare meaningful repeat listening with comparable content.",
+      "follow": "What if views rise but repeat falls?",
+      "fa": "Investigate one-off distribution and content fit rather than celebrate reach.",
+      "pit": "Optimising views alone.",
+      "adapt": "If formats differ, define comparable outcome metrics."
+    },
+    {
+      "concept": "B2B funnel",
+      "q": "How would you increase sponsorship inquiries?",
+      "a": "Define target advertiser, package, qualified inquiry and sales handoff. Track reach to interaction to tagged inquiry, qualification and pipeline; interview advertisers about value and attribution.",
+      "example": "A sponsor package for a rights-cleared event includes audience fit, deliverables and measurement.",
+      "follow": "What if leads are low quality?",
+      "fa": "Improve qualification and relevance, not simply lead volume.",
+      "pit": "Counting every message as pipeline.",
+      "adapt": "If conversion to paid sponsorship is unobserved, distinguish inquiries from revenue."
+    },
+    {
+      "concept": "Event economics",
+      "q": "How would you decide whether an online event is viable?",
+      "a": "Model sponsorship, tickets if applicable, rights, production, promotion and servicing costs. Run a bounded pilot and measure incremental audience and contribution.",
+      "example": "Illustrative: ₹2 lakh sponsorship less ₹1.7 lakh direct cost yields ₹30,000 before fixed cost; compare with alternative use of resources.",
+      "follow": "What if attendance is below target?",
+      "fa": "Review content, timing and distribution; assess committed sponsor deliverables.",
+      "pit": "Assuming reach guarantees revenue.",
+      "adapt": "If rights are unavailable, change format or do not launch."
+    },
+    {
+      "concept": "Platform strategy",
+      "q": "How would you decide which features belong in Mirchi versus Gaana?",
+      "a": "Start from user jobs, existing capabilities, rights, economics and brand identity. Prefer clear product ownership; test cross-promotion where customer value is measurable.",
+      "example": "Mirchi owns community or RJ engagement; Gaana owns a music listening journey. Link an artist session only with rights clearance.",
+      "follow": "What about duplicate functionality?",
+      "fa": "Evaluate user need and integration cost; consolidate only when value is proven.",
+      "pit": "Merging products because they share an owner.",
+      "adapt": "If account sharing is proposed, address consent and entitlements."
+    },
+    {
+      "concept": "AI content operations",
+      "q": "How would you deploy AI for content production and sales?",
+      "a": "Select bounded tasks such as draft summaries, tagging or proposal preparation. Require human editorial review, rights and consent checks, and measure time saved net of corrections.",
+      "example": "An AI drafts a sponsor proposal based on approved inventory; a salesperson verifies claims and terms.",
+      "follow": "What if generated material contains false audience numbers?",
+      "fa": "Reject it, correct sources and add a regression check.",
+      "pit": "Publishing invented metrics or unlicensed material.",
+      "adapt": "If the task needs live audience data, retrieve verified records."
+    }
+  ]
+}
