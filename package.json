@@ -70,7 +70,7 @@
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.1.0",
     "@capacitor/browser": "^8.0.3",
-    "@capacitor/core": "^8.6.2",
+    "@capacitor/core": "^8.6.3",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/ios": "^8.6.2",
     "@capacitor/share": "^8.0.1",
