@@ -29,6 +29,9 @@ jobs:
       - name: Check Case Studies portfolio navigation
         run: npm run test:case-studies
 
+      - name: Validate interview books and problem solving chapters
+        run: node scripts/interview-books-check.mjs
+
       - name: HTML smoke test
         run: |
           test -f index.html
