@@ -79,6 +79,9 @@ try{
   const home=await readFile(join(out,name+'.html'),'utf8');assert(home.includes('What you need to know')&&home.includes('Your case study in two minutes')&&home.includes('Tell me about yourself'),slug+' direct landing content');assert(!home.includes('class="priority-reading"')&&!home.includes('class="book-chapters"'),slug+' avoid duplicate directories');assert(!q.includes('class="question-directory"')&&!q.includes('class="question-index"'),slug+' avoid duplicate question directories');
   const problems=await readFile(join(dir,'problem-solving.html'),'utf8');assert.equal((problems.match(/class="case-solution"/g)||[]).length,data.problems[slug].length+curriculum.common.length);
   assert.equal((problems.match(/class="side-item"/g)||[]).length,data.problems[slug].length+curriculum.common.length,slug+' case sidebar coverage');
+  assert.equal(curriculum.common.length,24,'expanded familiar-brand curriculum');
+  assert(problems.includes('Enterprise B2B and B2B2C cases')&&problems.includes('Consumer B2C and marketplace cases'),slug+' case group navigation');
+  assert.equal(problems.split('4. Select a solution and validate the original business outcome').length-1,curriculum.common.length,slug+' business outcome coverage');
   const caseCount=problemFirst[slug][2].length;
   for(const heading of ['1. Identify the user problem','2. Identify impact and quantify the scale','3. Root-cause analysis: establish why','4. Compare solutions and choose only after validation','5. Verify that the solution resolves the original problem']){
    assert.equal(problems.split(heading).length-1,caseCount,slug+' problem-first step '+heading);
@@ -89,5 +92,5 @@ try{
 
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
  }
- console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 409 plain-language Q&A lessons including 220 resume and role-specific instances, 121 case instances, read-only answer coverage, icons and unlisted routes.');
+ console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 409 plain-language Q&A lessons including 220 resume and role-specific instances, 261 case instances, read-only answer coverage, icons and unlisted routes.');
 }finally{await rm(out,{recursive:true,force:true});}
