@@ -61,7 +61,8 @@
         "The Director of Product Management, Craft listing describes strategy, roadmap, release ownership and team leadership; the India Product Owner listing emphasizes briefs, evals and daily pod collaboration. Director: https://job-boards.greenhouse.io/emergenceai/jobs/4508498009"
       ]
     ],
-    "story": "The Third Eye and Reel Gen are relevant examples of hands-on AI workflows and integration testing. Discuss actual behavior, known limitations and evidence; neither should be presented as a proven commercial success."
+    "story": "The Third Eye and Reel Gen are relevant examples of hands-on AI workflows and integration testing. Discuss actual behavior, known limitations and evidence; neither should be presented as a proven commercial success.",
+    "strategy": "I would compete on the reliability of completed enterprise workflows, not simply on the number of agents or model benchmarks. First identify a repeatable, expensive customer task that current tools do not solve well enough. Establish the buyer's success criteria and baseline cost, then prove an improvement with the users and security owners. For the first release, favour a configurable capability that works across comparable customer workflows over an expensive one-off integration. If a customer asks for a bespoke capability, compare the contract value, reusable demand, ongoing support cost and opportunity cost before committing. I would measure time to first accepted result, cost per accepted task, workflow adoption and documented account outcomes. I would not assume improved adoption guarantees renewal."
   },
   "gaana": {
     "business": "Gaana is a music-streaming service with paid subscription offerings and distribution relationships. Listeners seek relevant music, reliable playback and clear subscription value. Labels, distribution partners and the business have different economics. ENIL's digital-segment results are not Gaana standalone revenue.",
@@ -117,7 +118,8 @@
         "Use the official FY27 filing index to locate the Q2 investor presentation and scope segment-level claims: https://www.enil.co.in/stock-exchange-filings-fy2027.php"
       ]
     ],
-    "story": "Use ET Prime to explain subscription value and renewal thinking; use VAHDAM to explain lifecycle economics. Avoid implying that news and music have identical acquisition or rights costs."
+    "story": "Use ET Prime to explain subscription value and renewal thinking; use VAHDAM to explain lifecycle economics. Avoid implying that news and music have identical acquisition or rights costs.",
+    "strategy": "I would focus on why an eligible listener chooses Gaana and returns, rather than try to match every competing streaming feature. Segment language, listening occasion and willingness to pay; compare catalog availability, playback reliability, discovery and subscription comprehension. Choose the highest-impact verified gap within the rights and billing constraints. I would not launch a broad free tier or discount simply to raise installs. Compare retained paid contribution after rights, store fees and refunds with the cost of acquisition and the alternatives. If the experiment produces clicks without repeat listening or retained subscriptions, it has not established sustainable value."
   },
   "careers360": {
     "business": "Careers360 helps students discover colleges, exams and admissions information, with tools such as college prediction and counselling. Students and families need trustworthy guidance; institutions and counselling services may have commercial relationships. The precise current revenue mix is not established here.",
@@ -165,7 +167,8 @@
         "Establish public product categories, not internal accuracy or economics."
       ]
     ],
-    "story": "Connect ET consumer discovery and subscription experience to repeat student value; use AI building experience to explain evidence-linked, bounded recommendations."
+    "story": "Connect ET consumer discovery and subscription experience to repeat student value; use AI building experience to explain evidence-linked, bounded recommendations.",
+    "strategy": "I would compete on trusted progress toward a student decision rather than raw search visits. The advantage to validate is whether authoritative exam information and existing guidance tools help students complete appropriate next steps. I would distinguish information-only visitors from students who actively need counselling, and prioritise an evidence-backed bottleneck within an existing journey. Keep eligibility independent from commercial partners. Measure verified progress, accuracy by relevant subgroup and incremental contribution from optional services. Do not invest in another predictor if the actual problem is inaccurate underlying rules or lack of application tracking."
   },
   "medanta": {
     "business": "Medanta provides hospital and clinical services. Patients need safe, timely care; clinicians and hospital operations teams need reliable records and workflows. Digital products support booking, care coordination and follow-up, but do not replace medical decisions.",
@@ -217,7 +220,8 @@
         "Review consent and information handling; operational access rules need confirmation."
       ]
     ],
-    "story": "Use Delhi Half Marathon as an example of coordinating a physical service journey and operational dependencies, not as evidence of clinical experience."
+    "story": "Use Delhi Half Marathon as an example of coordinating a physical service journey and operational dependencies, not as evidence of clinical experience.",
+    "strategy": "I would focus on an end-to-end patient journey that improves appropriate care and reduces unnecessary administrative effort. The hospital's physical capacity and clinician priorities constrain what software can achieve. First validate the bottleneck in one department and agree a shared metric with operations and clinicians. I would defer broad digital expansion and autonomous medical recommendations until the pilot demonstrates reliable patient identity, shorter total waits and equitable access. Financial value can include verified administrative cost savings or safe additional capacity, but I would not assume additional visits are clinically desirable."
   },
   "pw": {
     "business": "PhysicsWallah offers education and exam-preparation products, including courses and learning content. Learners need to understand concepts, practise and prepare for exams; parents, teachers and operations teams are also stakeholders. Confirm the actual role and current business targets.",
@@ -265,7 +269,8 @@
         "Establishes course and exam context; do not infer internal retention or margins."
       ]
     ],
-    "story": "Use ET subscription and VAHDAM lifecycle experience for cohort diagnosis, then explain why education requires learning-quality guardrails."
+    "story": "Use ET subscription and VAHDAM lifecycle experience for cohort diagnosis, then explain why education requires learning-quality guardrails.",
+    "strategy": "I would differentiate through demonstrated learning progress, not simply more AI features or more time spent in the app. Segment learner needs by exam, stage and prerequisites. If students are falling behind, determine why; compare recovery, teacher support and improving existing doubt resolution before building another tutor. Prioritise the intervention that improves both meaningful retention and independent mastery with manageable teaching costs. I would stop any growth intervention that raises engagement while reducing learning quality. Revenue and renewal must be measured separately from course participation."
   },
   "lenskart": {
     "business": "Lenskart combines eyewear shopping and physical store services. Customers may need an eye test, prescription guidance, frames, fitting and fulfilment. Clinical care decisions require qualified professionals; commercial objectives should not determine medical recall.",
@@ -313,7 +318,8 @@
         "Establishes public retail journey; actual store conversion and clinical protocols need authorised discovery."
       ]
     ],
-    "story": "Use VAHDAM D2C experience to discuss customer journeys, offers and retained contribution, while recognising physical fitting and eye-care differences."
+    "story": "Use VAHDAM D2C experience to discuss customer journeys, offers and retained contribution, while recognising physical fitting and eye-care differences.",
+    "strategy": "I would focus on a confident, appropriate eyewear purchase across the store and digital journey. The relevant competition is not just another shopping app but every alternative customers use to solve fit, prescription, availability and price concerns. Validate which friction causes lost or returned purchases and address the relevant step. Defer indiscriminate clinical recall and speculative discounts. Compare incremental retained contribution after returns and service costs, while protecting customer choice and qualified professional judgement."
   },
   "amar-ujala": {
     "business": "Amar Ujala is a Hindi news and information brand with education-related properties, including exam results and guidance initiatives. Readers and students need fast, accurate information. Advertisers and partners may fund services, but editorial and guidance trust must remain protected.",
@@ -361,7 +367,8 @@
         "Public examples of education adjacency; do not treat them as evidence of conversion or revenue."
       ]
     ],
-    "story": "Use Times Internet digital publishing experience for traffic and member value, adapting to Hindi-first usability and consequential education decisions."
+    "story": "Use Times Internet digital publishing experience for traffic and member value, adapting to Hindi-first usability and consequential education decisions.",
+    "strategy": "I would preserve fast, accurate Hindi-first results and information access, then assess whether students want continuing education guidance. The opportunity is an optional reliable next-step journey using existing services, not forcing every reader into a commercial funnel. Prioritise result reliability during peaks, then test one evidence-backed guidance bottleneck. Keep editorial accuracy and eligibility independent of commercial relationships. Measure verified student progress, repeat value and consented commercial outcomes separately; do not equate traffic with demand or lead revenue."
   },
   "et": {
     "business": "The Economic Times provides business and market news, with ET Prime paid membership and market-related tools. Readers seek trusted context and investors may need recurring information workflows. Subscription and advertising objectives must coexist with editorial trust.",
@@ -409,7 +416,8 @@
         "Establish current public offerings; verify pricing and entitlements at interview time. Internal performance is not available."
       ]
     ],
-    "story": "Lead with ET Prime experience and actual ownership. Do not invent numbers or present prior team outcomes as individual achievements."
+    "story": "Lead with ET Prime experience and actual ownership. Do not invent numbers or present prior team outcomes as individual achievements.",
+    "strategy": "I would differentiate through reliable business context and repeat investor or professional workflows, rather than blindly copy competitor features. Rebaseline the current member journey because my historical experience is not today's performance. Compare high-intent acquisition, member activation, recurring value and billing recovery; allocate engineering and editorial capacity to the largest evidenced contribution opportunity. Avoid blanket discounts that cannibalise renewal or undermine trust. Measure incremental retained contribution and qualified reach, with editorial accuracy and clear entitlements as guardrails."
   },
   "times-health": {
     "business": "Times Health+ is a wellness-related consumer product context. Users may seek manageable activities, health information or ongoing support. Event participation can introduce related needs, but it does not prove retained product usage. Confirm current offering and role before the interview.",
@@ -457,7 +465,8 @@
         "Confirm live offerings and role; do not infer clinical efficacy or internal outcomes."
       ]
     ],
-    "story": "Use Delhi Half Marathon coordination and Times Internet growth experience; distinguish event reach from ongoing wellness outcomes."
+    "story": "Use Delhi Half Marathon coordination and Times Internet growth experience; distinguish event reach from ongoing wellness outcomes.",
+    "strategy": "I would focus on sustainable, self-selected wellness participation and useful qualified support. Identify whether non-return reflects schedule, difficulty, relevance, voluntary breaks or technical friction. Test the smallest improvement in the existing service; compare it with optional relevant event follow-up only where consent and demand exist. Avoid punitive streaks and unverified medical benefits. Measure appropriate participation, satisfaction, renewal and contribution net of support costs. Stop if the intervention increases pressure or unhealthy engagement."
   },
   "radio-mirchi": {
     "business": "Radio Mirchi is an audio and entertainment brand built around radio, RJs, shows, digital content and advertiser relationships. ENIL's digital business includes related initiatives; Gaana primarily addresses music listening. Keep the product jobs distinct.",
@@ -509,6 +518,7 @@
         "The company describes radio, events and digital client solutions; this supports treating sponsorship and event execution as relevant business contexts: https://www.enil.co.in/details-of-the-business.php"
       ]
     ],
-    "story": "Use Delhi Half Marathon for event operations and new revenue-channel context, and subscription work for audience value. Explain your actual role and avoid unsupported revenue figures."
+    "story": "Use Delhi Half Marathon for event operations and new revenue-channel context, and subscription work for audience value. Explain your actual role and avoid unsupported revenue figures.",
+    "strategy": "I would compete on a distinct relationship with audiences through relevant formats and credible value for sponsors. Keep Mirchi's entertainment and community job separate from Gaana's music job unless measured cross-promotion benefits both. Identify the bottleneck in repeat audience or sponsor qualification, and compare format investment with improving existing sales handoff. Choose rights-cleared, measurable pilots that fit production capacity. Measure meaningful repeat listening, qualified pipeline, contracted deliverables and incremental contribution independently; views alone cannot justify investment."
   }
 }
