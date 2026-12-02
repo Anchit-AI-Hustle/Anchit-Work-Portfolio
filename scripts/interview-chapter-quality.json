@@ -6,19 +6,19 @@
     "defence": "Emergence already helps semiconductor engineers analyse production data and investigate yield problems. I would not propose another agent without understanding where the current workflow falls short. I would first observe real investigations and measure time to an accepted report, manual rework and repeat usage. For example, if a two-hour investigation spends 70 minutes reconciling incompatible lot IDs, that points to a data integration problem rather than an AI model problem. I would validate the cause by replaying runs with corrected mappings, then compare improving data validation, retrieval and report design. If mapping is the bottleneck, I would prioritise that improvement and define acceptance criteria with the engineering pod. In a controlled pilot, I would measure whether total engineer time falls without reducing report accuracy or increasing reviewer effort. Only if we improve the original customer outcome and meet security gates would I recommend expansion. These numbers are illustrative; actual baselines require customer discovery.",
     "plan": [
       [
-        "Identify the customer bottleneck",
-        "Shadow actual investigations and existing Craft workflows; establish time to accepted output, repeat use, source gaps and reviewer effort.",
-        "One validated problem, quantified baseline, impact type and root-cause evidence."
+        "Validate one expensive customer workflow",
+        "Observe current Craft workflows and comparable alternatives; agree buyer objective, event definitions, actual baseline and permissions. Rank two or more problems by evidence, impact, effort and critical risk.",
+        "Signed problem statement, measured bottleneck, prioritised options and agreed proof-of-value scope."
       ],
       [
-        "Test the highest-value improvement",
-        "Compare options, agree scoped acceptance tests and verify a small change in matched customer tasks.",
-        "Before/after task time and output quality; documented security tests and risks."
+        "Pilot only the validated bottleneck",
+        "If mapping causes delay, test mapping; if retrieval or review dominates, address that instead. Compare scoped options with the pod, define negative and held-out tests and obtain approvals.",
+        "Accepted-task time and quality versus baseline; compute/review cost, failure traces and security evidence."
       ],
       [
-        "Validate value and scale cautiously",
-        "Compare outcomes against the initial problem and assess integration, operating and review cost; interview users on repeat value.",
-        "Measured customer outcome, verified lead time and recommendation to scale, revise or stop."
+        "Decide whether to scale",
+        "Review pilot evidence with customer sponsor and senior product lead. If value is unclear, iterate or stop. If successful, test reusable scope with a second authorised team and agree operational ownership.",
+        "Validated value case and explicit go/revise/stop decision; renewal/expansion hypothesis, not invented revenue."
       ]
     ],
     "ask": [
@@ -59,10 +59,20 @@
       [
         "Role ownership comparison",
         "The Director of Product Management, Craft listing describes strategy, roadmap, release ownership and team leadership; the India Product Owner listing emphasizes briefs, evals and daily pod collaboration. Director: https://job-boards.greenhouse.io/emergenceai/jobs/4508498009"
+      ],
+      [
+        "Enterprise deployment precedent",
+        "Microsoft's own rollout describes phased cohorts, leadership sponsorship, licensing, pilot feedback and measurement. This is a transferable enterprise practice, not Emergence's documented sales process. https://www.microsoft.com/insidetrack/blog/microsoft-365-copilot-for-executives-sharing-our-deployment-and-adoption-journey-at-microsoft/"
       ]
     ],
     "story": "The Third Eye and Reel Gen are relevant examples of hands-on AI workflows and integration testing. Discuss actual behavior, known limitations and evidence; neither should be presented as a proven commercial success.",
-    "strategy": "I would compete on the reliability of completed enterprise workflows, not simply on the number of agents or model benchmarks. First identify a repeatable, expensive customer task that current tools do not solve well enough. Establish the buyer's success criteria and baseline cost, then prove an improvement with the users and security owners. For the first release, favour a configurable capability that works across comparable customer workflows over an expensive one-off integration. If a customer asks for a bespoke capability, compare the contract value, reusable demand, ongoing support cost and opportunity cost before committing. I would measure time to first accepted result, cost per accepted task, workflow adoption and documented account outcomes. I would not assume improved adoption guarantees renewal."
+    "strategy": "I would compete on the reliability of completed enterprise workflows, not simply on the number of agents or model benchmarks. First identify a repeatable, expensive customer task that current tools do not solve well enough. Establish the buyer's success criteria and baseline cost, then prove an improvement with the users and security owners. For the first release, favour a configurable capability that works across comparable customer workflows over an expensive one-off integration. If a customer asks for a bespoke capability, compare the contract value, reusable demand, ongoing support cost and opportunity cost before committing. I would measure time to first accepted result, cost per accepted task, workflow adoption and documented account outcomes. I would not assume improved adoption guarantees renewal.",
+    "segment": "Start with semiconductor yield engineers performing recurring cross-lot investigations, and a manufacturing sponsor with a measurable productivity goal. Compare current manual SQL/reporting, existing Craft workflows and competing agent platforms on the same accepted-task benchmark. Do not compete on generic chatbot breadth or promise yield improvement without process evidence.",
+    "discovery": "Ask the engineer: show me the last investigation from alert to accepted report. Which records were missing, where did you wait, and what did you redo? Ask the sponsor: which decision is delayed, how often, and what is the budget for fixing it? Ask IT: which sources and roles are approved? Observe 5–10 authorised workflows across two teams, collect timestamped step durations and review outcomes; expand the sample if variation is high.",
+    "choices": "Illustrative capacity: one pod for four weeks. Compare lot-ID reconciliation (50 min × 20 runs/month = 16.7 hours), report redesign (15 min × 20 = 5 hours), and a new connector (unknown usage; security approval needed). If evidence confirms the estimates and costs are comparable, choose mapping; defer connector and report changes. A security defect overrides the ranking. These are assumptions, not current Craft defects.",
+    "economics": "Illustrative buyer model: 16.7 hours/month × $75 loaded hourly cost = about $1,250 monthly capacity value. With $300/month incremental compute and review cost plus $3,000 one-time integration, net capacity value ≈ $950/month and simple payback ≈ 3.2 months if saved hours are genuinely redeployed. At half the time saving, net ≈ $325/month and payback ≈ 9.2 months. Vendor margin must separately include delivery, support, model and infrastructure cost; pricing is not known. No claim of cash savings or yield uplift.",
+    "experiment": "Use paired baseline/treatment runs on the same authorised representative tasks, blind review of evidence and an independently held-out failure set. Start with 20 matched tasks to estimate variance, not to claim significance. Predefine accepted-task minutes, correctness, reviewer effort, and critical access gates. Estimate required paired sample using observed standard deviation and smallest worthwhile time reduction; report confidence interval, not just average. Block security failures; scale only when measured value exceeds full cost.",
+    "gtm": "Discover with the engineering champion and economic buyer; agree paid or unpaid proof-of-value scope, baseline, data processing/security review and measurable acceptance. Confirm procurement, integration ownership and commercial terms before production; run one department pilot, train users in the actual workflow, review adoption and net value with sponsor, then negotiate renewal or expansion based on documented results. Do not equate pilot interest with signed ARR."
   },
   "gaana": {
     "business": "Gaana is a music-streaming service with paid subscription offerings and distribution relationships. Listeners seek relevant music, reliable playback and clear subscription value. Labels, distribution partners and the business have different economics. ENIL's digital-segment results are not Gaana standalone revenue.",
@@ -72,18 +82,18 @@
     "plan": [
       [
         "Diagnose listening and payment",
-        "Reproduce iOS and Android offers; reconcile checkout and entitlement events; interview churned listeners.",
-        "Verified funnel and ranked causes by platform and language."
+        "Reproduce offers, compare platform and version, reconcile store billing and entitlement, interview lost users. Rank billing, plan comprehension and listening value by measured loss.",
+        "Validated funnel and ranked causes, including confidence and estimated contribution."
       ],
       [
-        "Pilot subscription trust",
-        "Test offer caps and transparent billing; compare retained conversion with a holdout.",
-        "Conversion, refunds, complaints and playback-exit readout."
+        "Test the highest-confidence cause",
+        "If billing is broken, repair and verify; if offer confusion is confirmed, pilot clear terms and caps; if discovery is primary, improve existing queue. Do not commit to all three.",
+        "Controlled readout or incident recovery, retained conversion and guardrails."
       ],
       [
-        "Test a listening or distribution loop",
-        "Pilot contextual discovery or one rights-cleared partner cohort.",
-        "D30 meaningful listening, renewal and incremental contribution."
+        "Scale or redirect resources",
+        "Review D30/renewal and incremental margin; if the first bet misses the original outcome, revisit discovery. Only then compare another listening or partner pilot.",
+        "Net contribution and clear scale/iterate/stop decision."
       ]
     ],
     "ask": [
@@ -116,10 +126,20 @@
       [
         "ENIL FY27 investor filing index",
         "Use the official FY27 filing index to locate the Q2 investor presentation and scope segment-level claims: https://www.enil.co.in/stock-exchange-filings-fy2027.php"
+      ],
+      [
+        "ENIL Q2 FY27 release, 3 November 2026",
+        "Digital segment revenue ₹33 crore (+4.6% YoY), 29% of domestic revenue; this is segment level, not Gaana or Mirchi standalone performance. https://nsearchives.nseindia.com/corporate/ENIL_03112026201317_ENILPressReleaseQ2FY27.pdf"
       ]
     ],
     "story": "Use ET Prime to explain subscription value and renewal thinking; use VAHDAM to explain lifecycle economics. Avoid implying that news and music have identical acquisition or rights costs.",
-    "strategy": "I would focus on why an eligible listener chooses Gaana and returns, rather than try to match every competing streaming feature. Segment language, listening occasion and willingness to pay; compare catalog availability, playback reliability, discovery and subscription comprehension. Choose the highest-impact verified gap within the rights and billing constraints. I would not launch a broad free tier or discount simply to raise installs. Compare retained paid contribution after rights, store fees and refunds with the cost of acquisition and the alternatives. If the experiment produces clicks without repeat listening or retained subscriptions, it has not established sustainable value."
+    "strategy": "I would focus on why an eligible listener chooses Gaana and returns, rather than try to match every competing streaming feature. Segment language, listening occasion and willingness to pay; compare catalog availability, playback reliability, discovery and subscription comprehension. Choose the highest-impact verified gap within the rights and billing constraints. I would not launch a broad free tier or discount simply to raise installs. Compare retained paid contribution after rights, store fees and refunds with the cost of acquisition and the alternatives. If the experiment produces clicks without repeat listening or retained subscriptions, it has not established sustainable value.",
+    "segment": "Target high-intent listeners who already choose a plan or return for a specific listening occasion. Spotify and YouTube Music are alternative ways to listen; compare actual task success and retained value rather than assume every competitor feature is needed. ENIL's Nov 2026 investor update documents existing queue improvements and partnerships; do not recreate them.",
+    "discovery": "Ask recent purchasers and abandoned checkout users to walk through their last plan choice, payment and entitlement. Ask lapsed listeners what they wanted to play and what stopped them. Reproduce previous iOS observations; reconcile billing logs across platform/version and sample user sessions. Establish the true affected population before extrapolating.",
+    "choices": "Illustrative per 1,000 eligible users: recover 16 lost payments, or gain 40 week-four returners, or acquire 100 installs of unknown value. Compare retained contribution, confidence and engineering/rights cost. If billing is confirmed, fix that first; if not, test offer comprehension or discovery only when evidenced.",
+    "economics": "Assume 16 incremental retained purchases per 1,000 eligible users, ₹120 contribution per retained purchase after rights/store/refunds, and ₹800 incremental test cost. Net = ₹1,120. Break-even ≈ 7 purchases; if only 6 are retained, net = −₹80. Do not deduct costs already included in the ₹120 again. Model illustrative, not Gaana unit economics.",
+    "experiment": "Randomise eligible listeners at account level, stratify by platform and prior paid status; avoid cross-arm offer contamination. For payment completion 64→80%, approximate 123 plan selectors per arm at 80% power and 5% two-sided alpha before attrition; monitor D30 entitlement and retained contribution through a full renewal window. Restore a confirmed outage without withholding a critical fix. Stop for refund, complaints or playback regression.",
+    "gtm": "Use contextual consented offers and existing distribution partners only if cohort-level incremental contribution supports them. Separate partner-bundled acquisition from organic conversion; test incremental renewal rather than installs. Confirm rights and store rules before scale."
   },
   "careers360": {
     "business": "Careers360 helps students discover colleges, exams and admissions information, with tools such as college prediction and counselling. Students and families need trustworthy guidance; institutions and counselling services may have commercial relationships. The precise current revenue mix is not established here.",
@@ -128,19 +148,19 @@
     "defence": "Careers360 already has college predictors and counselling. I would investigate whether students who shortlist a college actually progress to an appropriate application, rather than assume another planner is needed. If 1,000 students shortlist and only 100 verified applications follow, that is a 10% observed completion rate, subject to off-platform measurement. I would interview non-completers and distinguish eligibility confusion, deadlines, affordability and missing tracking. If uncertainty is the main barrier, I would improve source-linked next steps in the existing predictor; if tracking is the issue, fix that first. I would test the change against the existing experience and measure verified progress, advice accuracy and trust. These figures are hypothetical and are not company data.",
     "plan": [
       [
-        "Map admissions intent",
-        "Interview students and counsellors; map result-to-application and source accuracy.",
-        "Stage-based funnel and eligibility coverage baseline."
+        "Establish student decision bottleneck",
+        "Observe result-to-application journey, audit official eligibility and tracking, interview student/parent/counsellor segments.",
+        "Baseline verified progress, source accuracy and ranked causes."
       ],
       [
-        "Pilot saved next steps",
-        "Test a plan and deadline reminders for one exam cohort.",
-        "Verified milestone completion, comprehension and opt-outs."
+        "Pilot the validated barrier",
+        "Fix rule accuracy first if defective; repair tracking if missing; test next-step help only if uncertainty or deadlines are proven barriers.",
+        "Appropriate applications, accuracy, opt-outs and comparable cohort evidence."
       ],
       [
-        "Improve fit and counselling",
-        "Validate prediction against held-out data and qualify consented referrals.",
-        "Accuracy by subgroup, outcome quality and contribution."
+        "Decide on expansion",
+        "Review one exam cohort through deadlines, compare economics and subgroup trust. Expand existing guidance only if verified progress improves.",
+        "Go/revise/stop decision with measured outcomes and data coverage."
       ]
     ],
     "ask": [
@@ -168,7 +188,13 @@
       ]
     ],
     "story": "Connect ET consumer discovery and subscription experience to repeat student value; use AI building experience to explain evidence-linked, bounded recommendations.",
-    "strategy": "I would compete on trusted progress toward a student decision rather than raw search visits. The advantage to validate is whether authoritative exam information and existing guidance tools help students complete appropriate next steps. I would distinguish information-only visitors from students who actively need counselling, and prioritise an evidence-backed bottleneck within an existing journey. Keep eligibility independent from commercial partners. Measure verified progress, accuracy by relevant subgroup and incremental contribution from optional services. Do not invest in another predictor if the actual problem is inaccurate underlying rules or lack of application tracking."
+    "strategy": "I would compete on trusted progress toward a student decision rather than raw search visits. The advantage to validate is whether authoritative exam information and existing guidance tools help students complete appropriate next steps. I would distinguish information-only visitors from students who actively need counselling, and prioritise an evidence-backed bottleneck within an existing journey. Keep eligibility independent from commercial partners. Measure verified progress, accuracy by relevant subgroup and incremental contribution from optional services. Do not invest in another predictor if the actual problem is inaccurate underlying rules or lack of application tracking.",
+    "segment": "Prioritise students with a specific exam result and an impending eligible application decision. Compare current predictor, college websites, Shiksha and human counselling on decision accuracy and time to next verified step; do not assume a planner gap from public tool breadth alone.",
+    "discovery": "Ask students and parents to replay a recent shortlist decision: what evidence did they trust, what prevented applying, and where did they apply? Shadow counsellors; reconcile off-platform progress only with consent. Sample across exam, category and affordability, not only paying customers.",
+    "choices": "Compare rule accuracy, application handoff and acquisition. If the subgroup is receiving wrong eligibility information, correct that before growth; if measurement is missing, fix it before product change. Only test guidance where demand and preventable abandonment are evidenced.",
+    "economics": "Illustrative 30 incremental verified applications × 20% opt-in paid counselling uptake × ₹500 net contribution = ₹3,000 before ₹2,000 pilot cost, net ₹1,000. If uptake is 10%, net −₹500. Do not assume every application produces revenue or alter eligibility to increase it.",
+    "experiment": "Randomise eligible consenting students by account, stratify by exam/category and application deadline. A 10→13% completion change needs about 1,773 students per arm at 80% power and 5% alpha under simple independent sampling; extend through the actual application deadline. Check correct eligibility and complaints. If volumes are insufficient, use exploratory evidence and avoid causal claims.",
+    "gtm": "Reach high-intent students through existing exam and predictor pages, offer optional guidance and transparent paid services, and separately verify institution or counsellor value. Protect independent eligibility and disclose commercial relationships."
   },
   "medanta": {
     "business": "Medanta provides hospital and clinical services. Patients need safe, timely care; clinicians and hospital operations teams need reliable records and workflows. Digital products support booking, care coordination and follow-up, but do not replace medical decisions.",
@@ -177,19 +203,19 @@
     "defence": "Medanta already offers appointment booking, video consultations and pharmacy services. I would investigate the physical patient journey before designing a new digital feature. If arrival-to-consultation is 60 minutes, with 10 minutes in registration and 50 in the doctor queue, eliminating registration alone cannot achieve a 30% reduction. I would observe one department and check scheduling, arrivals, staffing and clinical priority. If doctor schedule variability is the primary cause, I would pilot appointment staggering and reliable token updates, retaining assisted access for non-app users. Success is a shorter total wait, not just faster registration, with appropriate care completion and equitable access. For follow-up, I would measure clinically indicated completion, never optimise unnecessary visits. All sample figures require actual hospital validation.",
     "plan": [
       [
-        "Observe one department",
-        "Shadow booking, registration, queues, clinicians and pharmacy; baseline time and errors.",
-        "Patient journey map, bottleneck evidence and safety constraints."
+        "Find the actual visit bottleneck",
+        "Shadow one department, timestamp arrival, registration, queue, consultation and pharmacy; verify record completeness, appointment mix and clinical triage.",
+        "Measured wait decomposition, identity risks and ranked causes."
       ],
       [
-        "Pilot safe check-in",
-        "Test assisted digital tokens and queue visibility without changing clinical priority.",
-        "Median/p90 wait, access parity and operational burden."
+        "Pilot the validated operational fix",
+        "If scheduling variability dominates, test staggered appointments and fair queue updates; if registration or record identity is the bottleneck, fix that first. Preserve clinical priority and non-app access.",
+        "Total median/p90 wait, safety, fairness and staff effort versus baseline."
       ],
       [
-        "Connect continuity",
-        "Pilot clinician-approved follow-up and prescription fulfilment with consent.",
-        "Appropriate completion, complaints, reconciliation and clinical oversight."
+        "Review the original outcome",
+        "If total wait does not improve or safety fails, stop or redesign. If the pilot passes, expand cautiously and investigate documented follow-up/fulfilment needs separately.",
+        "Evidence-based scale/stop decision, operational cost and appropriate care completion."
       ]
     ],
     "ask": [
@@ -221,7 +247,13 @@
       ]
     ],
     "story": "Use Delhi Half Marathon as an example of coordinating a physical service journey and operational dependencies, not as evidence of clinical experience.",
-    "strategy": "I would focus on an end-to-end patient journey that improves appropriate care and reduces unnecessary administrative effort. The hospital's physical capacity and clinician priorities constrain what software can achieve. First validate the bottleneck in one department and agree a shared metric with operations and clinicians. I would defer broad digital expansion and autonomous medical recommendations until the pilot demonstrates reliable patient identity, shorter total waits and equitable access. Financial value can include verified administrative cost savings or safe additional capacity, but I would not assume additional visits are clinically desirable."
+    "strategy": "I would focus on an end-to-end patient journey that improves appropriate care and reduces unnecessary administrative effort. The hospital's physical capacity and clinician priorities constrain what software can achieve. First validate the bottleneck in one department and agree a shared metric with operations and clinicians. I would defer broad digital expansion and autonomous medical recommendations until the pilot demonstrates reliable patient identity, shorter total waits and equitable access. Financial value can include verified administrative cost savings or safe additional capacity, but I would not assume additional visits are clinically desirable.",
+    "segment": "Begin with scheduled OPD patients in one department and the staff handling their arrivals. Compare existing booking, phone/desk assistance and hospital workflows on completed appropriate care, not app installs. Clinical priority is fixed by qualified staff, not an optimisation target.",
+    "discovery": "Ask patients to reconstruct the last visit, including waiting, re-registration, lost records and instructions. Shadow desk and clinicians, collect arrival/check-in/consultation timestamps; sample walk-ins, scheduled patients and assisted-access users. Ask operations where capacity actually constrains throughput.",
+    "choices": "Illustrative total 60 min = 10 registration + 50 queue. Eliminating all registration cannot achieve an 18-minute reduction. Compare scheduling reliability, queue policy and record reconciliation; prioritise the measured bottleneck and critical identity defects before a new app.",
+    "economics": "Illustrative 500 visits/month × 18 minutes = 150 patient-hours saved; this is not hospital cash savings. If separately verified admin effort falls by 5 min per visit, 41.7 staff-hours × ₹300/hour ≈ ₹12,500/month capacity value. At ₹8,000 incremental monthly cost, potential net value ≈ ₹4,500; if actual saving is 2 min, ≈ ₹5,000 value and net −₹3,000. No throughput claim without measured clinician capacity.",
+    "experiment": "Use matched departments or staggered clinic-day implementation because patients share queues; compare arrival-to-consultation median/p90 adjusted for department, volume and appointment mix. Estimate required clinic-days using baseline variance and clustering. Predefine clinical triage, identity, assisted access and staff burden gates; do not randomise medical priority.",
+    "gtm": "Secure clinical and hospital operations sponsorship, HIS/identity integration and privacy approval; pilot with desk staff and assisted alternatives; scale by specialty only when safe and appropriate completed care improves. Avoid marketing claims about clinical outcomes."
   },
   "pw": {
     "business": "PhysicsWallah offers education and exam-preparation products, including courses and learning content. Learners need to understand concepts, practise and prepare for exams; parents, teachers and operations teams are also stakeholders. Confirm the actual role and current business targets.",
@@ -230,19 +262,19 @@
     "defence": "PhysicsWallah already provides course content and doubt-solving tools. I would diagnose why students lose learning momentum before suggesting a new AI tutor. If 1,000 learners start and 200 complete meaningful activity in week four, I would segment by course, exam, missed lessons, schedule and unresolved doubts. I would interview learners and test whether prerequisite gaps actually predict disengagement. If that is the bottleneck, I would test a small teacher-approved catch-up sequence within the existing course experience. If unresolved doubts are the issue, improve the existing doubt pathway instead. Measure meaningful retention and independent mastery against a concurrent control, with teacher-reviewed accuracy and workload guardrails. More logins without better learning do not solve the problem.",
     "plan": [
       [
-        "Baseline learning journey",
-        "Segment exam, course and learner stage; interview students who fell behind.",
-        "Activation and mastery-linked retention baseline."
+        "Diagnose learning barriers",
+        "Segment course/exam and prerequisites, shadow teacher and learner workflows, measure independent mastery and meaningful return.",
+        "Baseline and ranked learning barriers; accuracy risks."
       ],
       [
-        "Test recovery",
-        "Pilot a prerequisite-based catch-up plan with concurrent control.",
-        "Recovery, practice performance, opt-outs and teacher feedback."
+        "Test the validated cause",
+        "If prerequisite gaps dominate, test catch-up; if scheduling or doubts dominate, improve the existing pathway instead. Do not add an AI tutor by default.",
+        "Controlled learning and return outcomes, teacher review and workload."
       ],
       [
-        "Validate safe expansion",
-        "Test one bounded AI doubt task and measure cohort contribution.",
-        "Teacher-reviewed accuracy, mastery and retained value."
+        "Review before expansion",
+        "Scale only if both mastery and meaningful participation improve at acceptable cost. Otherwise revisit the diagnosis; test AI only where a bounded validated task warrants it.",
+        "Learning-quality and contribution readout with stop/scale decision."
       ]
     ],
     "ask": [
@@ -270,7 +302,13 @@
       ]
     ],
     "story": "Use ET subscription and VAHDAM lifecycle experience for cohort diagnosis, then explain why education requires learning-quality guardrails.",
-    "strategy": "I would differentiate through demonstrated learning progress, not simply more AI features or more time spent in the app. Segment learner needs by exam, stage and prerequisites. If students are falling behind, determine why; compare recovery, teacher support and improving existing doubt resolution before building another tutor. Prioritise the intervention that improves both meaningful retention and independent mastery with manageable teaching costs. I would stop any growth intervention that raises engagement while reducing learning quality. Revenue and renewal must be measured separately from course participation."
+    "strategy": "I would differentiate through demonstrated learning progress, not simply more AI features or more time spent in the app. Segment learner needs by exam, stage and prerequisites. If students are falling behind, determine why; compare recovery, teacher support and improving existing doubt resolution before building another tutor. Prioritise the intervention that improves both meaningful retention and independent mastery with manageable teaching costs. I would stop any growth intervention that raises engagement while reducing learning quality. Revenue and renewal must be measured separately from course participation.",
+    "segment": "Target students falling behind in one exam/course cohort, rather than all app users. Compare existing teacher content, doubt support, independent study and competing education services on mastery and manageable recovery. Do not pitch another AI tutor when the existing one can be improved.",
+    "discovery": "Ask a learner to show the last missed lesson and attempted practice, then ask what prevented return. Interview teachers on prerequisites and doubt resolution; examine course stage, schedules and independent mastery. Include low-connectivity and less-active learners, with appropriate consent.",
+    "choices": "Compare recovery for prerequisite gaps, schedule flexibility and doubt quality. Prioritise the evidenced high-prevalence cause; a serious wrong AI explanation blocks expansion. Defer broad gamification and acquisition unless learning evidence supports them.",
+    "economics": "Illustrative 50 extra week-four meaningful learners × 20% incremental re-enrolment × ₹1,000 net contribution = ₹10,000; ₹6,000 teacher/support cost yields ₹4,000 net. If re-enrolment is 10%, net −₹1,000. Retention is not re-enrolment; validate the link and learning outcomes.",
+    "experiment": "Randomise eligible learners by account or class where teacher spillover exists. For 20→25% meaningful return, simple independent approximation ≈1,094 per arm before clustering/attrition. Follow through four weeks plus relevant practice/re-enrolment window; predefine unseen mastery, workload and accuracy. Teacher-reviewed critical quality gate before exposure.",
+    "gtm": "Use existing course and teacher channels for eligible recovery interventions; validate teacher capacity, curriculum fit and age-appropriate consent before rollout. Segment by exam rather than promote AI universally."
   },
   "lenskart": {
     "business": "Lenskart combines eyewear shopping and physical store services. Customers may need an eye test, prescription guidance, frames, fitting and fulfilment. Clinical care decisions require qualified professionals; commercial objectives should not determine medical recall.",
@@ -279,19 +317,19 @@
     "defence": "Lenskart already offers eye tests, virtual try-on and store-to-online shopping. I would start with eligible customers who have a relevant prescription need and fail to complete a satisfactory purchase. If 600 have a relevant need, 300 buy and 60 return, both conversion and retained value need investigation. I would segment by fitting, price, inventory, store and intent and interview non-buyers and returners. If fit uncertainty is the primary cause, improve approved guidance and cross-channel handoff; if stock accuracy is the cause, fix availability instead. I would compare eligible conversion, fit-related returns and incremental contribution, protecting customer choice and professional judgement. The sample numbers are illustrative.",
     "plan": [
       [
-        "Diagnose store and online funnel",
-        "Observe first-time customers; reconcile booking, test, purchase and returns.",
-        "Reliable journey baseline and identified friction."
+        "Find the conversion and return cause",
+        "Observe store/online journeys, verify need, inventory, fitting and actual returns; interview non-buyers.",
+        "Eligible funnel and ranked causes with professional boundaries."
       ],
       [
-        "Pilot confidence and fit support",
-        "Test approved guidance in comparable stores or customer cohorts.",
-        "Appropriate purchase, fit-related returns and satisfaction."
+        "Pilot the validated friction",
+        "If fit is the cause, improve approved advice; if stock, repair availability; if handoff, reconcile identity. No blanket follow-up or recall.",
+        "Appropriate retained purchases, return reasons and customer satisfaction."
       ],
       [
-        "Validate continuity",
-        "Test consented saved choices and eligible follow-up.",
-        "Incremental contribution and access/clinical guardrails."
+        "Scale only after return window",
+        "Compare retained contribution, service effort and access. Test requested follow-up separately only where eligible and evidenced.",
+        "Net contribution and explicit scale/revise/stop recommendation."
       ]
     ],
     "ask": [
@@ -319,7 +357,13 @@
       ]
     ],
     "story": "Use VAHDAM D2C experience to discuss customer journeys, offers and retained contribution, while recognising physical fitting and eye-care differences.",
-    "strategy": "I would focus on a confident, appropriate eyewear purchase across the store and digital journey. The relevant competition is not just another shopping app but every alternative customers use to solve fit, prescription, availability and price concerns. Validate which friction causes lost or returned purchases and address the relevant step. Defer indiscriminate clinical recall and speculative discounts. Compare incremental retained contribution after returns and service costs, while protecting customer choice and qualified professional judgement."
+    "strategy": "I would focus on a confident, appropriate eyewear purchase across the store and digital journey. The relevant competition is not just another shopping app but every alternative customers use to solve fit, prescription, availability and price concerns. Validate which friction causes lost or returned purchases and address the relevant step. Defer indiscriminate clinical recall and speculative discounts. Compare incremental retained contribution after returns and service costs, while protecting customer choice and qualified professional judgement.",
+    "segment": "Target first-prescription customers with an actual need and fit uncertainty, not everyone receiving a test. Compare store assistance, existing virtual try-on, inventory and other eyewear retailers on appropriate retained purchases and comfort. Clinical decisions remain independent.",
+    "discovery": "Ask non-buyers and returners to replay last fitting: need, options, stock, price, advice and reason for leaving or returning. Observe store handoffs and verify identity linkage. Ask qualified professionals about appropriate recall, not sales targets.",
+    "choices": "Compare stock accuracy, professional-approved fit guidance and relevant consented follow-up. If wrong fit drives returns, fix advice; if stock dominates, fix availability. Never prioritise indiscriminate recall on gross conversion.",
+    "economics": "Illustrative 30 incremental purchases at 20% return = 24 retained; ₹600 net contribution per retained order × 24 = ₹14,400; subtract ₹8,000 incremental intervention cost = ₹6,400. If only 12 retained, net −₹800. Include return handling and service cost once, and check cannibalisation.",
+    "experiment": "Randomise eligible customers or matched stores to avoid staff spillover. For 50→55% conversion, independent approximation ≈1,563 per arm; adjust for clustering and return window. Measure appropriate retained purchase and fit-related returns, not raw orders. Clinical eligibility and consent are hard gates.",
+    "gtm": "Pilot one store cluster with qualified professionals and inventory owners; train staff on the existing handoff, collect customer feedback and expand only with retained contribution and appropriate care. Separate promotional CRM from clinician-led review."
   },
   "amar-ujala": {
     "business": "Amar Ujala is a Hindi news and information brand with education-related properties, including exam results and guidance initiatives. Readers and students need fast, accurate information. Advertisers and partners may fund services, but editorial and guidance trust must remain protected.",
@@ -328,19 +372,19 @@
     "defence": "Amar Ujala already has result-related and Disha Stars education services. I would first preserve the primary result-access task and investigate which students actually need subsequent guidance. If 500 of 10,000 visitors opt in and 100 complete a verified next step, I would distinguish low demand from confusing handoff, language difficulty, source trust and measurement gaps. If the handoff is the validated cause, test an optional Hindi-first link into the existing service rather than create another platform. Measure verified next steps and qualified consented inquiries, with result completion, accuracy and opt-outs as guardrails. During result-day traffic spikes, correct result availability comes before monetisation.",
     "plan": [
       [
-        "Map seasonal intent",
-        "Review result-day journey, reliability, student interviews and existing education properties.",
-        "Peak reliability and optional next-step baseline."
+        "Validate result reliability and guidance intent",
+        "Measure peak task success, observe Hindi-first users and map existing education handoff.",
+        "Reliability baseline and verified voluntary demand."
       ],
       [
-        "Pilot Hindi-first plan",
-        "Test eligibility explanations and saved deadlines with one exam group.",
-        "Verified steps, comprehension, errors and opt-outs."
+        "Fix or test the confirmed barrier",
+        "If core reliability fails, prioritise that; if handoff or comprehension is the bottleneck, pilot optional guidance for one exam.",
+        "Correct result completion and verified next steps, with consent guardrails."
       ],
       [
-        "Validate partner model",
-        "Measure consented counselling outcomes and partner contribution.",
-        "Quality-led commercial readout and peak-load safeguards."
+        "Decide on next investment",
+        "Scale only if trust and appropriate milestones improve; compare incremental partner value and operational costs.",
+        "Go/revise/stop decision, not predetermined lead-volume growth."
       ]
     ],
     "ask": [
@@ -368,7 +412,13 @@
       ]
     ],
     "story": "Use Times Internet digital publishing experience for traffic and member value, adapting to Hindi-first usability and consequential education decisions.",
-    "strategy": "I would preserve fast, accurate Hindi-first results and information access, then assess whether students want continuing education guidance. The opportunity is an optional reliable next-step journey using existing services, not forcing every reader into a commercial funnel. Prioritise result reliability during peaks, then test one evidence-backed guidance bottleneck. Keep editorial accuracy and eligibility independent of commercial relationships. Measure verified student progress, repeat value and consented commercial outcomes separately; do not equate traffic with demand or lead revenue."
+    "strategy": "I would preserve fast, accurate Hindi-first results and information access, then assess whether students want continuing education guidance. The opportunity is an optional reliable next-step journey using existing services, not forcing every reader into a commercial funnel. Prioritise result reliability during peaks, then test one evidence-backed guidance bottleneck. Keep editorial accuracy and eligibility independent of commercial relationships. Measure verified student progress, repeat value and consented commercial outcomes separately; do not equate traffic with demand or lead revenue.",
+    "segment": "Protect result-only readers first; target Hindi-first students with a declared next-step need. Compare Disha Stars, official admission sources and independent counsellors on trusted progress. Do not use a result gate to force monetisation.",
+    "discovery": "Ask families what they did after the last result and where guidance was unclear; observe low-bandwidth Hindi mobile sessions. Examine event telemetry during peaks, Disha handoff and official deadline accuracy. Separate consented guidance demand from raw traffic.",
+    "choices": "Core result reliability is a prerequisite. If peak errors are confirmed, fix those before optional guidance. If the result is reliable and demand is established, compare clearer handoff with new feature development; prefer smallest change.",
+    "economics": "Illustrative 25 incremental verified next steps × 20% qualified paid/partner outcome × ₹400 contribution = ₹2,000 before ₹1,500 intervention cost, net ₹500. At 10% conversion net −₹500. No assumption that result visitors are paying leads.",
+    "experiment": "Randomise optional guidance among eligible opt-ins; for 20→25% progress, independent approximation ≈1,094 per arm, observe through relevant deadlines. Use peak load tests for result reliability rather than withholding a necessary fix. Guardrail correct timely result, consent and independent eligibility.",
+    "gtm": "Reach students through existing Hindi result and education channels, explain optional guidance and disclose commercial partners. Test qualified consented outcomes and verified student milestones separately."
   },
   "et": {
     "business": "The Economic Times provides business and market news, with ET Prime paid membership and market-related tools. Readers seek trusted context and investors may need recurring information workflows. Subscription and advertising objectives must coexist with editorial trust.",
@@ -377,19 +427,19 @@
     "defence": "I would rebaseline ET Prime's existing member journey and avoid assuming the historical problems I worked on are unchanged. If 200 of 1,000 members fail to renew and 60 are payment failures, separate involuntary from voluntary churn. I would inspect billing errors, member jobs, entitlement use and cancellation reasons. If customers cannot discover recurring value, test onboarding into existing premium reporting and market tools; if payment fails, fix billing recovery separately. I would evaluate retained contribution versus a comparable holdout, not celebrate an increase in article views or discounted renewals alone. I would preserve editorial trust and use the historical metrics on my resume only as evidence of prior experience.",
     "plan": [
       [
-        "Rebaseline membership",
-        "Review current member journeys, plan entitlements, acquisition and renewal by cohort.",
-        "Updated conversion and churn decomposition."
+        "Rebaseline member and acquisition journeys",
+        "Reconcile renewal, billing, entitlements and editorial usage; interview retained and lapsed cohorts.",
+        "Current churn decomposition, verified problem priority and value hypothesis."
       ],
       [
-        "Test member value",
-        "Pilot a repeat workflow for one evidenced reader segment.",
-        "Meaningful recurring actions, retained conversion and reach guardrails."
+        "Test the highest-value validated cause",
+        "Fix entitlement/billing failures if confirmed; test recurring member value if voluntary churn is explained by weak discovery. Avoid blanket discounts.",
+        "Controlled retained conversion, contribution and editorial/trust guardrails."
       ],
       [
-        "Improve renewal economics",
-        "Test appropriate payment recovery and lifecycle interventions separately.",
-        "Incremental retained contribution and editorial-quality checks."
+        "Review full renewal cycle",
+        "Scale the winning change only if net retained contribution improves; otherwise diagnose again. Compare acquisition investment with remaining retention issues.",
+        "Decision with observed renewal and cost, not historical resume figures."
       ]
     ],
     "ask": [
@@ -417,7 +467,13 @@
       ]
     ],
     "story": "Lead with ET Prime experience and actual ownership. Do not invent numbers or present prior team outcomes as individual achievements.",
-    "strategy": "I would differentiate through reliable business context and repeat investor or professional workflows, rather than blindly copy competitor features. Rebaseline the current member journey because my historical experience is not today's performance. Compare high-intent acquisition, member activation, recurring value and billing recovery; allocate engineering and editorial capacity to the largest evidenced contribution opportunity. Avoid blanket discounts that cannibalise renewal or undermine trust. Measure incremental retained contribution and qualified reach, with editorial accuracy and clear entitlements as guardrails."
+    "strategy": "I would differentiate through reliable business context and repeat investor or professional workflows, rather than blindly copy competitor features. Rebaseline the current member journey because my historical experience is not today's performance. Compare high-intent acquisition, member activation, recurring value and billing recovery; allocate engineering and editorial capacity to the largest evidenced contribution opportunity. Avoid blanket discounts that cannibalise renewal or undermine trust. Measure incremental retained contribution and qualified reach, with editorial accuracy and clear entitlements as guardrails.",
+    "segment": "Target new paid members and recurring investor/professional readers with a specific job. Compare ET Prime/Markets, Moneycontrol and alternative information sources on trusted context, entitlement and repeat workflows, not headline feature parity. Use historical experience as context only.",
+    "discovery": "Ask cancelled members to replay renewal and recent valuable reading; reconcile invoices, entitlement and cancellation reason. Interview retained readers about repeat decisions, inspect acquisition cohort and current content access. Separate failure to pay from choice not to renew.",
+    "choices": "Compare payment recovery, member-value onboarding and acquisition. Prioritise critical entitlement failures first; choose the biggest validated retained-contribution opportunity, not a broad discount or another dashboard.",
+    "economics": "Illustrative 50 incremental renewals per 1,000 × ₹300 net contribution per renewal = ₹15,000 less ₹8,000 incremental intervention cost = ₹7,000. If only 20 renew, net −₹2,000. Check later renewal, incentives and double-counting; not historical ET metrics.",
+    "experiment": "Use separate eligible cohorts for voluntary value and failed-payment recovery, randomise by account where appropriate. For 14→11% voluntary churn, independent approximation ≈1,904 per arm; monitor actual renewal cycles, source mix and refunds. Repair confirmed entitlement failures for all affected users rather than delay a necessary fix.",
+    "gtm": "Activate existing high-intent readers through transparent member benefits, test relevant paid value and renewal support, preserve editorial integrity. Evaluate partner acquisition by incremental retained contribution, not gross signups."
   },
   "times-health": {
     "business": "Times Health+ is a wellness-related consumer product context. Users may seek manageable activities, health information or ongoing support. Event participation can introduce related needs, but it does not prove retained product usage. Confirm current offering and role before the interview.",
@@ -426,19 +482,19 @@
     "defence": "Times Health+ already offers expert-led yoga and wellness sessions. I would investigate why people stop attending or fail to continue after an event, rather than assume reminders will solve retention. If 250 of 1,000 starters complete appropriate activity in week three, I would interview users and distinguish schedule, difficulty, relevance, voluntary breaks and technical friction. If inflexible timing is the main cause, test flexible session choice using the existing service. For marathon participants, validate post-event needs and consent before offering anything. Measure sustainable, self-selected activity, satisfaction and renewal or incremental contribution against a holdout. Engagement is not evidence of medical improvement.",
     "plan": [
       [
-        "Understand habit barriers",
-        "Interview retained and lapsed users; map self-chosen goals and event consent.",
-        "Meaningful activity and week-three baseline."
+        "Diagnose voluntary participation barriers",
+        "Interview retained/lapsed users and instructors, inspect schedule, relevance, difficulty and technical friction; check event consent.",
+        "Meaningful baseline and ranked barriers."
       ],
       [
-        "Pilot recovery",
-        "Test smaller flexible goals and useful reminders.",
-        "Sustainable participation, satisfaction and opt-outs."
+        "Test the validated barrier",
+        "If timing is the cause, pilot flexible sessions; if relevance or access is the cause, fix it instead. Do not default to reminders or event conversion.",
+        "Appropriate sustained activity, satisfaction, instructor workload and opt-outs."
       ],
       [
-        "Test event connection",
-        "Compare opt-in training or recovery support with holdout.",
-        "Incremental engagement, contribution and safe escalation."
+        "Review value and expansion",
+        "Expand only if participation and net value improve without pressure. Test event connection independently if demand and consent are established.",
+        "Measured outcome and scale/stop decision."
       ]
     ],
     "ask": [
@@ -466,7 +522,13 @@
       ]
     ],
     "story": "Use Delhi Half Marathon coordination and Times Internet growth experience; distinguish event reach from ongoing wellness outcomes.",
-    "strategy": "I would focus on sustainable, self-selected wellness participation and useful qualified support. Identify whether non-return reflects schedule, difficulty, relevance, voluntary breaks or technical friction. Test the smallest improvement in the existing service; compare it with optional relevant event follow-up only where consent and demand exist. Avoid punitive streaks and unverified medical benefits. Measure appropriate participation, satisfaction, renewal and contribution net of support costs. Stop if the intervention increases pressure or unhealthy engagement."
+    "strategy": "I would focus on sustainable, self-selected wellness participation and useful qualified support. Identify whether non-return reflects schedule, difficulty, relevance, voluntary breaks or technical friction. Test the smallest improvement in the existing service; compare it with optional relevant event follow-up only where consent and demand exist. Avoid punitive streaks and unverified medical benefits. Measure appropriate participation, satisfaction, renewal and contribution net of support costs. Stop if the intervention increases pressure or unhealthy engagement.",
+    "segment": "Target users who want continuing suitable wellness sessions and voluntarily seek help, not people taking intentional breaks. Compare existing sessions, independent routines and other wellness services on sustainable participation and satisfaction.",
+    "discovery": "Ask lapsed users to describe their last session, schedule, access and reasons for stopping; distinguish voluntary pause from friction. Interview instructors; ask event participants about actual post-event needs and consent, not just stated interest.",
+    "choices": "Compare flexible timing, session relevance and technical access. Prioritise the proven barrier; event follow-up only where real demand exists. Defer punitive streaks and medical outcome claims.",
+    "economics": "Illustrative 50 extra meaningful participants × 20% incremental renewal × ₹400 contribution = ₹4,000 less ₹2,500 additional session/support cost = ₹1,500. At 10% renewal, net −₹500. Activity does not establish clinical improvement or willingness to pay.",
+    "experiment": "Randomise consenting eligible users by account; if sessions are shared, randomise matched session groups. For 25→30% sustained participation, simple independent approximation ≈1,251 per arm. Observe at least three weeks and applicable renewal window, measure satisfaction and opt-outs; stop pressure or unsafe use.",
+    "gtm": "Offer relevant support in current sessions or consented event channels; involve instructors and operations; compare cohort contribution and voluntary participation. Never market unverified health outcomes."
   },
   "radio-mirchi": {
     "business": "Radio Mirchi is an audio and entertainment brand built around radio, RJs, shows, digital content and advertiser relationships. ENIL's digital business includes related initiatives; Gaana primarily addresses music listening. Keep the product jobs distinct.",
@@ -475,19 +537,19 @@
     "defence": "Mirchi already runs radio, digital content, advertising solutions and events. I would investigate how existing reach translates into repeat audience value and qualified sponsorship opportunities. If 100 inbound messages produce only 20 qualified inquiries, I would first verify attribution and qualification, then interview advertisers and investigate package clarity, audience fit and sales response time. If package clarity is the issue, test measurable deliverables and tagged inquiries on an existing rights-cleared format. If the handoff is slow, fix sales operations instead. I would measure qualified pipeline, signed deals and net contribution, while separately monitoring audience return and sponsor obligations. More views alone are not a revenue solution.",
     "plan": [
       [
-        "Baseline audience and sponsor journey",
-        "Map content formats, listening, repeat engagement, WhatsApp inquiries and qualification.",
-        "Deduplicated metric definitions and sponsor interviews."
+        "Identify audience and sponsor bottlenecks",
+        "Map reach, return, inbound messages, qualification and contracted value; interview listeners and advertisers.",
+        "Deduplicated baseline and ranked customer/commercial causes."
       ],
       [
-        "Pilot repeat content",
-        "Test a recurring RJ format with clear opt-in return path.",
-        "Meaningful repeat engagement and rights compliance."
+        "Pilot only the confirmed lever",
+        "If sponsor response is slow, repair sales handoff; if package clarity is cause, test measurable existing inventory; if audience relevance is cause, test a bounded rights-cleared format.",
+        "Qualified pipeline or meaningful return, cost and sponsor/audience guardrails."
       ],
       [
-        "Validate sponsor/event value",
-        "Pilot one rights-cleared event or package with tagged inquiries.",
-        "Qualified pipeline, delivered value and net contribution."
+        "Review actual delivery and margin",
+        "Observe full relevant sales and event cycle, account for production/rights costs. Stop or revise if original target fails; expand only on verified value.",
+        "Signed/delivered contribution, repeat audience and explicit go/no-go."
       ]
     ],
     "ask": [
@@ -516,9 +578,19 @@
       [
         "ENIL official company profile",
         "The company describes radio, events and digital client solutions; this supports treating sponsorship and event execution as relevant business contexts: https://www.enil.co.in/details-of-the-business.php"
+      ],
+      [
+        "ENIL Q2 FY27 release, 3 November 2026",
+        "Digital segment revenue ₹33 crore (+4.6% YoY), 29% of domestic revenue; this is segment level, not Gaana or Mirchi standalone performance. https://nsearchives.nseindia.com/corporate/ENIL_03112026201317_ENILPressReleaseQ2FY27.pdf"
       ]
     ],
     "story": "Use Delhi Half Marathon for event operations and new revenue-channel context, and subscription work for audience value. Explain your actual role and avoid unsupported revenue figures.",
-    "strategy": "I would compete on a distinct relationship with audiences through relevant formats and credible value for sponsors. Keep Mirchi's entertainment and community job separate from Gaana's music job unless measured cross-promotion benefits both. Identify the bottleneck in repeat audience or sponsor qualification, and compare format investment with improving existing sales handoff. Choose rights-cleared, measurable pilots that fit production capacity. Measure meaningful repeat listening, qualified pipeline, contracted deliverables and incremental contribution independently; views alone cannot justify investment."
+    "strategy": "I would compete on a distinct relationship with audiences through relevant formats and credible value for sponsors. Keep Mirchi's entertainment and community job separate from Gaana's music job unless measured cross-promotion benefits both. Identify the bottleneck in repeat audience or sponsor qualification, and compare format investment with improving existing sales handoff. Choose rights-cleared, measurable pilots that fit production capacity. Measure meaningful repeat listening, qualified pipeline, contracted deliverables and incremental contribution independently; views alone cannot justify investment.",
+    "segment": "Separate repeat audiences for an RJ/content format from advertisers seeking relevant reach and measurable deliverables. Compare existing Mirchi digital formats, social creators and audio alternatives on audience relationship and sponsor value; do not duplicate Gaana's music job. ENIL digital revenue is not Mirchi standalone revenue.",
+    "discovery": "Ask listeners how they found the last show and why they returned or stopped. Ask advertisers what qualified them to enquire, what package was unclear and what evidence they need to buy. Trace tagged inbound messages to qualification and contracted outcomes; reconcile rights and production capacity.",
+    "choices": "Compare sales handoff, package clarity and new formats. If sponsor qualification is lost after an enquiry, repair handoff before commissioning content. If content relevance is the cause of non-return, test one existing rights-cleared format before large production spend.",
+    "economics": "Illustrative 10 extra qualified enquiries × 20% close rate × ₹30,000 contribution per deal = ₹60,000 less ₹40,000 pilot cost = ₹20,000 expected contribution. At 10% close rate net −₹10,000. Small lead volume creates high uncertainty; measure actual contracted and delivered value, not pipeline as revenue.",
+    "experiment": "For format return, use matched cohorts or randomised tagged invitations while controlling distribution and timing. 25→35% return needs ≈329 attendees per arm under independent sampling. Sponsor sales has smaller sample and longer cycle: compare matched packages, interview buyers and report actual signed outcomes plus uncertainty. Rights and delivery are hard gates.",
+    "gtm": "Use existing RJ channels for relevant repeat audience, build tagged opt-in sponsor journey and coordinate sales qualification, rights and production. Pilot one package; expand only with measured audience value, signed margin and fulfilment."
   }
 }
