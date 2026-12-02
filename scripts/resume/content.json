@@ -1,15 +1,15 @@
 {
-  "profile": "An engineer who learned to love the funnel. Senior product manager and hands-on AI builder with 6+ years across backend engineering, product management and D2C growth: consumer subscriptions at Times Internet, international D2C at VAHDAM India, and now founder of Parwah. Combines discovery, experimentation and commercial judgement with the ability to design and ship working products.",
+  "profile": "An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder with 6+ years across backend engineering, subscriptions and D2C growth. Combines problem discovery, commercial judgement and rapid experimentation with the ability to prototype, integrate AI agents and build working products. Focused on turning user needs into measurable outcomes with AI.",
   "roles": [
     {
-      "title": "Parwah | Founder",
+      "title": "Independent | AI Product Builder",
       "dates": "Sep 2026 - Present",
-      "sub": "Family-care platform for India, built end to end; alongside it, independent AI and consumer products.",
+      "sub": "Hands-on product experiments across AI agents, automation, growth tooling and consumer needs.",
       "bullets": [
-        "Founded and built Parwah, a live family-care platform, owning discovery, UX and engineering, so relatives in different cities can coordinate care through shared tasks, documents and parent-controlled permissions.",
-        "Lifecycle OS: Designed and built a 16-module D2C marketing platform with a 90-day campaign-planning workflow, connecting audience analysis, campaign briefs and creative production in one workspace.",
-        "The Third Eye: Built a personal AI assistant with retrieval memory, tool calling and voice-driven task execution.",
-        "Mailer Architect: Built a multi-model email-generation workflow with catalogue-aware product selection and provider fallbacks, turning campaign briefs into brand-aligned HTML emails."
+        "Parwah: Explored a family-care coordination problem; built shared tasks, documents and parent-controlled permissions across the product journey.",
+        "Lifecycle OS: Built a 16-module D2C workflow linking audience analysis, 90-day campaign planning and creative production.",
+        "The Third Eye: Built and iterated on an AI assistant using retrieval memory, tool calling and voice-driven task execution.",
+        "Mailer Architect: Built multi-model email generation with catalogue-aware selection and provider fallbacks; explored output quality and reliability."
       ]
     },
     {
