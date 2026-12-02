@@ -83,6 +83,10 @@ try{
   assert(problems.includes('Enterprise B2B and B2B2C cases')&&problems.includes('Consumer B2C and marketplace cases'),slug+' case group navigation');
   assert.equal(problems.split('4. Select a solution and validate the original business outcome').length-1,curriculum.common.length,slug+' business outcome coverage');
   const caseCount=problemFirst[slug][2].length;
+  assert.equal((problems.match(/class="leader-decision"/g)||[]).length,caseCount+curriculum.common.length,slug+' leadership decisions');
+  assert(pitch.includes('class="leader-decision"'),slug+' leadership case defence');
+  for(const label of ['Prioritise / defer','Commercial value','Decision owners','Scale / stop criteria'])assert.equal(problems.split('<dt>'+label+'</dt>').length-1,caseCount+curriculum.common.length,slug+' '+label);
+
   for(const heading of ['1. Identify the user problem','2. Identify impact and quantify the scale','3. Root-cause analysis: establish why','4. Compare solutions and choose only after validation','5. Verify that the solution resolves the original problem']){
    assert.equal(problems.split(heading).length-1,caseCount,slug+' problem-first step '+heading);
    assert(pitch.includes(heading),slug+' pitch step '+heading);
