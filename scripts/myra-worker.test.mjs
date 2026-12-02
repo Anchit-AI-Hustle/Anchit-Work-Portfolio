@@ -37,3 +37,17 @@ await act('expense',{amount:500,label:'Lunch'});await act('memory',{note:'Beach 
 assert.equal((await act('finishTrip')).trip.phase,'after');assert.equal((await act('care',{day:3,energy:5,wish:'relax'})).status,409);
 const a=await act('aftercare',{rating:5,favourite:'Kayaking',followup:'receipt'});assert.equal(a.trip.aftercare.recordedExpenses,500);assert.equal(a.trip.aftercare.favourite,'Kayaking');assert.equal((await act('load')).trip.aftercare.followup,'receipt');
 });
+
+test('Direct Trip Buddy entry, actionable choices, help and after-trip lifecycle',async()=>{
+const p=await post({action:'buddyDemo',destination:'Goa'});assert.equal(p.status,200);const {token,trip}=p.options[0];assert.equal(trip.phase,'during');assert.equal(trip.sample,true);
+const act=(action,more={})=>post({token,action,...more});
+let r=await act('buddy',{message:'I want a spa and rest',day:2,weather:'clear'});assert.equal(r.trip.buddy.category,'relax');assert.ok(r.trip.buddy.options.some(x=>x.title.includes('Spa')));
+r=await act('buddyChoose',{index:0});assert.equal(r.trip.pending.type,'adapt');assert.equal((await act('accept')).trip.itinerary[1].title,'Unhurried rest at your accommodation');
+r=await act('buddy',{message:'Find an adventure',day:3,weather:'rain'});assert.ok(r.trip.buddy.options.every(x=>x.tag==='relax'));
+r=await act('buddy',{message:'Find an adventure',day:3,weather:'clear'});assert.equal(r.trip.buddy.options[0].title,'Kayaking');await act('buddyChoose',{index:0});await act('reject');
+r=await act('buddy',{message:'Find food',day:3});assert.ok(r.trip.buddy.options.length);
+r=await act('buddy',{message:'Find a cab',day:3});assert.equal(r.trip.buddy.category,'transport');
+r=await act('buddy',{message:'medical emergency',day:3});assert.equal(r.trip.buddy.options.length,0);assert.match(r.trip.buddy.explanation,/emergency services/);
+await act('buddyIssue',{note:'Hotel room not ready'});assert.equal((await act('load')).trip.issues[0].status,'open');await act('buddyResolve',{id:1});
+assert.equal((await act('finishTrip')).trip.phase,'after');assert.equal((await act('aftercare',{rating:4,favourite:'Beach',followup:'none'})).trip.aftercare.rating,4);
+});
