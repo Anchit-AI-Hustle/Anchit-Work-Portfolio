@@ -37,7 +37,7 @@ try{
    for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1],{filename:path});
   }
   const q=await readFile(join(dir,'questions.html'),'utf8'),n=(q.match(/class="question-card"/g)||[]).length;
-  assert.equal(n,slug==='emergence-ai'?36:17);for(const cls of ['plain-lesson','concept-lesson','worked-example','spoken-answer','answer-structure','follow-up','adapt-answer','avoid','teach-back'])assert.equal((q.match(new RegExp('class="'+cls+'"','g'))||[]).length,n);
+  assert.equal(n,slug==='emergence-ai'?36:17);for(const cls of ['plain-lesson','concept-lesson','worked-example','spoken-answer','answer-structure','follow-up','adapt-answer','avoid','deeper-lesson'])assert.equal((q.match(new RegExp('class="'+cls+'"','g'))||[]).length,n);
   const mock=await readFile(join(dir,'mock.html'),'utf8');
   for(const page of [q,mock]){
    assert.equal((page.match(/class="spoken-answer"/g)||[]).length,n,slug+' complete answer coverage');
@@ -57,9 +57,8 @@ try{
   assert.equal((plan.match(/Evidence I would present/g)||[]).length,3,slug+' evidence deliverables');
   const ask=await readFile(join(dir,'ask.html'),'utf8');assert.equal((ask.match(/Why ask:/g)||[]).length,4,slug+' interviewer question reasoning');
   const notes=await readFile(join(dir,'sources.html'),'utf8');assert(notes.includes('How to interpret the research'),slug+' research interpretation');
-  assert.equal((mock.match(/class="revision-link"/g)||[]).length,n,slug+' detailed answer links');
-  assert(!mock.includes('class="worked-example"'),slug+' revision should be distinct from detailed bank');
-  assert((await readFile(join(out,name+'.html'),'utf8')).includes('Recommended reading sequence'),slug+' study sequence');
+  assert.equal((mock.match(/class="worked-example"/g)||[]).length,n,slug+' legacy route retains direct examples');
+  const home=await readFile(join(out,name+'.html'),'utf8');assert(home.includes('What you need to know')&&home.includes('Your case study in two minutes')&&home.includes('Tell me about yourself'),slug+' direct landing content');assert(!home.includes('class="priority-reading"')&&!home.includes('class="book-chapters"'),slug+' avoid duplicate directories');assert(!q.includes('class="question-directory"')&&!q.includes('class="question-index"'),slug+' avoid duplicate question directories');
   const problems=await readFile(join(dir,'problem-solving.html'),'utf8');assert.equal((problems.match(/class="case-solution"/g)||[]).length,data.problems[slug].length+curriculum.common.length);
   assert.equal((problems.match(/class="side-item"/g)||[]).length,data.problems[slug].length+curriculum.common.length,slug+' case sidebar coverage');
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
