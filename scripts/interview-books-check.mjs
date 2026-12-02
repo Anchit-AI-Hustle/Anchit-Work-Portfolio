@@ -18,7 +18,7 @@ try{
  assert.equal(await buildProblemFirstStudies(out,root),10);
  for(const [slug,path] of Object.entries(studies)){
   const h=await readFile(join(out,path),'utf8');
-  assert(h.includes('id="pm-diagnosis"')&&h.includes(problemFirst[slug][0]),slug+' public source and problem diagnosis');
+  assert(h.includes('id="pm-diagnosis"')&&h.includes(problemFirst[slug][0].replace(/&/g,'&amp;')),slug+' public source and problem diagnosis');
   assert.equal((h.match(/class="pm-case"/g)||[]).length,problemFirst[slug][2].length,slug+' public case count');
   assert(h.indexOf('id="pm-diagnosis"')<h.indexOf('</main>'),slug+' diagnosis inside main');
  }
@@ -84,7 +84,7 @@ try{
    assert.equal(problems.split(heading).length-1,caseCount,slug+' problem-first step '+heading);
    assert(pitch.includes(heading),slug+' pitch step '+heading);
   }
-  assert(problems.includes(problemFirst[slug][0])&&pitch.includes(problemFirst[slug][0]),slug+' official evidence source');
+  assert(problems.includes(problemFirst[slug][0].replace(/&/g,'&amp;'))&&pitch.includes(problemFirst[slug][0].replace(/&/g,'&amp;')),slug+' official evidence source');
   assert(home.includes('Primary problem and business impact'),slug+' landing diagnosis');
 
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
