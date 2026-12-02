@@ -24,3 +24,16 @@ assert.equal((await act('approve')).status,409);
 assert.equal((await post({token:'a'.repeat(64),action:'load'})).status,401);
 });
 test('malformed JSON and unavailable binding return JSON rather than HTML',async()=>{const r=await handleMyra(new Request('https://example.test/api/myra-autopilot',{method:'POST',body:'oops'}),env);assert.equal(r.status,400);assert.match(r.headers.get('content-type'),/application\/json/);const m=await handleMyra(new Request('https://example.test/api/myra-autopilot',{method:'POST',body:'{}'}),{});assert.equal(m.status,503);});
+
+test('Care journey: start, gentle day, adventure, finish, reflection and reload',async()=>{
+const p=await post({action:'plan',destination:'Goa',days:5,people:2,budget:35000,mood:'adventure',mode:'concierge'});
+const {token}=p.options[0];const act=(action,more={})=>post({token,action,...more});
+assert.equal((await act('care',{day:1,energy:1,wish:'adventure'})).status,409);
+await act('approve');assert.equal((await act('startTrip')).trip.phase,'during');
+let care=await act('care',{day:1,energy:1,wish:'adventure',weather:'rain'});assert.equal(care.trip.care.suggested,'Unhurried rest at your accommodation');assert.equal(care.trip.pending.type,'adapt');
+assert.equal((await act('finishTrip')).status,409);await act('accept');
+care=await act('care',{day:2,energy:5,wish:'adventure',weather:'clear'});assert.equal(care.trip.care.suggested,'Kayaking');assert.ok(care.trip.care.advice.some(x=>x.includes('credentials')));await act('accept');
+await act('expense',{amount:500,label:'Lunch'});await act('memory',{note:'Beach sunset'});
+assert.equal((await act('finishTrip')).trip.phase,'after');assert.equal((await act('care',{day:3,energy:5,wish:'relax'})).status,409);
+const a=await act('aftercare',{rating:5,favourite:'Kayaking',followup:'receipt'});assert.equal(a.trip.aftercare.recordedExpenses,500);assert.equal(a.trip.aftercare.favourite,'Kayaking');assert.equal((await act('load')).trip.aftercare.followup,'receipt');
+});

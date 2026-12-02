@@ -14,14 +14,39 @@ const options=catalogue.filter(c=>input.destination==='Any'||c.name===input.dest
 const acts=[...c.activities].sort((a,b)=>Number(b[2]===mood)-Number(a[2]===mood));
 const itinerary=Array.from({length:days},(_,i)=>{const a=acts[i%acts.length];return {day:i+1,title:a[0],price:a[1],tag:a[2],time:i===0?'16:00':i===days-1?'09:00':'10:00'}});
 const cost={travel:c.travel,stay:Math.ceil(c.hotel*(days-1)/Math.min(people,2)),food:c.food*days,local:c.local*days,experiences:itinerary.reduce((a,b)=>a+b.price,0),reserve:Math.ceil(budget*.08)};
-const p={destination:c.name,days,people,budget,mood,mode:['copilot','concierge','autopilot'].includes(input.mode)?input.mode:'concierge',itinerary,cost,status:'draft',delay:0,pending:null,expenses:[],checklist:[],group:[],memories:[],log:[]};
+const p={destination:c.name,days,people,budget,mood,mode:['copilot','concierge','autopilot'].includes(input.mode)?input.mode:'concierge',itinerary,cost,status:'draft',phase:'before',currentDay:0,care:null,aftercare:null,delay:0,pending:null,expenses:[],checklist:[],group:[],memories:[],log:[]};
 p.total=sum(p);return p;}).filter(p=>p.total<=budget).sort((a,b)=>a.total-b.total);
 if(!options.length)fail('No sample inventory fits this budget. Increase budget, shorten the trip or choose another destination.',422);return options;
 }
 function event(s,message){s.log.unshift({message,at:new Date().toISOString()});s.log=s.log.slice(0,15);}
 function mutate(s,a){
-const booked=s.status==='booked'; const c=catalogue.find(x=>x.name===s.destination);
+const booked=s.status==='booked'; if(s.phase==='after'&&['approve','adapt','disrupt','accept','reject','cancel','startTrip','care'].includes(a.action))fail('This trip is completed',409); const c=catalogue.find(x=>x.name===s.destination);
 switch(a.action){
+
+case 'startTrip':if(!booked||s.phase==='during'||s.phase==='after')fail('Approve a trip before starting it',409);s.phase='during';s.currentDay=1;event(s,'Your trip has started.');break;
+case 'care':{
+if(s.phase!=='during')fail('Start your trip first',409);
+if(s.pending)fail('Resolve the current proposal first',409);
+const day=number(a.day,1,s.days),energy=number(a.energy,1,5),weather=['clear','rain','heat'].includes(a.weather)?a.weather:'clear';
+const wish=['relax','culture','adventure','nature','nightlife'].includes(a.wish)?a.wish:'relax';
+const gentle=energy<=2||weather==='heat'||weather==='rain';
+const tag=gentle?'relax':wish;
+const alternatives=c.activities.filter(x=>x[2]===tag);
+const prev=s.itinerary[day-1];
+const rest=['Unhurried rest at your accommodation',0,'relax'];
+const candidates=(gentle?[rest,...alternatives]:alternatives).filter(x=>sum(s)-prev.price+x[1]<=Math.min(s.budget,...s.group.map(g=>g.budget)));
+const next=candidates[0]||rest;
+s.currentDay=day;
+s.care={day,energy,weather,wish,advice:gentle?['Keep the schedule flexible and allow a rest break.','Consider water, meals and comfortable transport.','Check local conditions before going out.']:['Leave buffer time for meals and transfers.','Confirm opening hours and availability before leaving.'],options:candidates.slice(0,3).map(x=>({title:x[0],price:x[1],tag:x[2]})),suggested:next[0],delta:next[1]-prev.price};
+if(tag==='adventure')s.care.advice.push('Verify operator credentials, equipment, weather and your comfort with the activity before booking.');
+if(sum(s)+s.care.delta<=Math.min(s.budget,...s.group.map(g=>g.budget))){s.pending={type:'adapt',day,next,delta:s.care.delta};}
+event(s,'Care check-in: a '+(gentle?'gentler':wish)+' day suggested.');break;}
+case 'finishTrip':if(s.phase!=='during'||s.pending)fail('Start your trip and resolve outstanding proposals first',409);s.phase='after';s.completedAt=new Date().toISOString();event(s,'Trip completed; post-trip care is available.');break;
+case 'aftercare':{
+if(s.phase!=='after')fail('Complete your trip first',409);
+const rating=number(a.rating,1,5);const favourite=String(a.favourite||'').trim().slice(0,160);const followup=['none','receipt','refund','lost-item','feedback'].includes(a.followup)?a.followup:'none';
+s.aftercare={rating,favourite,followup,recordedExpenses:s.expenses.reduce((n,e)=>n+e.amount,0),plannedPerPerson:s.total,memories:s.memories.length,completedAt:s.completedAt};
+event(s,'Post-trip reflection saved; '+(followup==='none'?'no follow-up requested':followup+' follow-up noted (not submitted to supplier)')+'.');break;}
 case 'approve':if(s.status!=='draft')fail('Only a draft can be approved',409);s.status='booked';s.ref='DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase();event(s,'Sandbox booking approved; no payment or supplier reservation.');break;
 case 'adapt':{if(s.pending)fail('Resolve the current proposal first',409);const day=number(a.day,1,s.days);const tag=['relax','culture','adventure','nature','nightlife'].includes(a.mood)?a.mood:'relax';const next=c.activities.find(x=>x[2]===tag)||c.activities[0];const prev=s.itinerary[day-1];const delta=next[1]-prev.price;if(sum(s)+delta>s.budget)fail('Change exceeds your budget',422);s.pending={type:'adapt',day,next,delta};event(s,'Itinerary change proposed for day '+day);break;}
 case 'disrupt':if(!booked)fail('Approve sandbox booking first',409);if(s.pending)fail('Resolve the current proposal first',409);s.delay=number(a.hours,1,12);s.pending={type:'recovery',delta:0,hours:s.delay};event(s,'Simulated delay detected; late check-in, pickup shift and activity reschedule proposed.');break;
@@ -31,7 +56,7 @@ case 'expense':{const amount=number(a.amount,1,300000);if(s.expenses.length>=30)
 case 'check':{const k=String(a.item);if(!['ID documents','Packing','Flight check-in','Hotel confirmation','Emergency contacts'].includes(k))fail('Unknown checklist item');s.checklist=s.checklist.includes(k)?s.checklist.filter(x=>x!==k):[...s.checklist,k];break;}
 case 'group':{if(s.group.length>=7)fail('Group limit reached');const budget=number(a.budget,5000,300000);s.group.push({name:String(a.name||'Guest').slice(0,40),budget});event(s,'Group preference added; shared budget '+Math.min(s.budget,...s.group.map(x=>x.budget)));break;}
 case 'memory':if(s.memories.length>=10)fail('Memory limit reached');s.memories.push(String(a.note||'').slice(0,200));break;
-case 'cancel':if(!booked)fail('No active booking',409);s.status='cancelled';s.pending=null;event(s,'Sandbox cancellation recorded; no real refund or payment.');break;
+case 'cancel':if(!booked)fail('No active booking',409);s.status='cancelled';s.phase='cancelled';s.pending=null;event(s,'Sandbox cancellation recorded; no real refund or payment.');break;
 default:fail('Unsupported action');
 } s.total=sum(s);return s;}
 
@@ -64,8 +89,8 @@ export class MyraTrip{
  const a=await parse(request);
  if(new URL(request.url).pathname==='/init'){
  if(await this.ctx.storage.get('trip'))fail('Session already exists',409);
- await this.ctx.storage.put('trip',{...a,expires:Date.now()+7*86400000});
- await this.ctx.storage.setAlarm(Date.now()+7*86400000);
+ await this.ctx.storage.put('trip',{...a,expires:Date.now()+30*86400000});
+ await this.ctx.storage.setAlarm(Date.now()+30*86400000);
  return json({ok:true});
  }
  const trip=await this.ctx.storage.transaction(async txn=>{
