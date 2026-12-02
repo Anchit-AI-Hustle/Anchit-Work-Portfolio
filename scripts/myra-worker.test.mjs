@@ -51,3 +51,15 @@ r=await act('buddy',{message:'medical emergency',day:3});assert.equal(r.trip.bud
 await act('buddyIssue',{note:'Hotel room not ready'});assert.equal((await act('load')).trip.issues[0].status,'open');await act('buddyResolve',{id:1});
 assert.equal((await act('finishTrip')).trip.phase,'after');assert.equal((await act('aftercare',{rating:4,favourite:'Beach',followup:'none'})).trip.aftercare.rating,4);
 });
+
+test('Everyday scenarios: separate service plan, quote differences, budget protection and preserved itinerary',async()=>{
+const p=await post({action:'buddyDemo',destination:'Goa'});const {token,trip}=p.options[0];const act=(action,more={})=>post({token,action,...more});
+const original=structuredClone(trip.itinerary);
+let r=await act('realLife',{problem:'taxi',day:2,quote:800});assert.equal(r.status,200);const cab=r.trip.buddy.options.find(x=>x.title==='Compare local cab (sample)');assert.equal(cab.quoteDifference,350);
+await act('buddyChoose',{index:cab.id});r=await act('accept');assert.deepEqual(r.trip.itinerary,original);assert.equal(r.trip.total,trip.total+450);assert.equal(r.trip.servicePlans[0].status,'planned, not booked');
+for(const problem of ['hotel','food','bored','tired']){r=await act('realLife',{problem,day:2});assert.equal(r.status,200);assert.ok(r.trip.buddy.steps.length);assert.ok(r.trip.buddy.options.length);}
+r=await act('realLife',{problem:'hotel',day:2});await act('buddyChoose',{index:0});r=await act('accept');assert.deepEqual(r.trip.itinerary,original);
+assert.equal((await act('realLife',{problem:'taxi',quote:-1})).status,400);
+assert.equal((await act('realLife',{problem:'unknown'})).status,400);
+assert.equal((await act('load')).trip.servicePlans.length,2);
+});
