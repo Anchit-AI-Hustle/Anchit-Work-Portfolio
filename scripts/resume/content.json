@@ -13,19 +13,23 @@
       "featured_projects": [
         {
           "name": "The Third Eye",
-          "url": "https://the-third-eye.anchit-tandon.com"
+          "url": "https://the-third-eye.anchit-tandon.com",
+          "text": "Personal AI assistant combining retrieval memory, voice interaction and tool calling."
         },
         {
           "name": "Lifecycle OS",
-          "url": "https://lifecycle-os.anchit-tandon.com"
+          "url": "https://lifecycle-os.anchit-tandon.com",
+          "text": "D2C marketing workspace connecting audience analysis, campaign planning and creative production."
         },
         {
           "name": "Parwah",
-          "url": "https://parwah-hq.anchit-tandon.com"
+          "url": "https://parwah-hq.anchit-tandon.com",
+          "text": "Family-care platform for coordinating shared tasks, records and parent-controlled permissions."
         },
         {
           "name": "Mailer Architect",
-          "url": "https://marketing-mailers-html-architect.anchit-tandon.com"
+          "url": "https://marketing-mailers-html-architect.anchit-tandon.com",
+          "text": "Multi-model AI workflow generating brand-aligned HTML emails from campaign briefs."
         }
       ]
     },

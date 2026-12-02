@@ -70,19 +70,15 @@ for r in content["roles"] as! [[String:Any]]{
  for b in r["bullets"] as! [String]{bullet(b,&y,9.8)}
  if let featured=r["featured_projects"] as? [[String:String]] {
    let size:CGFloat=8.6
-   let label="Selected builds:  "
-   var x=M+12
-   var height=text(label,x,y,textWidth(label,size)+3,size,false,muted)
-   x+=textWidth(label,size)+4
-   for (i,p) in featured.enumerated() {
-     if i>0 { let sep="  ·  ";text(sep,x,y,textWidth(sep,size)+2,size,false,muted);x+=textWidth(sep,size)+2 }
+   y+=text("Selected builds",M+12,y,CW-12,size,true,muted)+2
+   for p in featured {
      let name=p["name"]!
-     let w=textWidth(name,size)+4
-     precondition(x+w <= W-M, "Featured project links overflow")
-     height=max(height,text(name,x,y,w,size,false,teal,p["url"]!))
-     x+=w
+     let nameWidth=ceil(NSAttributedString(string:name,attributes:[.font:NSFont(name:"Arial-BoldMT",size:size)!]).size().width)+4
+     let x=M+12
+     let h1=text(name,x,y,nameWidth,size,true,teal,p["url"]!)
+     let h2=text("— "+p["text"]!,x+nameWidth,y,CW-12-nameWidth,size,false,ink)
+     y+=max(h1,h2)+1
    }
-   y+=height+3
  }
  y+=2
 }
@@ -96,7 +92,7 @@ let limit=H-38
 func page2(_ y:inout CGFloat){
  print("Page 1 content ends:",y);precondition(y <= limit, "Page 1 content overflows the footer: \(y) > \(limit)")
  finish(1);start();y=29
- text("ANCHIT TANDON",M,y,300,12,true);text("EXPERIENCE & COMPLETE PORTFOLIO",M+240,y,285,8.3,true,teal);y+=23;page=2
+ text("ANCHIT TANDON",M,y,300,12,true);text("EXPERIENCE & OTHER PROJECTS",M+240,y,285,8.3,true,teal);y+=23;page=2
  if inEarlier {y+=text("EARLIER TECHNICAL EXPERIENCE (CONTINUED)",M,y,CW,8,true,muted)+5}}
 let earlier:[(String,String,[String])]=[
  ("Citymall | Software Engineer (SDE II)","Mar 2022 - Jun 2022",["Built and scaled backend systems supporting high-frequency consumer transactions on a consumer-commerce platform.","Improved data pipelines and API performance to support growth and reliability."]),
@@ -131,21 +127,19 @@ for row in educationRows{
  for i in 0...3 {height=max(height,text(row[i],educationX[i],y,educationW[i],8.6,i==0))}
  y+=height+3
 }
-section("PRODUCT PORTFOLIO | \(projectCount) BUILDS & EXPERIMENTS",&y)
+let featuredNames=Set((content["roles"] as! [[String:Any]]).flatMap { ($0["featured_projects"] as? [[String:String]] ?? []).compactMap { $0["name"] } })
+let projects=(content["projects"] as! [[String:String]]).filter { !featuredNames.contains($0["name"]!) }
+section("OTHER PROJECTS | \(projects.count) BUILDS & EXPERIMENTS",&y)
 y+=2
- let top=y, colW:CGFloat=(CW-22)/2
-let projects=content["projects"] as! [[String:String]]
+let top=y, colW:CGFloat=(CW-22)/2
 var ends:[CGFloat]=[]
 for col in 0...1 {
  let split=(projects.count+1)/2
  let range=col==0 ? 0..<split:split..<projects.count
  let x=M+CGFloat(col)*(colW+22);var cy=top
- for i in range{
-  let p=projects[i]
-  cy+=text(p["name"]!,x,cy,colW,9.2,true,ink,p["url"]!)+2
-  cy+=text(p["text"]!,x,cy,colW,9.05)+0.5
-  let visibleURL="URL: "+p["url"]!
-  cy+=text(visibleURL,x,cy,colW,7.3,false,teal,p["url"]!)+2
+ for i in range {
+   let p=projects[i]
+   cy+=text(p["name"]!,x,cy,colW,9.5,true,teal,p["url"]!)+5
  }
  ends.append(cy)
 }
