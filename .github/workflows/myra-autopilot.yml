@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'api/myra-autopilot.js'
+      - 'myra/**'
+      - 'worker.js'
+      - 'wrangler.jsonc'
+      - 'scripts/myra-worker.test.mjs'
       - 'building-next/**'
       - 'scripts/myra-autopilot.test.cjs'
       - '.github/workflows/myra-autopilot.yml'
@@ -10,6 +14,10 @@ on:
     branches: [main]
     paths:
       - 'api/myra-autopilot.js'
+      - 'myra/**'
+      - 'worker.js'
+      - 'wrangler.jsonc'
+      - 'scripts/myra-worker.test.mjs'
       - 'building-next/**'
       - 'scripts/myra-autopilot.test.cjs'
 jobs:
@@ -22,3 +30,4 @@ jobs:
           node-version: '22'
       - run: node --test scripts/myra-autopilot.test.cjs
       - run: node --check api/myra-autopilot.js
+      - run: node --test scripts/myra-worker.test.mjs
