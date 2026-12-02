@@ -14,6 +14,7 @@ import { deferGoogleFontsIn } from './defer-fonts.mjs';
 import { PAGE_TURN_MARKER, PAGE_TURN_TAG, PAGE_TURN_GUARD_TAG } from './page-turn.mjs';
 import { buildXazina } from './build-xazina.mjs';
 import { buildInterviewBooks } from './build-interview-books.mjs';
+import { buildProblemFirstStudies } from './build-problem-first-studies.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -573,6 +574,7 @@ async function main() {
   }
 
   await buildInterviewBooks(WWW, ROOT);
+  await buildProblemFirstStudies(WWW, ROOT);
   await patchHowToCardRoute();
   await buildHowTo();
   await buildXazina(WWW, ROOT);
