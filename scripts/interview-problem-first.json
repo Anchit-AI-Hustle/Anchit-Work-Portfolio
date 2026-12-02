@@ -1,0 +1,230 @@
+{
+  "emergence-ai": [
+    "https://www.emergence.ai/semi-production",
+    "Emergence already offers semiconductor yield investigation, cross-lot triage and data analysis. Do not propose these as missing features.",
+    [
+      [
+        "Existing investigation takes too long",
+        "Operational efficiency → adoption → renewal",
+        "20 investigations per month × 120 minutes = 40 engineer-hours; 70 minutes each spent reconciling records = 23.3 hours/month. Illustrative.",
+        "Observe actual runs; separate retrieval, lot-ID/schema mismatch, analysis and human review. If traces show mismatched IDs account for 70 minutes, validate this with engineers and replay corrected mappings.",
+        "Compare data mapping/validation, faster retrieval and report redesign. If IDs are the bottleneck, prioritise validated lot-ID mapping with missing-record handling; do not build a second agent.",
+        "Pilot matched tasks: target reconciliation time 70→20 min, total 120→70 min (16.7 hours/month potentially saved). Compare accepted reports and reviewer effort; zero unauthorised accesses. If reconciliation falls but review expands equally, the original problem is not solved."
+      ],
+      [
+        "Features declared done fail acceptance",
+        "Delivery quality → time to customer value → rework cost",
+        "10 candidates; 7 pass, 2 functional failures, 1 cross-tenant exposure; 70% first-pass acceptance. Illustrative.",
+        "Map brief→criteria→implementation→staging. Compare failed cases to original requirements and test coverage. Determine whether ambiguity, missing regression tests or environment differences explain the failures.",
+        "Block exposure immediately; if failures trace to omitted test cases, add explicit acceptance and negative tests to existing release process rather than introduce another dashboard.",
+        "Next comparable release cohort: improve first-pass acceptance from 70% to proposed 90%; measure rework hours and lead time; zero critical security failures. Do not trade security for speed."
+      ],
+      [
+        "Agent gives unsupported answers on new inputs",
+        "Output trust → repeat usage → enterprise adoption",
+        "30 unseen cases: 18 useful, 8 valid abstentions, 4 unsupported (13.3%). Illustrative.",
+        "Trace each failure through source retrieval, evidence coverage, tool response, inference and rubric. If 3 of 4 stem from stale records, validate with refreshed records before changing the model.",
+        "Compare source freshness, stricter evidence checks and model replacement. Fix freshness first if replay supports it; separately handle unsupported inference.",
+        "Held-out comparable cases: target unsupported claims below 5% while preserving useful completion and appropriate abstention. Monitor review time and critical safety gates; more abstentions alone do not count as success."
+      ]
+    ]
+  ],
+  "gaana": [
+    "https://www.timesgroup.com/radio.html",
+    "Gaana is a premium subscription-led music service. The earlier personal iOS audit observed repeated offers and unclear plan differentiation; current occurrence and impact require fresh testing.",
+    [
+      [
+        "Paid conversion falls",
+        "Monetisation → paid activation → retained contribution",
+        "1,000 eligible users before/after; 100 choose a plan in both; successful payments 80→64. 8%→6.4%, 20% relative decline; 16 fewer payments per 1,000. Illustrative.",
+        "Reconcile store billing with analytics. Split by version, plan, store and error code. If payment failures explain the 16 lost purchases, verify with checkout reproduction; distinguish offer confusion from billing failure.",
+        "Fix billing if confirmed; if users instead misunderstand terms, test clearer pricing and frequency caps. Do not discount or redesign unrelated discovery.",
+        "Restore successful payment rate from 64% toward 80% among plan selectors, measure entitlement activation, 30-day retained paid conversion, refunds and playback abandonment. If payment improves but entitlements fail, do not scale."
+      ],
+      [
+        "Listeners do not develop repeat listening",
+        "Activation → D30 retention → renewal",
+        "1,000 new listeners; 800 first play, 400 week-one return, 200 week-four return. 20% week-four return. Illustrative.",
+        "Segment by language, device, paid status and catalog availability. Observe first sessions; compare missing tracks, irrelevant queue, playback errors and offer interruptions. Establish cause before choosing.",
+        "If irrelevant queue drives abandonment, test tuning existing auto-queue/context controls; if tracks unavailable, address rights/catalog feasibility. Do not build duplicate recommendations.",
+        "Pilot against current queue: proposed 20→24% week-four return, monitor intentional plays, skips, playback failures and renewal contribution; no increased interruptions."
+      ]
+    ]
+  ],
+  "careers360": [
+    "https://www.careers360.com/college-predictor",
+    "Careers360 already offers exam-specific college predictors and counselling tools.",
+    [
+      [
+        "Students shortlist colleges but do not progress",
+        "Activation → application completion → qualified counselling revenue",
+        "10,000 result visitors, 2,000 college viewers, 1,000 shortlists, 100 verified applications; 10% shortlist-to-application. Illustrative; off-platform tracking may be incomplete.",
+        "Check instrumentation and deadline eligibility; interview lapsed shortlist users; distinguish uncertainty, missing documents, deadlines, affordability and external applications. Verify which bottleneck is largest.",
+        "If deadlines/eligibility are the cause, test contextual next-step guidance within the existing predictor journey; if external application tracking is missing, fix measurement first.",
+        "Target 10→13% verified application among eligible shortlisters, guardrail wrong guidance, complaints and consent. Check actual application progress, not click-through."
+      ],
+      [
+        "College predictor is unreliable for one category",
+        "Decision quality → trust → retention",
+        "100 labelled historical cases, 90 correct; one subgroup 12/20 correct (60%). Illustrative.",
+        "Check official cutoffs, exam year, quota/category, rule changes and outcome definitions. Separate hard eligibility errors from uncertain admission estimates.",
+        "If outdated category rules cause misses, update and version rules before changing ranking. Show uncertainty and abstain when data is sparse.",
+        "Held-out year: proposed subgroup eligibility accuracy ≥95% with coverage reported separately; monitor incorrect guidance. No admission guarantees; if errors remain, restrict scope."
+      ]
+    ]
+  ],
+  "medanta": [
+    "https://play.google.com/store/apps/details?hl=en_IN&id=com.medantapatient.app",
+    "Medanta's app already supports appointment booking, reports, video consultation and pharmacy delivery.",
+    [
+      [
+        "Booked patients still wait at hospital",
+        "Service completion → patient experience → capacity",
+        "Illustrative arrival-to-consultation: registration 10 min, doctor queue 50 min, total 60 min. 30% reduction needs 18 min; registration alone cannot deliver it.",
+        "Timestamp arrival, check-in, token and consultation. Segment by department, scheduled vs walk-in and late arrivals. Observe doctor availability and queue policy; distinguish waiting from clinical triage.",
+        "If schedule variability is the bottleneck, pilot appointment staggering and fair token updates alongside assisted check-in; do not assume a new app fixes capacity.",
+        "Proposed median 60→42 min, report p90, completed appropriate visits and fairness for non-app users. If check-in improves but total wait does not, solution failed."
+      ],
+      [
+        "Clinically needed follow-ups are missed",
+        "Care continuity → appropriate retention",
+        "100 consenting patients with documented follow-ups; 40 complete. 60 incomplete. Illustrative.",
+        "Check due date, clinical eligibility, patient preference, appointment availability, cost and contact failure. Interview patients; do not assume lack of reminders.",
+        "If scheduling confusion drives misses, offer consented assisted booking and reminders for documented care only; if capacity is limiting, address slots.",
+        "Target 40→50% appropriate completion vs comparable holdout; monitor unwanted contacts, unnecessary visits, clinical oversight and patient choice."
+      ]
+    ]
+  ],
+  "pw": [
+    "https://www.pw.live/news/how-to-access-library-and-ask-a-doubt-on-pw-app",
+    "PW already offers learning content, Library, Ask AI and doubt-solving features.",
+    [
+      [
+        "Learners lose momentum after starting",
+        "Learning activation → D30 meaningful retention",
+        "1,000 starters, 800 complete lesson one, 350 week-one practice, 200 week-four meaningful activity. 20% week-four retention. Illustrative.",
+        "Segment exam, class, topic, schedule and course. Compare prerequisite mastery, missed classes, app friction and doubt resolution. Interview learners; test whether prerequisite gaps predict drop-off.",
+        "If gaps are confirmed, integrate a teacher-approved short catch-up sequence into current course navigation; if doubts are cause, improve existing doubt routing rather than build another tutor.",
+        "Proposed 20→25% meaningful week-four activity plus improved unseen practice mastery; monitor workload, opt-outs and subgroup quality."
+      ],
+      [
+        "AI doubt explanations are wrong",
+        "Learning quality → trust → continued course use",
+        "100 labelled curriculum questions: 85 correct, 10 appropriate escalations, 5 incorrect. Illustrative.",
+        "Classify wrong facts, wrong reasoning, mismatched curriculum and retrieval failure; have teachers review. Separate helpfulness from answer popularity.",
+        "If wrong source is primary, restrict retrieval to approved course material; add checked worked examples and teacher escalation. Do not increase tutor traffic until quality passes.",
+        "Proposed direct correctness ≥95% on answerable held-out cases with escalation reported separately; zero critical unsafe cases. Check independent mastery, not answer-copying."
+      ]
+    ]
+  ],
+  "lenskart": [
+    "https://www.lenskart.com/corporate/ourtech",
+    "Lenskart already provides eye tests, virtual try-on and cross-channel shopping.",
+    [
+      [
+        "Eligible first-prescription customers abandon shopping",
+        "Conversion → retained margin → returns",
+        "1,000 eye tests, 600 with relevant prescription need, 300 purchases, 60 returns; 50% eligible purchase and 20% return rate. Illustrative.",
+        "Segment store, prescription, fit, availability, price and customer intent. Interview non-buyers and returners; check reliable identity linkage. Do not treat all tests as purchase opportunities.",
+        "If fit uncertainty dominates, improve professional-approved fitting guidance and handoff using existing try-on/store tools. If availability dominates, fix stock accuracy instead.",
+        "Target eligible purchase 50→55% without higher fit-related returns; measure incremental retained contribution and satisfaction. If returns erase margin, do not scale."
+      ],
+      [
+        "Relevant repeat purchases are weak",
+        "Repeat value → incremental contribution",
+        "1,000 eligible consenting customers per arm; 100 control purchases, 120 treatment; ₹300 contribution each, ₹2,000 messaging cost. Illustrative.",
+        "Check purchase lifecycle, satisfaction, valid need, eligibility, contact preference and whether demand was merely pulled forward.",
+        "If customers forget a relevant self-requested replacement or professional-approved follow-up, test consented assistance; not blanket clinical recalls.",
+        "20 incremental purchases × ₹300 − ₹2,000 = ₹4,000 before other costs; extend observation for timing effects, returns and complaints. Clinical guidance overrides sales targets."
+      ]
+    ]
+  ],
+  "amar-ujala": [
+    "https://www.dishastars.com/",
+    "Amar Ujala already has Disha Stars for counselling and college discovery; do not pitch it as a new service.",
+    [
+      [
+        "Result visitors need help with next steps but do not return",
+        "Repeat engagement → qualified guidance revenue",
+        "10,000 results visitors, 500 opt in to a plan, 100 verified next steps; 5% opt-in and 20% milestone completion. Illustrative.",
+        "Separate result-only intent from students seeking guidance. Check mobile language comprehension, source trust, deadlines, consent and Disha Stars handoff; research actual need.",
+        "If handoff is confusing, test clear optional result-to-Disha guidance with official eligibility links; never gate results.",
+        "Target verified next step among opt-ins 20→25%, monitor correct guidance, opt-outs and result completion; no forced registration or paid ranking bias."
+      ],
+      [
+        "Result requests fail at peak",
+        "Reliability → task completion → audience trust",
+        "10,000 requests, 8,000 correct on time, 2,000 timeout/error; 80% success. Illustrative.",
+        "Trace client, CDN, origin, database and upstream result availability. Check response correctness, not homepage uptime. Load test the suspected bottleneck.",
+        "If origin overload is confirmed, cache permitted data, protect critical result request and degrade optional modules. If upstream data missing, display status instead.",
+        "Proposed ≥99% correct timely result requests at agreed pilot load, p95 latency target set from baseline; preserve accuracy and access."
+      ]
+    ]
+  ],
+  "et": [
+    "https://economictimes.indiatimes.com/prime/faq",
+    "ET Prime already offers premium reporting, ePaper and market tools; ET Markets offers recurring investor workflows.",
+    [
+      [
+        "First-month paid members fail to renew",
+        "Paid retention → lifetime contribution",
+        "1,000 members, 200 non-renewals: 60 payment failures and 140 voluntary. 20% total churn, 6% involuntary, 14% voluntary. Illustrative.",
+        "Check billing and voluntary reasons separately. Segment acquisition source, plan, entitlement use and reader jobs; interview cancellations. Do not interpret non-renewal as a single cause.",
+        "If voluntary users cannot find recurring value, test contextual onboarding into existing benefits; for failed payment, fix permitted billing recovery independently.",
+        "Proposed voluntary churn 14→11% and involuntary 6→4% in matched cohorts; net retained contribution after costs and discounts, editorial trust and refunds. No blanket discount."
+      ],
+      [
+        "Search acquisition falls",
+        "Acquisition → qualified reach → paid conversion",
+        "Search 100k→80k visits, direct stable 40k; total 140k→120k (−14.3%). Illustrative.",
+        "Validate tracking; decompose demand, indexing, ranking, device and topic; inspect affected URLs. Distinguish structural search changes from own technical errors.",
+        "If technical indexing is cause, repair it. If structural distribution shift, test direct return through existing saved topics or relevant briefings; don't replace SEO blindly.",
+        "Measure recovery of qualified search and incremental direct retained paid members; guardrail editorial quality and cannibalisation."
+      ]
+    ]
+  ],
+  "times-health": [
+    "https://timeshealthplus.com/th/plans",
+    "Times Health+ already offers expert-led yoga/wellness sessions; marathon registration is also a live product journey.",
+    [
+      [
+        "Users stop attending wellness sessions",
+        "Meaningful retention → renewal",
+        "1,000 starters; 600 week-one and 250 week-three completers (25% of starters). Illustrative.",
+        "Interview users and inspect schedule, difficulty, session relevance, accessibility and technical failures. Distinguish chosen breaks from unwanted dropout.",
+        "If schedule is primary, pilot more flexible access and session choice in the existing wellness product, rather than punitive streaks.",
+        "Proposed week-three appropriate participation 25→30%, with satisfaction, opt-out, user autonomy and renewal; no medical efficacy claims."
+      ],
+      [
+        "Marathon entrants do not continue wellness use",
+        "Activation → repeat value → incremental contribution",
+        "500 consenting eligible runners per arm; 50 holdout vs 70 offered support sustain activity, 10→14% (+4 pp). Illustrative.",
+        "Before solution, assess post-event needs, awareness, consent and offer relevance. Distinguish event participation from ongoing wellness intent.",
+        "If relevant recovery/training support is desired, test opt-in access to suitable existing sessions; no automatic medical advice or data reuse.",
+        "20 incremental sustained users in example; compare support cost and contribution, safety and satisfaction; scale only if effect is credible and relevant."
+      ]
+    ]
+  ],
+  "radio-mirchi": [
+    "https://www.enil.co.in/details-of-the-business.php",
+    "ENIL already operates radio, events and digital client solutions; the problem is incremental audience or advertiser value, not lack of events.",
+    [
+      [
+        "Digital views do not translate to qualified sponsor inquiries",
+        "B2B acquisition → qualified pipeline → revenue",
+        "100,000 views, 2,000 interactions, 100 inbound messages, 20 qualified inquiries; 20% message qualification. Illustrative.",
+        "Deduplicate reach; inspect attribution, advertiser fit, package clarity, contact friction and sales response. Interview advertisers and compare qualified vs unqualified messages.",
+        "If package clarity is bottleneck, test measurable audience deliverables and tagged inquiry on an existing rights-cleared format; if sales response is slow, fix handoff.",
+        "Target qualification 20→30% with comparable inbound mix; measure qualified pipeline, signed deals and net contribution, not views as revenue."
+      ],
+      [
+        "Digital event attendees do not return",
+        "Repeat audience → sponsor delivery → contribution",
+        "1,000 registrants, 400 attendees, 100 repeat (25% of attendees); ₹2L sponsorship minus ₹1.7L direct costs = ₹30k. Illustrative.",
+        "Check event timing, content fit, distribution, rights and return intent. Interview attendees and no-shows; validate sponsor obligations and cost allocation.",
+        "If format relevance drives non-return, test a recurring RJ-led format using existing event capability; if scheduling, fix timing first.",
+        "Target repeat 25→35% and positive incremental contribution, with sponsor deliverables and rights compliance. Do not scale based on registrations alone."
+      ]
+    ]
+  ]
+}
