@@ -50,8 +50,9 @@ try{
    for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1],{filename:path});
   }
   const q=await readFile(join(dir,'questions.html'),'utf8'),n=(q.match(/class="question-card"/g)||[]).length;
-  assert.equal(n,slug==='emergence-ai'?58:39);
+  assert.equal(n,slug==='emergence-ai'?70:39);
   assert.equal((q.match(/data-resume="true"/g)||[]).length,22,slug+' resume questions');
+  if(slug==='emergence-ai'){assert.equal(q.split('Emergence: verified autonomy and semiconductor strategy').length-1,12,'Emergence focus coverage');for(const term of ['Neuroformal AI','LongMemEval','specification','Agent-E','semiconductor lifecycle','Bengaluru'])assert(q.includes(term),'Emergence missing '+term);}
   assert(q.includes('Resume &amp; metrics')&&q.includes('₹15 lakh')&&q.includes('400%+')&&q.includes('₹3 crore'),slug+' resume metric coverage');for(const cls of ['plain-lesson','concept-lesson','worked-example','spoken-answer','answer-structure','follow-up','adapt-answer','avoid','deeper-lesson'])assert.equal((q.match(new RegExp('class="'+cls+'"','g'))||[]).length,n);
   const mock=await readFile(join(dir,'mock.html'),'utf8');
   for(const page of [q]){
@@ -72,7 +73,7 @@ try{
   const stories=await readFile(join(dir,'stories.html'),'utf8');assert.equal((stories.match(/class="spoken-answer"/g)||[]).length,4,slug+' career answers');
   const plan=await readFile(join(dir,'first-90.html'),'utf8');assert.equal((plan.match(/class="phase-card"/g)||[]).length,3,slug+' tailored plan');
   assert.equal((plan.match(/Evidence I would present/g)||[]).length,3,slug+' evidence deliverables');
-  const ask=await readFile(join(dir,'ask.html'),'utf8');assert.equal((ask.match(/Why ask:/g)||[]).length,4,slug+' interviewer question reasoning');
+  const ask=await readFile(join(dir,'ask.html'),'utf8');assert.equal((ask.match(/Why ask:/g)||[]).length,slug==='emergence-ai'?7:4,slug+' interviewer question reasoning');
   const notes=await readFile(join(dir,'sources.html'),'utf8');assert(notes.includes('How to interpret the research'),slug+' research interpretation');
   assert(mock.includes('url=/'+name+'/questions')&&!mock.includes('class="spoken-answer"'),slug+' redirect only');
   const cfg=JSON.parse(await readFile(join(root,'vercel.json'),'utf8'));assert(cfg.redirects.some(x=>x.source==='/'+name+'/mock'&&x.destination==='/'+name+'/questions'),slug+' host redirect');
@@ -102,5 +103,5 @@ try{
 
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
  }
- console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 409 plain-language Q&A lessons including 220 resume and role-specific instances, 261 case instances, read-only answer coverage, icons and unlisted routes.');
+ console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 421 plain-language Q&A lessons including 220 resume and role-specific instances, 261 case instances, read-only answer coverage, icons and unlisted routes.');
 }finally{await rm(out,{recursive:true,force:true});}
