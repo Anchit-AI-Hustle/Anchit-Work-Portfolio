@@ -119,6 +119,54 @@
     [
       "A release update should help the decision-maker understand the problem and decide what to do, not simply report activity.",
       "Say which feature fails, show the exact test and customer impact, then state severity, owner and options. Recommend the safe option, such as leaving the feature disabled until a fix is verified. State what you do not yet know and who must decide."
+    ],
+    [
+      "The AI proposes; a formal checker verifies a precisely stated rule. Think of the difference between suggesting a calculation and proving that it follows the agreed mathematical definition.",
+      "Define the problem and customer outcome first. Ask which failures are costly, choose what must be formally checked, and validate the specification against examples with a domain engineer. Formal proof complements source validation and user acceptance."
+    ],
+    [
+      "Tests answer whether selected examples work. Proofs answer whether a precise claim holds under assumptions. Customer acceptance asks whether the system actually solves the right problem.",
+      "Compare intended requirements, formalized rules, source inputs and actual output. Record pass/fail separately; a successful technical check cannot compensate for the wrong business answer."
+    ],
+    [
+      "Probabilistic means the model can produce uncertain or varying answers. Deterministic means a specified input and system state produce a rule-governed result. Deterministic code can still be wrong.",
+      "Identify what the customer stands to lose, then separate flexible reasoning from permission checks and consequential execution. Measure prevented failures and the effort required for safe human review."
+    ],
+    [
+      "A workflow follows a known recipe. An agent can decide which allowed step to take next. A hybrid gives freedom only where it creates value.",
+      "Map predictable steps, uncertain decisions and irreversible actions. Choose the simplest reliable architecture that meets the customer's acceptance criteria."
+    ],
+    [
+      "Design is creating the chip, ramp is getting early production to work reliably, and production is manufacturing and maintaining quality at scale.",
+      "Follow a chip from design to test and manufacturing. Identify who performs the job, the systems they use, the problem's scale and the cost of an error."
+    ],
+    [
+      "A vertical wedge is a specific industry problem where a general technology can prove concrete value. It does not mean every other industry must wait.",
+      "Ask which customer process is frequent and expensive. Quantify it, compare alternative industries or workflows, and demonstrate ROI before expanding."
+    ],
+    [
+      "Craft helps automate data work, Orchestrator coordinates work, Agent-E automates websites, and World is a research environment. They serve different purposes.",
+      "Connect each capability to an enterprise job and an outcome. Separate publicly documented product capabilities from assumptions about how they are internally assembled."
+    ],
+    [
+      "Memory lets the system find useful facts from earlier conversations. A memory benchmark tests recall and reasoning over long histories, not everything an agent does.",
+      "Define relevant history, update rules and access boundaries. Test old, new, conflicting, deleted and unauthorised information; compare task value against retrieval cost."
+    ],
+    [
+      "A model can answer correctly while the system fails to execute the task. Measure the completed workflow, not just the language model.",
+      "Record expected outcome, evidence, tool calls, cost and user effort. Add missing-data, forbidden-access and failed-tool cases, and require the final result to match the original task."
+    ],
+    [
+      "Enterprise selling is proving a useful business outcome, getting approval to deploy, and earning renewal. A partner can help deliver or distribute but cannot replace customer proof.",
+      "Identify champion, buyer and veto holders; define pilot acceptance and economics; verify actual use; expand only after measured benefit."
+    ],
+    [
+      "Giving developers an accessible tool can build an ecosystem; enterprises may pay for a reliably operated business outcome, not just the code.",
+      "Compare build-versus-buy cost, maintenance, security and accepted-task value. Ask why customers purchase and renew rather than assuming open or closed code determines defensibility."
+    ],
+    [
+      "The lab is researching trustworthy autonomous systems. Product ownership connects relevant research to a real customer problem and a tested feature.",
+      "Learn the team's mandate, partner with technical experts, define the customer outcome and check whether a research capability creates measurable value."
     ]
   ],
   "gaana": [
