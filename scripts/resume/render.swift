@@ -12,7 +12,7 @@ let muted=NSColor(calibratedRed:53.0/255,green:71.0/255,blue:88.0/255,alpha:1)
 let line=NSColor(calibratedRed:148.0/255,green:168.0/255,blue:176.0/255,alpha:1)
 var bounds=CGRect(x:0,y:0,width:W,height:H)
 let path=root+"/assets/resume.pdf"
-let pdf=CGContext(URL(fileURLWithPath:path) as CFURL,mediaBox:&bounds,[kCGPDFContextTitle:"Anchit Tandon | Senior Product Manager & AI Builder",kCGPDFContextAuthor:"Anchit Tandon"] as CFDictionary)!
+let pdf=CGContext(URL(fileURLWithPath:path) as CFURL,mediaBox:&bounds,[kCGPDFContextTitle:"Anchit Tandon | Senior Product Manager & AI Product Builder",kCGPDFContextAuthor:"Anchit Tandon"] as CFDictionary)!
 var annotations:[(CGRect,String)]=[]
 
 @discardableResult func text(_ s:String,_ x:CGFloat,_ y:CGFloat,_ width:CGFloat,_ size:CGFloat=10.1,_ bold:Bool=false,_ color:NSColor=ink,_ link:String?=nil)->CGFloat{
@@ -44,8 +44,8 @@ start()
 var y:CGFloat=24
 func textWidth(_ s:String,_ size:CGFloat)->CGFloat{let f=NSFont(name:"ArialMT",size:size)!;return ceil(NSAttributedString(string:s,attributes:[.font:f]).size().width)}
 y+=text("Anchit Tandon",M,y,CW,29,true)+3
-y+=text("SENIOR PRODUCT MANAGER & AI BUILDER",M,y,CW,10.8,true,teal)+4
-y+=text("Technical Product Management · AI Agents · D2C Growth",M,y,CW,9.1,false,muted)+7
+y+=text("SENIOR PRODUCT MANAGER & AI PRODUCT BUILDER",M,y,CW,10.8,true,teal)+4
+y+=text("Product Discovery · AI Agents · Technical Execution · Growth",M,y,CW,9.1,false,muted)+7
 let contact="Delhi, India  |  +91 98739 45238  |  anchit.tandon@gmail.com  |  "
 text(contact,M,y,CW,8.7)
 var lx=M+textWidth(contact,8.7)
@@ -55,7 +55,7 @@ y+=text("linkedin.com/in/anchit-tandon",lx,y,textWidth("linkedin.com/in/anchit-t
 let bandH:CGFloat=56
 NSColor(calibratedRed:0.96,green:0.975,blue:0.975,alpha:1).setFill();NSBezierPath(rect:CGRect(x:M,y:y,width:CW,height:bandH)).fill()
 let projectCount=(content["projects"] as! [[String:String]]).count
-let metrics=[("5×","ET Prime revenue","₹15L to ₹80L/mo"),("400%+","ROI in 6 months","ET Prime"),("₹3Cr+","Annual revenue","ET Markets"),("+27%","Engagement","ET Markets"),("150+","Qualified leads/day","from ~30"),("18K+","Runners","Delhi Half Marathon"),("\(projectCount)","Products built","AI & consumer")]
+let metrics=[("5×","ET Prime revenue","₹15L to ₹80L/mo"),("400%+","ROI in 6 months","ET Prime"),("₹3Cr+","Annual revenue","ET Markets"),("+27%","Engagement","ET Markets"),("150+","Qualified leads/day","from ~30"),("18K+","Runners","Delhi Half Marathon"),("\(projectCount)","Product builds","& experiments")]
 let colW7=CW/CGFloat(metrics.count)
 for col in 1..<metrics.count {let x=M+CGFloat(col)*colW7;line.setStroke();let p=NSBezierPath();p.move(to:NSPoint(x:x,y:y+10));p.line(to:NSPoint(x:x,y:y+bandH-10));p.lineWidth=0.45;p.stroke()}
 for (i,m) in metrics.enumerated(){let cx=M+(CGFloat(i)+0.5)*colW7;metricText(m.0,cx,y+23,13.6,true,ink);metricText(m.1,cx,y+36,6.9,false,muted);metricText(m.2,cx,y+46,6.9,false,muted)}
@@ -96,8 +96,8 @@ for (title,dates,bullets) in earlier{
 inEarlier=false
 if page==1 {page2(&y)}
 section("CORE SKILLS",&y)
-y+=text("Product: Discovery, strategy, roadmaps, prioritisation, A/B experimentation, pricing and monetisation.",M,y,CW,9.1)+3
-y+=text("AI & engineering: Agents, RAG/pgvector, tool calling, model routing, Python, TypeScript, Next.js, Supabase.",M,y,CW,9.1)+3
+y+=text("Product: Problem discovery, root-cause analysis, prioritisation, prototyping, A/B tests, pricing and monetisation.",M,y,CW,9.1)+3
+y+=text("AI & engineering: Agent workflows, RAG/pgvector, tool calling, model routing, Python, TypeScript, Next.js, Supabase.",M,y,CW,9.1)+3
 y+=text("Growth & analytics: Funnels, subscriptions, lifecycle CRM, SQL, Klaviyo, WebEngage, Mixpanel and Shopify.",M,y,CW,9.1)+3
 y+=text("Tools & stack: React, Node.js, Vercel, Figma, Jira.",M,y,CW,9.1)+3
 section("EDUCATION",&y)
@@ -115,7 +115,7 @@ for row in educationRows{
  for i in 0...3 {height=max(height,text(row[i],educationX[i],y,educationW[i],8.6,i==0))}
  y+=height+3
 }
-section("COMPLETE PRODUCT PORTFOLIO | \(projectCount) PRODUCTS",&y)
+section("PRODUCT PORTFOLIO | \(projectCount) BUILDS & EXPERIMENTS",&y)
 y+=2
  let top=y, colW:CGFloat=(CW-22)/2
 let projects=content["projects"] as! [[String:String]]
