@@ -1,24 +1,24 @@
 {
   "emergence-ai": {
     "business": "Emergence develops enterprise AI technology for multi-step work using company knowledge and tools. Craft is its agentic platform. The buyer is an enterprise; the day-to-day user may be an engineer, analyst or operations specialist. Solutions, security and engineering teams also influence adoption. Commercial contract structure and internal adoption metrics are not established here.",
-    "example": "A manufacturing engineer needs to investigate a failed batch. Instead of manually opening several reports, an agent retrieves permitted records, compares findings and prepares an evidence-linked summary. The engineer reviews it. This is a hypothetical use case, not a confirmed customer deployment.",
+    "example": "Emergence already markets automated yield investigations and triage for semiconductor teams. A customer problem is the time spent reconciling fragmented manufacturing records. Whether existing agents still leave manual work, and how much, is a discovery hypothesis rather than a verified defect.",
     "fit": "My independent AI building experience is relevant because this job requires me to turn ambiguous requirements into testable work and verify actual behavior. My previous product and growth roles help me understand customer value and coordinate delivery. I am deliberately seeking hands-on enterprise AI product ownership, not a strategy-only title.",
-    "defence": "I would start with a real customer workflow rather than propose a new platform. For a failed-batch investigation, I would agree a read-only report with the right batch ID, source-backed facts and explicit missing-data handling. I would write acceptance criteria and representative AI tests before the pod builds it. Then I would verify the release candidate, show failures honestly and present the evidence to the senior lead for sign-off. The job description makes this delivery discipline relevant; it does not establish that Craft is broken.",
+    "defence": "Emergence already helps semiconductor engineers analyse production data and investigate yield problems. I would not propose another agent without understanding where the current workflow falls short. I would first observe real investigations and measure time to an accepted report, manual rework and repeat usage. For example, if a two-hour investigation spends 70 minutes reconciling incompatible lot IDs, that points to a data integration problem rather than an AI model problem. I would validate the cause by replaying runs with corrected mappings, then compare improving data validation, retrieval and report design. If mapping is the bottleneck, I would prioritise that improvement and define acceptance criteria with the engineering pod. In a controlled pilot, I would measure whether total engineer time falls without reducing report accuracy or increasing reviewer effort. Only if we improve the original customer outcome and meet security gates would I recommend expansion. These numbers are illustrative; actual baselines require customer discovery.",
     "plan": [
       [
-        "Learn Craft and the delivery loop",
-        "Shadow Solutions, reproduce an authorised workflow, review recent briefs, evals and release evidence.",
-        "One agreed customer brief, acceptance matrix and baseline for verified lead time."
+        "Identify the customer bottleneck",
+        "Shadow actual investigations and existing Craft workflows; establish time to accepted output, repeat use, source gaps and reviewer effort.",
+        "One validated problem, quantified baseline, impact type and root-cause evidence."
       ],
       [
-        "Own delivery for a bounded feature",
-        "Coordinate assigned pod, verify actual release candidate, compare normal and failing scenarios and reconcile tracker status.",
-        "Verified candidate, test results, unresolved risks and recommendation for senior sign-off."
+        "Test the highest-value improvement",
+        "Compare options, agree scoped acceptance tests and verify a small change in matched customer tasks.",
+        "Before/after task time and output quality; documented security tests and risks."
       ],
       [
-        "Make quality repeatable",
-        "Review failed acceptance and escaped defects, improve the reusable evaluation set and document trade-offs.",
-        "A measured comparison of first-pass acceptance and verified lead time, plus customer feedback."
+        "Validate value and scale cautiously",
+        "Compare outcomes against the initial problem and assess integration, operating and review cost; interview users on repeat value.",
+        "Measured customer outcome, verified lead time and recommendation to scale, revise or stop."
       ]
     ],
     "ask": [
@@ -67,7 +67,7 @@
     "business": "Gaana is a music-streaming service with paid subscription offerings and distribution relationships. Listeners seek relevant music, reliable playback and clear subscription value. Labels, distribution partners and the business have different economics. ENIL's digital-segment results are not Gaana standalone revenue.",
     "example": "A listener who wants Hindi music sees a subscription offer while browsing. If plan benefits or billing are unclear, they may leave without subscribing. A previous personal iOS audit identified offer interruptions and confusing plan presentation; reproduce on the current version before treating either as an active defect.",
     "fit": "My ET Prime subscription experience and VAHDAM D2C growth work are directly relevant to understanding conversion, lifecycle value and retained contribution. I would apply that experience to music listening and subscription economics while learning rights and catalog constraints.",
-    "defence": "My thesis is to earn the right to ask for payment. First make offers understandable and avoid disruptive repetition, then improve meaningful listening habits, then test distribution and artist partnerships for retained contribution. The earlier iOS observation supports investigating purchase friction; it does not prove current conversion loss. I would validate by platform and cohort and run controlled tests before scaling.",
+    "defence": "I would begin with Gaana's existing premium subscription and music discovery journey, not a feature wishlist. My earlier iOS audit observed repeated offers and unclear plan differences, but I would reproduce these and quantify their effect before calling them revenue problems. I would map eligible listeners to plan selection, payment, entitlement and renewal. If selection remains stable while payment success drops, the issue is downstream of the offer; I would diagnose billing errors before redesigning pricing. If offer confusion or interruption is the evidenced cause instead, I would test clearer terms and frequency limits. For discovery, I would investigate catalog availability, skips and existing queue relevance separately. I would scale only when the original conversion or retention problem improves and retained contribution, refunds and playback experience support the change.",
     "plan": [
       [
         "Diagnose listening and payment",
@@ -123,7 +123,7 @@
     "business": "Careers360 helps students discover colleges, exams and admissions information, with tools such as college prediction and counselling. Students and families need trustworthy guidance; institutions and counselling services may have commercial relationships. The precise current revenue mix is not established here.",
     "example": "A student checks an exam result and needs to decide which colleges are suitable and when to apply. An optional saved plan can turn a one-off search into a useful ongoing journey.",
     "fit": "My consumer product and subscription background helps me turn high-intent discovery into repeat value. My AI prototyping experience is relevant to explainable decision support, where accuracy matters more than generated volume.",
-    "defence": "I would connect discovery to a verified next admissions step. Start with saved plans, explain eligibility separately from uncertain fit estimates, and offer consented counselling when appropriate. Validate student decisions, not just page views or raw lead volume. These are hypotheses to test, not findings about internal conversion.",
+    "defence": "Careers360 already has college predictors and counselling. I would investigate whether students who shortlist a college actually progress to an appropriate application, rather than assume another planner is needed. If 1,000 students shortlist and only 100 verified applications follow, that is a 10% observed completion rate, subject to off-platform measurement. I would interview non-completers and distinguish eligibility confusion, deadlines, affordability and missing tracking. If uncertainty is the main barrier, I would improve source-linked next steps in the existing predictor; if tracking is the issue, fix that first. I would test the change against the existing experience and measure verified progress, advice accuracy and trust. These figures are hypothetical and are not company data.",
     "plan": [
       [
         "Map admissions intent",
@@ -171,7 +171,7 @@
     "business": "Medanta provides hospital and clinical services. Patients need safe, timely care; clinicians and hospital operations teams need reliable records and workflows. Digital products support booking, care coordination and follow-up, but do not replace medical decisions.",
     "example": "A booked patient arrives at the hospital, checks in, waits for a token call, sees a doctor, receives an authorised prescription and arranges medicine pickup or delivery and appropriate follow-up.",
     "fit": "My product and growth background helps me map a multi-step service journey and coordinate stakeholders. My AI experience is relevant to administrative assistance and verification, not independent clinical judgement.",
-    "defence": "I would start by observing arrival-to-consultation in one department. Map the physical bottleneck before digitising it, preserve assisted access, and make post-consultation medicine fulfilment and clinician-directed follow-up easy. AI can support documentation and routing under clinical governance. Measure wait time, appropriate completion, fairness and staff burden.",
+    "defence": "Medanta already offers appointment booking, video consultations and pharmacy services. I would investigate the physical patient journey before designing a new digital feature. If arrival-to-consultation is 60 minutes, with 10 minutes in registration and 50 in the doctor queue, eliminating registration alone cannot achieve a 30% reduction. I would observe one department and check scheduling, arrivals, staffing and clinical priority. If doctor schedule variability is the primary cause, I would pilot appointment staggering and reliable token updates, retaining assisted access for non-app users. Success is a shorter total wait, not just faster registration, with appropriate care completion and equitable access. For follow-up, I would measure clinically indicated completion, never optimise unnecessary visits. All sample figures require actual hospital validation.",
     "plan": [
       [
         "Observe one department",
@@ -223,7 +223,7 @@
     "business": "PhysicsWallah offers education and exam-preparation products, including courses and learning content. Learners need to understand concepts, practise and prepare for exams; parents, teachers and operations teams are also stakeholders. Confirm the actual role and current business targets.",
     "example": "A learner misses prerequisite classes and cannot follow the next lesson. A small teacher-approved recovery plan may help more than another generic notification.",
     "fit": "My growth experience helps me analyse onboarding, retention and lifecycle performance. I would apply that discipline to learning outcomes, with AI assistance evaluated for correctness rather than usage alone.",
-    "defence": "I would diagnose where students lose learning momentum. If missed prerequisites are a major cause, pilot a manageable catch-up plan. Test curriculum-grounded doubt assistance only with teacher-reviewed quality gates, and use consented reminders to support progress. Measure mastery and meaningful return, not time spent alone.",
+    "defence": "PhysicsWallah already provides course content and doubt-solving tools. I would diagnose why students lose learning momentum before suggesting a new AI tutor. If 1,000 learners start and 200 complete meaningful activity in week four, I would segment by course, exam, missed lessons, schedule and unresolved doubts. I would interview learners and test whether prerequisite gaps actually predict disengagement. If that is the bottleneck, I would test a small teacher-approved catch-up sequence within the existing course experience. If unresolved doubts are the issue, improve the existing doubt pathway instead. Measure meaningful retention and independent mastery against a concurrent control, with teacher-reviewed accuracy and workload guardrails. More logins without better learning do not solve the problem.",
     "plan": [
       [
         "Baseline learning journey",
@@ -271,7 +271,7 @@
     "business": "Lenskart combines eyewear shopping and physical store services. Customers may need an eye test, prescription guidance, frames, fitting and fulfilment. Clinical care decisions require qualified professionals; commercial objectives should not determine medical recall.",
     "example": "A first-time prescription customer gets tested in store but is uncertain about suitable frames and fitting. Clear approved guidance and continuity across channels may help.",
     "fit": "My D2C growth experience is directly relevant to shopping conversion, lifecycle and contribution. I would combine online funnel analysis with store observation and protect clinical boundaries.",
-    "defence": "I would investigate the first-prescription journey rather than assume every eye test must become a purchase. Improve approved guidance and store-to-online handoff, then test consented follow-up for eligible customers. Measure appropriate completion, retained margin, returns and satisfaction; clinicians define medical follow-up.",
+    "defence": "Lenskart already offers eye tests, virtual try-on and store-to-online shopping. I would start with eligible customers who have a relevant prescription need and fail to complete a satisfactory purchase. If 600 have a relevant need, 300 buy and 60 return, both conversion and retained value need investigation. I would segment by fitting, price, inventory, store and intent and interview non-buyers and returners. If fit uncertainty is the primary cause, improve approved guidance and cross-channel handoff; if stock accuracy is the cause, fix availability instead. I would compare eligible conversion, fit-related returns and incremental contribution, protecting customer choice and professional judgement. The sample numbers are illustrative.",
     "plan": [
       [
         "Diagnose store and online funnel",
@@ -319,7 +319,7 @@
     "business": "Amar Ujala is a Hindi news and information brand with education-related properties, including exam results and guidance initiatives. Readers and students need fast, accurate information. Advertisers and partners may fund services, but editorial and guidance trust must remain protected.",
     "example": "A student visits on result day and needs to understand next admission steps. Optional Hindi-first guidance may help without obstructing access to the result.",
     "fit": "My digital publishing and growth background helps me understand search-led traffic, repeat engagement and monetisation. I would focus on trustworthy student outcomes and peak-service reliability.",
-    "defence": "Keep result access fast and reliable. Offer optional saved next-step plans and connect existing education resources with sourced eligibility. Test consented guidance and partner outcomes, while keeping commercial placement transparent. Do not infer recurring demand from traffic spikes alone.",
+    "defence": "Amar Ujala already has result-related and Disha Stars education services. I would first preserve the primary result-access task and investigate which students actually need subsequent guidance. If 500 of 10,000 visitors opt in and 100 complete a verified next step, I would distinguish low demand from confusing handoff, language difficulty, source trust and measurement gaps. If the handoff is the validated cause, test an optional Hindi-first link into the existing service rather than create another platform. Measure verified next steps and qualified consented inquiries, with result completion, accuracy and opt-outs as guardrails. During result-day traffic spikes, correct result availability comes before monetisation.",
     "plan": [
       [
         "Map seasonal intent",
@@ -367,7 +367,7 @@
     "business": "The Economic Times provides business and market news, with ET Prime paid membership and market-related tools. Readers seek trusted context and investors may need recurring information workflows. Subscription and advertising objectives must coexist with editorial trust.",
     "example": "A reader follows a company and wants to understand a significant announcement. Relevant source-linked reporting and a saved watch workflow may create repeat value beyond a single article.",
     "fit": "My prior Times Internet product work, including ET Prime, gives me relevant subscription context. I would revalidate today's member needs and data rather than assume old baselines still hold. My AI work adds experience with grounded, verifiable assistance.",
-    "defence": "I would diagnose the current member funnel and separate paid conversion from retained value. Improve entitlement clarity, test recurring member workflows and address billing failure separately from voluntary churn. Keep editorial review and source provenance central to AI-assisted news. Measure incremental retained contribution and qualified reach.",
+    "defence": "I would rebaseline ET Prime's existing member journey and avoid assuming the historical problems I worked on are unchanged. If 200 of 1,000 members fail to renew and 60 are payment failures, separate involuntary from voluntary churn. I would inspect billing errors, member jobs, entitlement use and cancellation reasons. If customers cannot discover recurring value, test onboarding into existing premium reporting and market tools; if payment fails, fix billing recovery separately. I would evaluate retained contribution versus a comparable holdout, not celebrate an increase in article views or discounted renewals alone. I would preserve editorial trust and use the historical metrics on my resume only as evidence of prior experience.",
     "plan": [
       [
         "Rebaseline membership",
@@ -415,7 +415,7 @@
     "business": "Times Health+ is a wellness-related consumer product context. Users may seek manageable activities, health information or ongoing support. Event participation can introduce related needs, but it does not prove retained product usage. Confirm current offering and role before the interview.",
     "example": "A user starts a routine but stops in week three because it is too demanding or inconvenient. A flexible self-selected plan may support sustainable return.",
     "fit": "My Times Internet and Delhi Half Marathon experience is relevant to consumer engagement and event-to-product journeys. My AI building work can support bounded assistance, with medical questions escalated appropriately.",
-    "defence": "Investigate why routines stop, test manageable goals and non-punitive recovery, and offer opt-in event follow-up only where relevant. Measure sustainable appropriate activity and incremental contribution, not compulsive streaks or unsupported health improvement.",
+    "defence": "Times Health+ already offers expert-led yoga and wellness sessions. I would investigate why people stop attending or fail to continue after an event, rather than assume reminders will solve retention. If 250 of 1,000 starters complete appropriate activity in week three, I would interview users and distinguish schedule, difficulty, relevance, voluntary breaks and technical friction. If inflexible timing is the main cause, test flexible session choice using the existing service. For marathon participants, validate post-event needs and consent before offering anything. Measure sustainable, self-selected activity, satisfaction and renewal or incremental contribution against a holdout. Engagement is not evidence of medical improvement.",
     "plan": [
       [
         "Understand habit barriers",
@@ -463,7 +463,7 @@
     "business": "Radio Mirchi is an audio and entertainment brand built around radio, RJs, shows, digital content and advertiser relationships. ENIL's digital business includes related initiatives; Gaana primarily addresses music listening. Keep the product jobs distinct.",
     "example": "A listener discovers a recurring RJ show, returns to watch or listen, interacts, and may opt into an event. An advertiser can separately make a qualified sponsorship inquiry.",
     "fit": "My publishing, growth and event execution experience is relevant to repeat audience relationships and commercial measurement. I would combine it with hands-on AI operations experience while respecting content rights and editorial review.",
-    "defence": "I would develop recurring RJ and original content formats, pilot a small rights-cleared online event, and give sponsors clear measurable packages. Track reach, listens, views, repeat interactions and qualified inquiries separately. Cross-promote with Gaana only when customer value and incremental contribution are evidenced.",
+    "defence": "Mirchi already runs radio, digital content, advertising solutions and events. I would investigate how existing reach translates into repeat audience value and qualified sponsorship opportunities. If 100 inbound messages produce only 20 qualified inquiries, I would first verify attribution and qualification, then interview advertisers and investigate package clarity, audience fit and sales response time. If package clarity is the issue, test measurable deliverables and tagged inquiries on an existing rights-cleared format. If the handoff is slow, fix sales operations instead. I would measure qualified pipeline, signed deals and net contribution, while separately monitoring audience return and sponsor obligations. More views alone are not a revenue solution.",
     "plan": [
       [
         "Baseline audience and sponsor journey",
