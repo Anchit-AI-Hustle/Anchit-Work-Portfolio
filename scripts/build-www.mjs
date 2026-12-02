@@ -97,6 +97,7 @@ const assets = [
   'emergence-ai-study',
   'gaana-study',
   'careers360-study',
+  'building-next',
   'radio-mirchi-interview-prep.html',
   'gaana-interview.html',
   'emergence-ai-interview.html',
