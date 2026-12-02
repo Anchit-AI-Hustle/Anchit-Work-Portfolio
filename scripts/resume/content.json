@@ -2,14 +2,13 @@
   "profile": "An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder with 6+ years across backend engineering, subscriptions and D2C growth. Combines problem discovery, commercial judgement and rapid experimentation with the ability to prototype, integrate AI agents and build working products. Focused on turning user needs into measurable outcomes with AI.",
   "roles": [
     {
-      "title": "Independent | AI Product Builder",
+      "title": "Independent AI Product Builder",
       "dates": "Sep 2026 - Present",
-      "sub": "Hands-on product experiments across AI agents, automation, growth tooling and consumer needs.",
+      "sub": "Product discovery, AI-native prototyping and hands-on technical experimentation.",
       "bullets": [
-        "Parwah: Explored a family-care coordination problem; built shared tasks, documents and parent-controlled permissions across the product journey.",
-        "Lifecycle OS: Built a 16-module D2C workflow linking audience analysis, 90-day campaign planning and creative production.",
-        "The Third Eye: Built and iterated on an AI assistant using retrieval memory, tool calling and voice-driven task execution.",
-        "Mailer Architect: Built multi-model email generation with catalogue-aware selection and provider fallbacks; explored output quality and reliability."
+        "Translate user problems into product hypotheses, prioritised workflows and functional prototypes; iterate from testing and feedback.",
+        "Design and build agentic workflows, retrieval systems, tool integrations and full-stack applications; experiment with model routing, output quality and reliability.",
+        "Apply growth and engineering experience to evaluate feasibility, user value, cost and potential commercial impact before scaling."
       ]
     },
     {
