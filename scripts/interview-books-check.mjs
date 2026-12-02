@@ -1,16 +1,28 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,readdir,rm,stat} from 'node:fs/promises';
+import {mkdtemp,readFile,readdir,rm,stat,mkdir,copyFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 import {buildInterviewBooks} from './build-interview-books.mjs';
+import {buildProblemFirstStudies} from './build-problem-first-studies.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const out=await mkdtemp(join(tmpdir(),'interview-books-'));
 try{
  const data=JSON.parse(await readFile(join(root,'scripts/interview-prep-content.json'),'utf8'));
  const curriculum=JSON.parse(await readFile(join(root,'scripts/interview-case-curriculum.json'),'utf8'));
  assert.equal(await buildInterviewBooks(out,root),82);
+ const problemFirst=JSON.parse(await readFile(join(root,'scripts/interview-problem-first.json'),'utf8'));
+ const studies={'gaana':'gaana-study/index.html','emergence-ai':'emergence-ai-study/index.html','careers360':'careers360-study/index.html','medanta':'medanta-study/index.html','pw':'pw-study/index.html','lenskart':'lenskart-study/index.html','amar-ujala':'amar-ujala/study.html','et':'ET_Study/index.html','times-health':'TimesHealth_Study/index.html','radio-mirchi':'radio-mirchi/index.html'};
+ for(const path of Object.values(studies)){await mkdir(dirname(join(out,path)),{recursive:true});await copyFile(join(root,path),join(out,path));}
+ assert.equal(await buildProblemFirstStudies(out,root),10);
+ for(const [slug,path] of Object.entries(studies)){
+  const h=await readFile(join(out,path),'utf8');
+  assert(h.includes('id="pm-diagnosis"')&&h.includes(problemFirst[slug][0]),slug+' public source and problem diagnosis');
+  assert.equal((h.match(/class="pm-case"/g)||[]).length,problemFirst[slug][2].length,slug+' public case count');
+  assert(h.indexOf('id="pm-diagnosis"')<h.indexOf('</main>'),slug+' diagnosis inside main');
+ }
+
  const advertised=await Promise.all(['index.html','sitemap.xml','robots.txt','llms.txt'].map(f=>readFile(join(root,f),'utf8')));
  for(const slug of Object.keys(data.problems)){
   const name=slug+'-interview',dir=join(out,name),files=[name+'.html',...(await readdir(dir)).map(f=>name+'/'+f)];
@@ -67,6 +79,14 @@ try{
   const home=await readFile(join(out,name+'.html'),'utf8');assert(home.includes('What you need to know')&&home.includes('Your case study in two minutes')&&home.includes('Tell me about yourself'),slug+' direct landing content');assert(!home.includes('class="priority-reading"')&&!home.includes('class="book-chapters"'),slug+' avoid duplicate directories');assert(!q.includes('class="question-directory"')&&!q.includes('class="question-index"'),slug+' avoid duplicate question directories');
   const problems=await readFile(join(dir,'problem-solving.html'),'utf8');assert.equal((problems.match(/class="case-solution"/g)||[]).length,data.problems[slug].length+curriculum.common.length);
   assert.equal((problems.match(/class="side-item"/g)||[]).length,data.problems[slug].length+curriculum.common.length,slug+' case sidebar coverage');
+  const caseCount=problemFirst[slug][2].length;
+  for(const heading of ['1. Identify the user problem','2. Identify impact and quantify the scale','3. Root-cause analysis: establish why','4. Compare solutions and choose only after validation','5. Verify that the solution resolves the original problem']){
+   assert.equal(problems.split(heading).length-1,caseCount,slug+' problem-first step '+heading);
+   assert(pitch.includes(heading),slug+' pitch step '+heading);
+  }
+  assert(problems.includes(problemFirst[slug][0])&&pitch.includes(problemFirst[slug][0]),slug+' official evidence source');
+  assert(home.includes('Primary problem and business impact'),slug+' landing diagnosis');
+
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
  }
  console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 409 plain-language Q&A lessons including 220 resume and role-specific instances, 121 case instances, read-only answer coverage, icons and unlisted routes.');
