@@ -1,0 +1,24 @@
+name: Myra Autopilot checks
+on:
+  pull_request:
+    paths:
+      - 'api/myra-autopilot.js'
+      - 'building-next/**'
+      - 'scripts/myra-autopilot.test.cjs'
+      - '.github/workflows/myra-autopilot.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'api/myra-autopilot.js'
+      - 'building-next/**'
+      - 'scripts/myra-autopilot.test.cjs'
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/myra-autopilot.test.cjs
+      - run: node --check api/myra-autopilot.js
