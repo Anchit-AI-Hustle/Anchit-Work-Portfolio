@@ -38,7 +38,9 @@ try{
    for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(m[1],{filename:path});
   }
   const q=await readFile(join(dir,'questions.html'),'utf8'),n=(q.match(/class="question-card"/g)||[]).length;
-  assert.equal(n,slug==='emergence-ai'?36:17);for(const cls of ['plain-lesson','concept-lesson','worked-example','spoken-answer','answer-structure','follow-up','adapt-answer','avoid','deeper-lesson'])assert.equal((q.match(new RegExp('class="'+cls+'"','g'))||[]).length,n);
+  assert.equal(n,slug==='emergence-ai'?58:39);
+  assert.equal((q.match(/data-resume="true"/g)||[]).length,22,slug+' resume questions');
+  assert(q.includes('Resume &amp; metrics')&&q.includes('₹15 lakh')&&q.includes('400%+')&&q.includes('₹3 crore'),slug+' resume metric coverage');for(const cls of ['plain-lesson','concept-lesson','worked-example','spoken-answer','answer-structure','follow-up','adapt-answer','avoid','deeper-lesson'])assert.equal((q.match(new RegExp('class="'+cls+'"','g'))||[]).length,n);
   const mock=await readFile(join(dir,'mock.html'),'utf8');
   for(const page of [q]){
    assert.equal((page.match(/class="spoken-answer"/g)||[]).length,n,slug+' complete answer coverage');
@@ -67,5 +69,5 @@ try{
   assert.equal((problems.match(/class="side-item"/g)||[]).length,data.problems[slug].length+curriculum.common.length,slug+' case sidebar coverage');
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
  }
- console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 189 plain-language Q&A lessons, 121 case instances, read-only answer coverage, icons and unlisted routes.');
+ console.log('PASS: 92 content pages and 10 compatibility redirects; sticky sidebar navigation, 409 plain-language Q&A lessons including 220 resume and role-specific instances, 121 case instances, read-only answer coverage, icons and unlisted routes.');
 }finally{await rm(out,{recursive:true,force:true});}
