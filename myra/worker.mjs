@@ -23,6 +23,43 @@ function mutate(s,a){
 const booked=s.status==='booked'; if(s.phase==='after'&&['approve','adapt','disrupt','accept','reject','cancel','startTrip','care'].includes(a.action))fail('This trip is completed',409); const c=catalogue.find(x=>x.name===s.destination);
 switch(a.action){
 
+
+case 'buddy':{
+if(s.phase!=='during')fail('Start your trip first',409);
+const message=String(a.message||'').trim().slice(0,240);
+if(!message)fail('Tell Myra what you need');
+const q=message.toLowerCase();
+const day=number(a.day||s.currentDay||1,1,s.days);
+const weather=['clear','rain','heat'].includes(a.weather)?a.weather:'clear';
+const category=/emergency|injur|unsafe|chest pain|trouble breathing|medical/.test(q)?'safety':/lost|refund|complaint|hotel problem|stranded/.test(q)?'help':/cab|taxi|transport|ride|pickup/.test(q)?'transport':/food|hungry|restaurant|dinner|lunch|breakfast|cafe|café/.test(q)?'food':/tired|exhaust|spa|rest|relax|peace|slow|sleep/.test(q)?'relax':/adventure|kayak|trek|cycling|thrill/.test(q)?'adventure':/nature|scenic|forest|lake/.test(q)?'nature':/nightlife|music|party/.test(q)?'nightlife':/culture|museum|heritage|explor|sightsee/.test(q)?'culture':'unknown';
+const prev=s.itinerary[day-1];const cap=Math.min(s.budget,...s.group.map(g=>g.budget));const remaining=cap-s.total+prev.price;
+const entries={
+food:[['Leisurely breakfast at your accommodation',0,'food'],['Local cuisine lunch stop',500,'food'],['Scenic dinner experience',800,'food']],
+transport:[['Rest at accommodation; arrange transport when ready',0,'transport'],['Local cab transfer (sample)',450,'transport']],
+relax:[['Unhurried rest at your accommodation',0,'relax'],['Quiet café break',350,'relax'],['Spa relaxation session (sample)',1500,'relax']],
+};
+const activity=c.activities.filter(x=>x[2]===category);
+let candidates=category==='relax'?[...entries.relax,...activity]:(entries[category]||activity);
+let explanation='Here are sample experiences that fit your remaining trip budget. Pick one to propose a change.';
+if(weather!=='clear'&&['adventure','nature','culture'].includes(category)){candidates=entries.relax;explanation='Conditions are set to '+weather+'. A gentler indoor plan is suggested; verify local conditions before going out.';}
+if(category==='safety'){candidates=[];explanation='If you are in immediate danger or have urgent symptoms, contact local emergency services or seek qualified help now. Myra cannot monitor your safety or contact emergency responders.';}
+if(category==='help'){candidates=[];explanation='I can record a travel issue for you. Contact the relevant supplier or official support channel; this prototype does not submit requests.';}
+if(category==='unknown'){candidates=[];explanation='I can help with food, relaxation, adventure, sightseeing, nature, transport and travel issues. Tell me which you would like.';}
+const options=candidates.filter(x=>x[1]<=remaining).slice(0,5).map((x,i)=>({id:i,title:x[0],price:x[1],tag:x[2]}));
+s.currentDay=day;s.buddy={message,category,day,weather,explanation,options};
+event(s,'Trip Buddy request: '+category);break;}
+case 'buddyChoose':{
+if(s.phase!=='during'||!s.buddy)fail('Ask Trip Buddy first',409);if(s.pending)fail('Resolve the current proposal first',409);
+const i=number(a.index,0,s.buddy.options.length-1);const item=s.buddy.options[i];const day=s.buddy.day;const delta=item.price-s.itinerary[day-1].price;
+if(sum(s)+delta>Math.min(s.budget,...s.group.map(g=>g.budget)))fail('Change exceeds the group budget',422);
+s.pending={type:'adapt',day,next:[item.title,item.price,item.tag],delta};event(s,'Trip Buddy change proposed');break;}
+case 'buddyIssue':{
+if(s.phase!=='during')fail('Start your trip first',409);
+const note=String(a.note||'').trim().slice(0,160);if(!note)fail('Describe the issue');
+s.issues=s.issues||[];if(s.issues.length>=12)fail('Issue limit reached');
+s.issues.push({id:s.issues.length+1,note,status:'open',at:new Date().toISOString()});event(s,'Travel issue recorded; not submitted to a supplier.');break;}
+case 'buddyResolve':{
+if(!['during','after'].includes(s.phase))fail('No active trip',409);const issue=(s.issues||[]).find(x=>x.id===a.id);if(!issue)fail('Issue not found',404);issue.status='resolved';event(s,'Traveller marked issue resolved.');break;}
 case 'startTrip':if(!booked||s.phase==='during'||s.phase==='after')fail('Approve a trip before starting it',409);s.phase='during';s.currentDay=1;event(s,'Your trip has started.');break;
 case 'care':{
 if(s.phase!=='during')fail('Start your trip first',409);
@@ -48,7 +85,7 @@ const rating=number(a.rating,1,5);const favourite=String(a.favourite||'').trim()
 s.aftercare={rating,favourite,followup,recordedExpenses:s.expenses.reduce((n,e)=>n+e.amount,0),plannedPerPerson:s.total,memories:s.memories.length,completedAt:s.completedAt};
 event(s,'Post-trip reflection saved; '+(followup==='none'?'no follow-up requested':followup+' follow-up noted (not submitted to supplier)')+'.');break;}
 case 'approve':if(s.status!=='draft')fail('Only a draft can be approved',409);s.status='booked';s.ref='DEMO-'+crypto.randomUUID().slice(0,8).toUpperCase();event(s,'Sandbox booking approved; no payment or supplier reservation.');break;
-case 'adapt':{if(s.pending)fail('Resolve the current proposal first',409);const day=number(a.day,1,s.days);const tag=['relax','culture','adventure','nature','nightlife'].includes(a.mood)?a.mood:'relax';const next=c.activities.find(x=>x[2]===tag)||c.activities[0];const prev=s.itinerary[day-1];const delta=next[1]-prev.price;if(sum(s)+delta>s.budget)fail('Change exceeds your budget',422);s.pending={type:'adapt',day,next,delta};event(s,'Itinerary change proposed for day '+day);break;}
+case 'adapt':{if(s.pending)fail('Resolve the current proposal first',409);const day=number(a.day,1,s.days);const tag=['relax','culture','adventure','nature','nightlife'].includes(a.mood)?a.mood:'relax';const next=c.activities.find(x=>x[2]===tag)||c.activities[0];const prev=s.itinerary[day-1];const delta=next[1]-prev.price;if(sum(s)+delta>Math.min(s.budget,...s.group.map(g=>g.budget)))fail('Change exceeds your budget',422);s.pending={type:'adapt',day,next,delta};event(s,'Itinerary change proposed for day '+day);break;}
 case 'disrupt':if(!booked)fail('Approve sandbox booking first',409);if(s.pending)fail('Resolve the current proposal first',409);s.delay=number(a.hours,1,12);s.pending={type:'recovery',delta:0,hours:s.delay};event(s,'Simulated delay detected; late check-in, pickup shift and activity reschedule proposed.');break;
 case 'accept':if(!s.pending)fail('No pending action',409);if(s.pending.type==='adapt'){const {day,next,delta}=s.pending;s.itinerary[day-1]={...s.itinerary[day-1],title:next[0],price:next[1],tag:next[2]};s.cost.experiences+=delta;}else{s.itinerary[0].time='18:00';s.delay=0;}event(s,'Proposal accepted in sandbox.');s.pending=null;break;
 case 'reject':if(!s.pending)fail('No pending action',409);s.pending=null;event(s,'Proposal declined.');break;
@@ -71,8 +108,8 @@ export async function handleMyra(request,env){
  const a=await parse(request);
  if(!env.MYRA_TRIP)fail('Trip storage unavailable',503);
  const stub=t=>env.MYRA_TRIP.get(env.MYRA_TRIP.idFromName(t));
- if(a.action==='plan'){
- const options=plan(a);const result=await Promise.all(options.map(async trip=>{
+ if(a.action==='plan'||a.action==='buddyDemo'){
+ const options=a.action==='buddyDemo'?[plan({destination:a.destination||'Goa',days:5,people:2,budget:35000,mood:'relax',mode:'concierge'})[0]]:plan(a);if(a.action==='buddyDemo'){const demo=options[0];mutate(demo,{action:'approve'});mutate(demo,{action:'startTrip'});demo.sample=true;}const result=await Promise.all(options.map(async trip=>{
  const token=newToken();const response=await stub(token).fetch('https://myra.internal/init',{method:'POST',body:JSON.stringify(trip)});
  if(!response.ok)fail('Trip storage unavailable',503);
  return {trip,token};
