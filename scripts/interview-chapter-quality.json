@@ -51,6 +51,14 @@
       [
         "Company product materials",
         "Use them to describe existing agent orchestration and governance, not to claim unsupported capability gaps."
+      ],
+      [
+        "Official Craft launch and platform",
+        "Craft is positioned as natural-language data automation. Existing capabilities should be distinguished from the proposed delivery improvements. Official launch: https://www.emergence.ai/latest-news/xyopddp3ur9btq7tlekb71crg8q70u"
+      ],
+      [
+        "Role ownership comparison",
+        "The Director of Product Management, Craft listing describes strategy, roadmap, release ownership and team leadership; the India Product Owner listing emphasizes briefs, evals and daily pod collaboration. Director: https://job-boards.greenhouse.io/emergenceai/jobs/4508498009"
       ]
     ],
     "story": "The Third Eye and Reel Gen are relevant examples of hands-on AI workflows and integration testing. Discuss actual behavior, known limitations and evidence; neither should be presented as a proven commercial success."
@@ -103,6 +111,10 @@
       [
         "Gaana public product and previous personal audit",
         "Separate current public features from dated tester observations and proposed design."
+      ],
+      [
+        "ENIL FY27 investor filing index",
+        "Use the official FY27 filing index to locate the Q2 investor presentation and scope segment-level claims: https://www.enil.co.in/stock-exchange-filings-fy2027.php"
       ]
     ],
     "story": "Use ET Prime to explain subscription value and renewal thinking; use VAHDAM to explain lifecycle economics. Avoid implying that news and music have identical acquisition or rights costs."
@@ -491,6 +503,10 @@
       [
         "ENIL and Mirchi materials",
         "Use segment and public product evidence with clear scope; do not claim Gaana-specific revenue or internal sponsor conversion."
+      ],
+      [
+        "ENIL official company profile",
+        "The company describes radio, events and digital client solutions; this supports treating sponsorship and event execution as relevant business contexts: https://www.enil.co.in/details-of-the-business.php"
       ]
     ],
     "story": "Use Delhi Half Marathon for event operations and new revenue-channel context, and subscription work for audience value. Explain your actual role and avoid unsupported revenue figures."
