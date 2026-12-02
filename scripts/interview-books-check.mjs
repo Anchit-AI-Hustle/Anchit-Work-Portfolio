@@ -86,6 +86,10 @@ try{
   assert.equal((problems.match(/class="leader-decision"/g)||[]).length,caseCount+curriculum.common.length,slug+' leadership decisions');
   assert(pitch.includes('class="leader-decision"'),slug+' leadership case defence');
   assert(pitch.includes('How would you set product strategy and allocate resources?'),slug+' strategic answer');
+  for(const h of ['Who to serve and why we could win','Discovery: what I would ask and observe','Competing problems and resource allocation','Worked financial model and downside sensitivity','Experiment design, sample and decision criteria','Go-to-market, adoption and expansion'])assert(pitch.includes(h),slug+' '+h);
+  assert(!pitch.includes('Priority 1'),slug+' remove conflicting legacy priorities');
+  assert(plan.includes('not commit to a feature before discovery')&&plan.includes('scaling, changing direction or stopping'),slug+' conditional execution');
+
   assert.equal(problems.split('How to present your reasoning aloud').length-1,caseCount,slug+' spoken case coverage');
   for(const label of ['Prioritise / defer','Commercial value','Decision owners','Scale / stop criteria'])assert.equal(problems.split('<dt>'+label+'</dt>').length-1,caseCount+curriculum.common.length,slug+' '+label);
 
