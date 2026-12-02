@@ -49,6 +49,17 @@ try{
   }
   assert.equal((q.match(/class="side-item"/g)||[]).length,n,slug+' question sidebar coverage');
   for(const id of ['question-search','question-topic','single-question','question-prev','question-next','side-filter'])assert(q.includes('id="'+id+'"'),slug+' missing '+id);
+  const orientation=await readFile(join(dir,'orientation.html'),'utf8');
+  assert(orientation.includes('What the company does')&&orientation.includes('A concrete customer example')&&orientation.includes('Why this company and this role?'),slug+' company understanding');
+  const pitch=await readFile(join(dir,'case-pitch.html'),'utf8');assert(pitch.includes('Two-minute answer you can say aloud'),slug+' case defence');
+  const stories=await readFile(join(dir,'stories.html'),'utf8');assert.equal((stories.match(/class="spoken-answer"/g)||[]).length,4,slug+' career answers');
+  const plan=await readFile(join(dir,'first-90.html'),'utf8');assert.equal((plan.match(/class="phase-card"/g)||[]).length,3,slug+' tailored plan');
+  assert.equal((plan.match(/Evidence I would present/g)||[]).length,3,slug+' evidence deliverables');
+  const ask=await readFile(join(dir,'ask.html'),'utf8');assert.equal((ask.match(/Why ask:/g)||[]).length,4,slug+' interviewer question reasoning');
+  const notes=await readFile(join(dir,'sources.html'),'utf8');assert(notes.includes('How to interpret the research'),slug+' research interpretation');
+  assert.equal((mock.match(/class="revision-link"/g)||[]).length,n,slug+' detailed answer links');
+  assert(!mock.includes('class="worked-example"'),slug+' revision should be distinct from detailed bank');
+  assert((await readFile(join(out,name+'.html'),'utf8')).includes('Recommended reading sequence'),slug+' study sequence');
   const problems=await readFile(join(dir,'problem-solving.html'),'utf8');assert.equal((problems.match(/class="case-solution"/g)||[]).length,data.problems[slug].length+curriculum.common.length);
   assert.equal((problems.match(/class="side-item"/g)||[]).length,data.problems[slug].length+curriculum.common.length,slug+' case sidebar coverage');
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
