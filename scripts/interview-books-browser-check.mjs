@@ -50,7 +50,7 @@ try{
    await p.waitForURL(url=>url.pathname===base+'/questions');
    assert.equal(await p.locator('.question-card').count(),total);
    await open(base+'/problem-solving');
-   assert.equal(await p.locator('details.case-solution[open]').count(),slug==='emergence-ai'?13:12);
+   assert.equal(await p.locator('details.case-solution[open]').count(),slug==='emergence-ai'?27:26);
    assert.deepEqual(errors,[],slug+' JS errors at '+width);
    await p.close();
   }
