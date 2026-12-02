@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {handleMyra,MyraTrip} from '../myra/worker.mjs';
+const objects=new Map();
+const env={MYRA_TRIP:{idFromName:t=>t,get:t=>{if(!objects.has(t)){const m=new Map();const storage={get:async k=>structuredClone(m.get(k)),put:async(k,v)=>m.set(k,structuredClone(v)),setAlarm:async()=>{},deleteAll:async()=>m.clear(),transaction:async fn=>fn(storage)};objects.set(t,new MyraTrip({storage}));}return {fetch:(url,init)=>objects.get(t).fetch(new Request(url,init))};}}};
+const post=async a=>{const r=await handleMyra(new Request('https://example.test/api/myra-autopilot',{method:'POST',body:JSON.stringify(a)}),env);assert.match(r.headers.get('content-type'),/application\/json/);return {status:r.status,...await r.json()};};
+test('Exact screenshot: Udaipur 5 days 2 travellers INR 35000 relaxed concierge, full recovery lifecycle',async()=>{
+const p=await post({action:'plan',destination:'Udaipur',days:5,people:2,budget:35000,mood:'relax',mode:'concierge'});
+assert.equal(p.status,200);assert.equal(p.options.length,1);const {token,trip}=p.options[0];assert.equal(trip.destination,'Udaipur');assert.equal(trip.itinerary.length,5);assert.equal(trip.total,17650);assert.ok(trip.total<=35000);
+const act=async(action,more={})=>post({token,action,...more});
+assert.equal((await act('disrupt',{hours:3})).status,409);
+assert.equal((await act('approve')).trip.status,'booked');
+assert.equal((await act('disrupt',{hours:3})).trip.pending.type,'recovery');
+assert.equal((await act('accept')).trip.delay,0);
+assert.equal((await act('adapt',{day:2,mood:'culture'})).status,200);
+assert.equal((await act('accept')).trip.itinerary[1].tag,'culture');
+assert.equal((await act('expense',{amount:500,label:'Lunch'})).trip.expenses.length,1);
+assert.equal((await act('check',{item:'Packing'})).trip.checklist[0],'Packing');
+assert.equal((await act('group',{name:'Friend',budget:25000})).trip.group.length,1);
+assert.equal((await act('memory',{note:'Loved the lake'})).trip.memories[0],'Loved the lake');
+assert.equal((await act('load')).trip.expenses[0].amount,500);
+assert.equal((await act('cancel')).trip.status,'cancelled');
+assert.equal((await act('approve')).status,409);
+assert.equal((await post({token:'a'.repeat(64),action:'load'})).status,401);
+});
+test('malformed JSON and unavailable binding return JSON rather than HTML',async()=>{const r=await handleMyra(new Request('https://example.test/api/myra-autopilot',{method:'POST',body:'oops'}),env);assert.equal(r.status,400);assert.match(r.headers.get('content-type'),/application\/json/);const m=await handleMyra(new Request('https://example.test/api/myra-autopilot',{method:'POST',body:'{}'}),{});assert.equal(m.status,503);});
