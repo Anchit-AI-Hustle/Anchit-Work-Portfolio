@@ -1,8 +1,8 @@
 {
   "emergence-ai": {
-    "business": "Emergence develops enterprise AI technology for multi-step work using company knowledge and tools. Craft is its agentic platform. The buyer is an enterprise; the day-to-day user may be an engineer, analyst or operations specialist. Solutions, security and engineering teams also influence adoption. Commercial contract structure and internal adoption metrics are not established here.",
+    "business": "Emergence builds verified autonomy for consequential enterprise workflows. Its differentiation is the combination of flexible AI reasoning, domain-specific tools, memory, coordination and verification. Its semiconductor offerings span design, ramp and production and connect existing engineering systems to traceable workflows. Craft was introduced for natural-language data automation; the company also describes agents, an assistant and semantic intelligence. The user may be an engineer, while manufacturing or IT leadership buys and security approves. Internal architecture, contract terms and actual customer baselines must be confirmed.",
     "example": "Emergence already markets automated yield investigations and triage for semiconductor teams. A customer problem is the time spent reconciling fragmented manufacturing records. Whether existing agents still leave manual work, and how much, is a discovery hypothesis rather than a verified defect.",
-    "fit": "My independent AI building experience is relevant because this job requires me to turn ambiguous requirements into testable work and verify actual behavior. My previous product and growth roles help me understand customer value and coordinate delivery. I am deliberately seeking hands-on enterprise AI product ownership, not a strategy-only title.",
+    "fit": "My engineering background, commercial product experience and independent AI builds are relevant to turning ambiguous customer needs into reliable, testable workflows. I understand the distinction between a generated output, a successful test and a formally verified property. I would bring product judgement and hands-on verification to the pod, working with domain and formal-methods experts rather than claiming expertise I do not have.",
     "defence": "Emergence already helps semiconductor engineers analyse production data and investigate yield problems. I would not propose another agent without understanding where the current workflow falls short. I would first observe real investigations and measure time to an accepted report, manual rework and repeat usage. For example, if a two-hour investigation spends 70 minutes reconciling incompatible lot IDs, that points to a data integration problem rather than an AI model problem. I would validate the cause by replaying runs with corrected mappings, then compare improving data validation, retrieval and report design. If mapping is the bottleneck, I would prioritise that improvement and define acceptance criteria with the engineering pod. In a controlled pilot, I would measure whether total engineer time falls without reducing report accuracy or increasing reviewer effort. Only if we improve the original customer outcome and meet security gates would I recommend expansion. These numbers are illustrative; actual baselines require customer discovery.",
     "plan": [
       [
@@ -37,6 +37,18 @@
       [
         "How are Solutions and engineering involved when a customer request is unclear?",
         "Reveals how customer evidence becomes scope and how exceptions are resolved."
+      ],
+      [
+        "In the existing semiconductor workflows, which bottleneck is most important to customers today: source integration, trustworthy analysis, or time to accepted action?",
+        "Shows problem-first understanding without assuming a gap or a fab/packaging expansion roadmap."
+      ],
+      [
+        "How do you decide which properties require formal verification and which can be covered by deterministic checks, evaluations and human review?",
+        "Clarifies what verified autonomy means in the actual product and the PO's release evidence."
+      ],
+      [
+        "How do you convert research and open-source capabilities into reusable enterprise product value?",
+        "Invites discussion of research transfer, customer economics and the boundary between reusable and bespoke work."
       ]
     ],
     "research": [
@@ -63,6 +75,34 @@
       [
         "Enterprise deployment precedent",
         "Microsoft's own rollout describes phased cohorts, leadership sponsorship, licensing, pilot feedback and measurement. This is a transferable enterprise practice, not Emergence's documented sales process. https://www.microsoft.com/insidetrack/blog/microsoft-365-copilot-for-executives-sharing-our-deployment-and-adoption-journey-at-microsoft/"
+      ],
+      [
+        "Semiconductor lifecycle and integration",
+        "The official overview describes design verification, test readiness and production yield workflows, integrating EDA, MES, test systems and engineering knowledge with review gates. https://www.emergence.ai/semi-overview"
+      ],
+      [
+        "Formal verification research",
+        "The verified coding work distinguishes functional checks, verification certificates and specification fidelity. Its customer-pilot smoke tests are explicitly not proof of domain correctness. https://www.emergence.ai/blog/vcg-a-high-performance-verified-coding-agent-for-python"
+      ],
+      [
+        "Lean and neuroformal research",
+        "Research lab and PastaLean show the direction of combining neural generation and formal methods; do not assume every deployed component uses Lean. https://east.emergence.ai/ and https://www.emergence.ai/blog/pastalean-deterministic-transpilation-from-python-to-lean-for-verification"
+      ],
+      [
+        "Orchestration and open research",
+        "Orchestrator coordinates agents; Agent-E is a public web automation repository; Emergence World studies long-horizon multi-agent behavior. https://www.emergence.ai/blog/q7yz1gypvzqcdalwwh2mxocdai8eth ; https://github.com/EmergenceAI/Agent-E ; https://world.emergence.ai/"
+      ],
+      [
+        "LongMemEval research",
+        "June 2025 company-reported LongMemEval_S result: 86% accuracy, median 5.65 seconds per item. Historical benchmark, not overall system reliability. https://www.emergence.ai/blog/sota-on-longmemeval-with-rag"
+      ],
+      [
+        "India Labs",
+        "March 2026 announcement: Bengaluru frontier agent research, IISc ecosystem collaboration and planned scaling toward 500 over three to four years; not current headcount. https://www.emergence.ai/latest-news/emergence-ai-to-hire-500-researchers-at-new-india-ai-lab ; https://www.newsvoir.com/release/emergence-launches-india-s-first-frontier-ai-lab-for-autonomous-agents-to-power-the-nation-s-shift-from-it-services-to-advanced-manufacturing-34990.html/"
+      ],
+      [
+        "Enterprise partners",
+        "Andela's June 25, 2025 partnership describes agentic engineering training and implementation; Emergence lists e& enterprise's MENAT relationship. These are public partnership announcements, not disclosed revenue or a confirmed vertical expansion sequence. https://www.andela.com/newsroom/andela-emergence-ai-partnership-upskill-engineers-agentic-ai ; https://www.emergence.ai/latest-news/eamp-enterprise-brings-agentic-ai-to-menat"
       ]
     ],
     "story": "The Third Eye and Reel Gen are relevant examples of hands-on AI workflows and integration testing. Discuss actual behavior, known limitations and evidence; neither should be presented as a proven commercial success.",
