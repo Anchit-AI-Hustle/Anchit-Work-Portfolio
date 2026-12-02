@@ -68,6 +68,22 @@ for r in content["roles"] as! [[String:Any]]{
  y+=text(r["sub"] as! String,M,y,CW,8.4,false,muted)+4
  if let previous=r["previous_roles"] as? String { y+=text(previous,M,y,CW,8.6,true,teal)+4 }
  for b in r["bullets"] as! [String]{bullet(b,&y,9.8)}
+ if let featured=r["featured_projects"] as? [[String:String]] {
+   let size:CGFloat=8.6
+   let label="Selected builds:  "
+   var x=M+12
+   var height=text(label,x,y,textWidth(label,size)+3,size,false,muted)
+   x+=textWidth(label,size)+4
+   for (i,p) in featured.enumerated() {
+     if i>0 { let sep="  ·  ";text(sep,x,y,textWidth(sep,size)+2,size,false,muted);x+=textWidth(sep,size)+2 }
+     let name=p["name"]!
+     let w=textWidth(name,size)+4
+     precondition(x+w <= W-M, "Featured project links overflow")
+     height=max(height,text(name,x,y,w,size,false,teal,p["url"]!))
+     x+=w
+   }
+   y+=height+3
+ }
  y+=2
 }
 func measure(_ s:String,_ width:CGFloat,_ size:CGFloat,_ bold:Bool=false)->CGFloat{

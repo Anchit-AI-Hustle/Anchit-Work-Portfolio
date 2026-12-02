@@ -9,6 +9,24 @@
         "Translate user problems into product hypotheses, prioritised workflows and functional prototypes; iterate from testing and feedback.",
         "Design and build agentic workflows, retrieval systems, tool integrations and full-stack applications; experiment with model routing, output quality and reliability.",
         "Apply growth and engineering experience to evaluate feasibility, user value, cost and potential commercial impact before scaling."
+      ],
+      "featured_projects": [
+        {
+          "name": "The Third Eye",
+          "url": "https://the-third-eye.anchit-tandon.com"
+        },
+        {
+          "name": "Lifecycle OS",
+          "url": "https://lifecycle-os.anchit-tandon.com"
+        },
+        {
+          "name": "Parwah",
+          "url": "https://parwah-hq.anchit-tandon.com"
+        },
+        {
+          "name": "Mailer Architect",
+          "url": "https://marketing-mailers-html-architect.anchit-tandon.com"
+        }
       ]
     },
     {

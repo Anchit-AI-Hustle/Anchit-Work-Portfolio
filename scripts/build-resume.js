@@ -121,6 +121,7 @@ const body = [
   bullet('Translate user problems into product hypotheses, prioritised workflows and functional prototypes; iterate from testing and feedback.'),
   bullet('Design and build agentic workflows, retrieval systems, tool integrations and full-stack applications; experiment with model routing, output quality and reliability.'),
   bullet('Apply growth and engineering experience to evaluate feasibility, user value, cost and potential commercial impact before scaling.'),
+  para([run('Selected builds: ', { bold: true, size: 19 }), link('The Third Eye', 'https://the-third-eye.anchit-tandon.com'), run(' · ', { size: 19 }), link('Lifecycle OS', 'https://lifecycle-os.anchit-tandon.com'), run(' · ', { size: 19 }), link('Parwah', 'https://parwah-hq.anchit-tandon.com'), run(' · ', { size: 19 }), link('Mailer Architect', 'https://marketing-mailers-html-architect.anchit-tandon.com')]),
 
   role('Vahdam India', 'Apr 2026 to Sep 2026'),
   sub('AGM, Product Management and D2C Growth', ''),
