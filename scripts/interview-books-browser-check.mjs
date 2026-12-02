@@ -19,30 +19,35 @@ try{
    assert.equal(await p.locator('.question-card').count(),total);
    assert.equal(await p.locator('.spoken-answer:visible').count(),total);
    assert.equal(await p.locator('textarea,#mock-reveal,#toggle-answers').count(),0);
-   await p.locator('#question-search').fill('nonexistent-qa-xyz');
-   assert(await p.locator('#question-empty').isVisible());
-   await p.locator('#question-search').fill('');
-   await p.locator('#single-question').check();
-   assert.equal(await p.locator('.question-card:visible').count(),1);
-   await p.locator('#question-next').click();
-   assert(await p.locator('#q-2').isVisible());
+   assert.equal(await p.locator('#question-search,#question-topic,#single-question,#question-prev,#question-next,.question-index,.question-directory').count(),0);
    if(width===390){
     await p.locator('#book-menu').click();
     assert.equal(await p.locator('#book-menu').getAttribute('aria-expanded'),'true');
-    await p.keyboard.press('Escape');
+   }else assert(await p.locator('#book-sidebar').isVisible());
+   await p.locator('#side-filter').fill('nonexistent-qa-xyz');
+   assert.equal(await p.locator('.side-item:visible').count(),0);
+   assert(await p.locator('#side-empty').isVisible());
+   await p.locator('#side-filter').fill('');
+   await p.locator('.side-item[href="#q-3"]').click();
+   await p.waitForFunction(()=>location.hash==='#q-3');
+   assert(await p.locator('#q-3').isVisible());
+   if(width===390){
     assert.equal(await p.locator('#book-menu').getAttribute('aria-expanded'),'false');
+    await p.locator('#book-menu').click();
    }else{
-    assert(await p.locator('#book-sidebar').isVisible());
-    await p.locator('#side-filter').fill('nonexistent-qa-xyz');
-    assert.equal(await p.locator('.side-item:visible').count(),0);
-    await p.locator('#side-filter').fill('');
-    await p.locator('.side-item[href="#q-3"]').click();
-    assert(await p.locator('#q-3').isVisible());
+    const sidebarTop=await p.locator('#book-sidebar').evaluate(x=>x.getBoundingClientRect().top);
+    assert(sidebarTop>=0&&sidebarTop<=80,slug+' sticky sidebar after jump');
+    assert(await p.locator('#side-filter').isVisible());
    }
-   await open(base+'/mock');
+   await p.locator('.side-item[href="#q-'+total+'"]').click();
+   await p.waitForFunction(n=>location.hash==='#q-'+n,total);
+   if(width===390)await p.locator('#book-menu').click();
+   await p.locator('.side-item[href="#q-1"]').click();
+   await p.waitForFunction(()=>location.hash==='#q-1');
    assert.equal(await p.locator('.spoken-answer:visible').count(),total);
-   assert.equal(await p.locator('.worked-example:visible').count(),total);
-   assert.equal(await p.locator('textarea,#mock-reveal,#toggle-answers').count(),0);
+   await p.goto(origin+base+'/mock',{waitUntil:'domcontentloaded'});
+   await p.waitForURL(url=>url.pathname===base+'/questions');
+   assert.equal(await p.locator('.question-card').count(),total);
    await open(base+'/problem-solving');
    assert.equal(await p.locator('details.case-solution[open]').count(),slug==='emergence-ai'?13:12);
    assert.deepEqual(errors,[],slug+' JS errors at '+width);
