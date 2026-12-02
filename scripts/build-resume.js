@@ -26,7 +26,7 @@ const run = (text, o = {}) => new TextRun({ text, font: FONT, size: o.size || 20
 // "**x**" -> bold runs; numbers are what a reader scans for first.
 const rich = (text, o = {}) => text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((part) =>
   /^\*\*.*\*\*$/.test(part) ? run(part.slice(2, -2), { ...o, bold: true }) : run(part, o));
-const link = (text, url) => new ExternalHyperlink({ link: url, children: [new TextRun({ text, font: FONT, size: 19, color: DIM })] });
+const link = (text, url) => new ExternalHyperlink({ link: url, children: [new TextRun({ text, font: FONT, size: 19, color: DIM, underline: {} })] });
 
 const section = (title) => new Paragraph({
   spacing: { before: 190, after: 70 }, keepNext: true,
@@ -135,8 +135,8 @@ const body = [
 
   role('Times Internet', 'Jun 2022 to Apr 2026'),
   sub('Senior Product Manager', 'Apr 2025 to Apr 2026'),
-  sub('Product Manager', 'Oct 2023 to Mar 2025'),
-  sub('Associate Product Manager', 'Jun 2022 to Oct 2023'),
+  sub('Product Manager', 'Sep 2023 to Mar 2025'),
+  sub('Associate Product Manager', 'Jun 2022 to Sep 2023'),
   group('Assisted Sales, conversion and subscriptions (Economic Times, ET Prime)'),
   bullet('Scaled Economic Times assisted-sales monthly revenue **5× within 4 months, from ₹15L to ₹80L**, through funnel redesign and continuous experimentation; delivered **400%+ ROI within six months** on ET Prime’s structured assisted-conversion funnel, winning the **Times Internet Team Award ’25**.'),
   bullet('Built **AI TeleSuite** for call transcription, quality scoring and pitch assistance, standardising conversion execution across high-intent traffic.'),
@@ -156,26 +156,26 @@ const body = [
   role('B.Tech, Computer Science and Engineering, Vellore Institute of Technology', '2016 to 2020', { first: true }),
 
   section('Other projects'),
-  para([link("AI TeleSuite", "https://ai-tele-suite.anchit-tandon.com")]),
-  para([link("The How-To Engine", "https://anchit-tandon.com/how-to")]),
-  para([link("JobHunt", "https://anchit-tandon.com/jobhunt")]),
-  para([link("Anchit LLM", "https://anchit-tandon.com/#chat")]),
-  para([link("Predict Natural Disasters", "https://predict-natural-disasters.anchit-tandon.com")]),
-  para([link("Markets Pro", "https://markets-pro.anchit-tandon.com")]),
-  para([link("Kolab", "https://kolab.anchit-tandon.com")]),
-  para([link("Shoutout", "https://shoutout.anchit-tandon.com")]),
-  para([link("Book Publishing Engine", "https://anchit-tandon.com/#project-ebooks")]),
-  para([link("Find-a-Flatmate", "https://find-a-flatmate.anchit-tandon.com/")]),
-  para([link("Edu AI", "https://edu-ai.anchit-tandon.com")]),
-  para([link("LoosenUp", "https://loosenup.anchit-tandon.com/")]),
-  para([link("TH+ LifeEngine", "https://th-life-engine.anchit-tandon.com")]),
-  para([link("Hey Yaara", "https://hey-yaara.anchit-tandon.com")]),
-  para([link("Animind", "https://pet-mind.anchit-tandon.com")]),
-  para([link("Airpane", "https://airpane.anchit-tandon.com")]),
-  para([link("ANCHOR", "https://anchor.anchit-tandon.com")]),
-  para([link("MuseVibe Studio", "https://music-gen-ai.anchit-tandon.com/")]),
-  para([link("The Passion Table", "https://the-passion-table.anchit-tandon.com")]),
-  para([link("Teleprompter", "https://teleprompter.anchit-tandon.com/")]),
+  para([link("AI TeleSuite", "https://ai-tele-suite.anchit-tandon.com"), run(" — Sales teams get live call transcripts, scores and coaching.", { size: 19 })]),
+  para([link("The How-To Engine", "https://anchit-tandon.com/how-to"), run(" — Answers any \"how do I...\" with a step-by-step visual guide.", { size: 19 })]),
+  para([link("JobHunt", "https://anchit-tandon.com/jobhunt"), run(" — Searches four job boards at once; no duplicates, apply links.", { size: 19 })]),
+  para([link("Anchit LLM", "https://anchit-tandon.com/#chat"), run(" — Recruiters chat with an AI about my experience and projects.", { size: 19 })]),
+  para([link("Predict Natural Disasters", "https://predict-natural-disasters.anchit-tandon.com"), run(" — Live 195-country hazard map that checks if forecasts held.", { size: 19 })]),
+  para([link("Markets Pro", "https://markets-pro.anchit-tandon.com"), run(" — Rule-based daily trade ideas for India and US, paper-traded.", { size: 19 })]),
+  para([link("Kolab", "https://kolab.anchit-tandon.com"), run(" — Brands find creators, track analytics and run collaborations.", { size: 19 })]),
+  para([link("Shoutout", "https://shoutout.anchit-tandon.com"), run(" — Musicians find gigs, auditions and collaborators in one place.", { size: 19 })]),
+  para([link("Book Publishing Engine", "https://anchit-tandon.com/#project-ebooks"), run(" — AI workflow behind my 9 Amazon books, as web editions.", { size: 19 })]),
+  para([link("Find-a-Flatmate", "https://find-a-flatmate.anchit-tandon.com/"), run(" — Matches flatmates on compatibility, budget and trust signals.", { size: 19 })]),
+  para([link("Edu AI", "https://edu-ai.anchit-tandon.com"), run(" — Students get personalised study plans for school and exams.", { size: 19 })]),
+  para([link("LoosenUp", "https://loosenup.anchit-tandon.com/"), run(" — Two-minute guided breaks to reset stress and track mood.", { size: 19 })]),
+  para([link("TH+ LifeEngine", "https://th-life-engine.anchit-tandon.com"), run(" — Turns wellness goals into daily movement, food, habit plans.", { size: 19 })]),
+  para([link("Hey Yaara", "https://hey-yaara.anchit-tandon.com"), run(" — One-button Hinglish voice companion for elderly people.", { size: 19 })]),
+  para([link("Animind", "https://pet-mind.anchit-tandon.com"), run(" — Helps pet owners read behaviour from audio and video cues.", { size: 19 })]),
+  para([link("Airpane", "https://airpane.anchit-tandon.com"), run(" — Any website as a floating screen, run by phone or webcam.", { size: 19 })]),
+  para([link("ANCHOR", "https://anchor.anchit-tandon.com"), run(" — Automates making and posting my techno YouTube channel.", { size: 19 })]),
+  para([link("MuseVibe Studio", "https://music-gen-ai.anchit-tandon.com/"), run(" — Turns a mood or prompt into a full song with lyrics, vocals.", { size: 19 })]),
+  para([link("The Passion Table", "https://the-passion-table.anchit-tandon.com"), run(" — Home-style meals by subscription, delivery or dine-in.", { size: 19 })]),
+  para([link("Teleprompter", "https://teleprompter.anchit-tandon.com/"), run(" — Scrolls your script by the webcam for clean recorded takes.", { size: 19 })]),
 
   ...(HIRE ? [] : [
     section('Engagement focus'),

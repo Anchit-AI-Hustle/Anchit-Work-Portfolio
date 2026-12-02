@@ -18,7 +18,9 @@ var annotations:[(CGRect,String)]=[]
 @discardableResult func text(_ s:String,_ x:CGFloat,_ y:CGFloat,_ width:CGFloat,_ size:CGFloat=10.1,_ bold:Bool=false,_ color:NSColor=ink,_ link:String?=nil)->CGFloat{
  let para=NSMutableParagraphStyle();para.lineSpacing=1.7;para.lineBreakMode = .byWordWrapping
  let font=NSFont(name:bold ? "Arial-BoldMT":"ArialMT",size:size) ?? NSFont.systemFont(ofSize:size,weight:bold ? .bold:.regular)
- let a=NSAttributedString(string:s,attributes:[.font:font,.foregroundColor:color,.paragraphStyle:para])
+ var attrs:[NSAttributedString.Key:Any]=[.font:font,.foregroundColor:color,.paragraphStyle:para]
+ if link != nil { attrs[.underlineStyle]=NSUnderlineStyle.single.rawValue }
+ let a=NSAttributedString(string:s,attributes:attrs)
  let h=ceil(a.boundingRect(with:NSSize(width:width,height:2000),options:[.usesLineFragmentOrigin,.usesFontLeading]).height)
  a.draw(with:CGRect(x:x,y:y,width:width,height:h+2),options:[.usesLineFragmentOrigin,.usesFontLeading])
  if let l=link{annotations.append((CGRect(x:x,y:H-y-h,width:width,height:h),l))}
@@ -139,7 +141,8 @@ for col in 0...1 {
  let x=M+CGFloat(col)*(colW+22);var cy=top
  for i in range {
    let p=projects[i]
-   cy+=text(p["name"]!,x,cy,colW,9.5,true,teal,p["url"]!)+5
+   cy+=text(p["name"]!,x,cy,colW,9.5,true,teal,p["url"]!)+1
+   cy+=text(p["text"]!,x,cy,colW,9.05)+4
  }
  ends.append(cy)
 }
