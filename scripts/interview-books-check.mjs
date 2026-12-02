@@ -85,6 +85,8 @@ try{
   const caseCount=problemFirst[slug][2].length;
   assert.equal((problems.match(/class="leader-decision"/g)||[]).length,caseCount+curriculum.common.length,slug+' leadership decisions');
   assert(pitch.includes('class="leader-decision"'),slug+' leadership case defence');
+  assert(pitch.includes('How would you set product strategy and allocate resources?'),slug+' strategic answer');
+  assert.equal(problems.split('How to present your reasoning aloud').length-1,caseCount,slug+' spoken case coverage');
   for(const label of ['Prioritise / defer','Commercial value','Decision owners','Scale / stop criteria'])assert.equal(problems.split('<dt>'+label+'</dt>').length-1,caseCount+curriculum.common.length,slug+' '+label);
 
   for(const heading of ['1. Identify the user problem','2. Identify impact and quantify the scale','3. Root-cause analysis: establish why','4. Compare solutions and choose only after validation','5. Verify that the solution resolves the original problem']){
