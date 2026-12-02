@@ -9,6 +9,16 @@
     }
   },
   "redirects": [
+    {"source":"/gaana-interview/mock","destination":"/gaana-interview/questions","permanent":true},
+    {"source":"/emergence-ai-interview/mock","destination":"/emergence-ai-interview/questions","permanent":true},
+    {"source":"/careers360-interview/mock","destination":"/careers360-interview/questions","permanent":true},
+    {"source":"/medanta-interview/mock","destination":"/medanta-interview/questions","permanent":true},
+    {"source":"/pw-interview/mock","destination":"/pw-interview/questions","permanent":true},
+    {"source":"/lenskart-interview/mock","destination":"/lenskart-interview/questions","permanent":true},
+    {"source":"/amar-ujala-interview/mock","destination":"/amar-ujala-interview/questions","permanent":true},
+    {"source":"/et-interview/mock","destination":"/et-interview/questions","permanent":true},
+    {"source":"/times-health-interview/mock","destination":"/times-health-interview/questions","permanent":true},
+    {"source":"/radio-mirchi-interview/mock","destination":"/radio-mirchi-interview/questions","permanent":true},
     {
       "source": "/xazina-revamp/blogs",
       "destination": "/xazina-revamp/blogs/lab-grown-diamond-journal-by-xazina",
