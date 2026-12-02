@@ -108,7 +108,7 @@ const body = [
 
   section('Profile'),
   para(rich(HIRE
-    ? 'An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder across engineering, subscriptions and international D2C growth. I combine problem discovery, experimentation and commercial judgement with rapid prototyping, AI integration and technical execution. Since September 2026 I have focused on independent product builds and AI experiments, including Parwah. I bring proven growth experience to teams building useful AI-native products.'
+    ? 'An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder across engineering, subscriptions and international D2C growth. I combine problem discovery, experimentation and commercial judgement with rapid prototyping, AI integration and technical execution. Since September 2026 I have focused on independent product builds and AI experiments, across consumer and enterprise use cases. I bring proven growth experience to teams building useful AI-native products.'
     : 'Engineer turned product leader across consumer platforms, subscriptions, sales operations and international ecommerce. I connect problem definition, customer journeys, AI-assisted development and experimentation to ship products that lift conversion, retention and operational efficiency. Currently building **Parwah**, a family-care app for Indian families looking after ageing parents, and available for freelance builds and fractional product and growth engagements.')),
 
   section('Skills'),
@@ -117,10 +117,10 @@ const body = [
   skills('AI and build', ['AI agents and workflows', 'Next.js', 'Supabase', 'Vercel', 'Android and iPhone apps', 'Cross-functional delivery']),
 
   section('Professional experience'),
-  role('Independent AI Product Builder · Parwah and other experiments', 'Sep 2026 to Present', { first: true }),
-  bullet('Building a family-care app for Indian families looking after ageing parents, so siblings in different cities can share their parents’ care without anything slipping.'),
-  bullet('Treated care as **a task problem, not a chat problem**: every need moves from open to assigned, claimed and done, with one tap to say “I’m on it”, ending the family WhatsApp group’s “I thought you did”.'),
-  bullet('Made handing a task back normal, with full history kept, and every action checks that the right family member is making the change. **Live at parwah-hq.anchit-tandon.com.**'),
+  role('Independent AI Product Builder', 'Sep 2026 to Present', { first: true }),
+  bullet('Translate user problems into product hypotheses, prioritised workflows and functional prototypes; iterate from testing and feedback.'),
+  bullet('Design and build agentic workflows, retrieval systems, tool integrations and full-stack applications; experiment with model routing, output quality and reliability.'),
+  bullet('Apply growth and engineering experience to evaluate feasibility, user value, cost and potential commercial impact before scaling.'),
 
   role('Vahdam India', 'Apr 2026 to Sep 2026'),
   sub('AGM, Product Management and D2C Growth', ''),
