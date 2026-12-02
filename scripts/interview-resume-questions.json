@@ -1,0 +1,276 @@
+{
+  "source": "Anchit_Tandon_Resume_2026_Final_Revised.pdf (revised resume; two pages). Figures are resume-reported, not independently audited. No underlying company dashboards or cost reports were available.",
+  "rows": [
+    [
+      "ET Prime · assisted sales",
+      "How did you grow ET Prime assisted-sales revenue from ₹15 lakh to ₹80 lakh a month?",
+      "At Times Internet, I worked on ET Prime's assisted-sales journey. The monthly revenue increased from ₹15 lakh to ₹80 lakh in four months. My contribution involved improving lead journeys, call flows and continuous A/B testing. I focused on connecting the digital acquisition journey to assisted conversion rather than treating telecalling as an isolated sales activity. The increase was achieved through a team programme, so I would not attribute the entire result to one feature or to myself alone.",
+      "₹80 lakh − ₹15 lakh = ₹65 lakh additional monthly revenue at the reported endpoint. ₹80/₹15 = 5.33 times the baseline, or approximately 433% growth. The resume rounds this to 5×.",
+      "How do you know your changes caused the increase?",
+      "I would distinguish the observed programme-level result from the incremental effect of individual experiments. I would use available experiment comparisons, lead volumes, conversion and revenue records to establish attribution. I cannot claim a controlled causal estimate for the entire increase from the resume alone.",
+      "Do not call assisted-sales revenue subscription MRR or profit unless the original reporting definition supports it."
+    ],
+    [
+      "ET Prime · ROI",
+      "What does your 400%+ ROI in six months mean, and how was it calculated?",
+      "The assisted-conversion programme at ET Prime reported 400%+ ROI within six months. My contribution was building a structured assisted-conversion programme and improving the lead and sales journey. I would explain the actual finance-approved calculation when discussing the number, because ROI depends on what is counted as return and cost. The resume records the result, but not its precise denominator or attribution method.",
+      "Under conventional net ROI = (return − cost)/cost, 400% means net return of four times cost, or gross return of five times cost. For example, ₹10 lakh cost and ₹50 lakh attributable return would produce 400% net ROI. This is illustrative, not ET Prime's actual cost.",
+      "Was the ROI based on revenue or incremental profit?",
+      "I would refer to the original programme reporting definition. Revenue divided by spend is a revenue-to-cost multiple, not automatically net profit ROI. Without the underlying report I cannot honestly specify the numerator or denominator.",
+      "Do not invent acquisition spend, margin, call-centre cost or the financial definition."
+    ],
+    [
+      "ET Prime · leads",
+      "How did you increase qualified leads from about 30 to more than 150 per day?",
+      "I created assisted-buying journeys that made it easier for interested customers to enter the sales process. The resume records qualified leads increasing from approximately 30 to over 150 per day. The important product decision was to connect user intent to an appropriate assisted journey rather than optimise raw contact volume. I would evaluate lead quality and eventual conversion alongside the increase in leads.",
+      "Using the approximate baseline and 150 as the minimum endpoint, daily qualified leads increased by about 120 and reached roughly five times the baseline. The actual rate depends on the precise counts and qualification definition.",
+      "What is a qualified lead?",
+      "A qualified lead is an eligible prospect with genuine interest and an actionable path to conversion, according to agreed business rules. I would use ET Prime's original criteria to explain the recorded metric; I would not retrospectively invent those rules.",
+      "Do not equate all leads with paid customers or assume lead volume alone caused the revenue growth."
+    ],
+    [
+      "ET Prime · retention",
+      "You claim a 10% improvement in subscriber retention. What exactly does that mean?",
+      "My resume records a 10% improvement in subscriber retention associated with onboarding and engagement experiments. The underlying product principle was to help new subscribers experience meaningful value and continue using the product. I would distinguish retention by cohort and renewal period and use the original reporting definition before specifying the exact measurement. I would not claim that all subscriber cohorts improved by the same amount.",
+      "If baseline retention were 50%, a 10% relative improvement would mean 55%, whereas a 10-percentage-point improvement would mean 60%. Both are illustrative. The resume does not specify baseline, observation window or relative versus absolute lift.",
+      "How would you prove the onboarding change improved retention?",
+      "I would compare eligible cohorts exposed to the new experience versus a comparable control, with consistent renewal windows and acquisition mix. I would inspect meaningful engagement, cancellations and billing failure separately. The precise historical experiment design is not documented in the resume.",
+      "Do not convert 10% into 10 percentage points or invent a D30/D90 window."
+    ],
+    [
+      "ET Markets · redesign",
+      "What was the business impact of your ET Markets web and mobile-web redesign?",
+      "I led the ET Markets web and mobile-web redesign. The resume reports a 27% increase in engagement and more than ₹3 crore in incremental annual revenue. What I value about this experience is connecting product experience with a business outcome, rather than treating redesign as a cosmetic project. I would explain the specific user friction, decisions and attribution using the original project records, and separate team delivery from my product ownership.",
+      "₹3 crore is ₹300 lakh. If it were spread evenly across twelve months, that would be ₹25 lakh per month, but the resume does not say revenue was evenly realised or how annual incrementality was estimated. A 27% relative lift means 1.27× the baseline if that was the reporting convention.",
+      "Was ₹3 crore realised revenue or annualised incremental revenue?",
+      "The resume calls it incremental annual revenue. I would use the underlying reporting methodology to clarify whether this was realised over twelve months or an annualised estimate, and which revenue streams contributed. I would not present it as profit or claim a precise attribution model without that evidence.",
+      "Do not invent ad yield, traffic volumes, revenue stream splits or the engagement event definition."
+    ],
+    [
+      "ET Markets · app metrics",
+      "How did you improve ET Markets Android and iOS DAU, session duration and screen views?",
+      "I worked on improving the ET Markets Android and iOS experience. My resume records a 25% increase in daily active users, a 15% increase in average session duration and a 19% increase in screen views. These are complementary indicators: more users returned, sessions became longer and more screens were viewed. I would use the original definitions and project evidence to explain specific changes and determine whether the engagement represented useful behaviour rather than friction.",
+      "Illustrative baselines: 100,000 DAU becomes 125,000; 10 minutes becomes 11.5 minutes; 100,000 screen views becomes 119,000 if lifts are relative. These are not historical ET Markets baselines.",
+      "Could increased screen views mean navigation got worse?",
+      "Yes. More screens may mean deeper exploration or extra steps. I would pair screen views and duration with successful task completion, return frequency, errors and qualitative research before interpreting them as value.",
+      "Do not claim the three metrics have the same denominator or that more time is inherently better."
+    ],
+    [
+      "AI TeleSuite · product",
+      "Explain AI TeleSuite: what problem did it solve and how did you build it?",
+      "I built AI TeleSuite to help sales teams review conversations more consistently. The workflow used transcription and LLM-based call scoring, including objection prompts, pitch guidance and post-call coaching feedback. The product idea was to make conversation quality easier to observe and improve, rather than leave every review to manual listening. I would define a coaching rubric with the sales team, check transcripts and scores against human-reviewed examples and avoid treating AI scores as unquestionable.",
+      "Transcription turns audio into text; scoring compares the conversation with an agreed rubric; coaching suggests specific improvements. These are distinct steps, and an error in the transcript can affect scoring.",
+      "How would you evaluate call scoring and protect customer data?",
+      "I would compare AI scores with calibrated human reviewers using approved and appropriately redacted calls, test edge cases and measure disagreement. Access to calls should be scoped, retention limited and sensitive data handled through approved policies. The resume does not establish a measured scoring accuracy or revenue lift from TeleSuite itself.",
+      "Do not invent model accuracy, deployment scale, customer consent arrangements or uplift attributable to TeleSuite."
+    ],
+    [
+      "ET Prime · team award",
+      "What did you personally contribute to the 2025 ET Prime Team Award?",
+      "I received the ET Prime Team Award in 2025 as part of the team. My relevant contributions included assisted-sales product work, lead journeys, call flows and experimentation. I view the award as recognition of a team outcome rather than an individual award. I would explain which decisions and deliverables I personally owned and acknowledge the contributions of sales, engineering and other colleagues.",
+      "The award is recognition, not a numerical performance metric. It supports a team achievement but does not prove that one person delivered every reported outcome.",
+      "What did engineering or sales own that you did not?",
+      "The exact allocation should be described from the actual project. I can distinguish my product contribution to requirements, journeys and experiments from the wider team's execution and commercial result; I would not claim ownership of work I did not perform.",
+      "Do not describe the Team Award as an individual award."
+    ],
+    [
+      "Delhi Half Marathon · launch",
+      "How did you take the Delhi Half Marathon from concept to 15,000+ participants?",
+      "At Times Internet, I helped take the first Delhi Half Marathon from concept through registration and acquisition for more than 15,000 participants. This was a different type of product challenge because the digital journey had to connect to a real physical event. My focus was on the product and acquisition journey and coordinating the dependencies needed for it to work. I would discuss the actual team responsibilities and event reporting rather than claim that I independently acquired every participant.",
+      "15,000+ participants is a scale metric. It does not by itself establish registration-to-attendance conversion, profit or revenue. Those require registration, attendance and financial records.",
+      "How would you measure the success of this new revenue channel?",
+      "I would measure registrations, paid conversion, actual attendance, revenue by source and direct event costs, alongside participant experience. Where sponsors are involved, I would track contracted versus delivered value. I would distinguish those proposed metrics from the historical participant figure.",
+      "Do not invent registration fees, sponsor revenue, attendance rate or event profitability."
+    ],
+    [
+      "Times Health+ · launch",
+      "What did you do when launching paid subscription journeys for Times Health+?",
+      "I launched paid subscription journeys for Times Health+ as part of my work at Times Internet. The product challenge was to connect a consumer's interest in wellness with an understandable paid offering and a journey that delivers ongoing value. I would explain the actual launch scope and handoffs from project evidence. For a wellness product, I would also protect appropriate health boundaries and avoid using app engagement as proof of a clinical benefit.",
+      "A subscription journey covers discovery, offer understanding, purchase, entitlement and repeat value. The resume confirms the launch, but does not report subscriber counts or revenue for this product.",
+      "How would you measure whether that launch worked?",
+      "I would track eligible-to-paid conversion, successful entitlement, meaningful appropriate engagement, renewal, refunds and contribution, with clear definitions. I would not quote a historical result that is not in my resume.",
+      "Do not reuse ET Prime's revenue or retention figures for Times Health+."
+    ],
+    [
+      "VAHDAM · global D2C",
+      "What did you own at VAHDAM across US, UK and global markets?",
+      "I joined VAHDAM as AGM, Product Management and D2C Growth. My work covered international customer journeys and conversion funnels, identifying friction and testing improvements to product and CRM performance. I also helped bring analytics, customer segmentation, campaign planning and mailer creation into a unified lifecycle workflow. I would approach each market separately because acquisition, pricing, customer behaviour and fulfilment constraints can differ.",
+      "D2C means selling directly to consumers. Useful funnel measures include eligible visits, product discovery, cart, checkout, payment and repeat purchase; the resume does not give baseline conversion by market.",
+      "What did you achieve in the UK in two months?",
+      "I ran Klaviyo and WebEngage experiments that contributed to an increase in UK marketing revenue within the first two months. The resume does not state the magnitude, attribution window or channel split, so I would explain the experiment approach without claiming a percentage or revenue figure I cannot support.",
+      "Do not invent VAHDAM revenue, conversion lift, ROAS or retention numbers."
+    ],
+    [
+      "VAHDAM · lifecycle CRM",
+      "How did you approach CRM, segmentation and lifecycle experiments at VAHDAM?",
+      "I worked on connecting analytics, customer segmentation, campaign planning and mailer creation into a lifecycle and retention workflow, alongside experiments using Klaviyo and WebEngage. The reason was to make customer context and campaign decisions more connected instead of treating each mailer as an isolated activity. I would segment customers based on the available consented signals and test relevant messages rather than send the same promotion to everyone.",
+      "A cohort is a group with a shared characteristic or starting event. A lifecycle campaign responds to a stage such as first purchase or repeat purchase. Incremental contribution should be measured against a comparable holdout, after incentives and variable costs.",
+      "How do you separate attributed marketing revenue from incrementality?",
+      "Platform attribution credits orders within a configured window; it does not prove those orders would not have occurred otherwise. I would use a concurrent holdout where feasible and compare net contribution and unsubscribes. I would not claim the VAHDAM result used a specific holdout unless the records establish that.",
+      "Do not conflate last-click revenue, ROAS and incremental profit."
+    ],
+    [
+      "Parwah · independent building",
+      "Why did you build Parwah and what product decisions did you make?",
+      "I began building Parwah to help relatives coordinate support for ageing parents across cities. I own the product, UX and implementation from early decisions to the working website. I chose to address trust rather than build a tracking-first product: parents decide what to share, see who has access and can revoke it. Senior-first readability and simple navigation were core product decisions. It is an independent build, not a proven revenue-generating business.",
+      "The problem is coordination without undermining the parent's autonomy. Success would require measuring useful family coordination, successful sharing and revocation, accessibility and trust, not just signups.",
+      "How would you validate product-market fit?",
+      "I would observe real family coordination, interview parents and relatives separately, test whether the product replaces a recurring painful task, and measure repeat use and willingness to pay. A working website is not evidence of product-market fit.",
+      "Do not claim paid customers, revenue, adoption or clinical effectiveness."
+    ],
+    [
+      "The Third Eye · agent architecture",
+      "What did you build in The Third Eye, and how does it work?",
+      "The Third Eye is an AI assistant I built to connect tasks, memory and tools. The resume describes Next.js, Gemini orchestration, Supabase/pgvector and RAG for context-aware actions with permission checks. Conceptually, the user makes a request, the system retrieves relevant context, selects an appropriate permitted tool and returns the outcome. The important product challenge is reliable tool execution and verification, not merely generating an answer.",
+      "RAG retrieves relevant information; pgvector supports similarity search; orchestration coordinates steps; permission checks constrain access. These capabilities serve distinct purposes.",
+      "What happens if the assistant claims an action succeeded but the tool failed?",
+      "I would require tool responses or verified output as evidence, surface a clear failure, and retry only when appropriate. I would never infer success from generated text. Current project limitations should be stated separately from the intended architecture.",
+      "Do not claim every integration is production-ready or that all actions are verified."
+    ],
+    [
+      "LifeCycle-OS · AI workflow",
+      "What is LifeCycle-OS and how do you control AI-generated marketing outputs?",
+      "I built LifeCycle-OS as a workflow that reads a brand's website, creates cohort-based campaign plans and generates email, landing-page and ad assets. I added compliance checks, missing-data flags and human approval. The idea is to connect research and planning to creation while keeping the marketer responsible for what is actually published. I would validate brand alignment, factual claims, required fields and approval status before execution.",
+      "A missing-data flag means the system identifies information it cannot verify rather than inventing it. An approval gate separates generating a draft from authorising an external action.",
+      "How would you measure the value of this workflow?",
+      "I would compare time to approved asset, correction effort, brand/compliance acceptance and incremental campaign outcomes with the existing process. I would distinguish prototype functionality from actual commercial savings.",
+      "Do not attribute VAHDAM revenue to LifeCycle-OS without evidence."
+    ],
+    [
+      "Mailer Architect · model cascade",
+      "Why did you design a multi-provider LLM cascade for Mailer Architect?",
+      "I designed Mailer Architect to transform marketing briefs into brand-aligned HTML email, subject lines and product selections. The resume describes a multi-provider LLM cascade with failover. The reason to use a cascade is to preserve useful execution when a provider is unavailable or an output does not meet requirements. I would select models using task-specific quality, latency and cost tests, not assume that a larger model is always better.",
+      "A cascade tries an eligible path and can fall back to another provider or deterministic handling under defined conditions. Failover is a reliability design, not evidence of a guaranteed output.",
+      "What is the acceptance test for generated HTML?",
+      "Check required content and links, valid markup, brand constraints and rendering in relevant email clients, and review claims and product selection against approved inputs. A successful model response alone is insufficient.",
+      "Do not claim a measured provider uptime, cost saving or rendering pass rate absent evidence."
+    ],
+    [
+      "How-To Engine · evaluation",
+      "How does your How-To Engine evaluate and combine model responses?",
+      "I built a parallel-model workflow that scores answers, combines the strongest results and presents a step-by-step guide, with a deterministic fallback. The purpose was to improve usefulness and resilience by comparing candidate outputs instead of relying on a single generation. I would validate the scoring rubric with task examples, preserve source support and test whether synthesis introduces unsupported claims.",
+      "Parallel generation produces multiple candidates; scoring assesses them; synthesis combines useful parts; deterministic fallback provides bounded behavior if generation fails. Agreement between models is not proof of factual accuracy.",
+      "How would you prevent the evaluator from rewarding convincing but incorrect answers?",
+      "I would use exact checks where possible, verified references, human-reviewed examples and held-out test cases. I would evaluate final synthesized output independently and report failures rather than average away critical errors.",
+      "Do not invent benchmark scores or claim multi-model consensus guarantees correctness."
+    ],
+    [
+      "Predict Natural Disasters · data trust",
+      "What did you learn from building Predict Natural Disasters?",
+      "I combined official hazard information with forecasts on one map and built checks against what subsequently happened. The intention was to distinguish official alerts from model projections. This taught me that the product must make the source, timing and uncertainty of information clear, particularly when users might make consequential decisions. It is a technical project, not a substitute for official emergency guidance.",
+      "A forecast is an estimate of future conditions; an official alert is issued by an authorised source. Comparing forecasts with later observations is evaluation, but does not prove reliable prediction without appropriate methodology.",
+      "How would you assess prediction quality?",
+      "I would define the event, location, forecast horizon and authoritative observed outcome; measure misses, false alarms and calibration on held-out periods. I would avoid claiming predictive accuracy unless backed by appropriate data.",
+      "Do not imply the prototype reliably predicts disasters or can replace emergency authorities."
+    ],
+    [
+      "Earlier engineering · Citymall and Tuple",
+      "How does your engineering background help you as a Product Owner?",
+      "I started in software engineering at Tuple Technologies, where I built backend services for consumer apps and took product ownership of an early live-sports-commentary product. I subsequently worked on backend services and data pipelines at Citymall before moving into product at Times Internet. That background helps me discuss APIs, data flows, constraints and testability with engineers. It also helps me understand when a requirement is ambiguous or an apparently working interface does not prove the underlying flow works.",
+      "Backend services handle application logic and data access; pipelines move and transform data. A Product Owner can use this understanding to define and verify expected behaviour without taking over engineering responsibilities.",
+      "Why did you move from engineering to product?",
+      "I wanted to be closer to understanding the customer problem and deciding what should be built, while retaining the ability to reason about implementation. My subsequent product and AI-building work brings those two perspectives together.",
+      "Do not invent specific Citymall or Tuple performance metrics, team sizes or technical stack details."
+    ],
+    [
+      "Portfolio · credibility",
+      "Your resume mentions 20 products and demos. How many are successful businesses?",
+      "The portfolio includes 20 products and demos. I describe them as independent builds and experiments, not 20 successful companies. They demonstrate hands-on exploration of user problems, workflows, integrations and AI-assisted development. I would choose one relevant project and discuss what is working, what remains incomplete and how I would validate demand. My commercial track record comes from the employment outcomes in my resume, not invented revenue from prototypes.",
+      "A build demonstrates implementation; an active product needs usage evidence; a business needs a viable revenue and cost model. These are different maturity levels.",
+      "Why should we hire someone whose independent products have not reached revenue scale?",
+      "My independent builds complement rather than replace my employment record. I bring documented experience in monetisation and product delivery plus practical AI-building skills. I understand that speed of implementation is only valuable when paired with customer validation and reliable execution.",
+      "Do not describe all builds as launched businesses or claim product-market fit."
+    ],
+    [
+      "Career progression · leadership",
+      "How did you progress from APM to Senior PM and then AGM?",
+      "I moved from engineering into product at Times Internet in June 2022 and progressed from APM to Product Manager and Senior Product Manager, working across ET Prime, ET Markets, Times Health+ and the Delhi Half Marathon. I then joined VAHDAM as AGM, Product Management and D2C Growth. That progression broadened my exposure from product execution to monetisation, lifecycle and international customer journeys. I now bring that experience together with independent AI building.",
+      "The resume establishes role progression and dates: Times Internet June 2022 to April 2026; VAHDAM April to September 2026; independent building from September 2026. It does not establish direct report counts or promotion criteria.",
+      "How many people did you manage directly?",
+      "I would answer using the actual reporting structure and distinguish direct reports from cross-functional collaboration. My resume establishes the roles and workstreams, but does not provide a headcount, so I would not invent one.",
+      "Do not equate seniority with direct people management or claim an unsupported team size."
+    ]
+  ],
+  "tailored": {
+    "emergence-ai": [
+      "How does your AI-building and growth background make you suitable for Emergence's Product Owner role?",
+      "At Times Internet I built AI TeleSuite and worked on customer journeys with measurable commercial outcomes. Independently I built projects such as The Third Eye, LifeCycle-OS and the How-To Engine, which gave me practical experience with tool calling, retrieval, fallbacks, evaluations and human approval. I would bring that combination to Emergence: turn an ambiguous enterprise request into clear requirements, work with the pod, define acceptance cases and verify the delivered feature before presenting evidence to the senior lead. I am not claiming every prototype is production-ready; the value is in understanding both the implementation and its limitations.",
+      "Connect commercial problem ownership to technical acceptance rather than quoting growth figures as AI accuracy.",
+      "Which project would you demonstrate to Bernd?",
+      "I would choose AI TeleSuite for a concrete business workflow or The Third Eye for agent/tool architecture. I would explain the actual inputs, outputs, failure handling, test evidence and limitations rather than promise capabilities I cannot demonstrate.",
+      "Do not equate 400% assisted-conversion ROI with an AI model performance metric."
+    ],
+    "gaana": [
+      "How would you apply your ET Prime assisted-conversion experience to Gaana?",
+      "My ET Prime work grew monthly assisted-sales revenue from ₹15 lakh to ₹80 lakh and qualified leads from about 30 to 150+ per day. I would transfer the discipline of identifying funnel friction, improving offer comprehension and testing conversion, not transplant the telecalling model automatically. Gaana has different music rights, playback and subscription economics. I would diagnose offer-to-payment-to-entitlement conversion and use a controlled test with retained contribution and listening guardrails.",
+      "The transferable skill is funnel diagnosis; the product and cost structure differ.",
+      "Would you introduce telecalling for all music subscribers?",
+      "No. I would assess intent, contact consent, average subscription value and incremental cost first. Self-service improvements may be more suitable for music subscriptions.",
+      "Do not assume news subscription economics apply to music."
+    ],
+    "careers360": [
+      "How would your assisted-sales and AI experience improve student counselling?",
+      "At ET Prime I created assisted-buying journeys that increased qualified leads from about 30 to 150+ daily, and built AI TeleSuite to support call review. For Careers360 I would apply structured intent capture and coaching to optional counselling, with the important difference that education guidance must protect eligibility accuracy, consent and student outcomes. I would measure completed relevant next steps and advice quality, not simply contact volume.",
+      "Assisted conversion can transfer as an operating method, not a target to maximise lead volume.",
+      "Would you use AI to recommend colleges during counselling?",
+      "I would use verified eligibility sources, explain uncertainty and keep qualified human judgement for consequential or ambiguous decisions.",
+      "Do not promise admission or sell unconsented student data."
+    ],
+    "medanta": [
+      "How is your marathon and AI experience relevant to Medanta's patient journey?",
+      "The Delhi Half Marathon involved a digital registration and acquisition journey connected to a physical event for 15,000+ participants. That experience is relevant to mapping handoffs and operational dependencies. For Medanta I would first observe check-in, queue, consultation and post-consultation handoffs. AI could support administrative tasks and approved routing, but clinical decisions belong to qualified professionals. I would measure safe, appropriate completion, waiting and access parity.",
+      "Transfer service-journey coordination, not assumptions about clinical care.",
+      "Would you apply ET Prime assisted-sales telecalling to hospital retention?",
+      "Only as consented assistance for clinician-documented follow-up. I would not use sales targets to determine whether someone needs further treatment.",
+      "Do not claim healthcare outcomes from event or sales experience."
+    ],
+    "pw": [
+      "How would your subscription-growth experience help PhysicsWallah improve learner retention?",
+      "At Times Internet my onboarding and engagement experiments contributed to the 10% subscriber retention improvement reported in my resume. At PhysicsWallah I would transfer the cohort diagnosis and experimentation method, but define meaningful retention through learning and progress. I would investigate missed prerequisites and schedule friction and test a recovery journey with mastery and opt-out guardrails.",
+      "Subscription retention and learner retention require different success definitions.",
+      "Would you use the same notification strategy as ET Prime?",
+      "No. I would validate student need, age-appropriate consent, frequency and educational value. A reminder is useful only if it helps learning, not if it merely creates an app open.",
+      "Do not promise a 10% lift at PW based on a historical result."
+    ],
+    "lenskart": [
+      "How would your VAHDAM D2C background translate to Lenskart's omnichannel growth?",
+      "At VAHDAM I worked on international conversion journeys and lifecycle CRM using Klaviyo and WebEngage. For Lenskart I would use that discipline to investigate store-to-online friction, first-prescription confidence and relevant follow-up. I would add store observation, reliable identity reconciliation and qualified professional boundaries. The goal would be appropriate purchase and retained contribution, alongside returns and satisfaction.",
+      "D2C experimentation transfers; store operations and clinical needs add constraints.",
+      "Would you optimise purchase conversion after every eye test?",
+      "No. Some customers do not need a purchase. I would define eligible need and measure appropriate outcomes rather than force conversion.",
+      "Do not invent VAHDAM lift or clinical performance."
+    ],
+    "amar-ujala": [
+      "How would your ET Markets redesign experience inform Amar Ujala's growth?",
+      "I led the ET Markets web and mobile-web redesign, with reported engagement growth of 27% and ₹3 crore+ incremental annual revenue. I would bring the same discipline of connecting experience changes to business outcomes, while recognising that Amar Ujala's Hindi-first and result-day users have different needs. I would protect fast accurate result access, then test optional next-step guidance with verified student milestones and transparent monetisation.",
+      "A publishing redesign can improve value; its metrics do not automatically transfer to an education journey.",
+      "Would you monetise every result-page visitor?",
+      "No. I would protect the primary result task and offer optional services only where they solve a real subsequent need.",
+      "Do not predict the ET Markets uplift for Amar Ujala."
+    ],
+    "et": [
+      "What would you do differently if returning to Economic Times now?",
+      "I would bring my previous ET Prime and ET Markets experience, including assisted-sales revenue growth, the reported 400%+ programme ROI and the redesign outcomes. But I would start by rebaselining the current member and reader journeys instead of assuming the earlier solutions still apply. I would distinguish acquisition, paid conversion, retained value and editorial trust, then choose a current evidenced problem to own.",
+      "Prior domain knowledge speeds discovery but cannot replace current measurement.",
+      "Would you simply restart the same assisted-sales programme?",
+      "I would first review current customer intent, sales capacity, conversion, cost and existing capabilities. Only then would I test an incremental change.",
+      "Do not treat previous metrics as current company performance."
+    ],
+    "times-health": [
+      "How would your Times Health+ and marathon work help you grow wellness engagement?",
+      "I launched Times Health+ paid subscription journeys and helped take the Delhi Half Marathon from concept to registration and acquisition for 15,000+ participants. I would use that experience to connect a relevant initial experience to continued wellness value. I would test optional event-related support and flexible user-chosen goals, with sustained appropriate activity and contribution as outcomes. I would not treat race registrations as retained subscribers or infer medical improvement from app use.",
+      "Event participation and sustained product engagement have different denominators.",
+      "How would you prove an event-to-product intervention works?",
+      "Compare consenting eligible participants offered a relevant service with a holdout, and measure sustained appropriate activity and net contribution over a suitable period.",
+      "Do not claim clinical benefits or event-to-subscription conversion without records."
+    ],
+    "radio-mirchi": [
+      "How would your marathon, subscription and AI sales experience help Radio Mirchi?",
+      "I helped deliver the Delhi Half Marathon journey for 15,000+ participants, worked on ET Prime assisted conversion and built AI TeleSuite for sales review. I would apply that combination to Mirchi's audience and advertiser journeys: build repeat content formats, test a bounded rights-cleared digital event and measure qualified sponsorship inquiries separately from reach and views. I would use AI for approved sales-support drafts and call review, with human checks.",
+      "Events, audience engagement and sponsor pipeline are related but distinct measures.",
+      "Would you claim event views as sponsor revenue?",
+      "No. I would measure tagged qualified inquiries, sales progression, contracted value and direct costs, with deduplicated audience measures.",
+      "Do not infer Mirchi event revenue from the marathon participation figure."
+    ]
+  }
+}
