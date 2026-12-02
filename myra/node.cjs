@@ -29,6 +29,29 @@ switch(a.action){
 
 
 
+
+case 'rescueDay':{
+if(s.phase!=='during'||s.pending)fail('Start your trip and resolve any outstanding proposal first',409);
+if(s.destination!=='Goa')fail('The day-rescue showcase is a Goa sample',422);
+const day=number(a.day||2,1,s.days),hotel=Boolean(a.hotel),food=Boolean(a.food),taxi=Boolean(a.taxi),bored=Boolean(a.bored),tired=Boolean(a.tired);
+if(!hotel&&!food&&!taxi&&!bored&&!tired)fail('Select at least one problem');
+const mealQuote=number(a.mealQuote??800,0,100000),taxiQuote=number(a.taxiQuote??1000,0,100000),limit=number(a.limit??1000,0,100000);
+const prior=s.itinerary[day-1],cap=Math.min(s.budget,...s.group.map(g=>g.budget));
+const alternative=(name,cost,task)=>({name,cost,task,status:'awaiting traveller / supplier confirmation'});
+const services=[];
+if(hotel)services.push(alternative('Ask for a quieter room or repair',0,'Request room change at reception; confirm before unpacking. If declined, compare a replacement and refund terms.'));
+if(food)services.push(alternative('Local set meal',250,'Check menu, hygiene, dietary fit and total price before ordering.'));
+if(taxi)services.push(alternative('Compare a pre-agreed local cab fare',450,'Confirm pickup, route, total fare and operator before booking.'));
+const activity=bored||tired?(tired?['Rest and a slow evening',0,'relax']:['Beach sunset',0,'relax']):null;
+const extra=services.reduce((n,x)=>n+x.cost,0),activityDelta=activity?activity[1]-prior.price:0,delta=extra+activityDelta;
+if(extra>limit||s.total+delta>cap)fail('The sample plan exceeds your extra-spend limit or trip budget. Reduce selected services or adjust your limit.',422);
+const originalQuote=(food?mealQuote:0)+(taxi?taxiQuote:0),comparable=(food?250:0)+(taxi?450:0);
+s.currentDay=day;s.rescue={day,services,activity,extra,delta,originalQuote,comparable,comparison:originalQuote-comparable,limit,state:'proposed',summary:'A calmer day, one approval. Sample options only; no supplier has confirmed anything.'};
+s.pending={type:'dayRescue',day,delta,next:['Rescue today',extra,'care'],services,activity};event(s,'Proposed combined vacation rescue');break;}
+case 'rescueConfirm':{
+if(s.phase!=='during'||!s.rescue||s.rescue.state!=='approved')fail('Approve the rescue plan first',409);
+const index=number(a.index,0,s.rescue.services.length-1);const service=s.rescue.services[index];if(service.status==='traveller confirmed')fail('Already confirmed',409);
+service.status='traveller confirmed';event(s,'Traveller confirmed: '+service.name);break;}
 case 'realLife':{
 if(s.phase!=='during')fail('Open Trip Buddy first',409);
 const problem=a.problem;if(!['hotel','food','taxi','bored','tired'].includes(problem))fail('Choose a travel problem');
@@ -108,8 +131,8 @@ event(s,'Post-trip reflection saved; '+(followup==='none'?'no follow-up requeste
 case 'approve':if(s.status!=='draft')fail('Only a draft can be approved',409);s.status='booked';s.ref='DEMO-'+crypto.randomBytes(4).toString('hex').toUpperCase();event(s,'Sandbox booking approved; no payment or supplier reservation.');break;
 case 'adapt':{if(s.pending)fail('Resolve the current proposal first',409);const day=number(a.day,1,s.days);const tag=['relax','culture','adventure','nature','nightlife'].includes(a.mood)?a.mood:'relax';const next=c.activities.find(x=>x[2]===tag)||c.activities[0];const prev=s.itinerary[day-1];const delta=next[1]-prev.price;if(sum(s)+delta>Math.min(s.budget,...s.group.map(g=>g.budget)))fail('Change exceeds your budget',422);s.pending={type:'adapt',day,next,delta};event(s,'Itinerary change proposed for day '+day);break;}
 case 'disrupt':if(!booked)fail('Approve sandbox booking first',409);if(s.pending)fail('Resolve the current proposal first',409);s.delay=number(a.hours,1,12);s.pending={type:'recovery',delta:0,hours:s.delay};event(s,'Simulated delay detected; late check-in, pickup shift and activity reschedule proposed.');break;
-case 'accept':if(!s.pending)fail('No pending action',409);if(s.pending.type==='careService'){const {day,next,delta}=s.pending;s.servicePlans=s.servicePlans||[];if(s.servicePlans.length>=30)fail('Service plan limit reached');s.servicePlans.push({day,title:next[0],estimatedCost:delta,status:'planned, not booked'});s.cost.careServices=(s.cost.careServices||0)+delta;}else if(s.pending.type==='adapt'){const {day,next,delta}=s.pending;s.itinerary[day-1]={...s.itinerary[day-1],title:next[0],price:next[1],tag:next[2]};s.cost.experiences+=delta;}else{s.itinerary[0].time='18:00';s.delay=0;}event(s,'Proposal accepted in sandbox.');s.pending=null;break;
-case 'reject':if(!s.pending)fail('No pending action',409);s.pending=null;event(s,'Proposal declined.');break;
+case 'accept':if(!s.pending)fail('No pending action',409);if(s.pending.type==='dayRescue'){const p=s.pending;if(s.total+p.delta>Math.min(s.budget,...s.group.map(g=>g.budget)))fail('Plan exceeds current group budget',422);s.servicePlans=s.servicePlans||[];if(s.servicePlans.length+p.services.length>30)fail('Service plan limit reached');for(const x of p.services)s.servicePlans.push({day:p.day,title:x.name,estimatedCost:x.cost,status:'planned, not booked'});s.cost.careServices=(s.cost.careServices||0)+p.services.reduce((n,x)=>n+x.cost,0);if(p.activity){const prev=s.itinerary[p.day-1];s.itinerary[p.day-1]={...prev,title:p.activity[0],price:p.activity[1],tag:p.activity[2]};s.cost.experiences+=p.activity[1]-prev.price;}s.rescue.state='approved';}else if(s.pending.type==='careService'){const {day,next,delta}=s.pending;s.servicePlans=s.servicePlans||[];if(s.servicePlans.length>=30)fail('Service plan limit reached');s.servicePlans.push({day,title:next[0],estimatedCost:delta,status:'planned, not booked'});s.cost.careServices=(s.cost.careServices||0)+delta;}else if(s.pending.type==='adapt'){const {day,next,delta}=s.pending;s.itinerary[day-1]={...s.itinerary[day-1],title:next[0],price:next[1],tag:next[2]};s.cost.experiences+=delta;}else{s.itinerary[0].time='18:00';s.delay=0;}event(s,'Proposal accepted in sandbox.');s.pending=null;break;
+case 'reject':if(!s.pending)fail('No pending action',409);if(s.pending.type==='dayRescue'&&s.rescue)s.rescue.state='declined';s.pending=null;event(s,'Proposal declined.');break;
 case 'expense':{const amount=number(a.amount,1,300000);if(s.expenses.length>=30)fail('Expense limit reached');s.expenses.push({label:String(a.label||'Other').slice(0,60),amount});event(s,'Expense recorded.');break;}
 case 'check':{const k=String(a.item);if(!['ID documents','Packing','Flight check-in','Hotel confirmation','Emergency contacts'].includes(k))fail('Unknown checklist item');s.checklist=s.checklist.includes(k)?s.checklist.filter(x=>x!==k):[...s.checklist,k];break;}
 case 'group':{if(s.group.length>=7)fail('Group limit reached');const budget=number(a.budget,5000,300000);s.group.push({name:String(a.name||'Guest').slice(0,40),budget});event(s,'Group preference added; shared budget '+Math.min(s.budget,...s.group.map(x=>x.budget)));break;}
