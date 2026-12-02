@@ -39,15 +39,19 @@ try{
   const q=await readFile(join(dir,'questions.html'),'utf8'),n=(q.match(/class="question-card"/g)||[]).length;
   assert.equal(n,slug==='emergence-ai'?36:17);for(const cls of ['plain-lesson','concept-lesson','worked-example','spoken-answer','answer-structure','follow-up','adapt-answer','avoid','teach-back'])assert.equal((q.match(new RegExp('class="'+cls+'"','g'))||[]).length,n);
   const mock=await readFile(join(dir,'mock.html'),'utf8');
-  const mockData=JSON.parse(mock.match(/<script type="application\/json" id="mock-data">([\s\S]*?)<\/script>/)[1]);
-  assert.equal(mockData.length,n,slug+' mock coverage');
-  assert(mockData.every(row=>row.length===12&&row.every(Boolean)),slug+' incomplete concept lesson');
-  assert(mock.includes('Concept: ')&&mock.includes('In simple words: '),slug+' mock must teach the concept');
+  for(const page of [q,mock]){
+   assert.equal((page.match(/class="spoken-answer"/g)||[]).length,n,slug+' complete answer coverage');
+   assert.equal((page.match(/class="plain-lesson"/g)||[]).length,n,slug+' explanation coverage');
+   assert.equal((page.match(/class="side-item"/g)||[]).length,n,slug+' answer navigation coverage');
+   assert(!/<textarea\b|id="mock-notes"|id="mock-reveal"|id="toggle-answers"|id="mock-data"|class="answer-content" hidden/i.test(page),slug+' no answer entry or reveal required');
+   assert.equal((page.match(/Complete answer to say in the interview/g)||[]).length,n,slug+' spoken answers immediately visible');
+   for(const m of page.matchAll(/<div class="spoken-answer"><strong>[^<]+<\/strong><p>([\s\S]*?)<\/p>/g))assert(m[1].trim().length>40,slug+' incomplete spoken answer');
+  }
   assert.equal((q.match(/class="side-item"/g)||[]).length,n,slug+' question sidebar coverage');
   for(const id of ['question-search','question-topic','single-question','question-prev','question-next','side-filter'])assert(q.includes('id="'+id+'"'),slug+' missing '+id);
   const problems=await readFile(join(dir,'problem-solving.html'),'utf8');assert.equal((problems.match(/class="case-solution"/g)||[]).length,data.problems[slug].length+curriculum.common.length);
   assert.equal((problems.match(/class="side-item"/g)||[]).length,data.problems[slug].length+curriculum.common.length,slug+' case sidebar coverage');
   for(const a of advertised)assert(!a.includes('/'+name+'"')&&!a.includes('/'+name+'</loc>'));
  }
- console.log('PASS: 102 interview pages; sticky and sidebar navigation, 189 plain-language Q&A lessons, 121 case instances, mock coverage, icons and unlisted routes.');
+ console.log('PASS: 102 interview pages; sticky and sidebar navigation, 189 plain-language Q&A lessons, 121 case instances, read-only answer coverage, icons and unlisted routes.');
 }finally{await rm(out,{recursive:true,force:true});}
