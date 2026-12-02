@@ -1,0 +1,498 @@
+{
+  "emergence-ai": {
+    "business": "Emergence develops enterprise AI technology for multi-step work using company knowledge and tools. Craft is its agentic platform. The buyer is an enterprise; the day-to-day user may be an engineer, analyst or operations specialist. Solutions, security and engineering teams also influence adoption. Commercial contract structure and internal adoption metrics are not established here.",
+    "example": "A manufacturing engineer needs to investigate a failed batch. Instead of manually opening several reports, an agent retrieves permitted records, compares findings and prepares an evidence-linked summary. The engineer reviews it. This is a hypothetical use case, not a confirmed customer deployment.",
+    "fit": "My independent AI building experience is relevant because this job requires me to turn ambiguous requirements into testable work and verify actual behavior. My previous product and growth roles help me understand customer value and coordinate delivery. I am deliberately seeking hands-on enterprise AI product ownership, not a strategy-only title.",
+    "defence": "I would start with a real customer workflow rather than propose a new platform. For a failed-batch investigation, I would agree a read-only report with the right batch ID, source-backed facts and explicit missing-data handling. I would write acceptance criteria and representative AI tests before the pod builds it. Then I would verify the release candidate, show failures honestly and present the evidence to the senior lead for sign-off. The job description makes this delivery discipline relevant; it does not establish that Craft is broken.",
+    "plan": [
+      [
+        "Learn Craft and the delivery loop",
+        "Shadow Solutions, reproduce an authorised workflow, review recent briefs, evals and release evidence.",
+        "One agreed customer brief, acceptance matrix and baseline for verified lead time."
+      ],
+      [
+        "Own delivery for a bounded feature",
+        "Coordinate assigned pod, verify actual release candidate, compare normal and failing scenarios and reconcile tracker status.",
+        "Verified candidate, test results, unresolved risks and recommendation for senior sign-off."
+      ],
+      [
+        "Make quality repeatable",
+        "Review failed acceptance and escaped defects, improve the reusable evaluation set and document trade-offs.",
+        "A measured comparison of first-pass acceptance and verified lead time, plus customer feedback."
+      ]
+    ],
+    "ask": [
+      [
+        "Where does the brief-to-release process currently lose the most time?",
+        "Distinguishes ambiguity, engineering dependencies and verification bottlenecks; helps choose the first useful contribution."
+      ],
+      [
+        "What does a good eval pack look like in your existing workflow?",
+        "Clarifies test ownership, rubric, critical gates and expectations without assuming the team lacks them."
+      ],
+      [
+        "What evidence do you want a Product Owner to bring before your sign-off?",
+        "Clarifies the decision boundary between the PO and senior product lead."
+      ],
+      [
+        "How are Solutions and engineering involved when a customer request is unclear?",
+        "Reveals how customer evidence becomes scope and how exceptions are resolved."
+      ]
+    ],
+    "research": [
+      [
+        "Product Owner job description",
+        "Role scope: requirements, acceptance criteria, evaluation, technical collaboration and verification. Treat this as role evidence, not evidence of existing defects."
+      ],
+      [
+        "Bernd's public writing",
+        "Prepare examples of customer-led decisions, rapid prototyping and human verification; do not infer a fixed interview script."
+      ],
+      [
+        "Company product materials",
+        "Use them to describe existing agent orchestration and governance, not to claim unsupported capability gaps."
+      ]
+    ],
+    "story": "The Third Eye and Reel Gen are relevant examples of hands-on AI workflows and integration testing. Discuss actual behavior, known limitations and evidence; neither should be presented as a proven commercial success."
+  },
+  "gaana": {
+    "business": "Gaana is a music-streaming service with paid subscription offerings and distribution relationships. Listeners seek relevant music, reliable playback and clear subscription value. Labels, distribution partners and the business have different economics. ENIL's digital-segment results are not Gaana standalone revenue.",
+    "example": "A listener who wants Hindi music sees a subscription offer while browsing. If plan benefits or billing are unclear, they may leave without subscribing. A previous personal iOS audit identified offer interruptions and confusing plan presentation; reproduce on the current version before treating either as an active defect.",
+    "fit": "My ET Prime subscription experience and VAHDAM D2C growth work are directly relevant to understanding conversion, lifecycle value and retained contribution. I would apply that experience to music listening and subscription economics while learning rights and catalog constraints.",
+    "defence": "My thesis is to earn the right to ask for payment. First make offers understandable and avoid disruptive repetition, then improve meaningful listening habits, then test distribution and artist partnerships for retained contribution. The earlier iOS observation supports investigating purchase friction; it does not prove current conversion loss. I would validate by platform and cohort and run controlled tests before scaling.",
+    "plan": [
+      [
+        "Diagnose listening and payment",
+        "Reproduce iOS and Android offers; reconcile checkout and entitlement events; interview churned listeners.",
+        "Verified funnel and ranked causes by platform and language."
+      ],
+      [
+        "Pilot subscription trust",
+        "Test offer caps and transparent billing; compare retained conversion with a holdout.",
+        "Conversion, refunds, complaints and playback-exit readout."
+      ],
+      [
+        "Test a listening or distribution loop",
+        "Pilot contextual discovery or one rights-cleared partner cohort.",
+        "D30 meaningful listening, renewal and incremental contribution."
+      ]
+    ],
+    "ask": [
+      [
+        "Where is the largest paid funnel loss today?",
+        "Separates discovery, offer, checkout and entitlement problems."
+      ],
+      [
+        "How do rights and platform billing affect contribution?",
+        "Prevents recommending free or discounted plans without economics."
+      ],
+      [
+        "Which languages and channels retain best?",
+        "Guides discovery and distribution investment."
+      ],
+      [
+        "How is Mirchi cross-promotion measured?",
+        "Checks incrementality and product boundaries."
+      ]
+    ],
+    "research": [
+      [
+        "ENIL investor materials",
+        "Digital segment is broader than Gaana. Use disclosed segment context, not invented Gaana standalone KPIs."
+      ],
+      [
+        "Gaana public product and previous personal audit",
+        "Separate current public features from dated tester observations and proposed design."
+      ]
+    ],
+    "story": "Use ET Prime to explain subscription value and renewal thinking; use VAHDAM to explain lifecycle economics. Avoid implying that news and music have identical acquisition or rights costs."
+  },
+  "careers360": {
+    "business": "Careers360 helps students discover colleges, exams and admissions information, with tools such as college prediction and counselling. Students and families need trustworthy guidance; institutions and counselling services may have commercial relationships. The precise current revenue mix is not established here.",
+    "example": "A student checks an exam result and needs to decide which colleges are suitable and when to apply. An optional saved plan can turn a one-off search into a useful ongoing journey.",
+    "fit": "My consumer product and subscription background helps me turn high-intent discovery into repeat value. My AI prototyping experience is relevant to explainable decision support, where accuracy matters more than generated volume.",
+    "defence": "I would connect discovery to a verified next admissions step. Start with saved plans, explain eligibility separately from uncertain fit estimates, and offer consented counselling when appropriate. Validate student decisions, not just page views or raw lead volume. These are hypotheses to test, not findings about internal conversion.",
+    "plan": [
+      [
+        "Map admissions intent",
+        "Interview students and counsellors; map result-to-application and source accuracy.",
+        "Stage-based funnel and eligibility coverage baseline."
+      ],
+      [
+        "Pilot saved next steps",
+        "Test a plan and deadline reminders for one exam cohort.",
+        "Verified milestone completion, comprehension and opt-outs."
+      ],
+      [
+        "Improve fit and counselling",
+        "Validate prediction against held-out data and qualify consented referrals.",
+        "Accuracy by subgroup, outcome quality and contribution."
+      ]
+    ],
+    "ask": [
+      [
+        "Which student milestone is reliably observable?",
+        "Clarifies measurement beyond traffic."
+      ],
+      [
+        "How are eligibility rules updated and reviewed?",
+        "Tests data freshness and trust."
+      ],
+      [
+        "How do commercial relationships affect guidance?",
+        "Clarifies editorial and ranking boundaries."
+      ],
+      [
+        "Where is counselling capacity constrained?",
+        "Helps identify an operational rather than UI bottleneck."
+      ]
+    ],
+    "research": [
+      [
+        "Careers360 website and predictor",
+        "Establish public product categories, not internal accuracy or economics."
+      ]
+    ],
+    "story": "Connect ET consumer discovery and subscription experience to repeat student value; use AI building experience to explain evidence-linked, bounded recommendations."
+  },
+  "medanta": {
+    "business": "Medanta provides hospital and clinical services. Patients need safe, timely care; clinicians and hospital operations teams need reliable records and workflows. Digital products support booking, care coordination and follow-up, but do not replace medical decisions.",
+    "example": "A booked patient arrives at the hospital, checks in, waits for a token call, sees a doctor, receives an authorised prescription and arranges medicine pickup or delivery and appropriate follow-up.",
+    "fit": "My product and growth background helps me map a multi-step service journey and coordinate stakeholders. My AI experience is relevant to administrative assistance and verification, not independent clinical judgement.",
+    "defence": "I would start by observing arrival-to-consultation in one department. Map the physical bottleneck before digitising it, preserve assisted access, and make post-consultation medicine fulfilment and clinician-directed follow-up easy. AI can support documentation and routing under clinical governance. Measure wait time, appropriate completion, fairness and staff burden.",
+    "plan": [
+      [
+        "Observe one department",
+        "Shadow booking, registration, queues, clinicians and pharmacy; baseline time and errors.",
+        "Patient journey map, bottleneck evidence and safety constraints."
+      ],
+      [
+        "Pilot safe check-in",
+        "Test assisted digital tokens and queue visibility without changing clinical priority.",
+        "Median/p90 wait, access parity and operational burden."
+      ],
+      [
+        "Connect continuity",
+        "Pilot clinician-approved follow-up and prescription fulfilment with consent.",
+        "Appropriate completion, complaints, reconciliation and clinical oversight."
+      ]
+    ],
+    "ask": [
+      [
+        "Which department has the clearest operational bottleneck?",
+        "Avoids assuming app UI is the constraint."
+      ],
+      [
+        "How do digital events integrate with hospital records?",
+        "Clarifies identity, downtime and reconciliation."
+      ],
+      [
+        "Who owns clinical approval of AI workflows?",
+        "Establishes safe decision ownership."
+      ],
+      [
+        "What follow-up outcomes are medically appropriate?",
+        "Avoids sales-driven repeat care."
+      ]
+    ],
+    "research": [
+      [
+        "Medanta public site",
+        "Establishes care and patient-service context; actual wait times require hospital data."
+      ],
+      [
+        "Privacy policy",
+        "Review consent and information handling; operational access rules need confirmation."
+      ]
+    ],
+    "story": "Use Delhi Half Marathon as an example of coordinating a physical service journey and operational dependencies, not as evidence of clinical experience."
+  },
+  "pw": {
+    "business": "PhysicsWallah offers education and exam-preparation products, including courses and learning content. Learners need to understand concepts, practise and prepare for exams; parents, teachers and operations teams are also stakeholders. Confirm the actual role and current business targets.",
+    "example": "A learner misses prerequisite classes and cannot follow the next lesson. A small teacher-approved recovery plan may help more than another generic notification.",
+    "fit": "My growth experience helps me analyse onboarding, retention and lifecycle performance. I would apply that discipline to learning outcomes, with AI assistance evaluated for correctness rather than usage alone.",
+    "defence": "I would diagnose where students lose learning momentum. If missed prerequisites are a major cause, pilot a manageable catch-up plan. Test curriculum-grounded doubt assistance only with teacher-reviewed quality gates, and use consented reminders to support progress. Measure mastery and meaningful return, not time spent alone.",
+    "plan": [
+      [
+        "Baseline learning journey",
+        "Segment exam, course and learner stage; interview students who fell behind.",
+        "Activation and mastery-linked retention baseline."
+      ],
+      [
+        "Test recovery",
+        "Pilot a prerequisite-based catch-up plan with concurrent control.",
+        "Recovery, practice performance, opt-outs and teacher feedback."
+      ],
+      [
+        "Validate safe expansion",
+        "Test one bounded AI doubt task and measure cohort contribution.",
+        "Teacher-reviewed accuracy, mastery and retained value."
+      ]
+    ],
+    "ask": [
+      [
+        "Which learning outcomes are measured reliably?",
+        "Distinguishes activity from mastery."
+      ],
+      [
+        "What causes learners to fall behind?",
+        "Directs intervention to evidenced barriers."
+      ],
+      [
+        "How do teachers review AI content?",
+        "Establishes accuracy and escalation."
+      ],
+      [
+        "How are growth targets balanced with learning?",
+        "Clarifies quality guardrails."
+      ]
+    ],
+    "research": [
+      [
+        "PW official site and course listings",
+        "Establishes course and exam context; do not infer internal retention or margins."
+      ]
+    ],
+    "story": "Use ET subscription and VAHDAM lifecycle experience for cohort diagnosis, then explain why education requires learning-quality guardrails."
+  },
+  "lenskart": {
+    "business": "Lenskart combines eyewear shopping and physical store services. Customers may need an eye test, prescription guidance, frames, fitting and fulfilment. Clinical care decisions require qualified professionals; commercial objectives should not determine medical recall.",
+    "example": "A first-time prescription customer gets tested in store but is uncertain about suitable frames and fitting. Clear approved guidance and continuity across channels may help.",
+    "fit": "My D2C growth experience is directly relevant to shopping conversion, lifecycle and contribution. I would combine online funnel analysis with store observation and protect clinical boundaries.",
+    "defence": "I would investigate the first-prescription journey rather than assume every eye test must become a purchase. Improve approved guidance and store-to-online handoff, then test consented follow-up for eligible customers. Measure appropriate completion, retained margin, returns and satisfaction; clinicians define medical follow-up.",
+    "plan": [
+      [
+        "Diagnose store and online funnel",
+        "Observe first-time customers; reconcile booking, test, purchase and returns.",
+        "Reliable journey baseline and identified friction."
+      ],
+      [
+        "Pilot confidence and fit support",
+        "Test approved guidance in comparable stores or customer cohorts.",
+        "Appropriate purchase, fit-related returns and satisfaction."
+      ],
+      [
+        "Validate continuity",
+        "Test consented saved choices and eligible follow-up.",
+        "Incremental contribution and access/clinical guardrails."
+      ]
+    ],
+    "ask": [
+      [
+        "Which steps can be linked reliably across channels?",
+        "Identifies identity and attribution gaps."
+      ],
+      [
+        "Why do first-time customers not purchase?",
+        "Separates confidence, fit, price and no need."
+      ],
+      [
+        "Who sets clinical recall eligibility?",
+        "Protects professional judgement."
+      ],
+      [
+        "How are returns included in growth economics?",
+        "Avoids gross-sales optimisation."
+      ]
+    ],
+    "research": [
+      [
+        "Lenskart website",
+        "Establishes public retail journey; actual store conversion and clinical protocols need authorised discovery."
+      ]
+    ],
+    "story": "Use VAHDAM D2C experience to discuss customer journeys, offers and retained contribution, while recognising physical fitting and eye-care differences."
+  },
+  "amar-ujala": {
+    "business": "Amar Ujala is a Hindi news and information brand with education-related properties, including exam results and guidance initiatives. Readers and students need fast, accurate information. Advertisers and partners may fund services, but editorial and guidance trust must remain protected.",
+    "example": "A student visits on result day and needs to understand next admission steps. Optional Hindi-first guidance may help without obstructing access to the result.",
+    "fit": "My digital publishing and growth background helps me understand search-led traffic, repeat engagement and monetisation. I would focus on trustworthy student outcomes and peak-service reliability.",
+    "defence": "Keep result access fast and reliable. Offer optional saved next-step plans and connect existing education resources with sourced eligibility. Test consented guidance and partner outcomes, while keeping commercial placement transparent. Do not infer recurring demand from traffic spikes alone.",
+    "plan": [
+      [
+        "Map seasonal intent",
+        "Review result-day journey, reliability, student interviews and existing education properties.",
+        "Peak reliability and optional next-step baseline."
+      ],
+      [
+        "Pilot Hindi-first plan",
+        "Test eligibility explanations and saved deadlines with one exam group.",
+        "Verified steps, comprehension, errors and opt-outs."
+      ],
+      [
+        "Validate partner model",
+        "Measure consented counselling outcomes and partner contribution.",
+        "Quality-led commercial readout and peak-load safeguards."
+      ]
+    ],
+    "ask": [
+      [
+        "Which result-day next steps are most requested?",
+        "Tests real demand."
+      ],
+      [
+        "What data sources own eligibility and deadlines?",
+        "Clarifies authority and updates."
+      ],
+      [
+        "How is peak reliability measured?",
+        "Focuses on correct result delivery."
+      ],
+      [
+        "How are commercial relationships disclosed?",
+        "Protects editorial trust."
+      ]
+    ],
+    "research": [
+      [
+        "Results and Disha Stars",
+        "Public examples of education adjacency; do not treat them as evidence of conversion or revenue."
+      ]
+    ],
+    "story": "Use Times Internet digital publishing experience for traffic and member value, adapting to Hindi-first usability and consequential education decisions."
+  },
+  "et": {
+    "business": "The Economic Times provides business and market news, with ET Prime paid membership and market-related tools. Readers seek trusted context and investors may need recurring information workflows. Subscription and advertising objectives must coexist with editorial trust.",
+    "example": "A reader follows a company and wants to understand a significant announcement. Relevant source-linked reporting and a saved watch workflow may create repeat value beyond a single article.",
+    "fit": "My prior Times Internet product work, including ET Prime, gives me relevant subscription context. I would revalidate today's member needs and data rather than assume old baselines still hold. My AI work adds experience with grounded, verifiable assistance.",
+    "defence": "I would diagnose the current member funnel and separate paid conversion from retained value. Improve entitlement clarity, test recurring member workflows and address billing failure separately from voluntary churn. Keep editorial review and source provenance central to AI-assisted news. Measure incremental retained contribution and qualified reach.",
+    "plan": [
+      [
+        "Rebaseline membership",
+        "Review current member journeys, plan entitlements, acquisition and renewal by cohort.",
+        "Updated conversion and churn decomposition."
+      ],
+      [
+        "Test member value",
+        "Pilot a repeat workflow for one evidenced reader segment.",
+        "Meaningful recurring actions, retained conversion and reach guardrails."
+      ],
+      [
+        "Improve renewal economics",
+        "Test appropriate payment recovery and lifecycle interventions separately.",
+        "Incremental retained contribution and editorial-quality checks."
+      ]
+    ],
+    "ask": [
+      [
+        "Which member action best predicts renewal today?",
+        "Tests whether current value metrics reflect retention."
+      ],
+      [
+        "How is churn separated by reason?",
+        "Distinguishes billing and value issues."
+      ],
+      [
+        "What are the editorial AI boundaries?",
+        "Clarifies accuracy and governance."
+      ],
+      [
+        "Where are acquisition and retention priorities changing?",
+        "Avoids relying on outdated experience."
+      ]
+    ],
+    "research": [
+      [
+        "ET website and plan pages",
+        "Establish current public offerings; verify pricing and entitlements at interview time. Internal performance is not available."
+      ]
+    ],
+    "story": "Lead with ET Prime experience and actual ownership. Do not invent numbers or present prior team outcomes as individual achievements."
+  },
+  "times-health": {
+    "business": "Times Health+ is a wellness-related consumer product context. Users may seek manageable activities, health information or ongoing support. Event participation can introduce related needs, but it does not prove retained product usage. Confirm current offering and role before the interview.",
+    "example": "A user starts a routine but stops in week three because it is too demanding or inconvenient. A flexible self-selected plan may support sustainable return.",
+    "fit": "My Times Internet and Delhi Half Marathon experience is relevant to consumer engagement and event-to-product journeys. My AI building work can support bounded assistance, with medical questions escalated appropriately.",
+    "defence": "Investigate why routines stop, test manageable goals and non-punitive recovery, and offer opt-in event follow-up only where relevant. Measure sustainable appropriate activity and incremental contribution, not compulsive streaks or unsupported health improvement.",
+    "plan": [
+      [
+        "Understand habit barriers",
+        "Interview retained and lapsed users; map self-chosen goals and event consent.",
+        "Meaningful activity and week-three baseline."
+      ],
+      [
+        "Pilot recovery",
+        "Test smaller flexible goals and useful reminders.",
+        "Sustainable participation, satisfaction and opt-outs."
+      ],
+      [
+        "Test event connection",
+        "Compare opt-in training or recovery support with holdout.",
+        "Incremental engagement, contribution and safe escalation."
+      ]
+    ],
+    "ask": [
+      [
+        "Which wellness outcomes are actually measured?",
+        "Separates engagement from health claims."
+      ],
+      [
+        "What is known about week-three drop-off?",
+        "Identifies evidence for recovery design."
+      ],
+      [
+        "How is event consent managed?",
+        "Clarifies permitted follow-up."
+      ],
+      [
+        "What are the medical escalation boundaries?",
+        "Protects user safety."
+      ]
+    ],
+    "research": [
+      [
+        "Times Health+ public product context",
+        "Confirm live offerings and role; do not infer clinical efficacy or internal outcomes."
+      ]
+    ],
+    "story": "Use Delhi Half Marathon coordination and Times Internet growth experience; distinguish event reach from ongoing wellness outcomes."
+  },
+  "radio-mirchi": {
+    "business": "Radio Mirchi is an audio and entertainment brand built around radio, RJs, shows, digital content and advertiser relationships. ENIL's digital business includes related initiatives; Gaana primarily addresses music listening. Keep the product jobs distinct.",
+    "example": "A listener discovers a recurring RJ show, returns to watch or listen, interacts, and may opt into an event. An advertiser can separately make a qualified sponsorship inquiry.",
+    "fit": "My publishing, growth and event execution experience is relevant to repeat audience relationships and commercial measurement. I would combine it with hands-on AI operations experience while respecting content rights and editorial review.",
+    "defence": "I would develop recurring RJ and original content formats, pilot a small rights-cleared online event, and give sponsors clear measurable packages. Track reach, listens, views, repeat interactions and qualified inquiries separately. Cross-promote with Gaana only when customer value and incremental contribution are evidenced.",
+    "plan": [
+      [
+        "Baseline audience and sponsor journey",
+        "Map content formats, listening, repeat engagement, WhatsApp inquiries and qualification.",
+        "Deduplicated metric definitions and sponsor interviews."
+      ],
+      [
+        "Pilot repeat content",
+        "Test a recurring RJ format with clear opt-in return path.",
+        "Meaningful repeat engagement and rights compliance."
+      ],
+      [
+        "Validate sponsor/event value",
+        "Pilot one rights-cleared event or package with tagged inquiries.",
+        "Qualified pipeline, delivered value and net contribution."
+      ]
+    ],
+    "ask": [
+      [
+        "How do you define qualified sponsorship inquiries?",
+        "Separates responses from pipeline."
+      ],
+      [
+        "Which formats drive repeat audience behavior?",
+        "Identifies genuine relationship value."
+      ],
+      [
+        "What rights constraints affect digital events?",
+        "Establishes production feasibility."
+      ],
+      [
+        "How is Gaana partnership incrementality measured?",
+        "Protects independent product strategy."
+      ]
+    ],
+    "research": [
+      [
+        "ENIL and Mirchi materials",
+        "Use segment and public product evidence with clear scope; do not claim Gaana-specific revenue or internal sponsor conversion."
+      ]
+    ],
+    "story": "Use Delhi Half Marathon for event operations and new revenue-channel context, and subscription work for audience value. Explain your actual role and avoid unsupported revenue figures."
+  }
+}
