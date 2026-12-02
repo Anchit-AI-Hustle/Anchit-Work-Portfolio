@@ -149,6 +149,126 @@
       "fa": "Outcome, evidence, impact, options, recommendation and decision needed.",
       "pit": "Giving a vague green status or only a technical log.",
       "adapt": "If the risk is critical, escalate immediately rather than wait for a regular meeting."
+    },
+    {
+      "concept": "Neuroformal AI and Lean",
+      "q": "What is neuroformal AI, and why is it relevant to Emergence?",
+      "a": "Neuroformal AI combines neural models, which are useful for interpreting intent and proposing solutions, with formal methods that check precisely defined properties. Lean is a proof assistant: it can machine-check a proof against a formal specification. In a semiconductor workflow I would let AI propose an analysis, then use checked computations and enforceable rules for critical steps. I would agree the specification with a domain engineer and verify the actual business result. A proof is only as meaningful as the property and assumptions it represents.",
+      "example": "If yield is defined as passing parts divided by eligible tested parts, a formally specified calculation can enforce a valid denominator and a result between zero and one. It cannot prove that the source tester data is accurate.",
+      "follow": "Does formal verification eliminate hallucinations?",
+      "fa": "No. It can establish specified properties of a defined component or action. The agent may still use wrong source data, misunderstand the requirement or produce an unsupported explanation outside that scope.",
+      "pit": "Claiming every output or agent action is mathematically proven correct.",
+      "adapt": "If the specification is wrong, stop and revise it with the customer before relying on a successful proof."
+    },
+    {
+      "concept": "Tests versus proofs and specification fidelity",
+      "q": "How would you decide when an AI-generated feature is genuinely verified?",
+      "a": "I distinguish four layers: correct requirements, functional tests, formal proof for specified properties, and real workflow acceptance. Tests sample behavior; a proof establishes a property over its modeled scope. Neither can repair a misunderstood requirement. Emergence's verified coding research describes this specification-fidelity problem and distinguishes smoke-test success from domain correctness. As Product Owner I would trace each requirement to acceptance evidence, require domain review of the specification, and report exactly which checks passed and which remain open.",
+      "example": "Emergence's published yield-excursion pilot describes 334 of 334 smoke tests passing for a 59-component output, explicitly not proof of semiconductor-domain correctness.",
+      "follow": "What if every formal proof passes, but the engineer says the result is wrong?",
+      "fa": "Treat the customer acceptance as failed. Inspect the specification, domain definitions and data assumptions; add the engineer's counterexample to the evaluation set and reverify the corrected implementation.",
+      "pit": "Using a compilation or smoke-test pass count as proof of business correctness.",
+      "adapt": "For an unverified fallback, label it clearly and block consequential execution until the required acceptance checks pass."
+    },
+    {
+      "concept": "Probabilistic reasoning and deterministic execution",
+      "q": "How would you prevent uncertain AI outputs from causing costly manufacturing mistakes?",
+      "a": "First quantify which decisions have material consequences and observe how engineers currently verify them. I would allow probabilistic analysis to suggest hypotheses, but keep access control, unit checks, identifier matching and release approvals outside the model. For consequential actions I would require validated input, evidence links, explicit permissions and an approved action policy; use read-only mode or human review when confidence is insufficient. I would test the failure paths before rollout and measure accepted investigation time alongside critical safety gates.",
+      "example": "An agent flags an unusual failure-bin pattern. It may suggest a machine or process to investigate, but cannot change a production recipe merely because the correlation looks convincing.",
+      "follow": "If model confidence is 99%, can the agent bypass approval?",
+      "fa": "No. A model score is not permission or proof. The required approval and policy gate must be independently enforced.",
+      "pit": "Treating temperature zero, confidence scores or a second LLM as a formal guarantee.",
+      "adapt": "If the action is low-risk and reversible, consider bounded automation after observing error rates and rollback behavior."
+    },
+    {
+      "concept": "Workflow versus autonomous agents",
+      "q": "When would you use a deterministic workflow rather than an autonomous agent?",
+      "a": "For a stable process with known steps and strict rules, I would use a workflow with explicit states, validation and failure handling. When the investigation requires selecting among evidence sources and adapting to unfamiliar observations, bounded agent reasoning can be useful. A hybrid often works best: fixed identity and data checks, flexible investigation, then fixed review and release gates. I would compare task success, time, cost, maintainability and risk before choosing complexity.",
+      "example": "For a known lot, retrieving approved test data and computing yield can be scripted. Exploring why a lot differs from earlier batches may benefit from an agent selecting permitted analysis tools.",
+      "follow": "When would multiple agents be justified?",
+      "fa": "Only if decomposition improves quality or maintainability enough to offset extra latency and coordination failures. Compare against one agent or a simpler workflow using the same evaluation tasks.",
+      "pit": "Assuming autonomous or multi-agent is always more advanced and valuable.",
+      "adapt": "If reasoning adds no measurable benefit, replace that step with a simpler deterministic operation."
+    },
+    {
+      "concept": "Semiconductor design, ramp and production",
+      "q": "Explain the semiconductor lifecycle and where Emergence's AI workflows fit.",
+      "a": "Design is where engineers turn a specification into hardware logic and verify functionality before tape-out, when a design is released for manufacturing. Ramp is the learning phase from first silicon to reliable volume production; teams develop test plans, validate automated test equipment programs and analyse early test data. Production focuses on sustaining yield, identifying abnormal failures and investigating causes. Emergence publicly describes workflows in all three areas and integrates with existing engineering systems rather than replacing them. I would select a workflow based on its actual delay, failure cost and available evidence.",
+      "example": "Design: reduce timing-debug effort. Ramp: check test-plan coverage before release. Production: identify low-yield lots and provide evidence for investigation.",
+      "follow": "What do RTL, EDA, ATE and MES mean?",
+      "fa": "RTL is register-transfer-level hardware logic. EDA is electronic design automation software. ATE is automated test equipment. MES is the manufacturing execution system used to track and manage factory operations.",
+      "pit": "Assuming all semiconductor work is fabrication or that the product only covers post-tape-out analysis.",
+      "adapt": "For advanced packaging, identify the particular assembly/test stage, its data owners and measured failures rather than assume an existing roadmap."
+    },
+    {
+      "concept": "Semiconductor economics and vertical wedge",
+      "q": "Why might semiconductors be a strong starting market for verified AI?",
+      "a": "Semiconductor teams work with expensive engineering effort, complex data and consequential release or manufacturing decisions. A small improvement in repeatable investigations can justify a focused enterprise pilot if the evidence supports it. I would not assume every fab is capacity-constrained or promise yield recovery from faster analysis. I would compare engineering hours, time to containment, scrap exposure and integration effort, prove one customer workflow, then assess whether the capability is reusable in adjacent workflows or industries.",
+      "example": "A team investigating 20 issues monthly saves 50 minutes per accepted investigation: about 16.7 engineer-hours. Actual avoided scrap requires separate evidence that an intervention changed manufacturing outcomes.",
+      "follow": "How would you decide between data integration and engineer trust as the next bottleneck?",
+      "fa": "Observe actual workflows and separate missing data, inconsistent identifiers, unsupported results and review effort. Prioritise the largest validated barrier to accepted work, subject to security and cost. They may be related rather than mutually exclusive.",
+      "pit": "Repeating a claim that all fabs run at full capacity or that finance/telecom expansion is a confirmed product roadmap.",
+      "adapt": "If the customer's main constraint is integration effort rather than investigation time, validate a narrowly scoped connector first."
+    },
+    {
+      "concept": "Emergence product and research map",
+      "q": "What are Craft, Orchestrator, Agent-E, Semantic Intelligence and Emergence World?",
+      "a": "I would distinguish customer-facing capabilities from research assets. Craft was announced as natural-language data automation. The Orchestrator coordinates specialised agents and tools. Agent-E is an open-source web automation project. Semantic Intelligence and the assistant are part of the company's published product positioning for connecting enterprise knowledge to workflows. Emergence World is a research environment for studying long-horizon multi-agent autonomy, not evidence of a commercial customer deployment. I would ask how these components relate to the current team's roadmap rather than assume every research project is part of Craft.",
+      "example": "A customer requests a yield report; a proposed orchestration flow can retrieve approved data, invoke a checked calculation and assemble a report. This is a conceptual product example, not an assertion about the internal architecture.",
+      "follow": "Is Emergence primarily a foundation-model company?",
+      "fa": "Its public positioning emphasises agent systems, domain workflows, memory and verification above model providers. The exact current architecture and commercial packaging should be confirmed with the team.",
+      "pit": "Describing research demonstrations as universally deployed production features.",
+      "adapt": "If a product name has changed, use the current official product description and clarify the relevant workflow."
+    },
+    {
+      "concept": "Persistent memory and LongMemEval",
+      "q": "Why does persistent memory matter, and what does LongMemEval measure?",
+      "a": "Enterprise workflows span multiple sessions and require the system to remember relevant facts, earlier decisions and changed information. Memory is not just a larger prompt; retrieval must be relevant, current, authorised and able to handle updates. Emergence reported 86% on LongMemEval_S in its June 2025 research, with median latency 5.65 seconds per item for its internal method. That is a historical, company-reported benchmark result, not current universal agent accuracy. I would test customer-specific recall, corrections, permissions, task success and latency.",
+      "example": "An engineer asks why a previously investigated lot was excluded. The assistant should retrieve the applicable prior decision and source, not an unrelated customer record or superseded result.",
+      "follow": "Can excellent LongMemEval performance prove a multi-agent system is safe?",
+      "fa": "No. It tests long-context question answering. Evaluate access control, task execution, tool state, policy compliance and long-horizon failures separately.",
+      "pit": "Calling 86% the latest industry-leading result without rechecking benchmark conditions or treating it as production accuracy.",
+      "adapt": "If a source is updated or deleted, invalidate stale memory and respect the current authorised record."
+    },
+    {
+      "concept": "System-level multi-agent evaluation",
+      "q": "How would you evaluate a multi-agent system beyond LLM accuracy?",
+      "a": "I would start with a customer-defined accepted task and measure end-to-end completion, evidence correctness, time to accepted result, human review effort and cost per accepted task. Separately test policy compliance, access boundaries, tool side effects, retries, state consistency and memory updates. For long-running tasks test recovery and drift. Define critical failures as release blockers and show per-scenario results rather than average them away. The pilot should improve the original workflow outcome, not merely the model's answer score.",
+      "example": "In 100 illustrative runs, 75 are accepted, 15 correctly abstain and 10 are unsupported. Useful completion is 75%, acceptable behavior under that rubric is 90%, and unsupported output is 10%; critical safety tests are separate.",
+      "follow": "How do you interpret zero observed security failures?",
+      "fa": "It means none were observed in the tested cases, not that the true failure probability is zero. Use enforced controls, representative negative cases, security review and ongoing monitoring.",
+      "pit": "Combining critical security failures with ordinary accuracy in a single weighted score.",
+      "adapt": "If agents pass individually but fail in combination, trace handoffs and shared state, then rerun end-to-end tests."
+    },
+    {
+      "concept": "Enterprise GTM and delivery partners",
+      "q": "How would you sell verified agentic infrastructure to a conservative enterprise?",
+      "a": "I would start with the economic buyer, daily users and an expensive repeated workflow, then agree the baseline and proof-of-value outcome. Scope a small authorised pilot, resolve procurement, security and integration constraints, and compare accepted-task cost and quality with the existing process. Only expand when users adopt the workflow and the sponsor sees credible net value. Emergence has publicly announced Andela's engineering enablement partnership and e& enterprise's regional agentic-AI relationship; those suggest implementation and distribution routes, not proof of a particular account's revenue. As PO I would convert commitments into testable scope and verified delivery.",
+      "example": "Prove one semiconductor investigation workflow with a department before offering a second site or function. Compare hours saved against integration, licence, operating and review costs.",
+      "follow": "Would you build a bespoke integration to win one large contract?",
+      "fa": "Compare the contractual need, revenue probability, reuse potential, implementation and ongoing support cost. Prefer configurable scope when it meets the need, and escalate material trade-offs rather than promise unsupported delivery.",
+      "pit": "Claiming a confirmed industry-expansion sequence or treating a partner announcement as recognised revenue.",
+      "adapt": "If procurement requires on-premises or isolated deployment, validate available capabilities and constraints with engineering before committing."
+    },
+    {
+      "concept": "Open source and defensible enterprise value",
+      "q": "How could open-source research coexist with a defensible commercial AI platform?",
+      "a": "Open-source components can encourage adoption, transparency, feedback and ecosystem development. Enterprise value can come from domain-specific workflows, reliable integration, access enforcement, operational support and verified execution against customer requirements. I would not assume which Emergence components are proprietary or infer margins from a repository. I would measure whether open components reduce adoption friction and whether enterprise buyers pay for a validated capability they cannot easily operate themselves.",
+      "example": "Agent-E has a public repository. A regulated customer may still need approved connectors, role-level controls, monitoring, support and auditable workflow outcomes.",
+      "follow": "Does open source eliminate the moat?",
+      "fa": "Not necessarily. The defensibility may lie in trusted execution, domain expertise, implementation quality or customer integration. Those are hypotheses that require evidence from win/loss and renewal decisions.",
+      "pit": "Claiming specific proprietary revenue streams, licence terms or paid features without checking.",
+      "adapt": "If a customer can operate a public component safely and cheaply, clarify the differentiated outcome before proposing a paid solution."
+    },
+    {
+      "concept": "Emergence India Labs and product ownership",
+      "q": "Why is Emergence's Bengaluru research expansion relevant to this Product Owner role?",
+      "a": "Emergence announced India Labs in March 2026 with a focus on autonomous agents and collaboration with the IISc ecosystem. The announced ambition was to grow toward 500 researchers and engineers over three to four years, not an established current headcount. I see relevance in translating research on verification, memory and orchestration into customer-facing outcomes. My role would be to work with Solutions, research and engineering to define a customer problem, agree acceptance evidence and coordinate a verified release, not claim to be a formal-methods researcher.",
+      "example": "A research team improves checking of AI-generated calculations. The PO identifies a customer workflow that needs that reliability, scopes a pilot and measures accepted task quality and time.",
+      "follow": "What would you ask Bernd about research-to-product delivery?",
+      "fa": "How does the India product team select which research improvements become customer-facing capabilities, and what evidence is required before the PO recommends a release?",
+      "pit": "Presenting the 500-person expansion goal as already achieved, or claiming this particular role reports into the research lab.",
+      "adapt": "If this PO is attached to a specific customer pod, prioritise its actual delivery mandate while keeping reusable research opportunities visible."
     }
   ],
   "gaana": [
