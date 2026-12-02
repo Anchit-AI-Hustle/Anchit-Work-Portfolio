@@ -69,7 +69,7 @@ const STATS = [
   ['5× revenue', '₹15L → ₹80L/mo in 4 months'],
   ['400%+ ROI', 'ET Prime, in 6 months'],
   ['New revenue stream', 'Half Marathon, 18K+ runners'],
-  ['20 products', 'built in 5\u20116 months'],
+  ['Product builds', 'AI & consumer experiments'],
   ['9 books, 62 tracks', '7.7K+ YouTube views'],
 ];
 // Widths follow the text: the marathon headline is the longest.
@@ -108,7 +108,7 @@ const body = [
 
   section('Profile'),
   para(rich(HIRE
-    ? 'An engineer who learned to love the funnel. I’m a product manager who builds to solve a problem: most PMs write the specs, **I build them myself**. Close to **4 years at Times Internet**, **promoted twice in under 3 years** (APM to Senior PM), scaling subscriptions and assisted sales, then **AGM, Product Management and D2C Growth at Vahdam India** across the US, UK and global markets. In the last 5\u20116 months I have built **20 products** end to end, and since September 2026 I have been building full time as **Founder of Parwah**, a family-care app for Indian families. I am looking for a role where product and AI meet: shaping the product and building it hands-on with customers.'
+    ? 'An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder across engineering, subscriptions and international D2C growth. I combine problem discovery, experimentation and commercial judgement with rapid prototyping, AI integration and technical execution. Since September 2026 I have focused on independent product builds and AI experiments, including Parwah. I bring proven growth experience to teams building useful AI-native products.'
     : 'Engineer turned product leader across consumer platforms, subscriptions, sales operations and international ecommerce. I connect problem definition, customer journeys, AI-assisted development and experimentation to ship products that lift conversion, retention and operational efficiency. Currently building **Parwah**, a family-care app for Indian families looking after ageing parents, and available for freelance builds and fractional product and growth engagements.')),
 
   section('Skills'),
@@ -117,7 +117,7 @@ const body = [
   skills('AI and build', ['AI agents and workflows', 'Next.js', 'Supabase', 'Vercel', 'Android and iPhone apps', 'Cross-functional delivery']),
 
   section('Professional experience'),
-  role('Parwah · Founder, family-care app for India', 'Sep 2026 to Present', { first: true }),
+  role('Independent AI Product Builder · Parwah and other experiments', 'Sep 2026 to Present', { first: true }),
   bullet('Building a family-care app for Indian families looking after ageing parents, so siblings in different cities can share their parents’ care without anything slipping.'),
   bullet('Treated care as **a task problem, not a chat problem**: every need moves from open to assigned, claimed and done, with one tap to say “I’m on it”, ending the family WhatsApp group’s “I thought you did”.'),
   bullet('Made handing a task back normal, with full history kept, and every action checks that the right family member is making the change. **Live at parwah-hq.anchit-tandon.com.**'),
@@ -150,7 +150,7 @@ const body = [
   section('Education'),
   role('B.Tech, Computer Science and Engineering, Vellore Institute of Technology', '2016 to 2020', { first: true }),
 
-  section(HIRE ? 'All 20 products, built in 5\u20116 months' : 'Selected independent product builds'),
+  section(HIRE ? 'Selected product builds and experiments' : 'Selected independent product builds'),
   ...product('LifeCycle-OS, lifecycle marketing platform', 'lifecycle-os.anchit-tandon.com', 
     'For D2C growth teams shipping emails, ads and landing pages for every cohort, every week: any brand in, a full lifecycle plan and on-brand content out in seconds, with missing facts marked **“data required”, never invented**.', true),
   ...product('The Third Eye, personal AI operating system', 'the-third-eye.anchit-tandon.com', 
