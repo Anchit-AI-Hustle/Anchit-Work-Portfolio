@@ -12,7 +12,7 @@ try{
    await p.route('https://**/*',r=>r.abort());
    const open=async path=>{const r=await p.goto(origin+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200,path);assert(await p.locator('main').isVisible(),path+' main');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow '+width);};
    await open(base);
-   const chapters=await p.locator('.book-chapter').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
+   const chapters=await p.locator('.side-chapter').evaluateAll(a=>[...new Set(a.map(x=>x.getAttribute('href')))]);
    for(const chapter of chapters)await open(chapter);
    await open(base+'/questions');
    const total=slug==='emergence-ai'?36:17;
@@ -41,7 +41,7 @@ try{
    }
    await open(base+'/mock');
    assert.equal(await p.locator('.spoken-answer:visible').count(),total);
-   assert.equal(await p.locator('.revision-link').count(),total);
+   assert.equal(await p.locator('.worked-example:visible').count(),total);
    assert.equal(await p.locator('textarea,#mock-reveal,#toggle-answers').count(),0);
    await open(base+'/problem-solving');
    assert.equal(await p.locator('details.case-solution[open]').count(),slug==='emergence-ai'?13:12);
