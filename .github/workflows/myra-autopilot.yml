@@ -2,7 +2,7 @@ name: Myra Autopilot checks
 on:
   pull_request:
     paths:
-      - 'api/myra-autopilot.js'
+      - 'myra/node.cjs'
       - 'myra/**'
       - 'worker.js'
       - 'wrangler.jsonc'
@@ -14,7 +14,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'api/myra-autopilot.js'
+      - 'myra/node.cjs'
       - 'myra/**'
       - 'worker.js'
       - 'wrangler.jsonc'
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/myra-autopilot.test.cjs
-      - run: node --check api/myra-autopilot.js
+      - run: node --check myra/node.cjs
       - run: node --test scripts/myra-worker.test.mjs
   browser:
     runs-on: ubuntu-latest

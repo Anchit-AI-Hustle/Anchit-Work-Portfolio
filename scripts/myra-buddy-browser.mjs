@@ -11,7 +11,10 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;try{
 browser=await chromium.launch({headless:true});
 for(const width of [390,1440]){
-const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.address().port+'/building-next/mmt');
+const page=await browser.newPage({viewport:{width,height:900}});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto((process.env.MYRA_LIVE_ORIGIN||('http://127.0.0.1:'+server.address().port))+'/building-next/mmt');
+await page.getByRole('heading',{name:'Your vacation should feel like a vacation.'}).waitFor();
+assert.equal(await page.locator('#mGMV').innerText(),'₹100.0 Cr');assert.equal(await page.locator('#mRevenue').innerText(),'₹12.0 Cr');await page.locator('#mAdopt').fill('40');assert.equal(await page.locator('#mRevenue').innerText(),'₹24.0 Cr');
+assert.ok(await page.locator('.hero-art svg').isVisible());
 await page.locator('#openBuddy').click();await page.locator('#buddyPanel').waitFor({state:'visible'});
 await page.locator('#buddyShortcuts [data-request="I am tired, help me relax"]').click();
 await page.locator('#buddyResult').getByText('Unhurried rest at your accommodation',{exact:true}).waitFor();

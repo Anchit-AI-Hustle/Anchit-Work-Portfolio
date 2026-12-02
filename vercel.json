@@ -256,6 +256,7 @@
     }
   ],
   "rewrites": [
+    {"source":"/api/myra-autopilot","destination":"https://anchit-work-portfolio.anchit-tandon.workers.dev/api/myra-autopilot"},
     {
       "source": "/medanta-study",
       "destination": "/medanta-study/index.html"
