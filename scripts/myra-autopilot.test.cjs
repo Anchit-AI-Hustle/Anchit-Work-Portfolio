@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {plan,mutate,seal,open}=require('../api/myra-autopilot.js');
+const {plan,mutate,seal,open}=require('../myra/node.cjs');
 process.env.MYRA_SESSION_SECRET='test-only-secret-not-for-deployment-123456789';
 const input={destination:'Any',days:5,people:2,budget:35000,mood:'relax',mode:'concierge'};
 test('plans are affordable and ordered',()=>{const a=plan(input);assert.equal(a.length,4);assert.ok(a.every(p=>p.total<=input.budget&&p.itinerary.length===5));assert.deepEqual(a.map(p=>p.total),a.map(p=>p.total).sort((x,y)=>x-y));});
