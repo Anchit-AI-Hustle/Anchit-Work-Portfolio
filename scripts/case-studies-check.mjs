@@ -13,7 +13,7 @@ assert(html.includes("'experience','case-studies','projects'"),'SPA route is not
 assert(html.includes("case-studies': 'Case Studies'"),'Narration/view label missing');
 assert(!html.includes('href="/radio-mirchi-interview-prep"'),'Interview prep must stay out of main portfolio links');
 const routes=[
-  ['MakeMyTrip','/building-next/mmt','building-next/mmt.html'],
+  ['MakeMyTrip','/building-next/mmt-case-study','building-next/mmt-case-study.html'],
   ['Radio Mirchi','/radio-mirchi/','radio-mirchi/index.html'],
   ['Gaana','/gaana-study/','gaana-study/index.html'],
   ['Emergence AI','/emergence-ai-study/','emergence-ai-study/index.html'],

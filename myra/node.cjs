@@ -28,6 +28,23 @@ const booked=s.status==='booked'; if(s.phase==='after'&&['approve','adapt','disr
 switch(a.action){
 
 
+
+case 'realLife':{
+if(s.phase!=='during')fail('Open Trip Buddy first',409);
+const problem=a.problem;if(!['hotel','food','taxi','bored','tired'].includes(problem))fail('Choose a travel problem');
+const quote=a.quote===undefined?null:number(a.quote,0,100000);
+const day=number(a.day||s.currentDay||1,1,s.days);
+const prev=s.itinerary[day-1],cap=Math.min(s.budget,...s.group.map(g=>g.budget)),available=cap-s.total+prev.price;
+const scenarios={
+hotel:{summary:'Your stay should be comfortable. First try to fix the room; if that fails, compare an alternative.',steps:['If you feel unsafe, move to a safe place and contact local help.','Document the issue without sharing sensitive information.','Ask the hotel for a room change or repair; check cancellation/refund terms before moving.'],choices:[['Request room change or repair',0,'hotel'],['Compare alternative accommodation (sample extra cost)',1800,'hotel']]},
+food:{summary:'Find a better meal without overspending.',steps:['Check menu and full bill before ordering.','Confirm dietary needs and recent reviews with the venue.'],choices:[['Local set meal (sample)',250,'food'],['Casual restaurant meal (sample)',450,'food'],['Return to included hotel meal if available',0,'food']]},
+taxi:{summary:'Compare transport by total fare, comfort and travel time, not just the first quote.',steps:['Confirm pickup and destination, total fare, tolls and luggage fees.','Use verified operators; avoid unsafe or unlicensed transport.'],choices:[['Compare shared transport (sample)',150,'transport'],['Compare local cab (sample)',450,'transport'],['Ask accommodation for a written transfer quote',0,'transport']]},
+bored:{summary:'Make the next few hours count without committing to an expensive tour.',steps:['Confirm opening hours, local conditions and travel time.','Choose an experience you actually enjoy, or take a break.'],choices:[...c.activities.filter(x=>x[1]<=1000),['Unhurried local walk (sample)',0,'relax']]},
+tired:{summary:'You do not have to follow a packed itinerary.',steps:['Leave time to rest, eat and hydrate.','If you have concerning symptoms, seek qualified medical help.'],choices:[['Unhurried rest at your accommodation',0,'relax'],['Quiet café break (sample)',350,'relax']]}
+};
+const x=scenarios[problem];const isService=['hotel','food','taxi'].includes(problem);const options=x.choices.filter(y=>y[1]<=(isService?cap-s.total:available)).slice(0,5).map((y,i)=>({id:i,title:y[0],price:y[1],tag:y[2],quoteDifference:quote!==null&&['food','taxi'].includes(problem)&&y[1]>0?quote-y[1]:null}));
+s.currentDay=day;s.buddy={message:problem,category:problem,day,weather:'clear',explanation:x.summary,options,steps:x.steps,quote,scenario:true,isService};
+event(s,'Trip Buddy scenario: '+problem);break;}
 case 'buddy':{
 if(s.phase!=='during')fail('Start your trip first',409);
 const message=String(a.message||'').trim().slice(0,240);
@@ -54,9 +71,9 @@ s.currentDay=day;s.buddy={message,category,day,weather,explanation,options};
 event(s,'Trip Buddy request: '+category);break;}
 case 'buddyChoose':{
 if(s.phase!=='during'||!s.buddy)fail('Ask Trip Buddy first',409);if(s.pending)fail('Resolve the current proposal first',409);
-const i=number(a.index,0,s.buddy.options.length-1);const item=s.buddy.options[i];const day=s.buddy.day;const delta=item.price-s.itinerary[day-1].price;
+const i=number(a.index,0,s.buddy.options.length-1);const item=s.buddy.options[i];const day=s.buddy.day;const service=s.buddy.isService===true;const delta=service?item.price:item.price-s.itinerary[day-1].price;
 if(sum(s)+delta>Math.min(s.budget,...s.group.map(g=>g.budget)))fail('Change exceeds the group budget',422);
-s.pending={type:'adapt',day,next:[item.title,item.price,item.tag],delta};event(s,'Trip Buddy change proposed');break;}
+s.pending={type:service?'careService':'adapt',day,next:[item.title,item.price,item.tag],delta};event(s,'Trip Buddy change proposed');break;}
 case 'buddyIssue':{
 if(s.phase!=='during')fail('Start your trip first',409);
 const note=String(a.note||'').trim().slice(0,160);if(!note)fail('Describe the issue');
@@ -91,7 +108,7 @@ event(s,'Post-trip reflection saved; '+(followup==='none'?'no follow-up requeste
 case 'approve':if(s.status!=='draft')fail('Only a draft can be approved',409);s.status='booked';s.ref='DEMO-'+crypto.randomBytes(4).toString('hex').toUpperCase();event(s,'Sandbox booking approved; no payment or supplier reservation.');break;
 case 'adapt':{if(s.pending)fail('Resolve the current proposal first',409);const day=number(a.day,1,s.days);const tag=['relax','culture','adventure','nature','nightlife'].includes(a.mood)?a.mood:'relax';const next=c.activities.find(x=>x[2]===tag)||c.activities[0];const prev=s.itinerary[day-1];const delta=next[1]-prev.price;if(sum(s)+delta>Math.min(s.budget,...s.group.map(g=>g.budget)))fail('Change exceeds your budget',422);s.pending={type:'adapt',day,next,delta};event(s,'Itinerary change proposed for day '+day);break;}
 case 'disrupt':if(!booked)fail('Approve sandbox booking first',409);if(s.pending)fail('Resolve the current proposal first',409);s.delay=number(a.hours,1,12);s.pending={type:'recovery',delta:0,hours:s.delay};event(s,'Simulated delay detected; late check-in, pickup shift and activity reschedule proposed.');break;
-case 'accept':if(!s.pending)fail('No pending action',409);if(s.pending.type==='adapt'){const {day,next,delta}=s.pending;s.itinerary[day-1]={...s.itinerary[day-1],title:next[0],price:next[1],tag:next[2]};s.cost.experiences+=delta;}else{s.itinerary[0].time='18:00';s.delay=0;}event(s,'Proposal accepted in sandbox.');s.pending=null;break;
+case 'accept':if(!s.pending)fail('No pending action',409);if(s.pending.type==='careService'){const {day,next,delta}=s.pending;s.servicePlans=s.servicePlans||[];if(s.servicePlans.length>=30)fail('Service plan limit reached');s.servicePlans.push({day,title:next[0],estimatedCost:delta,status:'planned, not booked'});s.cost.careServices=(s.cost.careServices||0)+delta;}else if(s.pending.type==='adapt'){const {day,next,delta}=s.pending;s.itinerary[day-1]={...s.itinerary[day-1],title:next[0],price:next[1],tag:next[2]};s.cost.experiences+=delta;}else{s.itinerary[0].time='18:00';s.delay=0;}event(s,'Proposal accepted in sandbox.');s.pending=null;break;
 case 'reject':if(!s.pending)fail('No pending action',409);s.pending=null;event(s,'Proposal declined.');break;
 case 'expense':{const amount=number(a.amount,1,300000);if(s.expenses.length>=30)fail('Expense limit reached');s.expenses.push({label:String(a.label||'Other').slice(0,60),amount});event(s,'Expense recorded.');break;}
 case 'check':{const k=String(a.item);if(!['ID documents','Packing','Flight check-in','Hotel confirmation','Emergency contacts'].includes(k))fail('Unknown checklist item');s.checklist=s.checklist.includes(k)?s.checklist.filter(x=>x!==k):[...s.checklist,k];break;}
