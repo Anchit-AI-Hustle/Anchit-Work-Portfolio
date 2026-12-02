@@ -28,6 +28,23 @@ const booked=s.status==='booked'; if(s.phase==='after'&&['approve','adapt','disr
 switch(a.action){
 
 
+
+case 'realLife':{
+if(s.phase!=='during')fail('Open Trip Buddy first',409);
+const problem=a.problem;if(!['hotel','food','taxi','bored','tired'].includes(problem))fail('Choose a travel problem');
+const quote=a.quote===undefined?null:number(a.quote,0,100000);
+const day=number(a.day||s.currentDay||1,1,s.days);
+const prev=s.itinerary[day-1],cap=Math.min(s.budget,...s.group.map(g=>g.budget)),available=cap-s.total+prev.price;
+const scenarios={
+hotel:{summary:'Your stay should be comfortable. First try to fix the room; if that fails, compare an alternative.',steps:['If you feel unsafe, move to a safe place and contact local help.','Document the issue without sharing sensitive information.','Ask the hotel for a room change or repair; check cancellation/refund terms before moving.'],choices:[['Request room change or repair',0,'hotel'],['Compare alternative accommodation (sample extra cost)',1800,'hotel']]},
+food:{summary:'Find a better meal without overspending.',steps:['Check menu and full bill before ordering.','Confirm dietary needs and recent reviews with the venue.'],choices:[['Local set meal (sample)',250,'food'],['Casual restaurant meal (sample)',450,'food'],['Return to included hotel meal if available',0,'food']]},
+taxi:{summary:'Compare transport by total fare, comfort and travel time, not just the first quote.',steps:['Confirm pickup and destination, total fare, tolls and luggage fees.','Use verified operators; avoid unsafe or unlicensed transport.'],choices:[['Compare shared transport (sample)',150,'transport'],['Compare local cab (sample)',450,'transport'],['Ask accommodation for a written transfer quote',0,'transport']]},
+bored:{summary:'Make the next few hours count without committing to an expensive tour.',steps:['Confirm opening hours, local conditions and travel time.','Choose an experience you actually enjoy, or take a break.'],choices:[...c.activities.filter(x=>x[1]<=1000),['Unhurried local walk (sample)',0,'relax']]},
+tired:{summary:'You do not have to follow a packed itinerary.',steps:['Leave time to rest, eat and hydrate.','If you have concerning symptoms, seek qualified medical help.'],choices:[['Unhurried rest at your accommodation',0,'relax'],['Quiet café break (sample)',350,'relax']]}
+};
+const x=scenarios[problem];const options=x.choices.filter(y=>y[1]<=available).slice(0,5).map((y,i)=>({id:i,title:y[0],price:y[1],tag:y[2],quoteDifference:quote!==null&&['food','taxi'].includes(problem)&&y[1]>0?quote-y[1]:null}));
+s.currentDay=day;s.buddy={message:problem,category:problem,day,weather:'clear',explanation:x.summary,options,steps:x.steps,quote,scenario:true};
+event(s,'Trip Buddy scenario: '+problem);break;}
 case 'buddy':{
 if(s.phase!=='during')fail('Start your trip first',409);
 const message=String(a.message||'').trim().slice(0,240);
