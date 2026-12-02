@@ -15,9 +15,10 @@ try{
    const chapters=await p.locator('.side-chapter').evaluateAll(a=>[...new Set(a.map(x=>x.getAttribute('href')))]);
    for(const chapter of chapters)await open(chapter);
    await open(base+'/questions');
-   const total=slug==='emergence-ai'?58:39;
+   const total=slug==='emergence-ai'?70:39;
    assert.equal(await p.locator('.question-card').count(),total);
    assert.equal(await p.locator('[data-resume="true"] .spoken-answer:visible').count(),22);
+   if(slug==='emergence-ai')assert.equal(await p.locator('.question-card').filter({hasText:'Emergence: verified autonomy and semiconductor strategy'}).count(),12);
    assert.equal(await p.locator('.spoken-answer:visible').count(),total);
    assert.equal(await p.locator('textarea,#mock-reveal,#toggle-answers').count(),0);
    assert.equal(await p.locator('#question-search,#question-topic,#single-question,#question-prev,#question-next,.question-index,.question-directory').count(),0);
