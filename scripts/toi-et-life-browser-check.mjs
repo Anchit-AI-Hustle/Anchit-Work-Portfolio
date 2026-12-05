@@ -7,16 +7,16 @@ try{
   const ctx=await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
   await ctx.route('https://**/*',r=>r.abort());
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
-  async function open(path){const r=await p.goto(origin+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200,path);const decline=p.locator('#consentBar [data-consent="denied"]');if(await decline.isVisible()){await decline.click();await p.locator('#consentBar').waitFor({state:'detached'});}assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow '+width);}
+  async function open(path){const r=await p.goto(origin+path,{waitUntil:'domcontentloaded'});if(r)assert.equal(r.status(),200,path);else assert.equal(new URL(p.url()).hash,new URL(origin+path).hash,path+' hash navigation');const decline=p.locator('#consentBar [data-consent="denied"]');if(await decline.isVisible()){await decline.click();await p.locator('#consentBar').waitFor({state:'detached'});}assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow '+width);}
   for(const [route,deck] of [['/parwah-toi-integration','/toi-life-deck'],['/et-life-integration','/et-life-deck']]){
    await open(route+'#article/business-0');
    await p.locator('.nudge [data-calm="work"]').click();
    assert(await p.locator('#before').isVisible());
-   await p.locator('[data-return]').click();await p.waitForURL('**#article/business-0');
+   await p.locator('#screen [data-return]').click();await p.waitForURL('**#article/business-0');
    await p.locator('.nudge [data-dismiss]').click();assert.equal(await p.locator('.nudge').count(),0);
    await open(route+'#article/politics-0');assert.equal(await p.locator('.nudge').count(),0);
-   await open(route+'#life');await p.locator('.productcard [data-go="hub"]').click();assert(await p.locator('.parwahHero').isVisible());
-   await p.locator('[data-start="parents"]').first().click();await p.locator('#actionForm button[type="submit"]').click();
+   await open(route+'#life');if(route.startsWith('/et-')){const cards=await p.locator('.productcard h2').allTextContents();assert.equal(cards[0],'LoosenUp');}await p.locator('.productcard [data-go="hub"]').click();assert(await p.locator('.parwahHero').isVisible());
+   await p.locator('#screen [data-start="parents"]').first().click();await p.locator('#actionForm button[type="submit"]').click();
    assert(await p.locator('.success').isVisible());await p.locator('[data-recipient]').first().click();
    await p.locator('[data-answer]').first().click();assert(await p.locator('.success').isVisible());
    await open(route+'#inventory');assert(await p.getByRole('heading',{name:'Discovery inventory'}).isVisible());
