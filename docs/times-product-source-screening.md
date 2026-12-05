@@ -19,3 +19,8 @@ This record supports the three evidence-led case studies. It is not part of the 
 - https://github.com/Anchit-AI-Hustle/The-Third-Eye
 - https://github.com/Anchit-AI-Hustle/virtual-company
 - https://github.com/Anchit-AI-Hustle/anchor-autopilot
+
+## Additional source references kept outside the site build
+
+- TOI presentation: https://github.com/Anchit-AI-Hustle/parwah-hq and https://github.com/Anchit-AI-Hustle/loosenup. The portfolio presentation links to the public Parwah product and the TOI Life demo instead.
+- Emergence interview preparation: https://github.com/EmergenceAI/Agent-E. The workbook retains the origin and open-source nature of Agent-E, with company documentation and published research as its public references.
