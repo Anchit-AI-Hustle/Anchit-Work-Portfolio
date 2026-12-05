@@ -15,6 +15,7 @@ import { PAGE_TURN_MARKER, PAGE_TURN_TAG, PAGE_TURN_GUARD_TAG } from './page-tur
 import { buildXazina } from './build-xazina.mjs';
 import { buildInterviewBooks } from './build-interview-books.mjs';
 import { buildProblemFirstStudies } from './build-problem-first-studies.mjs';
+import { completeBuiltMetadata } from './build-page-metadata.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -584,6 +585,7 @@ async function main() {
   await patchHowToCardRoute();
   await buildHowTo();
   await buildXazina(WWW, ROOT);
+  await completeBuiltMetadata(WWW);
   await fingerprintStudyAssets();
   await minifyGames();
   await optimizeGames();
