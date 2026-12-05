@@ -12,7 +12,7 @@ try{
    const et=route.startsWith('/et-'),work=et?'health-0':'health-4',care=et?'lifestyle-1':'lifestyle-3';await open(route+'?baseline=1#article/'+work);assert(await p.locator('.articlebody a[href^="https://"]').isVisible());assert.equal(await p.locator('.nudge').count(),0);assert.equal(await p.locator('.bottom [data-go="life"]:visible').count(),0);await open(route+'?baseline=0#article/'+work);
    await p.locator('.nudge [data-calm="work"]').click();
    assert(await p.locator('#clock').isVisible());await p.locator('[data-go="calmrate"]').click();await p.locator('[data-finish-skip]').click();await p.waitForURL('**#article/'+work);
-   await p.locator('.nudge [data-dismiss]').click();assert.equal(await p.locator('.nudge').count(),0);
+   await p.locator('.nudge [data-dismiss]').click();assert.equal(await p.locator('.nudge').count(),0);await p.locator('.reviewerBar [data-demo-launch="calm"]').click();assert(await p.locator('.nudge [data-calm="work"]').isVisible());
    await open(route+'#article/'+(route.startsWith('/et-')?'city':'politics')+'-0');assert.equal(await p.locator('.nudge').count(),0);
    await open(route+'#article/'+care);await p.locator('.nudge [data-start="parents"]').click();await p.locator('#actionForm button[type="submit"]').click();
    assert(await p.locator('.success').isVisible());await p.locator('[data-recipient]').first().click();

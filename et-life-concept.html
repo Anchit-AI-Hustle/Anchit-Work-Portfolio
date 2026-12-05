@@ -132,6 +132,7 @@ document.querySelectorAll(".scenario").forEach(b=>b.classList.toggle("active",b.
 }
 $("#tabs").innerHTML='<button data-go="home">Top News</button><button data-go="city">Markets</button><button data-go="plus">ET Prime</button><button data-go="investment">Investment Ideas</button><button data-go="etai">ET AI</button><button data-go="briefs">Quick Reads</button>'+sectionList().replace(/<button data-go="(home|city|briefs)">[^<]+<\/button>/g,"");$("#sideNav").innerHTML=sectionList()+'<button data-go="life">♡ Life</button>';
 document.addEventListener("click",e=>{
+const launch=e.target.closest("a[data-demo-launch]");if(launch&&!baseline&&["care","calm"].includes(launch.dataset.demoLaunch)){e.preventDefault();const key=launch.dataset.demoLaunch==="care"?"lifestyle-1":"health-0",parts=key.split("-"),story=news[parts[0]][1][Number(parts[1])],id=matching(story,parts[0]),placement="article:"+story[3]+":"+id;state.dismissed=state.dismissed.filter(x=>x!==placement);save();openArticle(key);return}
 const b=e.target.closest("button");if(!b)return;
 if(b.id==="resetDesktop"||b.id==="resetPhone"){state=fresh();saved.clear();try{sessionStorage.removeItem("et-saved-stories")}catch(e){}save();activeId=null;go("home");return}
 if(b.dataset.bookmark){if(saved.has(articleKey))saved.delete(articleKey);else saved.add(articleKey);try{sessionStorage.setItem("et-saved-stories",JSON.stringify([...saved]))}catch(e){}render();return}
