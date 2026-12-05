@@ -43,30 +43,19 @@ let html = await readFile(join(ROOT, 'index.html'), 'utf8');
 const before = html;
 
 // ---------------------------------------------------------------- card count
-// The copy says a number in words. It drifted once already (it read "Twelve"
-// with thirteen cards on the page), because the number lives in prose and the
-// cards live 300 lines away.
-const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight',
-  'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
-  'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+// The current count is displayed in the Projects navigation item.
 const cardCount = (html.match(/class="build-card/g) || []).length;
-// Anchored to the number words on purpose. A bare /([A-Z][a-z]+) AI-first
-// experiments/ matches the nav card's "Weekend AI-first experiments" first and
-// would have rewritten the word "Weekend" into a number.
-const claim = html.match(new RegExp('\\b(' + WORDS.join('|') + ') AI-first experiments'));
-const want = WORDS[cardCount];
-
+const claimPattern = /(<span class="ml-default">Projects<\/span><span class="ml-hover" aria-hidden="true">)(\d+)( builds<\/span>)/;
+const claim = html.match(claimPattern);
 if (!claim) {
-  check('the copy states how many experiments there are', false, 'sentence not found - did the wording change?');
-} else if (claim[1] === want) {
-  check('the stated count matches the cards on the page', true, `${want} / ${cardCount} cards`);
-} else if (WRITE && want) {
-  html = html.replace(claim[0], `${want} AI-first experiments`);
-  check('the stated count matches the cards on the page', true,
-    `corrected ${claim[1]} -> ${want} (${cardCount} cards)`);
+  check('the Projects navigation states how many builds there are', false, 'Projects count label not found');
+} else if (Number(claim[2]) === cardCount) {
+  check('the stated count matches the cards on the page', true, cardCount + ' cards');
+} else if (WRITE) {
+  html = html.replace(claimPattern, (_, open, previous, close) => open + cardCount + close);
+  check('the stated count matches the cards on the page', true, 'corrected ' + claim[2] + ' to ' + cardCount + ' cards');
 } else {
-  check('the stated count matches the cards on the page', false,
-    `copy says ${claim[1]}, page has ${cardCount} cards - run with --write`);
+  check('the stated count matches the cards on the page', false, 'label says ' + claim[2] + ', page has ' + cardCount + ' cards; run with --write');
 }
 
 // -------------------------------------------------------- manifest vs. cards
@@ -111,12 +100,15 @@ check('every manifest project has a card', missingCard.length === 0,
 // Compare destinations, not strings. The home card writes "./" where the
 // manifest writes "/" - the same place, and reporting it would be the kind of
 // noise that gets a check ignored, which is worse than not having one.
-const dest = (h) => String(h).replace(/^\.\//, '/').replace(/\/+$/, '') || '/';
+const dest = (h) => {
+  const href = String(h);
+  return href.startsWith('#') ? '/' + href : href.replace(/^\.\//, '/').replace(/\/+$/, '') || '/';
+};
 const hrefDrift = [];
 for (const p of live) {
   const c = cardFor(p);
   if (!c) continue;
-  const hrefs = [...c.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('#'));
+  const hrefs = [...c.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('#') || p.live.startsWith('/#'));
   if (hrefs.length && !hrefs.some((h) => dest(h) === dest(p.live))) {
     hrefDrift.push(`${p.id}: card -> ${hrefs.map(dest).join(', ')} | manifest -> ${dest(p.live)}`);
   }

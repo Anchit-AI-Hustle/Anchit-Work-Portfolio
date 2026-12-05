@@ -253,8 +253,8 @@
     {
       "concept": "Open source and defensible enterprise value",
       "q": "How could open-source research coexist with a defensible commercial AI platform?",
-      "a": "Open-source components can encourage adoption, transparency, feedback and ecosystem development. Enterprise value can come from domain-specific workflows, reliable integration, access enforcement, operational support and verified execution against customer requirements. I would not assume which Emergence components are proprietary or infer margins from a repository. I would measure whether open components reduce adoption friction and whether enterprise buyers pay for a validated capability they cannot easily operate themselves.",
-      "example": "Agent-E has a public repository. A regulated customer may still need approved connectors, role-level controls, monitoring, support and auditable workflow outcomes.",
+      "a": "Open-source components can encourage adoption, transparency, feedback and ecosystem development. Enterprise value can come from domain-specific workflows, reliable integration, access enforcement, operational support and verified execution against customer requirements. I would not assume which Emergence components are proprietary or infer margins from public source material. I would measure whether open components reduce adoption friction and whether enterprise buyers pay for a validated capability they cannot easily operate themselves.",
+      "example": "Agent-E is an open-source browser automation project. A regulated customer may still need approved connectors, role-level controls, monitoring, support and auditable workflow outcomes.",
       "follow": "Does open source eliminate the moat?",
       "fa": "Not necessarily. The defensibility may lie in trusted execution, domain expertise, implementation quality or customer integration. Those are hypotheses that require evidence from win/loss and renewal decisions.",
       "pit": "Claiming specific proprietary revenue streams, licence terms or paid features without checking.",

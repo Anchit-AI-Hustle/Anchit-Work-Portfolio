@@ -256,6 +256,7 @@ async function study(browser, vp, st) {
       const first = await page.$eval('main > section', (n) => n.id);
       const plist = await page.$$eval('#top-problems .plist li', (l) => l.map((x) => x.dataset.p));
       check(`${L}: the 8 problems come first, straight after the headline`, first === 'top-problems' && plist.length === 8, first + ' ' + plist.length);
+      check(`${L}: the problem-first analysis follows the original eight problems`, await page.$eval('#top-problems', (section) => { const list=section.querySelector('ol.plist'); const analysis=section.querySelector('#pm-diagnosis'); return Boolean(list && analysis && list.nextElementSibling === analysis); }), '');
       overviewProblems = plist;
       const steps = await page.$$eval('header .short .card .tag', (t) => t.map((x) => x.textContent.trim()));
       check(`${L}: opens with the users: who, why they come, what they get, what is missing`, steps.length === 4 && /^1 · Who the users are/.test(steps[0]) && /^2 · Why they come/.test(steps[1]) && /^3 · What they get today/.test(steps[2]) && /^4 · What is missing/.test(steps[3]), steps.join(' | '));

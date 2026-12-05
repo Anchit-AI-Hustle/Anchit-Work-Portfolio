@@ -62,7 +62,10 @@ async function viaElevenLabs(text) {
 async function viaCartesia(text) {
   const key = process.env.CARTESIA_API_KEY, voice = process.env.CARTESIA_VOICE_ID;
   if (!key || !voice) return null;
-  const model = process.env.CARTESIA_MODEL || 'sonic-2';
+  const configuredModel = (process.env.CARTESIA_MODEL || '').trim();
+  // Prevent older deployments pinned to a retired model from silently falling through.
+  const retired = /^(?:sonic-(?:2|turbo)(?:-|$)|sonic-3-2025-10-27$)/.test(configuredModel);
+  const model = !configuredModel || retired ? 'sonic-3.6' : configuredModel;
   const r = await fetchTO('https://api.cartesia.ai/tts/bytes', {
     method: 'POST',
     headers: {
@@ -74,7 +77,7 @@ async function viaCartesia(text) {
     body: JSON.stringify({
       model_id: model,
       transcript: text,
-      voice: { mode: 'id', id: voice },
+      voice: voice,
       output_format: { container: 'mp3', sample_rate: 44100, bit_rate: 128000 },
     }),
   });

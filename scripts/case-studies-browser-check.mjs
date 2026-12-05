@@ -11,8 +11,9 @@ try{
   await page.waitForFunction(()=>typeof window.switchView==='function',{timeout:12000});
   await page.evaluate(()=>window.switchView('case-studies'));
   await page.locator('#view-case-studies.active').waitFor({state:'visible',timeout:12000});
-  assert.equal(await page.locator('#view-case-studies .case-studies-card').count(),10,'Nine case study cards');
+  assert.equal(await page.locator('#view-case-studies .case-studies-card').count(),11,'Eleven case study cards');
   assert(await page.locator('#view-case-studies a.case-studies-card[href="/medanta-study"]').isVisible(),'Medanta card visible');
+  assert(await page.locator('#view-case-studies a.case-studies-card[href="/careers360-study/"]').isVisible(),'Careers360 card visible');
   assert(await page.locator('#view-case-studies a[href="/medanta-study#presentation-deck"]').isVisible(),'Presentation link visible');
   const css=await page.locator('.sidebar-item[data-view="case-studies"]').getAttribute('class');
   assert(css?.includes('active'),'Case Studies tab must be active');
@@ -34,6 +35,7 @@ try{
   '/radio-mirchi/index.html','/radio-mirchi/lab.html','/radio-mirchi-interview-prep.html',
   '/ET_Study/index.html','/TimesHealth_Study/index.html','/pw-study/index.html',
   '/lenskart-study/index.html','/amar-ujala/study.html','/medanta-study/index.html',
+  '/careers360-study/index.html','/building-next/mmt-case-study.html','/building-next/mmt.html',
   '/gaana-study/index.html','/gaana-study/presentation.html','/emergence-ai-study/index.html','/emergence-ai-study/presentation.html'
  ];
  const ctx=await browser.newContext();
@@ -99,5 +101,5 @@ try{
   }
  }
  await ctx.close();
- console.log('PASS: Case Studies works at 390, 768 and 1440 px; nine cards, navigation, linked routes and overlap.');
+ console.log('PASS: Case Studies works at 390, 768 and 1440 px; eleven cards, navigation, linked routes and overlap.');
 }finally{await browser.close();}

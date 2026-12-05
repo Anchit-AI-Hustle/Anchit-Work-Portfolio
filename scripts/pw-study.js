@@ -361,11 +361,15 @@ async function caseStudy(browser, vp) {
     chapters: [...document.querySelectorAll('main > section[id]')].slice(0, 7).map((x) => x.id),
     features: [...document.querySelectorAll('#system .feat .step b')].map((x) => x.textContent.trim()),
     priorityItems: document.querySelectorAll('#priorities .rank-card').length,
+    diagnosisInFindings: document.querySelectorAll('#gaps #pm-diagnosis').length === 1,
+    diagnosisIsChapter: Boolean(document.querySelector('main > #pm-diagnosis')),
     gtmPhases: document.querySelectorAll('#gtm .gtm-phases article').length,
   }));
   check(`${L}: seven chapters follow goal, examined, findings, ranking, changes, demo and GTM`,
     story.chapters.join() === 'overview,audit,gaps,priorities,system,journey-demo,gtm',
     story.chapters.join());
+  check(`${L}: problem-first diagnosis remains inside the Findings chapter`,
+    story.diagnosisInFindings && !story.diagnosisIsChapter, '');
   check(`${L}: the priority ranking and proposed changes are complete`,
     story.priorityItems === 7 && story.features.join() === FEATURES.join(),
     JSON.stringify({ ranks: story.priorityItems, features: story.features }));
@@ -510,7 +514,7 @@ async function caseStudy(browser, vp) {
   const sixTxt = norm(await page.textContent('#six-q'));
   check(`${L}: the leak list credits PW's retention AI; delivery economics are priced`, /higher week-three retention alongside Pi Lens daily challenges/.test(gapsTxt) && /₹9\.5 cr/.test(sixTxt) && /₹4\.5 cr/.test(sixTxt), '');
   const order = await page.$$eval('main > section[id]', (ss) => ss.map((x) => x.id).slice(0, 4).join(','));
-  check(`${L}: "Why me" comes right after the short version`, order === 'overview,audit,gaps,priorities', order);
+  check(`${L}: The short version leads into the audit, findings and priorities`, order === 'overview,audit,gaps,priorities', order);
   if (vp.width <= 600) {
     const wide = await page.$$eval('#six-q, #rk-main', (ts) => ts.map((t) => t.closest('.tbl').scrollWidth - t.closest('.tbl').clientWidth));
     check(`${L}: the six questions and the main risks stack on a phone, no sideways scroll`, wide.length === 2 && wide.every((w) => w <= 2), JSON.stringify(wide));

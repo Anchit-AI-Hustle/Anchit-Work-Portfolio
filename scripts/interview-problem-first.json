@@ -169,9 +169,9 @@
         "First-month paid members fail to renew",
         "Paid retention → lifetime contribution",
         "1,000 members, 200 non-renewals: 60 payment failures and 140 voluntary. 20% total churn, 6% involuntary, 14% voluntary. Illustrative.",
-        "Check billing and voluntary reasons separately. Segment acquisition source, plan, entitlement use and reader jobs; interview cancellations. Do not interpret non-renewal as a single cause.",
+        "Check billing and voluntary reasons separately. Segment acquisition source, plan, use of paid benefits and what readers came to do; interview cancellations. Do not interpret non-renewal as a single cause.",
         "If voluntary users cannot find recurring value, test contextual onboarding into existing benefits; for failed payment, fix permitted billing recovery independently.",
-        "Proposed voluntary churn 14→11% and involuntary 6→4% in matched cohorts; net retained contribution after costs and discounts, editorial trust and refunds. No blanket discount."
+        "Proposed voluntary churn 14→11% and involuntary 6→4% in comparable groups; net retained contribution after costs and discounts, editorial trust and refunds. No blanket discount."
       ],
       [
         "Search acquisition falls",
@@ -198,7 +198,7 @@
       [
         "Marathon entrants do not continue wellness use",
         "Activation → repeat value → incremental contribution",
-        "500 consenting eligible runners per arm; 50 holdout vs 70 offered support sustain activity, 10→14% (+4 pp). Illustrative.",
+        "500 consenting eligible runners in each group; 50 without the offer and 70 offered support sustain activity, 10→14% (+4 pp). Illustrative.",
         "Before solution, assess post-event needs, awareness, consent and offer relevance. Distinguish event participation from ongoing wellness intent.",
         "If relevant recovery/training support is desired, test opt-in access to suitable existing sessions; no automatic medical advice or data reuse.",
         "20 incremental sustained users in example; compare support cost and contribution, safety and satisfaction; scale only if effect is credible and relevant."

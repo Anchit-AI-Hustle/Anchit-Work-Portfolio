@@ -7,7 +7,6 @@ const read=(p)=>readFile(join(ROOT,p),'utf8');
 const html=await read('index.html');
 const hub=(html.match(/<section class="view" id="view-case-studies"[\s\S]*?<\/section>/)||[])[0];
 assert(hub,'Dedicated Case Studies view missing');
-assert.equal((hub.match(/class="case-studies-card"/g)||[]).length,10,'Ten brand study cards');
 assert(html.includes('href="#case-studies" data-view="case-studies" aria-label="Case Studies"'),'Sidebar navigation missing');
 assert(html.includes("'experience','case-studies','projects'"),'SPA route is not registered');
 assert(html.includes("case-studies': 'Case Studies'"),'Narration/view label missing');
@@ -22,8 +21,10 @@ const routes=[
   ['PhysicsWallah','/pw-study','pw-study/index.html'],
   ['Lenskart','/lenskart-study','lenskart-study/index.html'],
   ['Amar Ujala','/amar-ujala/study','amar-ujala/study.html'],
-  ['Medanta Digital','/medanta-study','medanta-study/index.html']
+  ['Medanta Digital','/medanta-study','medanta-study/index.html'],
+  ['Careers360','/careers360-study/','careers360-study/index.html']
 ];
+assert.equal((hub.match(/class="case-studies-card"/g)||[]).length,routes.length,'One card per listed study');
 for(const [brand,route,file] of routes){
  assert(hub.includes(brand),'Brand missing: '+brand);
  assert(hub.includes('href="'+route+'"'),'Route missing: '+route);
@@ -42,7 +43,7 @@ const prep=await read('radio-mirchi-interview-prep.html');
 for(const id of ['executive-pitch','walkthrough','bar-raiser','metric-tree'])assert(prep.includes('id="'+id+'"'),'Interview prep missing '+id);
 const study=await read('radio-mirchi/plan.html');
 assert(study.includes('id="gaana-90"')&&study.includes('What I would do in the first 90 days'),'Case study plan needs the four-stage work');
-console.log('PASS: ten brand studies, independent-research disclaimer, sidebar routing, deep links and interview guide.');
+console.log('PASS: '+routes.length+' brand studies, independent-research disclaimer, sidebar routing, deep links and interview guide.');
 
 // Both independent studies must ship the evidence, branded slide deck and source links.
 const cfg=JSON.parse(await read('vercel.json'));
