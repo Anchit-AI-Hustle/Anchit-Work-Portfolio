@@ -95,6 +95,7 @@ const assets = [
   'radio-mirchi',
   'medanta-study',
   'parwah-toi-integration.html',
+  'toi-life-deck.html',
   'emergence-ai-study',
   'gaana-study',
   'careers360-study',
