@@ -17,7 +17,7 @@ try{
    await open(route+'#article/'+care);await p.locator('.nudge [data-start="parents"]').click();await p.locator('#actionForm button[type="submit"]').click();
    assert(await p.locator('.success').isVisible());await p.locator('[data-recipient]').first().click();
    await p.locator('[data-answer]').first().click();assert(await p.locator('.success').isVisible());
-   await open(route+'#inventory');assert(await p.getByRole('heading',{name:'Discovery inventory'}).isVisible());
+   await open(route+'?replay=1#article/'+work);assert(await p.locator('.nudge [data-calm="work"]').isVisible());assert(await p.locator('.reviewerBar [data-demo-launch="care"]').isVisible());if(et){await open(route+'#recover');await p.locator('[data-recovery-case="active"]').click();await p.locator('[data-check-recovery]').click();assert(await p.getByRole('status').filter({hasText:'restore access'}).isVisible());}else{await open(route+'#article/'+care);await p.locator('[data-save-reading]').click();assert(await p.getByRole('heading',{name:'Continue reading'}).isVisible());await p.locator('[data-resume-reading]').click();await p.waitForURL('**#article/'+care);}await open(route+'#inventory');assert(await p.getByRole('heading',{name:'Discovery inventory'}).isVisible());
    await p.locator('[data-filter="none"]').click();assert.equal(await p.locator('.listitem').filter({hasText:'Action:'}).count(),0);
    await open(deck);assert(await p.locator('.slide').first().isVisible());assert(await p.locator('.slide').last().isVisible());await p.locator('.slide').last().scrollIntoViewIfNeeded();assert(await p.evaluate(()=>scrollY>0));
   }
