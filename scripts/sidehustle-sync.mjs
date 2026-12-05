@@ -100,12 +100,15 @@ check('every manifest project has a card', missingCard.length === 0,
 // Compare destinations, not strings. The home card writes "./" where the
 // manifest writes "/" - the same place, and reporting it would be the kind of
 // noise that gets a check ignored, which is worse than not having one.
-const dest = (h) => String(h).replace(/^\.\//, '/').replace(/\/+$/, '') || '/';
+const dest = (h) => {
+  const href = String(h);
+  return href.startsWith('#') ? '/' + href : href.replace(/^\.\//, '/').replace(/\/+$/, '') || '/';
+};
 const hrefDrift = [];
 for (const p of live) {
   const c = cardFor(p);
   if (!c) continue;
-  const hrefs = [...c.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('#'));
+  const hrefs = [...c.matchAll(/<a[^>]*href="([^"]+)"/g)].map((m) => m[1]).filter((h) => !h.startsWith('#') || p.live.startsWith('/#'));
   if (hrefs.length && !hrefs.some((h) => dest(h) === dest(p.live))) {
     hrefDrift.push(`${p.id}: card -> ${hrefs.map(dest).join(', ')} | manifest -> ${dest(p.live)}`);
   }
