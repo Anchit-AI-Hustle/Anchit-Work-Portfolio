@@ -91,6 +91,9 @@ jobs:
       - name: Exercise Case Studies tab and links in Chromium
         run: npm run test:case-studies:browser
 
+      - name: Exercise TOI and ET Life journeys and decks
+        run: node scripts/toi-et-life-browser-check.mjs
+
       - name: Exercise every interview workbook on mobile and desktop
         run: node scripts/interview-books-browser-check.mjs
 

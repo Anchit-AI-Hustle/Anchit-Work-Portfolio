@@ -98,6 +98,7 @@ const assets = [
   'toi-life-deck.html',
   'et-life-integration.html',
   'et-life-deck.html',
+  'toi-et-life.html',
   'emergence-ai-study',
   'gaana-study',
   'careers360-study',

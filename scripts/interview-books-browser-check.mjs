@@ -12,6 +12,8 @@ try{
    await p.route('https://**/*',r=>r.abort());
    const open=async path=>{const r=await p.goto(origin+path,{waitUntil:'domcontentloaded'});assert.equal(r.status(),200,path);assert(await p.locator('main').isVisible(),path+' main');assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow '+width);};
    await open(base);
+   const decline=p.locator('#consentBar [data-consent="denied"]');
+   if(await decline.isVisible()){await decline.click();await p.locator('#consentBar').waitFor({state:'detached'});}
    const chapters=await p.locator('.side-chapter').evaluateAll(a=>[...new Set(a.map(x=>x.getAttribute('href')))]);
    for(const chapter of chapters)await open(chapter);
    await open(base+'/questions');
