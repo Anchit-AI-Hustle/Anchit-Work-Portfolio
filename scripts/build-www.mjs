@@ -94,7 +94,8 @@ const assets = [
   'pw-study',
   'radio-mirchi',
   'medanta-study',
-  'parwah-toi-integration.html',
+  'toi-life-integration.html',
+  'parwah-toi-integration.html', // Legacy URL compatibility
   'toi-life-deck.html',
   'et-life-integration.html',
   'et-life-deck.html',

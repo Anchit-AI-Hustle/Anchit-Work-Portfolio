@@ -8,7 +8,7 @@ try{
   await ctx.route('https://**/*',r=>r.abort());
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   async function open(path){const r=await p.goto(origin+path,{waitUntil:'domcontentloaded'});if(r)assert.equal(r.status(),200,path);else assert.equal(new URL(p.url()).hash,new URL(origin+path).hash,path+' hash navigation');const decline=p.locator('#consentBar [data-consent="denied"]');if(await decline.isVisible()){await decline.click();await p.locator('#consentBar').waitFor({state:'detached'});}assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow '+width);}
-  for(const [route,deck] of [['/parwah-toi-integration','/toi-life-deck'],['/et-life-integration','/et-life-deck']]){
+  for(const [route,deck] of [['/toi-life-integration','/toi-life-deck'],['/et-life-integration','/et-life-deck']]){
    await open(route+'?baseline=1#article/business-0');assert(await p.locator('.articlebody a[href^="https://"]').isVisible());assert.equal(await p.locator('.nudge').count(),0);assert.equal(await p.locator('.bottom [data-go="life"]:visible').count(),0);await open(route+'?baseline=0#article/business-0');
    await p.locator('.nudge [data-calm="work"]').click();
    assert(await p.locator('#before').isVisible());

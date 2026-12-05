@@ -9,6 +9,7 @@
     }
   },
   "redirects": [
+    {"source": "/parwah-toi-integration", "destination": "/toi-life-integration", "permanent": true},
     {"source":"/gaana-interview/mock","destination":"/gaana-interview/questions","permanent":true},
     {"source":"/emergence-ai-interview/mock","destination":"/emergence-ai-interview/questions","permanent":true},
     {"source":"/careers360-interview/mock","destination":"/careers360-interview/questions","permanent":true},
