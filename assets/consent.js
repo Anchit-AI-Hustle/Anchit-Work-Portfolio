@@ -77,8 +77,8 @@
         'font-family:var(--cb-font,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif);' +
         'box-shadow:0 -8px 30px rgba(0,0,0,.45);' +
         'padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));' +
-        'transform:translateY(100%);transition:transform .32s cubic-bezier(.22,1,.36,1)}' +
-      '#consentBar[data-in="1"]{transform:translateY(0)}' +
+        'box-sizing:border-box;max-width:100vw;max-height:85vh;overflow:auto;opacity:1;transform:none;transition:none}' +
+      '#consentBar[data-in="1"]{opacity:1;transform:none}' +
       '#consentBar .cb-inner{max-width:900px;margin:0 auto;display:flex;gap:16px;' +
         'align-items:center;flex-wrap:wrap}' +
       '#consentBar .cb-text{margin:0;flex:1 1 340px;font-size:13.5px;line-height:1.55;color:var(--cb-muted,#A39E94)}' +
@@ -153,12 +153,8 @@
       document.documentElement.style.removeProperty('--consent-h');
     }
 
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        bar.setAttribute('data-in', '1');
-        markOpen();
-      });
-    });
+    bar.setAttribute('data-in', '1');
+    markOpen();
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(markOpen).observe(bar);
 
     bar.addEventListener('click', function (e) {
@@ -169,7 +165,7 @@
       if (choice === 'granted') loadAnalytics();
       bar.setAttribute('data-in', '0');
       markClosed();
-      setTimeout(function () { bar.remove(); }, 340);
+      bar.remove();
     });
 
     // Escape is the same as declining: it is the privacy-preserving default.
@@ -178,7 +174,7 @@
       write('denied');
       bar.setAttribute('data-in', '0');
       markClosed();
-      setTimeout(function () { bar.remove(); }, 340);
+      bar.remove();
     });
 
     var first = bar.querySelector('.cb-primary');
