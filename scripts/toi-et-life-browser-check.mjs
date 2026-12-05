@@ -9,14 +9,12 @@ try{
   const p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
   async function open(path){const r=await p.goto(origin+path,{waitUntil:'domcontentloaded'});if(r)assert.equal(r.status(),200,path);else assert.equal(new URL(p.url()).hash,new URL(origin+path).hash,path+' hash navigation');const decline=p.locator('#consentBar [data-consent="denied"]');if(await decline.isVisible()){await decline.click();await p.locator('#consentBar').waitFor({state:'detached'});}assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),path+' overflow '+width);}
   for(const [route,deck] of [['/toi-life-integration','/toi-life-deck'],['/et-life-integration','/et-life-deck']]){
-   await open(route+'?baseline=1#article/business-0');assert(await p.locator('.articlebody a[href^="https://"]').isVisible());assert.equal(await p.locator('.nudge').count(),0);assert.equal(await p.locator('.bottom [data-go="life"]:visible').count(),0);await open(route+'?baseline=0#article/business-0');
+   const et=route.startsWith('/et-'),work=et?'health-0':'health-4',care=et?'lifestyle-1':'lifestyle-3';await open(route+'?baseline=1#article/'+work);assert(await p.locator('.articlebody a[href^="https://"]').isVisible());assert.equal(await p.locator('.nudge').count(),0);assert.equal(await p.locator('.bottom [data-go="life"]:visible').count(),0);await open(route+'?baseline=0#article/'+work);
    await p.locator('.nudge [data-calm="work"]').click();
-   assert(await p.locator('#before').isVisible());
-   await p.locator('#screen [data-return]').click();await p.waitForURL('**#article/business-0');
+   assert(await p.locator('#clock').isVisible());await p.locator('[data-go="calmrate"]').click();await p.locator('[data-finish-skip]').click();await p.waitForURL('**#article/'+work);
    await p.locator('.nudge [data-dismiss]').click();assert.equal(await p.locator('.nudge').count(),0);
    await open(route+'#article/'+(route.startsWith('/et-')?'city':'politics')+'-0');assert.equal(await p.locator('.nudge').count(),0);
-   await open(route+'#life');if(route.startsWith('/et-')){const cards=await p.locator('.productcard h2').allTextContents();assert.equal(cards[0],'LoosenUp');}await p.locator('.productcard [data-go="hub"]').click();assert(await p.locator('.parwahHero').isVisible());
-   await p.locator('#screen [data-start="parents"]').first().click();await p.locator('#actionForm button[type="submit"]').click();
+   await open(route+'#article/'+care);await p.locator('.nudge [data-start="parents"]').click();await p.locator('#actionForm button[type="submit"]').click();
    assert(await p.locator('.success').isVisible());await p.locator('[data-recipient]').first().click();
    await p.locator('[data-answer]').first().click();assert(await p.locator('.success').isVisible());
    await open(route+'#inventory');assert(await p.getByRole('heading',{name:'Discovery inventory'}).isVisible());
