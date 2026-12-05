@@ -90,6 +90,17 @@ for (const file of files) {
   if (h1 !== 1) problems.push('marketing-101.html: ' + h1 + ' <h1> elements (want exactly 1)');
 }
 
+// A literal entity in title text must survive output encoding as a literal.
+{
+  const { completePageMetadata } = require('./build-page-metadata.mjs');
+  const fixture = '<head><title>AT &amp; Co, Literal &amp;lt; tag &amp;gt;</title></head>';
+  const result = completePageMetadata(fixture, 'fixture.html');
+  const output = result.match(/<meta name="description" content="([^"]*)">/)?.[1];
+  if (!output || !output.includes('AT &amp; Co, Literal &amp;lt; tag &amp;gt;') || result !== completePageMetadata(result, 'fixture.html')) {
+    problems.push('metadata generator: literal entity preservation or idempotence failed');
+  }
+}
+
 const ok = problems.length === 0;
 console.log('  ' + (ok ? 'PASS' : 'FAIL') + '  title, 60-160 char description, og:image, canonical, favicon on every page   '
   + (ok ? files.length + ' pages' : ''));

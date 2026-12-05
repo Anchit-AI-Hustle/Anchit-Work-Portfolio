@@ -7,8 +7,13 @@ const ICON = '<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">';
 const META = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const LINK = /<link\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const ATTR = /\b([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const plain = (s) => s.replace(/&quot;/g, '"').replace(/&#(?:0*39|x27);|&apos;|&[lr]squo;/gi, "'").replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+const htmlEntities = {'&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;'};
+const textEntities = {'&amp;': '&', '&quot;': '"', '&lt;': '<', '&gt;': '>', '&apos;': "'", '&lsquo;': "'", '&rsquo;': "'"};
+// One pass per direction: decoded literals are never scanned for more entities.
+const escape = (s) => s.replace(/[&"<>]/g, (character) => htmlEntities[character]);
+const plain = (s) => s.replace(/&(?:amp|quot|lt|gt|apos|[lr]squo|#(?:0*39|x27));/gi,
+  (entity) => entity.startsWith('&#') ? "'" : textEntities[entity.toLowerCase()])
+  .replace(/\s+/g, ' ').trim();
 const attr = (tag, name) => [...tag.matchAll(ATTR)].find((m) => m[1].toLowerCase() === name)?.slice(2).find((v) => v !== undefined);
 const oneMatch = (head, re, key, value) => [...head.matchAll(re)].map(([tag]) => tag).find((tag) => (attr(tag, key) || '').toLowerCase() === value);
 const len = (s) => [...s].length;
