@@ -26,7 +26,7 @@
       "title": "Parwah",
       "live": "https://parwah-hq.anchit-tandon.com/",
       "repo": "Anchit-AI-Hustle/parwah-hq",
-      "eyebrow": "Family Care \u00b7 India",
+      "eyebrow": "Family Care · India",
       "status": "Live"
     },
     {
@@ -34,7 +34,7 @@
       "title": "Predict Natural Disasters",
       "live": "https://predict-natural-disasters.anchit-tandon.com/",
       "repo": "anchittandon-create/predict-natural-disasters",
-      "eyebrow": "Latest build \u00b7 Forecasting",
+      "eyebrow": "Latest build · Forecasting",
       "status": "Live"
     },
     {
@@ -56,7 +56,7 @@
     {
       "id": "mailer",
       "title": "Mailer Architect",
-      "eyebrow": "AI Tooling \u00b7 Marketing",
+      "eyebrow": "AI Tooling · Marketing",
       "status": "Private tool",
       "live": "https://marketing-mailers-html-architect.anchit-tandon.com/",
       "repo": "Anchit-AI-Hustle/marketing_mailers__html_architect"
@@ -72,7 +72,7 @@
     {
       "id": "telesuite",
       "title": "AI TeleSuite",
-      "eyebrow": "AI Workflow \u00b7 Sales",
+      "eyebrow": "AI Workflow · Sales",
       "status": "Private tool",
       "live": "https://ai-tele-suite.anchit-tandon.com/",
       "repo": "Anchit-s-AI-Hustle/AI-TeleSuite"
@@ -96,7 +96,7 @@
     {
       "id": "avatar",
       "title": "AI Video Avatar",
-      "eyebrow": "AI Avatar \u00b7 Conversational",
+      "eyebrow": "AI Avatar · Conversational",
       "status": "Demo",
       "live": "/agent",
       "repo": null
@@ -104,7 +104,7 @@
     {
       "id": "hey-yaara",
       "title": "Hey Yaara",
-      "eyebrow": "AI Voice \u00b7 Consumer",
+      "eyebrow": "AI Voice · Consumer",
       "status": "Demo",
       "live": "https://hey-yaara.anchit-tandon.com/",
       "repo": "anchittandon-create/hey-yaara"
@@ -112,7 +112,7 @@
     {
       "id": "lifeengine",
       "title": "LifeEngine",
-      "eyebrow": "AI Wellness \u00b7 Personalised",
+      "eyebrow": "AI Wellness · Personalised",
       "status": "Private tool",
       "live": "https://th-life-engine.anchit-tandon.com/",
       "repo": "anchittandon-create/TH-LifeEngine"
@@ -120,7 +120,7 @@
     {
       "id": "musicgenai",
       "title": "MusicGenAI",
-      "eyebrow": "Generative AI \u00b7 Music",
+      "eyebrow": "Generative AI · Music",
       "status": "Demo",
       "live": "https://music-gen-ai.anchit-tandon.com/",
       "repo": "anchittandon-create/MusicGenAI"
@@ -128,7 +128,7 @@
     {
       "id": "portfolio",
       "title": "Interactive Portfolio",
-      "eyebrow": "Portfolio OS \u00b7 Voice UI",
+      "eyebrow": "Portfolio OS · Voice UI",
       "status": "Live",
       "live": "/",
       "repo": "Anchit-AI-Hustle/Anchit-Work-Portfolio"
@@ -144,7 +144,7 @@
     {
       "id": "playbook-library",
       "title": "The Playbook Library",
-      "eyebrow": "Published Books \u00b7 3D Web Reader",
+      "eyebrow": "Published Books · 3D Web Reader",
       "status": "Live",
       "live": "/#project-ebooks",
       "repo": null
@@ -152,7 +152,7 @@
     {
       "id": "xazina-concept",
       "title": "Xazina, A Study in Light",
-      "eyebrow": "Concept storefront \u00b7 Jewellery",
+      "eyebrow": "Concept storefront · Jewellery",
       "status": "Demo",
       "live": "/xazina-revamp",
       "repo": null
@@ -160,7 +160,7 @@
     {
       "id": "deli-chic-concept",
       "title": "Deli Chic",
-      "eyebrow": "Concept storefront \u00b7 Food",
+      "eyebrow": "Concept storefront · Food",
       "status": "Demo",
       "live": "/deli-chic",
       "repo": null
@@ -168,30 +168,35 @@
     {
       "id": "gram-street-concept",
       "title": "Gram Street Coffee",
-      "eyebrow": "Concept storefront \u00b7 Coffee",
+      "eyebrow": "Concept storefront · Coffee",
       "status": "Demo",
       "live": "/gram-street-coffee",
       "repo": null
-    }
-  ],
-  "pending": [
+    },
     {
       "id": "passion-table",
       "title": "The Passion Table",
       "live": "https://the-passion-table.anchit-tandon.com/",
-      "repo": "Anchit-AI-Hustle/The-Passion-Table"
+      "repo": "Anchit-AI-Hustle/The-Passion-Table",
+      "eyebrow": "Daily meals · Food",
+      "status": "Live"
     },
     {
       "id": "markets-pro",
       "title": "Markets Pro",
       "live": "https://markets-pro.anchit-tandon.com/",
-      "repo": "Anchit-AI-Hustle/markets-pro"
+      "repo": "Anchit-AI-Hustle/markets-pro",
+      "eyebrow": "Research · Markets",
+      "status": "Live"
     },
     {
       "id": "anchor",
       "title": "ANCHOR",
       "live": "https://anchor.anchit-tandon.com/",
-      "repo": "Anchit-AI-Hustle/anchor-autopilot"
+      "repo": "Anchit-AI-Hustle/anchor-autopilot",
+      "eyebrow": "Music · Publishing",
+      "status": "Live"
     }
-  ]
+  ],
+  "pending": []
 }
