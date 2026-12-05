@@ -96,6 +96,8 @@ const assets = [
   'medanta-study',
   'parwah-toi-integration.html',
   'toi-life-deck.html',
+  'et-life-integration.html',
+  'et-life-deck.html',
   'emergence-ai-study',
   'gaana-study',
   'careers360-study',
