@@ -22,7 +22,7 @@ const VERCEL = 'https://anchit-work-portfolio-anchit-ai-hustle.vercel.app';
 const EXTERNAL = [
   ['/linkedin-auto-pilot', 'https://linkedin-auto-pilot.vercel.app/linkedin-auto-pilot'],
   ['/money-minter', 'https://money-minter-rose.vercel.app/money-minter'],
-  ['/markets-pro', 'https://markets-pro.vercel.app/markets-pro'],
+  ['/markets-pro', 'https://markets-pro.anchit-tandon.workers.dev/markets-pro'],
 ];
 
 function unavailable(isApi) {
