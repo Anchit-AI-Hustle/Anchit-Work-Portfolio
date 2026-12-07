@@ -78,3 +78,19 @@ assert.equal(visit('presentation','A','price',['reason:price','offers','cancel',
 assert.throws(()=>visit('presentation','A','price',['reactivate']));
 assert.equal(visit('playbook','C','health',['benefit:health','article:health']).stage,'article');
 console.log('Statistics, complete survey and reactivation checks passed');
+
+for(const [test,t] of Object.entries(experiments)){
+ for(const scenario of t.scenarios){
+  const queue=[[]],seen=new Set();
+  while(queue.length){
+   const h=queue.shift(),v=visit(test,'C',scenario,h,'alternate'),key=JSON.stringify([v.title,v.body,v.actions]);if(seen.has(key))continue;seen.add(key);
+   for(const a of v.actions){assert.ok(visit(test,'C',scenario,[...h,a.id],'alternate').title);if(h.length<15)queue.push([...h,a.id]);}
+  }
+ }
+}
+assert.throws(()=>visit('support','A','access',[],'alternate'));
+assert.throws(()=>visit('shared','C','eligible',['invite'],'alternate'));
+assert.equal(visit('shared','C','eligible',['seat-info','invite'],'alternate').stage,'invitation');
+assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:[],action:'invite',iteration:'alternate'})).status,422);
+assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:['seat-info'],action:'invite',iteration:'alternate'})).status,200);
+console.log('Alternative functional iterations validated');
