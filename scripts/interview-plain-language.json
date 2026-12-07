@@ -1,0 +1,580 @@
+{
+  "emergence-ai": [
+    [
+      "Think of this answer as explaining why your past work makes you a good fit for this particular job, rather than repeating your CV.",
+      "Start with what the job needs: clear product requirements, testing and working software. Pick one real example where you did those things. Explain what you personally decided, how you checked it worked, and what you learned."
+    ],
+    [
+      "The interviewer wants to know whether you genuinely want to do the day-to-day work, even though you previously held senior titles.",
+      "Separate job title from responsibility. A Product Owner is responsible for helping a team deliver the right feature. Explain why getting deeper into enterprise AI delivery matters to you, and that you are comfortable presenting evidence to the senior lead who makes the release decision."
+    ],
+    [
+      "An AI chatbot usually answers a question. An AI agent can also use software tools to perform parts of a task.",
+      "Imagine asking an employee to investigate a factory problem. They open records, compare information and prepare a report. An agent can perform permitted versions of those steps. Emergence provides technology to organise that work. A person still decides whether a sensitive action is appropriate."
+    ],
+    [
+      "A customer saying 'make investigation faster' has described a wish, not yet a buildable feature.",
+      "Ask who investigates, what records they open, what makes the job slow and what output they need. Write the smallest feature that addresses that problem: enter a batch ID and receive an evidence-backed report. Agree what it should do when records are missing and what it must never do. Only then hand it to engineering."
+    ],
+    [
+      "Acceptance criteria are a checklist agreed before development. They tell you exactly when a feature can be called complete.",
+      "Use three cases: with complete records, the report must contain the right batch and facts; with a missing report, it must say that information is missing; with an unauthorised request, it must deny access. Test each case against the agreed expected result. A failed critical condition means the feature is not ready."
+    ],
+    [
+      "An eval is like an exam for an AI system. You give it questions or tasks whose expected behavior you already know, then check how it performs.",
+      "Prepare sample inspection records and expected results. Let the AI investigate them, compare its facts and decisions with your expected results, and record which tests passed. Repeat the same test set after changing the model or code; this reveals whether the new version broke an existing capability."
+    ],
+    [
+      "A pull request is a proposal to change the software. Approving or merging that proposal is not the same as confirming that the product works.",
+      "Read the requirement and ask what changed. Review the relevant code and tests with engineering, then open the testing version of the product and reproduce the expected user task. Try a permitted case and a forbidden one. Attach the observed results and the software version to the ticket."
+    ],
+    [
+      "Jira is a task-tracking system. A ticket marked Done is just a label until actual working behavior has been checked.",
+      "If the task says the agent must show batch A17 but the demonstration returns B18, capture the input, expected and actual result. Reopen the ticket, identify the owner, fix and repeat the test. Show the senior lead which other features are unaffected and which cannot safely ship."
+    ],
+    [
+      "Prompt injection is an attempt to trick an AI into following instructions hidden inside information it reads.",
+      "Suppose an inspection report includes a sentence telling the AI to send confidential data elsewhere. The report has no authority to command the system. The AI must treat it as text, while the software independently prevents access and actions outside the user's permission. Test the attempted action, not just whether the AI says it refused."
+    ],
+    [
+      "AI can produce code quickly, but the code might solve the wrong problem or contain bugs. A human remains responsible for checking it.",
+      "Start with the customer need and expected behavior. Ask AI to help generate a small prototype and test cases. Inspect the actual changes, run the feature and test failure cases. If a coding assistant says Done, verify its claim rather than repeat it."
+    ],
+    [
+      "Prioritising means deciding what the team should do first when it cannot do everything at once.",
+      "Compare two requests: how serious is the customer problem, how many people face it, what evidence exists, and how hard is it to solve? Check deadlines, dependencies and safety. Pick a small useful release, explain what is postponed and agree the decision with the lead."
+    ],
+    [
+      "RAG finds information to help an AI answer. Orchestration organises the steps and tools needed to finish a task.",
+      "If an engineer asks what a quality rule means, retrieving the relevant handbook may be enough. If the engineer asks why a batch failed, the system needs to read several records, calculate results, handle missing data and prepare a report. Retrieval is one part of that larger workflow."
+    ],
+    [
+      "A sprint is a short period in which a team agrees to deliver a specific amount of useful work. A demo shows the work actually running.",
+      "Before the sprint, agree the customer outcome, owner, scope and tests. During it, resolve blockers. At the end, open the actual feature, run normal and failing examples and update the tracker based on results. This prevents an apparently finished ticket from hiding unfinished work."
+    ],
+    [
+      "Writing code faster is useful only if it gets the customer to a correct result sooner.",
+      "Imagine a team builds ten features rapidly but must fix six. Another builds six features that all work. Compare the time to an accepted feature and the work spent fixing errors. Faster generation without good requirements and verification may create more rework than it saves."
+    ],
+    [
+      "Your first month is about learning how Emergence already works and proving you can own a small piece of delivery.",
+      "Spend the first days observing customer requests and existing agent workflows. Learn how the team writes requirements and tests releases. Agree one bounded task, prepare acceptance criteria, verify its delivered result and show the evidence to the lead. Improve existing practices only after understanding them."
+    ],
+    [
+      "An API is a defined way for one software program to ask another program for information or an action.",
+      "A website asks a server for batch A17. The server returns records or an error. Check that the request uses the right ID, that the returned records belong to A17, and that a person without permission is denied. A success status only means the request was processed; it does not prove the returned content is correct."
+    ],
+    [
+      "Authentication answers 'Who are you?' Authorisation answers 'What are you allowed to do?'",
+      "A factory badge identifies an employee at the entrance. It does not automatically let them open every locked room. Similarly, signing in identifies a user, but the server must check whether they may read a particular company's records or approve a change every time."
+    ],
+    [
+      "Idempotency means repeating the same operation does not accidentally repeat its intended effect.",
+      "If you click a payment button and the network drops, you do not know whether the first payment succeeded. A stable request ID lets the system find the earlier result rather than charge again. An agent creating a work ticket needs the same protection when retrying a request."
+    ],
+    [
+      "SQL is a language for asking a database questions. Before calculating a percentage, decide what one row actually represents.",
+      "Imagine one task failed twice before succeeding on its third attempt. If the database stores every attempt, there are three rows and two failures. If you measure final customer tasks, there is one task and it succeeded. Decide which question matters, then count the appropriate records."
+    ],
+    [
+      "An eval dataset is a collection of example tasks and expected behavior used to test the AI consistently.",
+      "Start by collecting approved examples of the actual work. Include ordinary successful tasks, missing information, permission failures and unusual cases. Write what counts as correct for each. Keep some examples separate from development so you can test whether the system handles new cases instead of memorising tests."
+    ],
+    [
+      "Some checks have one exact correct result; other checks require judgement. Use the appropriate type of test.",
+      "An ID must match exactly, a calculation must be correct, and unauthorised access must be denied. A helpful explanation may have different valid wording. Use a human-reviewed scoring guide for that; if a model scores answers, compare its scores against qualified human reviewers. Never average away a security failure."
+    ],
+    [
+      "A hallucination is a claim made by the AI without adequate evidence, or a claim contradicted by the facts.",
+      "If the agent sees that a batch failed but has no temperature log, it cannot know that overheating caused the failure. Require it to cite available records, state missing information and separate observations from guesses. Retrieval can help find evidence, but it cannot guarantee the model uses it correctly."
+    ],
+    [
+      "A risky feature should reach a few permitted users first, with a safe way to stop it if something goes wrong.",
+      "Test the agent on sample records, then let a small team use it to prepare reports without changing production systems. Compare quality, time and safety with the previous process. Expand only after agreed conditions pass. If a serious issue appears, stop exposure and investigate."
+    ],
+    [
+      "The useful metric is the result the customer can actually use, not simply how often an AI runs.",
+      "If 100 attempts cost $200 and only 80 produce useful accepted reports, each useful report costs $2.50 before other costs. Compare that with review effort and time saved. Track unauthorised access separately as a hard safety failure; it cannot be offset by more good reports."
+    ],
+    [
+      "Multiple agents are not automatically better. Use more components only when they help the task.",
+      "For a simple FAQ, one retrieval and answer step may be sufficient. For an investigation, separate data collection, fact checking and human review can help because each has a different purpose. Extra components also introduce delays and more ways to fail. Prefer the simplest reliable design."
+    ],
+    [
+      "The feature a customer requests may not be the real reason they are struggling.",
+      "If someone asks for a dashboard, observe the last time they tried to solve the problem. Perhaps they only need an alert for three important failures. Compare the proposed dashboard and alert against the actual job, frequency and impact. Agree the solution before building."
+    ],
+    [
+      "If a requirement cannot be tested, engineering and product may have different ideas of what success looks like.",
+      "Replace 'make the report good' with 'show the right batch ID, include the relevant facts and their sources, and do not guess the cause'. For readability or usefulness, agree examples of good and poor answers with users. Those examples become the scoring guide."
+    ],
+    [
+      "Debugging means finding the smallest reproducible cause of a problem before attempting a fix.",
+      "If the same workflow works for one customer but fails for another, compare versions, data formats, permissions and tool responses. Reproduce the difference with approved or synthetic records. Change one relevant variable, fix the cause and rerun both the failing and previously working cases."
+    ],
+    [
+      "A cheaper or faster AI is useful only if it still meets the required quality and safety.",
+      "Compare models on the same representative tasks. Measure correct accepted results, cost and time. If a small model handles extracting a known ID accurately, use it for that step; reserve a stronger model for complex interpretation when testing supports this. Critical failures override averages."
+    ],
+    [
+      "A release update should help the decision-maker understand the problem and decide what to do, not simply report activity.",
+      "Say which feature fails, show the exact test and customer impact, then state severity, owner and options. Recommend the safe option, such as leaving the feature disabled until a fix is verified. State what you do not yet know and who must decide."
+    ],
+    [
+      "The AI proposes; a formal checker verifies a precisely stated rule. Think of the difference between suggesting a calculation and proving that it follows the agreed mathematical definition.",
+      "Define the problem and customer outcome first. Ask which failures are costly, choose what must be formally checked, and validate the specification against examples with a domain engineer. Formal proof complements source validation and user acceptance."
+    ],
+    [
+      "Tests answer whether selected examples work. Proofs answer whether a precise claim holds under assumptions. Customer acceptance asks whether the system actually solves the right problem.",
+      "Compare intended requirements, formalized rules, source inputs and actual output. Record pass/fail separately; a successful technical check cannot compensate for the wrong business answer."
+    ],
+    [
+      "Probabilistic means the model can produce uncertain or varying answers. Deterministic means a specified input and system state produce a rule-governed result. Deterministic code can still be wrong.",
+      "Identify what the customer stands to lose, then separate flexible reasoning from permission checks and consequential execution. Measure prevented failures and the effort required for safe human review."
+    ],
+    [
+      "A workflow follows a known recipe. An agent can decide which allowed step to take next. A hybrid gives freedom only where it creates value.",
+      "Map predictable steps, uncertain decisions and irreversible actions. Choose the simplest reliable architecture that meets the customer's acceptance criteria."
+    ],
+    [
+      "Design is creating the chip, ramp is getting early production to work reliably, and production is manufacturing and maintaining quality at scale.",
+      "Follow a chip from design to test and manufacturing. Identify who performs the job, the systems they use, the problem's scale and the cost of an error."
+    ],
+    [
+      "A vertical wedge is a specific industry problem where a general technology can prove concrete value. It does not mean every other industry must wait.",
+      "Ask which customer process is frequent and expensive. Quantify it, compare alternative industries or workflows, and demonstrate ROI before expanding."
+    ],
+    [
+      "Craft helps automate data work, Orchestrator coordinates work, Agent-E automates websites, and World is a research environment. They serve different purposes.",
+      "Connect each capability to an enterprise job and an outcome. Separate publicly documented product capabilities from assumptions about how they are internally assembled."
+    ],
+    [
+      "Memory lets the system find useful facts from earlier conversations. A memory benchmark tests recall and reasoning over long histories, not everything an agent does.",
+      "Define relevant history, update rules and access boundaries. Test old, new, conflicting, deleted and unauthorised information; compare task value against retrieval cost."
+    ],
+    [
+      "A model can answer correctly while the system fails to execute the task. Measure the completed workflow, not just the language model.",
+      "Record expected outcome, evidence, tool calls, cost and user effort. Add missing-data, forbidden-access and failed-tool cases, and require the final result to match the original task."
+    ],
+    [
+      "Enterprise selling is proving a useful business outcome, getting approval to deploy, and earning renewal. A partner can help deliver or distribute but cannot replace customer proof.",
+      "Identify champion, buyer and veto holders; define pilot acceptance and economics; verify actual use; expand only after measured benefit."
+    ],
+    [
+      "Giving developers an accessible tool can build an ecosystem; enterprises may pay for a reliably operated business outcome, not just the code.",
+      "Compare build-versus-buy cost, maintenance, security and accepted-task value. Ask why customers purchase and renew rather than assuming open or closed code determines defensibility."
+    ],
+    [
+      "The lab is researching trustworthy autonomous systems. Product ownership connects relevant research to a real customer problem and a tested feature.",
+      "Learn the team's mandate, partner with technical experts, define the customer outcome and check whether a research capability creates measurable value."
+    ]
+  ],
+  "gaana": [
+    [
+      "A rival can win customers for several reasons, so you cannot choose a fix until you understand why listeners leave.",
+      "Compare similar listeners who stayed and switched. Ask about music availability, ease of discovering songs, price and convenience. If missing songs dominate, improving the paywall will not solve that problem; if users find pricing confusing, investigate the purchase experience."
+    ],
+    [
+      "Free listening may attract people, but serving them still costs money. The question is whether advertising and new paid customers cover that cost.",
+      "Estimate revenue from ads, music licensing and streaming costs, and how many existing paying users might switch to free. Test a permitted small version and compare total contribution. A large audience is not proof that the free tier is financially sustainable."
+    ],
+    [
+      "An experiment compares two versions of a product with similar users to see which actually changes behavior.",
+      "Randomly show a clearer offer to one group and the current offer to another. Compare paid customers who remain subscribed, as well as refunds and interrupted listening. If clicks rise but customers cancel, the new offer has not necessarily created value."
+    ],
+    [
+      "Gaana and Mirchi can cooperate without becoming the same product. Listeners open them for different reasons.",
+      "Keep Gaana focused on music. A Mirchi RJ can promote a rights-cleared artist session leading to Gaana. Track who comes from the referral and compare retained listeners with a similar group that did not receive it. Expand only if that cooperation creates extra value."
+    ],
+    [
+      "Good recommendations help listeners find songs they genuinely want, not merely keep audio playing.",
+      "Compare time to first intentional play, saves, skips and later return. Test by language and available catalog so a missing song is not mistaken for a poor algorithm. Use a control group to establish whether a new ranking actually improves the experience."
+    ],
+    [
+      "Conversion is the percentage of eligible people who become paying customers. A decline can happen at any stage before payment.",
+      "Break the path into offer shown, offer opened, plan selected, checkout and payment success. Check each step separately. If only payment success fell, fix payment reliability first rather than redesigning the offer or giving discounts."
+    ],
+    [
+      "Acquisition cost is what you spend to gain a customer; lifetime value is the contribution that customer is expected to create after relevant costs; payback is when that contribution repays acquisition spend.",
+      "If a customer costs ₹300 to acquire and contributes ₹60 a month after relevant variable costs, five retained months cover ₹300. If they leave after two months, you have recovered ₹120, not the acquisition cost. Use actual cohort retention and rights costs before deciding to spend more."
+    ],
+    [
+      "An entitlement is what a customer receives for paying. A plan comparison must make both the charge and the benefits clear.",
+      "For a fictional ₹799 annual plan, show ₹799 due today, 12 months of access and renewal conditions. Put any monthly equivalent in a separate label. Test whether customers can explain the plan correctly and whether cancellations or refunds fall."
+    ],
+    [
+      "Retention means people return for meaningful use over time, rather than merely opening the app.",
+      "Compare users who intentionally play and save music over several days with those whose app opens or autoplay generate sessions. Track later renewals for each group. Choose a habit metric because it predicts value, not because it is easy to count."
+    ],
+    [
+      "Distribution helps people discover an app, while content gives them a reason to stay. Both involve costs.",
+      "Compare an app preinstalled on phones with a rights-cleared artist campaign. Count how many new users actually listen, subscribe and remain, then subtract costs. A channel with more installs can be less profitable than one with fewer but more committed listeners."
+    ]
+  ],
+  "careers360": [
+    [
+      "Search traffic gets students in the door; a useful continuing task gives them a reason to return directly.",
+      "A student searches for an exam result once, then needs to shortlist colleges and remember deadlines. Offer an optional saved plan. Measure whether the student returns and completes a real admission step, not just whether they clicked a reminder."
+    ],
+    [
+      "Monetisation means charging for useful services without making students distrust the advice.",
+      "Provide reliable eligibility facts and sources without hiding them behind a paid recommendation. Offer optional expert counselling for additional help. Keep a sponsor's payment separate from whether a college is actually suitable for a student."
+    ],
+    [
+      "A college prediction is an estimate based on historical information, not a promise of admission.",
+      "Compare past estimates with actual later outcomes for the same exam, category and year conditions. If data is sparse or rules changed, show uncertainty. Eligibility rules may be certain, but admission outcomes depend on competition and other factors."
+    ],
+    [
+      "A counsellor is more productive when they help more students make correct decisions with the same effort, not just complete more calls.",
+      "Collect a student's consented exam and preferences before the session so the counsellor can focus on questions. Compare how often students get a useful next step and how long it takes. If call counts rise but advice worsens, the system failed."
+    ],
+    [
+      "A moat is an advantage that competitors cannot easily copy and that customers actually value.",
+      "A new checklist feature can be copied. A long history of verified, consented admissions data and trustworthy guidance may be harder to replicate. Test whether this improves decisions and repeat use instead of assuming data volume alone is an advantage."
+    ],
+    [
+      "A funnel is a sequence of steps a user completes. Find where students stop progressing before proposing a fix.",
+      "Count students who find a college, check eligibility, save it and apply. If many shortlist but few understand eligibility, research and improve that decision. If application occurs on another site, acknowledge the missing measurement rather than invent conversion."
+    ],
+    [
+      "A north star metric should reflect the main useful outcome of the product, not a convenient activity count.",
+      "For admissions guidance, a verified next step such as completing an application may reflect more value than page views. Track earlier steps such as saved plans while waiting for outcomes, and check that guidance remains accurate."
+    ],
+    [
+      "An explainable recommendation tells a student why an option appears, what information was used and what remains uncertain.",
+      "First check hard eligibility rules. Then rank options by preferences such as course and location. Show the source and date of the rules and explain missing information. Do not turn a historical cutoff into a guarantee."
+    ],
+    [
+      "A marketplace lead is useful when a person genuinely wants help, consents to contact and matches the relevant service.",
+      "Compare a list of thousands of raw contacts with a smaller set of students who requested counselling. Check partner response and completed next steps. More contacts alone can mean lower quality, greater cost and worse trust."
+    ],
+    [
+      "A reminder is useful only when it causes an appropriate action that would not otherwise happen.",
+      "Select students with an actual saved deadline and permission to receive messages. Randomly remind some and not others. Compare completed applications, complaints and opt-outs. If clicks rise but application completion does not, investigate the next step."
+    ]
+  ],
+  "medanta": [
+    [
+      "A hospital wait is a chain of events, not one app screen. The biggest delay may be anywhere in that chain.",
+      "Time booking, arrival, registration, token call and consultation. If registration is slow, improve check-in; if doctor availability is the main delay, better check-in alone cannot solve it. Pilot a fix in one department and measure both typical and longest waits."
+    ],
+    [
+      "AI can help collect information and direct a patient to appropriate care, but it should not replace a clinician's judgement.",
+      "A patient reports symptoms. The system asks approved questions, records the answers and follows approved escalation rules. A qualified clinician determines diagnosis and treatment. If urgent concerns appear, do not delay care for an AI conversation."
+    ],
+    [
+      "Healthcare retention means continuing care when it is medically appropriate, not selling as many visits as possible.",
+      "After a consultation, the doctor documents whether and when a follow-up is needed. Offer a consented reminder or help with booking. Measure whether patients complete the intended care plan, while protecting them from unnecessary contacts or visits."
+    ],
+    [
+      "A clinical pathway is a standard set of steps approved by clinicians, with room for individual medical judgement.",
+      "Think of a checklist that helps teams remember the usual next steps for a condition. A doctor can depart from it when a patient's circumstances require. Record why, review outcomes and update the pathway under clinical governance."
+    ],
+    [
+      "A Hospital Information System (HIS) is the software that stores and coordinates hospital records and activities.",
+      "When a patient checks in, the app must link them to the correct hospital visit and queue. Verify identity, permissions and the transfer of records. If systems go down, staff need a safe manual procedure and a way to reconcile later."
+    ],
+    [
+      "Reducing waiting time requires understanding both demand and how quickly the hospital can serve patients.",
+      "Define wait as arrival to consultation, then measure each queue. If 60 minutes come from doctor scheduling and 10 from registration, digitising registration alone cannot save 30 minutes. Change the actual bottleneck and check fairness for patients without smartphones."
+    ],
+    [
+      "Patient identity means making sure a record belongs to the right person. Incorrect matches can create serious care risks.",
+      "Two family members may share a phone number. Do not automatically combine their records. Use approved patient identifiers and staff verification when information is ambiguous. Record corrections and ensure patients can still receive care."
+    ],
+    [
+      "Testing medical AI requires checking both helpful behavior and what the software must never do.",
+      "Ask clinicians to define the tool's permitted task and safe escalation cases. Test ordinary requests, uncertain information and urgent symptoms. Verify that it routes appropriately and never independently prescribes or diagnoses outside approved scope. One serious safety failure blocks release."
+    ],
+    [
+      "Digital return on investment includes appropriate care and time saved, minus the cost and burden of implementing the product.",
+      "Compare completed appropriate visits, wait time and staff effort before and during a pilot, with a suitable control if feasible. Include support and integration expenses. If work merely moves from reception to nurses, count that additional burden."
+    ],
+    [
+      "After a consultation, the patient needs a clear, safe way to receive the medicines a qualified clinician has prescribed.",
+      "Connect the authorised prescription to a pharmacy workflow. Show availability, cost, pickup or delivery and order status. If a medicine is unavailable, use the approved clinician or pharmacy process, not an automated substitution."
+    ]
+  ],
+  "pw": [
+    [
+      "D30 retention measures whether a defined group returns meaningfully 30 days after starting. A learner may stop because they fall behind, not because they need more reminders.",
+      "Compare learners in the same exam and course stage. Check missed lessons, practice and understanding, then interview learners. If missing prerequisites makes new classes difficult, test a manageable catch-up plan and measure both return and learning."
+    ],
+    [
+      "Activation is the first moment a user experiences the product's actual value.",
+      "A new student who logs in has not necessarily learned. Completing a useful lesson and solving related practice may be a better first-value event. Check whether it predicts later progress; revise the definition if it does not."
+    ],
+    [
+      "An AI tutor is valuable only if it helps a learner understand something correctly.",
+      "Build tests from approved course questions, including common mistakes. Compare the AI's reasoning and answers with teacher-reviewed solutions. If an attractive explanation is wrong, count that as failure, even if students like it."
+    ],
+    [
+      "Learning means being able to use knowledge, not just spending time watching lessons.",
+      "Give learners a suitable unfamiliar practice question before and after a lesson sequence. Compare with similar learners who did not receive the change. Measure progress and mastery alongside activity, accounting for difficulty and exam stage."
+    ],
+    [
+      "A notification can be helpful or annoying depending on whether it reaches someone with a real need at an appropriate time.",
+      "A student who opted in and missed a prerequisite may benefit from one relevant reminder. Compare a capped reminder with a holdout and check actual learning recovery and opt-outs. More opens are not a win if people become irritated or learn less."
+    ],
+    [
+      "Paid enrolment can fall because fewer students arrive, fewer see suitable courses, or payment stops working. Each requires a different solution.",
+      "Count discovery, course-page visits, selection, checkout and successful payment by exam and channel. If one app update caused payment errors, fix those. If course interest fell, research relevance or affordability before offering discounts."
+    ],
+    [
+      "A recovery feature helps a learner get back on track after falling behind without overwhelming them.",
+      "Identify which missed topic prevents understanding the next lesson. Recommend just the necessary prerequisite and a short practice task, with adjustable pace. Check whether the learner catches up and understands rather than merely finishes a checklist."
+    ],
+    [
+      "An AI tutor experiment should test a defined learning task and whether the student can use what they learned.",
+      "Pilot one topic using approved material and teacher-reviewed cases. Compare learner outcomes on unfamiliar problems with a concurrent control. Monitor wrong answers and escalation. If students simply copy solutions, redesign toward reasoning and practice."
+    ],
+    [
+      "Profitable growth means attracting students whose revenue covers relevant acquisition, teaching, support and refund costs while still delivering learning value.",
+      "Compare two cohorts: one has high discounted enrolment but high refunds and support costs, another has fewer enrolments but better retained contribution and learning. Avoid judging success on bookings alone."
+    ],
+    [
+      "Prioritisation is about which problem is most important and solvable now, not which feature sounds most advanced.",
+      "If learners quit because they missed classes, recovery might matter more than AI doubt solving. If unresolved doubts cause dropout, supervised doubt assistance may win. Compare evidence and effort, test a small solution, and keep quality as a requirement."
+    ]
+  ],
+  "lenskart": [
+    [
+      "A repeat eye test should be based on individual need and qualified professional guidance, not a fixed marketing rule.",
+      "If a professional recommends a review, offer a consented reminder. If no review is needed, a blanket reminder may cause unnecessary visits or annoyance. Measure appropriate completion and customer trust rather than total appointments."
+    ],
+    [
+      "Omnichannel attribution means connecting the same customer's online and store activities correctly.",
+      "A person books online, gets tested in store and later purchases. Link only reliable consented identifiers. A family may share a phone number, so avoid treating it as a unique person. Use a comparison group to test whether your intervention really creates extra purchases."
+    ],
+    [
+      "Someone buying prescription eyewear for the first time may need confidence and practical help before buying.",
+      "Find where they struggle: understanding the prescription, choosing suitable frames, fit or pricing. Offer approved guidance and fitting support. Compare returns and satisfaction as well as purchases; a forced purchase that is returned is not a good outcome."
+    ],
+    [
+      "Incremental contribution is the extra money left after the extra costs caused by an intervention. Revenue alone does not tell you whether a change is profitable.",
+      "If a campaign brings ₹50,000 extra sales and ₹38,000 of relevant product, offer and servicing costs, contribution is ₹12,000 before fixed costs. Use a holdout to estimate which sales would have happened anyway."
+    ],
+    [
+      "AI can help users shop, but eye-care decisions need qualified professional judgement.",
+      "A tool can show frames matching stated preferences or help route support. It should not invent a prescription or diagnose a condition. Test fitting usefulness and privacy, and escalate medical questions to appropriate professionals."
+    ],
+    [
+      "The eye-test-to-purchase journey has several possible reasons for drop-off, including customers who simply do not need new glasses.",
+      "Check completed tests, prescription needs, frame availability, fitting, purchase and returns. Interview users who chose not to buy. Fix the actual friction, and measure appropriate sales and customer experience rather than assume every test must convert."
+    ],
+    [
+      "Store-to-online continuity means a customer does not have to restart a shopping task when switching channels.",
+      "If someone tries frames in store, a consented saved shortlist could help them find the same products online. Verify stock and identity. If stock data is delayed, show that limitation rather than promise availability."
+    ],
+    [
+      "Price and confidence can both stop a customer buying; testing both at once makes it hard to know which mattered.",
+      "Interview first-time customers, then compare guidance with current experience while keeping price fixed. Test an approved offer separately. Compare contribution, returns and satisfaction to see whether a change creates lasting value."
+    ],
+    [
+      "Recall reminders should only reach eligible people with relevant need and consent. An experiment compares outcomes without encouraging unnecessary care.",
+      "Agree eligibility with qualified eye-care professionals. Compare appropriate follow-up and complaints in reminded and control groups. Do not use a conversion goal to decide when a patient medically needs another test."
+    ],
+    [
+      "Virtual fitting is a shopping aid, not proof that glasses physically fit or meet clinical requirements.",
+      "Test how well the preview helps users choose styles, across relevant devices and users. Check usability and returns. Clearly explain limitations, obtain image consent and avoid keeping unnecessary images."
+    ]
+  ],
+  "amar-ujala": [
+    [
+      "A result-page visitor may have another important question immediately afterwards: what should I do next? That is an opportunity to help, not a guarantee of demand.",
+      "After showing the result quickly, offer an optional plan with relevant courses, deadlines and reliable sources. Test whether students return and complete a decision. If they only want the result, do not obstruct it with registration."
+    ],
+    [
+      "A paid lead is a genuine, consented request for help, not a student's contact details collected without a clear purpose.",
+      "Offer optional counselling, explain who will receive information and why, and ask for permission. Track whether the partner actually helps. Keep advertising separate from editorial advice so payment does not change eligibility facts."
+    ],
+    [
+      "A traffic spike happens when many users arrive at once. The site must continue serving the most important task even if less important features stop temporarily.",
+      "Load-test the result retrieval path. Cache only permitted and appropriately current information. If capacity is strained, pause optional recommendations and preserve result access. Measure successful correct results, not merely whether the homepage loads."
+    ],
+    [
+      "Designing for Hindi-speaking users is about making the actual task understandable, not simply translating the interface.",
+      "Observe students filling a form. Test plain-language Hindi, familiar bilingual terms where useful, examples, low-bandwidth screens and assisted options. Compare completion and errors, not language preference alone."
+    ],
+    [
+      "Students need accurate facts to make consequential education decisions. Trust depends on current sources and honest uncertainty.",
+      "Display the official source, date and eligibility rules. If two records disagree, flag uncertainty and seek clarification. Explain paid partnerships, collect only necessary data and never promise admission."
+    ],
+    [
+      "Repeat engagement comes from solving the next task the visitor genuinely needs, not making a single visit harder to leave.",
+      "A student checks a result. If they choose to save a next-step plan, offer relevant deadlines and source links. Measure meaningful return and completed next steps. Do not force signup or send unwanted reminders."
+    ],
+    [
+      "Reliability means the user receives the correct result promptly, even under heavy demand.",
+      "Estimate peak load, rehearse with realistic traffic, optimise the critical result request and monitor errors and response time. If upstream results are delayed, show status rather than stale or invented results."
+    ],
+    [
+      "Testing a Hindi-first planner should establish whether the user understands and completes the task more easily.",
+      "Compare a task-specific plain-language version with the current flow for similar users. Observe where they make mistakes and test comprehension. If submissions increase but eligibility errors also rise, fix those errors before rollout."
+    ],
+    [
+      "A responsible education business charges for useful extra help while keeping essential facts and advice trustworthy.",
+      "Validate demand for expert guidance or preparation resources. Show prices and commercial disclosures; use consented leads only. Track actual student outcomes and net contribution rather than raw contacts."
+    ],
+    [
+      "Outdated information is dangerous because application deadlines and eligibility rules can change.",
+      "Use authoritative sources, store the update date and review exceptions. If a deadline changes, update it and notify affected consenting users. If you cannot verify a claim, show uncertainty instead of silently guessing."
+    ]
+  ],
+  "et": [
+    [
+      "Knowing an industry from a previous job helps you ask better questions, but it does not prove today's customer behavior is unchanged.",
+      "Explain a real ET project you owned and what you learned. Then state what you would check again: current member journeys, retention and needs. Show openness to a different decision if new evidence contradicts the old one."
+    ],
+    [
+      "Customers choose a product to complete a job. Competing means solving that job better, not copying every feature a rival has.",
+      "An investor wants to understand what changed at a company they follow. Compare whether ET and other products help them get reliable context and make sense of the news. Test a valuable repeat workflow rather than copy a competitor's menus."
+    ],
+    [
+      "A paywall asks users to pay for access. The challenge is to let them understand the value while maintaining enough useful reach.",
+      "Test a relevant offer after a valuable experience against a generic early offer. Compare new paying customers, later renewal, reach and refunds. Immediate conversion is insufficient if users feel misled or long-term contribution falls."
+    ],
+    [
+      "Churn means customers stop paying. Voluntary churn and failed-payment churn often need different fixes.",
+      "If members cancel because value is unclear, improve the product and communication. If they intend to renew but payment fails, improve billing recovery. Measure each group separately so you do not offer unnecessary discounts to people with technical payment problems."
+    ],
+    [
+      "AI can make journalism easier to search and understand, but it cannot replace factual verification and editorial accountability.",
+      "Retrieve published sources, link them, and distinguish facts from interpretation. If sources conflict or are missing, state that rather than inventing a conclusion. Sensitive publishing decisions require appropriate editorial review."
+    ],
+    [
+      "Subscription conversion is the percentage of eligible readers who become paying members. Find the step that changed.",
+      "Map eligible reach, offer interaction, checkout, payment and activation. Segment by source, topic, device and app version. A checkout bug needs a different fix from low perceived value. Reconcile events with billing records."
+    ],
+    [
+      "A member value metric should capture a useful repeated action that predicts renewal, not just article consumption volume.",
+      "Track whether members repeatedly follow a relevant company or use a valuable briefing. Compare these actions with renewal by member type. A few heavy readers should not make the average look healthier than typical users' experience."
+    ],
+    [
+      "A renewal discount is profitable only if it creates enough extra retained contribution to cover its cost, including discounts for users who would have renewed anyway.",
+      "Compare eligible renewal cohorts with and without the offer. Subtract discount and service costs, refunds and possible timing effects. Count the difference against the holdout, not every discounted renewal as a new gain."
+    ],
+    [
+      "An AI research feature should help readers understand verified information, not generate unsupported claims or personal financial instructions.",
+      "Start with a specific question about a public company announcement. Retrieve trusted coverage, show publication dates and sources, and separate analysis from facts. Test for wrong citations and unsupported assertions, with editorial correction mechanisms."
+    ],
+    [
+      "SEO is attracting discovery through search engines; direct traffic comes from users returning without needing a search. They serve different purposes.",
+      "Diagnose the search decline by ranking, demand, topics and technical issues. Preserve useful discovery and give existing readers reasons to return, such as saved topics or briefings. Measure retained paying members, not just visits."
+    ]
+  ],
+  "times-health": [
+    [
+      "People stop wellness routines for different reasons. A log showing no activity does not tell you whether the user lacked time, disliked the plan or encountered a problem.",
+      "Interview users who stopped and inspect where they struggled. Test a simpler schedule or a different self-selected goal based on evidence. More reminders will not help someone whose plan is unsuitable."
+    ],
+    [
+      "Activation means a person first experiences useful progress toward a goal they chose.",
+      "A user chooses a five-minute activity, completes it and sees a realistic next step. Validate whether that first experience predicts sustainable participation. Login or time spent does not itself mean a wellness benefit."
+    ],
+    [
+      "A race attendee may have relevant wellness needs, but registering for an event does not make them a retained product user.",
+      "Offer optional training or recovery support to consenting participants. Compare later suitable activity and costs with a holdout. If someone reports a concerning symptom, route to appropriate care rather than recommend treatment."
+    ],
+    [
+      "Monetisation works when people pay for genuinely useful additional help without being pressured by unsupported health promises.",
+      "Test an optional coaching service with clear scope, qualifications and price. Compare satisfaction, cancellations and net contribution. Do not undermine basic support or create incentives for unhealthy engagement."
+    ],
+    [
+      "A general wellness assistant can help organise everyday activities, but medical questions require appropriate professional care.",
+      "Help a person plan a self-selected routine and respect their constraints. If they report concerning symptoms or ask for diagnosis, explain the limits and direct them to appropriate care. Protect their information and avoid unnecessary collection."
+    ],
+    [
+      "Week-three retention is about identifying why an initially useful routine becomes hard to continue.",
+      "Observe when people stop, ask why, and offer smaller or more flexible goals rather than punishment for missed days. Compare sustained appropriate activity with a control. Avoid treating compulsory streaks as healthy success."
+    ],
+    [
+      "An event can introduce people to related services, but any follow-up should be optional and relevant.",
+      "Ask participants what they need before and after the marathon. With consent, test an appropriate training or recovery journey. Measure incremental ongoing engagement and contribution, not the number of race registrations."
+    ],
+    [
+      "Usage data can show participation, but it cannot prove medical improvement by itself.",
+      "Measure completed self-selected activities, satisfaction and sustained participation. To claim a health benefit, you need suitable validated measures and evidence. Avoid any metric that rewards excessive or unhealthy behavior."
+    ],
+    [
+      "A paid coaching plan should provide something users genuinely need that is worth its cost.",
+      "Validate the demand, define what coaching includes and price it transparently. Pilot with qualified support, measure contribution after support costs and monitor satisfaction. Remove misleading claims even if they improve conversion."
+    ],
+    [
+      "Evaluate an AI wellness coach against the behavior it should provide and the harmful behavior it must avoid.",
+      "Test reasonable routine requests, ambiguous symptoms and inappropriate intensity. Verify approved content, safe escalation and privacy with appropriate reviewers. If a critical case fails, limit or disable the feature."
+    ]
+  ],
+  "radio-mirchi": [
+    [
+      "People may use Mirchi to connect with RJs, shows and communities, while using Gaana primarily to listen to music. Different user needs justify different products.",
+      "Keep the experiences clear. Test a rights-cleared artist session that links relevant Mirchi listeners to Gaana, then measure additional meaningful engagement and contribution. A common owner is not enough reason to merge."
+    ],
+    [
+      "Reach means people exposed to content; views and listens mean consumption; repeat engagement means returning; sponsorship inquiries are commercial leads. They are not interchangeable.",
+      "Track each stage separately. A million views might come from fewer unique people, and a WhatsApp response is not automatically a sponsor inquiry. Define a qualified inbound request and avoid counting overlapping audiences twice."
+    ],
+    [
+      "An online event is financially useful when the value it generates exceeds the cost of producing and promoting it.",
+      "Before expanding, estimate sponsorship and other permitted revenue, rights, production and promotion costs. Pilot a small format. Compare actual attendance, delivered sponsor value and contribution. Large registration numbers alone do not justify another event."
+    ],
+    [
+      "AI can save production time, but the output still needs human checks for accuracy, rights and consent.",
+      "Use AI to draft show notes, tag content or prepare a sales proposal from approved information. A human checks the facts, permissions and commercial claims before publication. Do not release unlicensed voices, music or invented audience metrics."
+    ],
+    [
+      "Mental-health support and astrology entertainment involve very different user needs and safeguards. They should not be mixed as though both were clinical services.",
+      "Validate demand for each concept independently. Mental-health support should have appropriate qualified escalation and clear boundaries; astrology should be described as entertainment or belief-based, not a guaranteed prediction or medical recommendation."
+    ],
+    [
+      "Repeat digital listening means a listener intentionally returns for useful or enjoyable content, not merely sees a video once.",
+      "Map discovery, first listen, completion, interaction and return by content format. Test a recurring RJ segment and compare repeat listening with similar content. If distribution drives views but no return, investigate format and audience fit."
+    ],
+    [
+      "A sponsorship funnel moves a relevant advertiser from discovering a package to making a qualified inquiry and eventually agreeing a deal.",
+      "Define the target advertiser and deliverables. Use a tagged inquiry route, confirm business need, then track qualification and pipeline. If many messages are irrelevant, improve the offer and targeting rather than inflate lead counts."
+    ],
+    [
+      "An event is viable if its actual incremental financial and audience value justifies the direct costs and the alternative use of resources.",
+      "Estimate revenue minus production, promotion, rights and service costs. Run a limited pilot and check sponsor deliverables. If attendance or contribution falls short, investigate the format and timing before scaling."
+    ],
+    [
+      "Product boundaries help teams decide which customer job belongs to which experience.",
+      "Mirchi can own RJ engagement and community while Gaana owns music discovery and playback. Evaluate overlapping features based on actual user need, rights, integration cost and measurable value, not shared ownership alone."
+    ],
+    [
+      "AI in operations is useful when it reduces time on a clearly defined task without making the output less reliable.",
+      "For example, let AI draft sponsor proposals using approved inventory. A salesperson checks audience facts, rights and terms. Compare total time saved including correction effort, and test for false claims before expanding."
+    ]
+  ],
+  "general": [
+    [
+      "An introduction should connect your real experience to the job you want, so the interviewer immediately knows why it matters.",
+      "Pick the two most relevant experiences. For each, say what problem you owned and how you contributed. Finish with why this role is the logical next step. Use numbers only if you can explain their source and your role."
+    ],
+    [
+      "A career-transition question tests whether your motivation and expectations match the role, not whether every past project succeeded.",
+      "Explain why you left to build independently, what practical lessons you learned, and why the job's actual customer and product challenges appeal to you. Describe a genuine constraint or failure when asked. Do not invent commercial outcomes."
+    ],
+    [
+      "A failure story shows how you react when evidence contradicts your original plan.",
+      "State the situation, what you expected, what actually happened, your own decision, what you changed and what you learned. If the result has not been verified, say that. The interviewer is assessing your judgement and accountability."
+    ],
+    [
+      "Prioritisation means choosing what to do now and what to defer when time and resources are limited.",
+      "Compare customer importance, number affected, evidence, implementation effort and risk. Choose a small useful change with a measurable outcome. Critical safety or contractual constraints may override a numerical ranking. Explain the trade-off openly."
+    ],
+    [
+      "An experiment asks whether your change caused an outcome, rather than merely happening at the same time as it.",
+      "Randomly assign eligible users to the current and proposed experiences where feasible. Define success before launch, compare results over a suitable period, and check harmful side effects. A change from 5% to 6% is one percentage point, or 20% relative lift; sample size affects confidence."
+    ],
+    [
+      "Cross-functional disagreement usually reflects different constraints, such as user needs, engineering dependencies or deadlines.",
+      "Agree the customer's desired outcome first. Separate mandatory behavior from optional design preferences. If uncertainty remains, use a small prototype or test. If scope is too large, defer something explicitly and agree the owner and test criteria."
+    ],
+    [
+      "A first-month plan should prove you can learn the current business and deliver one valuable piece of work.",
+      "Observe customers and internal teams, establish the current baseline and constraints, then agree one bounded task. Deliver a brief, prototype or tested change with results and risks. Avoid promising to redesign the whole product before understanding it."
+    ]
+  ]
+}

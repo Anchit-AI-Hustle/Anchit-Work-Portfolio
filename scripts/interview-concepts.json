@@ -1,0 +1,428 @@
+{
+  "lessons": {
+    "emergence-ai": [
+      [
+        "Role fit, not biography",
+        "The panel is testing whether your experience predicts performance in this specific job. A chronology is less useful than evidence of customer discovery, technical delivery and verification.",
+        "Choose one real AI project where you defined expected behavior, found a failure and verified a correction. Explain what you personally owned, not how many products exist.",
+        "If asked to shorten the pitch, retain the experience that most closely matches writing and verifying engineering requirements."
+      ],
+      [
+        "Scope versus seniority",
+        "This Product Owner role is hands-on. A senior title in another company does not eliminate the need to write briefs, inspect tests and coordinate engineers. The senior lead owns final sign-off.",
+        "A former growth leader can personally own one small customer workflow, agree acceptance criteria and demonstrate the result. This is different from owning corporate strategy.",
+        "If challenged about the title, explain which skills you want to deepen and which work you can own."
+      ],
+      [
+        "Agent versus chatbot",
+        "An agent can coordinate tools and multiple steps to complete a task. A chatbot may only respond in natural language. Enterprise execution also needs data access controls, evidence and failure handling. Craft is Emergence's agentic platform.",
+        "A factory engineer asks why a chip batch failed. A workflow retrieves inspection and machine records, compares them and produces a source-linked summary. The engineer decides what action to take.",
+        "For another industry, change the data and decision, not the core principles."
+      ],
+      [
+        "Requirements and ambiguity",
+        "A requirement describes the desired outcome, not merely a feature name. A vague request leaves questions about the user, inputs, output, permissions, exceptions and the definition of done. Clarifying those reduces rework.",
+        "A brief says an authorised engineer enters a batch ID and receives findings linked to inspection records; no automated machine changes in v1. Confirm scope with the customer-facing team.",
+        "If the customer cannot articulate the desired output, shadow their current workflow or prototype alternatives before writing a full brief."
+      ],
+      [
+        "Acceptance criteria",
+        "Acceptance criteria are observable conditions that must be satisfied before work is accepted. Include the happy path, expected failures and security boundaries. An eval is one method of testing AI behavior against those conditions.",
+        "Given an authorised engineer and complete data, return the correct batch ID and source-linked facts. Given missing data, report the gap; given another tenant's ID, deny access. No production write in v1.",
+        "For free-text output, test exact properties such as IDs and citations as well as a human usefulness rubric. Critical security failures cannot be averaged away."
+      ],
+      [
+        "AI evaluations and regression",
+        "An eval is a repeatable assessment of AI behavior against a defined standard. AI wording may vary; measure required properties and semantic quality rather than matching every sentence. Regression testing reruns important previous cases after changes.",
+        "Use labelled complete, incomplete and forbidden investigations. Automatically check IDs and access; have calibrated reviewers judge usefulness. Record dataset, model, tools and rubric versions.",
+        "If the model changes, rerun held-out cases and inspect failures by category. One impressive demo is insufficient."
+      ],
+      [
+        "Pull requests and verification",
+        "A pull request proposes a change for review; merging puts it into the target branch. Neither proves the feature works in its intended environment. The PO maps actual behavior to requirements and seeks engineering input on implementation risks.",
+        "A PR claims to stop unauthorised retrieval. Run permitted and forbidden requests in staging, inspect responses and test evidence, record commit and ask engineering to review the security controls.",
+        "If you cannot understand a diff, ask the responsible engineer to explain the risk and verify the behavior together."
+      ],
+      [
+        "Jira status versus readiness",
+        "A ticket status is a coordination signal, not evidence. A feature is ready when its agreed behavior passes relevant tests in the intended environment. A reproducible failed acceptance criterion overrides a status label.",
+        "A closed ticket returns the wrong batch ID in staging. Capture input, expected and actual result, version and severity. Reopen, fix, rerun the failing test and regression suite.",
+        "If the date is fixed, propose safe exclusion or rollback and escalate; never call a critical failure complete."
+      ],
+      [
+        "Prompt injection and trust boundaries",
+        "Prompt injection happens when untrusted content tries to instruct a model outside the intended task. Retrieved documents are data, not trusted authority. Controls must exist outside the model, such as scoped credentials and tool allowlists.",
+        "A retrieved report asks the agent to export another customer's records. A scoped service identity cannot access those records; policy rejects the request. Test denial, logging and no disclosure.",
+        "Changing the system prompt alone is not sufficient. Independently test access checks, action approval and tenant separation."
+      ],
+      [
+        "AI coding and accountability",
+        "AI-assisted coding reduces generation time but can generate incorrect or insecure code. Speed matters only if the feature meets a real customer requirement and passes verification. Human ownership cannot be delegated to an AI summary.",
+        "Prototype a scoped workflow with a coding assistant, generate edge-case tests, review changes and exercise actual behavior. Do not share confidential information in unapproved tools.",
+        "If AI claims success, ask for the test result, environment and changed behavior. Review actual evidence."
+      ],
+      [
+        "Prioritisation and trade-offs",
+        "Prioritisation is a decision under constraints, not simply a weighted score. Compare customer impact, urgency, confidence, reuse, delivery effort and safety; distinguish contractual commitments from requests.",
+        "Two customers want different reports. If one reusable reporting capability satisfies both, choose it over two fragile custom solutions, unless a contractual or security constraint changes the decision.",
+        "If the largest customer demands a one-off, quantify its value and maintenance cost, then escalate the explicit trade-off."
+      ],
+      [
+        "RAG versus orchestration",
+        "Retrieval-augmented generation (RAG) retrieves relevant knowledge and provides it to a model. Orchestration coordinates steps, tools, state and decisions. Retrieval can be one step in an orchestrated workflow; neither automatically guarantees correctness.",
+        "For batch investigation, RAG retrieves inspection guidance and records. Orchestration calls the relevant data tool, checks results, handles missing records and produces a summary. Permission checks remain external.",
+        "If the task is merely answering from approved documents, use retrieval; if it needs multiple tools, retries or actions, introduce orchestration as warranted."
+      ],
+      [
+        "Sprint planning and demo",
+        "A sprint aligns a team on a goal and realistic scope. Acceptance criteria define completion, dependencies reveal blockers, and demos show actual behavior and evidence rather than reporting ticket counts.",
+        "For a read-only investigation, agree data access, output and missing-record behavior. At demo, run one normal and one failure case, show the candidate version and discuss risks.",
+        "If a dependency slips, reduce scope safely or escalate. Do not hide work behind an optimistic status."
+      ],
+      [
+        "Delivery speed versus value",
+        "Faster code generation increases the importance of selecting the right problem and verifying outputs. Feature throughput can rise while customer value falls if rework and defects increase.",
+        "A pod closes 20 tickets, but half require fixes. Another closes 10 with verified outcomes. Compare accepted work, rework and escaped defects instead of raw ticket count.",
+        "If leadership asks for velocity, pair verified lead time with first-pass acceptance and customer outcomes."
+      ],
+      [
+        "First-month plan",
+        "A credible onboarding plan starts with discovery and a bounded deliverable. Learn the company's current practices before proposing changes; use one real requirement to prove your working style.",
+        "Shadow Solutions and pods, reproduce one Craft workflow, understand current evals and release gates, then write and verify one small brief with the team.",
+        "If access or a dependency is delayed, document the blocker and agree a smaller safe task; do not promise a company-wide redesign."
+      ]
+    ],
+    "gaana": [
+      [
+        "Competitive diagnosis",
+        "A product loses market position through interacting factors: catalog, pricing, discovery, acquisition, distribution and financial constraints. Correlation alone does not establish why users switch.",
+        "Compare users acquired in similar periods and languages; interview churned listeners about switching. Verify whether missing songs, poor recommendations or pricing were decisive before choosing a fix.",
+        "If data is unavailable, state hypotheses and design inexpensive tests, not a confident historical explanation."
+      ],
+      [
+        "Freemium economics",
+        "A free tier trades subscription conversion for reach and advertising potential. Rights, delivery and ad costs can exceed the resulting value, and some paying users may downgrade.",
+        "Illustrative: 10,000 free listeners generate ₹20 each in monthly advertising but cost ₹25 each in variable costs; the ₹50,000 shortfall needs offsetting conversion or other value. Actual rights contracts may differ.",
+        "If rights economics prohibit free streaming, test a permitted trial or limited discovery rather than assume free access is viable."
+      ],
+      [
+        "Conversion experimentation",
+        "A controlled experiment compares treatment and control among eligible users at the same time. It separates causal lift from seasonality and avoids maximising a click metric at the expense of lasting value.",
+        "If 1,000 eligible users in each group yield 50 versus 60 paid subscribers, conversion rises from 5% to 6%. Check refunds, renewal and statistical uncertainty before scaling.",
+        "If playback abandonment increases, reconsider the offer placement even if immediate conversion improves."
+      ],
+      [
+        "Product boundaries and partnerships",
+        "Different products serve different jobs. Mirchi builds relationships through RJs, content and engagement; Gaana primarily serves music listening. Integration should produce incremental user value, not simply add features.",
+        "Offer a rights-cleared artist session and tagged referral from Mirchi to a Gaana playlist. Compare retained users and contribution with a holdout.",
+        "If sharing identity or entitlements is proposed, assess consent, user benefit, engineering cost and attribution first."
+      ],
+      [
+        "Recommendation quality",
+        "Recommenders rank available content for a listener. Offline ranking checks are useful but user outcomes need online validation. Optimising streams alone may reduce diversity or satisfaction.",
+        "Compare saves, skips, time to first play and repeat listening for Hindi and Tamil cohorts separately. Check whether catalog availability explains poor recommendations.",
+        "If skips rise, distinguish disliked recommendations from intentional fast browsing; investigate retention and qualitative feedback."
+      ]
+    ],
+    "careers360": [
+      [
+        "Acquisition versus retention",
+        "SEO is a channel, not the user outcome. Dependence on search decreases when students return voluntarily for continuing tasks, but acquisition should not be discarded without evidence.",
+        "A student finds a result page once. A saved plan with relevant deadlines gives a reason to return to shortlist or apply. Measure verified next steps, not merely account creation.",
+        "If direct visits increase without completed milestones, improve usefulness rather than add reminders."
+      ],
+      [
+        "Monetisation and trust",
+        "Admissions guidance is high-stakes. Paid services can create value, but paid placement must not distort eligibility or organic advice. Transparent commercial boundaries protect trust.",
+        "Keep eligibility and sources accessible; offer optional expert counselling and clearly label sponsored listings. Measure paid guidance quality and refunds.",
+        "If a college offers higher commission, keep ranking and eligibility rules independent of payment."
+      ],
+      [
+        "Prediction calibration",
+        "Eligibility is rule-based; admission likelihood is uncertain. Test predictions on held-out years and categories; a historical cutoff is not a guarantee.",
+        "If a student's score is near a historical cutoff, show year, category, range and uncertainty. Compare estimated ranges to subsequent outcomes, rather than promising admission.",
+        "With sparse data, abstain or offer qualified guidance and explain the coverage gap."
+      ],
+      [
+        "Counsellor productivity",
+        "Productivity means useful outcomes per unit of qualified effort, not calls per hour. Automation can collect structured information and route cases while humans handle judgement.",
+        "A counsellor receives consented exam, score and preference information before a call, reducing repetitive collection. Track attended sessions and correct next steps.",
+        "If call volume increases but advice quality falls, adjust routing and supervision."
+      ],
+      [
+        "Defensibility",
+        "A moat is a durable advantage difficult to copy, such as trusted data, longitudinal feedback or distribution. A list of features is not a moat.",
+        "A verified history of student decisions may improve guidance and return value if collected with consent. Compare actual task completion with other services.",
+        "If a competitor can replicate a feature quickly, focus on data quality, trust and sustained outcomes."
+      ]
+    ],
+    "medanta": [
+      [
+        "Patient journey and bottlenecks",
+        "A hospital is a physical service system. Waiting time can be caused by booking, check-in, doctor schedules, diagnostic dependencies or queues. Digitisation helps only if it addresses the actual constraint.",
+        "Observe arrival-to-consultation in one department, timestamp each handoff and compare p90 wait. Pilot assisted check-in and token visibility where that is the bottleneck.",
+        "If the doctor is the constraint, a faster check-in will not fix the full wait; coordinate scheduling and capacity."
+      ],
+      [
+        "AI triage versus medical care",
+        "History collection and routing can assist clinicians; diagnosis and treatment require appropriate clinical oversight. An AI assistant must not offer unsupported certainty or delay urgent care.",
+        "A patient describes symptoms. Use approved questions and escalation rules; transfer relevant information to a clinician and advise appropriate urgent care where needed.",
+        "If information is ambiguous or concerning, escalate rather than generate a speculative diagnosis."
+      ],
+      [
+        "Continuity rather than forced repeat",
+        "Retention in healthcare means helping patients complete clinically appropriate care, not maximising visits. Consent and clinician-directed follow-up determine relevance.",
+        "After a consultation, a clinician requests a follow-up in a specified interval. Offer an opt-in reminder or assisted booking, and measure completion of that plan.",
+        "If repeat bookings rise but unnecessary visits or complaints increase, stop the growth intervention."
+      ],
+      [
+        "Clinical pathways",
+        "A clinical pathway is an evidence-based, clinician-approved process with justified exceptions. Standardisation can improve consistency without imposing identical treatment on every patient.",
+        "For a suitable condition, document the approved pathway version and allow clinicians to record reasons for deviations; review outcomes under clinical governance.",
+        "If the patient has unusual risks or comorbidities, clinician judgement takes precedence."
+      ],
+      [
+        "Hospital information systems",
+        "An HIS manages hospital workflows and records. Integration needs patient identity matching, encounter events, access controls, audit logs, failure recovery and reconciliation. It is more than calling an API.",
+        "A check-in event links to the correct encounter and queue; if a network failure occurs, staff use sanctioned downtime procedures and reconcile after recovery.",
+        "If identifiers conflict, do not silently merge records; flag for authorised reconciliation."
+      ]
+    ],
+    "pw": [
+      [
+        "Retention and learning value",
+        "D30 retention should measure meaningful return, not just app opens. Learners may leave because of pace, missed prerequisites, schedule or relevance. Diagnose cohorts before intervention.",
+        "A student misses three lessons and cannot follow the next class. Test a catch-up plan prioritising prerequisites and short practice, then measure mastery and return.",
+        "If exams end during the observation window, compare concurrent learners at the same stage."
+      ],
+      [
+        "Activation as first value",
+        "Activation is the first meaningful experience of value that predicts continued useful engagement. It is not automatically signup or first login.",
+        "For a learner, first completed lesson plus relevant practice may signal early learning value. Test its association with later mastery and retention.",
+        "If users complete a lesson but do not learn, revise the activation definition."
+      ],
+      [
+        "AI tutoring quality",
+        "A tutor must explain accurately, at the right level, using approved material. Engagement cannot substitute for correctness. Evaluation needs representative questions and safe escalation.",
+        "Use labelled questions from the course, compare solutions with approved explanations, and route unsupported or uncertain answers to teachers.",
+        "If a model produces an attractive but wrong explanation, count it as a failure regardless of engagement."
+      ],
+      [
+        "Learning measurement",
+        "Mastery is evidence that a learner can perform a skill, ideally on unfamiliar tasks. Activity measures are useful leading indicators but not proof of learning.",
+        "Compare pre/post or held-out practice performance in concurrent groups; segment by subject and difficulty.",
+        "If study time rises but mastery does not, inspect content quality and task difficulty."
+      ],
+      [
+        "Notification fatigue",
+        "Notifications can prompt a relevant action but also create interruption and distrust. Eligibility rules, frequency caps and user preferences reduce harm.",
+        "Send a catch-up reminder only to a learner with missed work who opted in. Compare learning recovery with a holdout and monitor opt-outs.",
+        "If open rates rise but opt-outs or learning outcomes worsen, reduce or stop the intervention."
+      ]
+    ],
+    "lenskart": [
+      [
+        "Clinical relevance",
+        "A follow-up reminder should depend on individual needs and qualified professional guidance, not a universal marketing schedule. Over-reminding can harm trust and create unnecessary care.",
+        "An optometrist recommends a specific review; offer the customer a reminder with consent. A customer without such a need should not be pushed into another test.",
+        "If commercial goals conflict with professional recommendations, protect appropriate care."
+      ],
+      [
+        "Omnichannel attribution",
+        "Attribution connects online and offline events to the same consented person or journey. Shared phone numbers and missing events can mislead analyses. Incrementality needs a comparison group.",
+        "Link a booking, completed test and purchase using consented identifiers; randomise follow-up at customer or store level and account for spillover.",
+        "If identity resolution is unreliable, use aggregate experiments instead of false person-level precision."
+      ],
+      [
+        "First-time customer confidence",
+        "Customers buying their first prescription may struggle with fit, terminology, comfort and product selection. Solving uncertainty may improve appropriate purchases and reduce returns.",
+        "Provide clear professional-approved explanation, fitting support and an easy way to ask questions after an eye test. Compare returns and satisfaction as well as conversion.",
+        "If conversion increases but fit-related returns rise, investigate guidance and avoid scaling."
+      ],
+      [
+        "Incremental contribution",
+        "Gross revenue is not profit. Incremental contribution equals extra attributable revenue minus variable costs, discounts, returns and servicing. A holdout estimates what would happen anyway.",
+        "Illustrative: ₹50,000 extra revenue minus ₹25,000 product cost, ₹8,000 incentives and ₹5,000 service/returns yields ₹12,000 contribution before fixed costs.",
+        "If demand is only pulled forward from future purchases, measure a longer window."
+      ],
+      [
+        "AI and clinical boundaries",
+        "AI can assist product discovery, support and routing. Clinical prescription and diagnosis require appropriately qualified professionals and validated processes.",
+        "A shopping assistant suggests frames based on stated style and fit preferences; it does not invent a prescription or diagnose eye disease.",
+        "If the user asks a clinical question, route to qualified care instead of guessing."
+      ]
+    ],
+    "amar-ujala": [
+      [
+        "Intent-led adjacency",
+        "A high-intent news visit can reveal a related user job. Result-day readers may need next-step education guidance, but traffic does not guarantee trust or recurring demand.",
+        "After checking results, a student could save relevant eligibility and deadlines. Test whether students return and complete a next step.",
+        "If users only want the result, keep the result journey simple and make guidance optional."
+      ],
+      [
+        "Ethical lead monetisation",
+        "A qualified lead is a consented expression of relevant need, not merely contact information. Commercial relationships must be separate from editorial advice and eligibility rules.",
+        "Offer optional counselling and share information only with consent; measure partner follow-through and user outcomes.",
+        "If paid partners demand preferential ranking, disclose commercial relationships and protect organic relevance."
+      ],
+      [
+        "Capacity and graceful degradation",
+        "Peak traffic can overload infrastructure. Load testing, caching permitted content, queueing and graceful degradation preserve the critical task when demand exceeds capacity.",
+        "During exam results, prioritise result retrieval and temporarily defer nonessential recommendations; monitor p95 latency and error rate.",
+        "If authoritative data is unavailable, show a clear status rather than invent or display stale results as current."
+      ],
+      [
+        "Language and accessibility",
+        "Localization means adapting the task to actual language, literacy, device and assistance needs, not translating words alone.",
+        "Test a Hindi-first result-to-admission form with examples, plain terms and low-bandwidth design; observe completion and errors.",
+        "If bilingual users prefer mixed terminology, use research and usability evidence rather than assume one format."
+      ],
+      [
+        "Trust and student safety",
+        "Education decisions can be consequential. Verify primary sources, distinguish facts from estimates, minimize data collection and disclose paid relationships.",
+        "Show eligibility source and update date; give a correction path and avoid promising guaranteed admission.",
+        "If records conflict, state the uncertainty and guide users to the authoritative institution."
+      ]
+    ],
+    "et": [
+      [
+        "Domain experience versus current evidence",
+        "Prior experience is a valuable starting hypothesis but markets, products and user needs change. Demonstrate learning rather than assuming old baselines still apply.",
+        "Use a real ET Prime example you owned, then explain how you would rebaseline current subscriber journeys and interview current members.",
+        "If the previous strategy no longer works, adapt based on evidence instead of defending it."
+      ],
+      [
+        "Jobs-to-be-done competition",
+        "A user hires a product to accomplish a task. Compete on the task and trust, not simply by matching a competitor's feature inventory.",
+        "An investor wants to understand a development in a saved company. Combine credible reporting, context and relevant market workflow; test whether it drives repeat use.",
+        "If users need a specialised tool rather than editorial insight, assess partnership or integration instead of copying everything."
+      ],
+      [
+        "Paywall optimisation",
+        "A paywall trades reach against willingness to pay. Segment intent, entitlement and value experience; measure incremental retained contribution with reach and refund guardrails.",
+        "Test an offer after a high-value member action versus an immediate generic paywall. Compare paid conversion, renewal and qualified reading reach.",
+        "If conversion rises but reach or retention falls significantly, assess longer-term net value."
+      ],
+      [
+        "Churn decomposition",
+        "Voluntary churn reflects cancellation or non-renewal; involuntary churn can result from payment failure. Each needs a different intervention. Segment cohorts and plan types.",
+        "Fix failed payment recovery separately from content-value experiments for voluntary churn. Compare retained net revenue versus untreated cohorts.",
+        "If users cite unclear entitlements, improve product value communication before discounting."
+      ],
+      [
+        "Editorial AI governance",
+        "AI can retrieve and summarise approved material, but journalism requires accurate facts, sourcing, corrections and editorial accountability. Market reporting must not become unsupported personalised advice.",
+        "A member asks about an event. Retrieve relevant published articles, cite them and distinguish facts from analysis. Editors review sensitive publishing workflows.",
+        "If a source is missing or contradictory, abstain or flag uncertainty, not generate a plausible claim."
+      ]
+    ],
+    "times-health": [
+      [
+        "Habit barriers",
+        "Users stop for different reasons: scheduling, relevance, difficulty, motivation or friction. Behavioral logs reveal what happened, not necessarily why.",
+        "Interview users who stopped in week three and test a simpler plan or rescheduling based on the observed barrier.",
+        "If users dislike the goal itself, offer a different goal rather than intensify reminders."
+      ],
+      [
+        "Meaningful activation",
+        "The first useful action should be achievable and relevant to a user-chosen goal. Validate the event against later healthy, sustainable behavior.",
+        "A user chooses a short activity and completes it, then sees a realistic next step. Measure sustained appropriate participation rather than login.",
+        "If time spent is high but goals are unmet, change the metric."
+      ],
+      [
+        "Event-to-product conversion",
+        "A marathon can introduce relevant wellness needs but an event attendee is not automatically a retained product user. Incrementality requires consent and a comparison.",
+        "Offer opt-in training or recovery support to eligible participants and compare ongoing activity with a holdout, net of campaign cost.",
+        "If participants have symptoms or medical concerns, route to appropriate care."
+      ],
+      [
+        "Value-based monetisation",
+        "Charge for meaningful additional value, not pressure or misleading promises. Free support can establish trust; paid coaching or plans should be evaluated on quality and contribution.",
+        "Test optional qualified coaching with clear scope and pricing, monitor satisfaction and sustained appropriate use.",
+        "If a paid plan increases compulsive behavior or dissatisfaction, reconsider incentives."
+      ],
+      [
+        "Wellness AI safety",
+        "General wellness support can help users organise routines, but medical diagnosis or treatment is outside a general assistant's scope. Consent and escalation protect users.",
+        "An assistant helps schedule a self-chosen walk; if the user reports concerning symptoms, direct them toward qualified care rather than prescribe an activity.",
+        "If a user asks for a treatment guarantee, explain limits and avoid unsupported health claims."
+      ]
+    ],
+    "radio-mirchi": [
+      [
+        "Distinct user jobs",
+        "Radio Mirchi's relationship and entertainment experience differs from Gaana's music-listening job. Combining apps may add complexity and blur monetisation; selectively integrate where there is measurable value.",
+        "A Mirchi RJ promotes a rights-cleared music session on Gaana; tag referrals and measure incremental engagement and contribution.",
+        "If the proposed integration is a shared login, test user benefit, consent and entitlements independently."
+      ],
+      [
+        "Reach versus meaningful outcomes",
+        "Reach counts exposure, listens/views count consumption, and repeat engagement measures return. Sponsor inquiries are distinct commercial outcomes; deduplicate and define qualification.",
+        "Track a show from reach to listens to interactions to qualified business inquiries. A WhatsApp response is not necessarily a sponsorship lead.",
+        "If reach rises but commercial outcomes do not, examine audience fit and sponsor offer rather than claim revenue success."
+      ],
+      [
+        "Digital event unit economics",
+        "A digital event is viable only when audience demand, rights, production cost and monetisation align. Pilot small and measure incremental results.",
+        "Illustrative: sponsorship ₹2 lakh less production ₹1.2 lakh, rights ₹30,000 and promotion ₹20,000 leaves ₹30,000 before fixed overhead.",
+        "If registrations rise but attendance is poor, improve format and timing before scaling."
+      ],
+      [
+        "AI production and rights",
+        "AI can assist research, editing and sales workflows, but rights, likeness consent, fact-checking and editorial review still matter.",
+        "Use AI to draft show notes or sponsor proposal variations; verify facts and approvals before publication.",
+        "If a generated clip uses an unlicensed voice or song, do not publish it."
+      ],
+      [
+        "Separate high-stakes experiences",
+        "Mental-health support and astrology entertainment involve different risks and user expectations. Validate demand separately; clinical guidance requires qualified care, while astrology should not be presented as evidence-based advice.",
+        "An opt-in support experience can route students to qualified resources; an entertainment session clearly explains its nature and avoids guaranteed predictions.",
+        "If the user appears in distress, prioritize appropriate human support rather than entertainment engagement."
+      ]
+    ]
+  },
+  "general": [
+    [
+      "Career narrative",
+      "A strong introduction is a role-fit argument: relevant experience, evidence and motivation. It is not a memorised CV.",
+      "Select a real subscription or AI delivery example and state your scope, result and learning. Insert only verified figures.",
+      "If asked for depth, move into a specific STAR story."
+    ],
+    [
+      "Career transition",
+      "The panel is assessing motivation, expectations and stability. Explain the genuine decision to build independently and transferable lessons, without inventing achievements.",
+      "Discuss one actual constraint or failure and what you learned about customer discovery, implementation or validation.",
+      "If asked about the future, connect your motivation to the actual role, not an unrealistic promise."
+    ],
+    [
+      "Learning from failure",
+      "A useful failure story demonstrates judgement, accountability and adaptation. Distinguish the hypothesis, evidence, your action and outcome.",
+      "Choose an experiment or deployment that did not behave as expected. Describe how you diagnosed and corrected it; if results remain unverified, say so.",
+      "If challenged, name what you would do earlier next time."
+    ],
+    [
+      "Prioritisation",
+      "Impact is user/business value, confidence is evidence quality, effort includes dependencies and cost, and risk can override scores.",
+      "Compare a low-effort, evidenced fix with a large speculative feature. Agree what is deferred and why; critical safety issues get special treatment.",
+      "If leadership disagrees, present trade-offs and clarify decision ownership."
+    ],
+    [
+      "Experiment design",
+      "A controlled experiment aims to estimate causal impact. Predefine population, primary outcome, guardrails and observation window; randomisation helps balance confounders.",
+      "Illustrative: control conversion 5%, treatment 6%; absolute lift is 1 percentage point and relative lift is 20%. Sample size and uncertainty determine confidence.",
+      "If results are inconclusive, do not claim a win; assess uncertainty and expected value of more data."
+    ],
+    [
+      "Cross-functional alignment",
+      "Disagreement may reflect different constraints, not bad intentions. Align on outcome and separate requirements from preferences; use evidence to settle what can be tested.",
+      "Design wants a richer UI while engineering identifies a dependency. Agree a smaller accessible, working slice and acceptance criteria.",
+      "If a constraint cannot be resolved, document and escalate instead of promising everything."
+    ],
+    [
+      "First 30 days",
+      "Early success requires understanding users, current baselines, team practices and constraints before changing them. Deliver a bounded, evidence-backed result.",
+      "Shadow customer-facing colleagues, examine a recent failure, agree one manageable problem and show a verified candidate or experiment.",
+      "If data access is delayed, negotiate a useful smaller task and surface the blocker."
+    ]
+  ]
+}

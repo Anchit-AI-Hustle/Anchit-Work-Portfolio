@@ -12,7 +12,8 @@
 // the runtime can find them.
 import { handleNet, GameRoom, Lobby, Board } from './net/index.js';
 
-export { GameRoom, Lobby, Board };
+import { handleMyra, MyraTrip } from './myra/worker.mjs';
+export { GameRoom, Lobby, Board, MyraTrip };
 
 const VERCEL = 'https://anchit-work-portfolio-anchit-ai-hustle.vercel.app';
 
@@ -47,6 +48,7 @@ export default {
       return Response.redirect('https://teleprompter.anchit-tandon.com/', 308);
     }
     if (path.startsWith('/how-to/api/')) path = path.slice('/how-to'.length);
+    if (path === '/api/myra-autopilot' || path === '/api/myra-autopilot/') return handleMyra(request, env);
     if (path.startsWith('/api/')) return pass(request, VERCEL + path + url.search, true);
 
     for (const [prefix, dest] of EXTERNAL) {

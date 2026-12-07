@@ -1,0 +1,485 @@
+{
+  "common": [
+    [
+      "Spotify",
+      "Product design",
+      "How would you improve music discovery for Spotify?",
+      "Choose a listener segment and goal before inventing features. Assume new listeners want familiar music but also want to discover something new.",
+      "1,000 new listeners: 800 play once, 400 return within week one, 200 return in week four. The numbers are fictional.",
+      "Map discovery → first intentional play → save → return. Interview users who left; check catalog availability by language. Consider faster onboarding, contextual mixes and improved search. Prioritise the mix if choice overload is the evidenced issue.",
+      "Pilot a daily context mix for a small new-user cohort against existing discovery. Week-four return is 200/1,000 = 20% at baseline. If treatment reaches 24%, the absolute lift is four percentage points; the relative lift is 20%. Check sample uncertainty and whether saves, skips and complaints worsen.",
+      "If new users save more songs but do not return, what would you do?",
+      "Check whether saves lead to convenient subsequent listening; test a saved-mix return path rather than celebrate the intermediate metric.",
+      "This is a public practice-question type; Interview Pilot lists Spotify improvement. Adapted scenario, not verified applicant testimony.",
+      "https://www.interviewpilot.app/interview-questions/product-manager"
+    ],
+    [
+      "Instagram",
+      "Root-cause analysis",
+      "Instagram daily active users fall 10%. Diagnose the issue.",
+      "Clarify daily active user definition, affected dates, geography and whether data is complete. Avoid assuming a redesign caused the drop.",
+      "Before: 10m active users. After: 9m. Android falls from 6m to 5m; iOS remains 4m. These are invented counts.",
+      "Check instrumentation and outages first. Then segment by platform, app version, region, acquisition and returning users. If the drop is confined to a new Android release, compare versions and reproduce login/feed errors.",
+      "The entire 1m decline is in Android. Android declined 16.7% from 6m, while overall fell 10%. If a release is responsible, roll back or disable the affected change, monitor recovery, and add regression tests.",
+      "What if sessions are stable but the DAU event disappears?",
+      "Reconcile independent server logs, inspect the event schema and repair measurement before claiming a product problem.",
+      "Public analytical practice format, adapted from Exponent's Instagram DAU diagnosis module.",
+      "https://www.tryexponent.com/courses/product-sense-case-studies-questions/intro-analytical"
+    ],
+    [
+      "Uber",
+      "Operational diagnosis",
+      "Why are rider pickups taking longer, and how would you fix them?",
+      "Define time from driver acceptance to pickup; distinguish matching delay from pickup delay. Start with one city and time window.",
+      "Fictional median total wait: 10 minutes, matching 2, accepted-to-pickup 8. In one area, accepted-to-pickup rises to 12 minutes.",
+      "Investigate supply, traffic, inaccurate pins, pickup restrictions and cancellations. Segment by airport, station and ordinary streets. Observe riders and drivers rather than assume map errors.",
+      "If the issue is concentrated at stations with confusing pickup points, pilot designated pickup instructions and accurate meeting pins. Compare median and p90 wait, cancellations, driver distance and safety. A p90 of 18 minutes means 90% wait 18 minutes or less.",
+      "What if drivers save time but riders walk farther?",
+      "Measure total time, accessibility and rider satisfaction. Provide accessible alternatives and do not shift the burden invisibly.",
+      "Public practice topic: Exponent lists Uber passenger pickup variables; original worked scenario.",
+      "https://www.tryexponent.com/courses/product-sense-case-studies-questions/intro-analytical"
+    ],
+    [
+      "YouTube",
+      "Metrics",
+      "Define success for YouTube recommendations.",
+      "Start with the user outcome: finding worthwhile content. Separate viewer, creator and business needs. Do not choose watch time alone.",
+      "Fictional experiment: watch time +8%, satisfaction survey -5 points, reported misleading content +20%.",
+      "Use a primary metric linked to satisfied viewing or return, leading measures for successful discovery, and safety/quality guardrails. Segment by content category and user age where appropriate.",
+      "Do not roll out on watch-time growth alone: satisfaction and content-quality signals deteriorated. Inspect the types of videos promoted and adjust ranking; repeat experiment with a meaningful quality target.",
+      "What if revenue increases while satisfaction falls?",
+      "Evaluate long-term trust and repeat value, investigate the quality harm and stop if agreed critical guardrails fail.",
+      "Public analytical practice topic: Exponent's YouTube key-metrics exercise.",
+      "https://www.tryexponent.com/courses/product-sense-case-studies-questions/intro-analytical"
+    ],
+    [
+      "Google Maps",
+      "Experimentation",
+      "Design an experiment to improve navigation for first-time visitors.",
+      "Define the target task: reach the intended destination safely with less confusion. Select an eligible user group and one route context.",
+      "Fictional control: 500/1,000 trips complete without a reported wrong turn; treatment: 550/1,000.",
+      "Test clearer landmark or arrival guidance against existing navigation. Randomise eligible users or routes carefully; account for repeated journeys and varying traffic. Measure successful arrivals, extra travel time, accessibility and safety.",
+      "The change is 50% to 55%, five percentage points absolute, 10% relative. Check statistical uncertainty, event accuracy and unintended effects before rollout. If wrong-turn reports fall only because reporting becomes harder, it is not a true win.",
+      "What if the treatment benefits tourists but harms regular commuters?",
+      "Restrict the feature to the evidenced segment and confirm benefit; avoid a global rollout.",
+      "Public practice format: Exponent lists Google Maps A/B testing; original adapted scenario.",
+      "https://www.tryexponent.com/courses/product-sense-case-studies-questions/intro-analytical"
+    ],
+    [
+      "Netflix",
+      "Retention and strategy",
+      "How would you reduce first-month subscription churn at Netflix?",
+      "Distinguish people who cannot find content from people with price, billing or temporary viewing needs. Define the renewal window.",
+      "Fictional cohort: 1,000 new subscribers, 200 fail to renew. Of these 60 are payment failures and 140 voluntary non-renewals.",
+      "Separate failed-payment recovery from voluntary churn. Interview lapsed members, examine first meaningful viewing and discovery. Compare onboarding or relevant watchlists against a holdout rather than blanket discounting.",
+      "Baseline churn is 20%; voluntary churn is 14% of the initial cohort. If 30 incremental subscribers renew and net monthly contribution is ₹200 each, incremental contribution is ₹6,000 for that month before intervention costs. Observe future renewals too.",
+      "What if the new watchlist increases time spent but not renewal?",
+      "Check whether the additional use reflects lasting value; do not assume engagement is a sufficient retention metric.",
+      "Original retention practice inspired by public Netflix PM question-bank categories; not claimed as actual interview wording.",
+      "https://www.allthingspm.app/blog/netflix-product-manager-interview"
+    ],
+    [
+      "Amazon",
+      "Prioritisation and economics",
+      "Would you prioritise faster delivery or reducing returns for an online marketplace?",
+      "Ask the business objective, customer segment, order volume and constraints. Compare incremental contribution and user experience, not feature count.",
+      "Fictional monthly: 10,000 orders. Faster delivery adds ₹80,000 contribution but costs ₹60,000. Return reduction saves ₹70,000 and costs ₹20,000.",
+      "Faster delivery net = ₹20,000; return reduction net = ₹50,000. Check assumptions and confidence, delivery promises, fit/quality and customer fairness. Prioritise the higher validated net outcome if no critical obligation overrides it.",
+      "Pilot more reliable product information or sizing support on the high-return category, measure retained margin and satisfaction. Do not prevent legitimate returns. If return savings reflect customer harm, stop.",
+      "What if faster delivery is strategically critical?",
+      "Explain the longer-term hypothesis, quantify cost and opportunity, and test it rather than treating near-term contribution as the only decision.",
+      "Original illustrative marketplace case based on common PM strategy and prioritisation interview formats.",
+      "https://www.aced.io/blog/top-product-manager-interview-questions"
+    ],
+    [
+      "Slack",
+      "B2B product and metrics",
+      "How would you measure adoption of Slack Connect by a new enterprise customer?",
+      "Define the job: communication across organisations. Adoption is successful when teams collaborate usefully and safely, not when admins enable a toggle.",
+      "Fictional funnel: 100 eligible workspaces, 70 enable the feature, 40 send an invitation, 25 have an accepted invitation, 15 collaborate meaningfully in week four.",
+      "Diagnose admin policy, onboarding, external acceptance and repeat use. Observe where teams get stuck. Consider admin guidance, easier invitations and templates; choose the evidenced bottleneck.",
+      "Meaningful week-four adoption is 15% of eligible workspaces. Invitation acceptance is 25/40 = 62.5%. Pilot clearer invite and permission guidance, measure repeated collaboration and security incidents. Separate workspace and user denominators.",
+      "What if invitations increase but administrators object?",
+      "Check access controls, auditability and organisational policy; do not scale a feature that violates security boundaries.",
+      "Public analytical practice topic: Exponent lists Slack Connect success metrics.",
+      "https://www.tryexponent.com/courses/product-sense-case-studies-questions/intro-analytical"
+    ],
+    [
+      "ChatGPT / enterprise AI",
+      "AI product quality",
+      "An AI assistant answers quickly but gives unsupported claims. How would you improve it?",
+      "Define correct behavior for a bounded user task. Separate usefulness, factual support, response time and critical safety failures.",
+      "Fictional held-out tests: 100 cases, 75 useful supported answers, 15 appropriate abstentions, 10 unsupported claims.",
+      "Review failure categories: no source retrieved, wrong source, misreading evidence, unsupported generation or tool error. Add source checks, missing-data handling and a task-specific evaluation; keep fresh tests unseen.",
+      "If appropriate abstention counts as acceptable, baseline acceptable behavior is 90%, not 100%. Reduce unsupported claims without making the assistant abstain on every valid task. Measure usefulness, cost per accepted result and independently enforced security.",
+      "What if a cheaper model is faster but leaks restricted data in one test?",
+      "Reject that configuration for the restricted scope. Critical access failures cannot be averaged away.",
+      "Original AI product practice scenario; aligned to Emergence's advertised evaluation and reliability requirements, not actual ChatGPT interview testimony.",
+      "https://in.linkedin.com/jobs/view/product-owner-india-at-emergence-ai-4489547835"
+    ],
+    [
+      "LinkedIn",
+      "Growth and marketplace",
+      "How would you improve the quality of event participation on LinkedIn?",
+      "Define the customer outcome for attendees and organisers. Registrations alone may not represent attendance or useful outcomes.",
+      "Fictional: 1,000 event viewers, 200 registrations, 80 attendees and 30 meaningful post-event interactions.",
+      "Registration conversion 20%; attendance among registrants 40%; meaningful interactions among attendees 37.5%. Ask why registered users miss events: scheduling, relevance, time zone or reminder usefulness. Test the highest-impact cause.",
+      "For relevant consenting registrants, test a calendar and clear event reminder against current experience. Measure attended events and qualified follow-up, guardrail opt-outs and spam. Do not incentivise unwanted messages.",
+      "What if organisers want to send many messages?",
+      "Define consent, frequency and relevance controls; measure value to attendees as well as organisers.",
+      "Public practice topic: Exponent lists LinkedIn Events success metrics; original adapted scenario.",
+      "https://www.tryexponent.com/courses/product-sense-case-studies-questions/intro-analytical"
+    ],
+    [
+      "Snowflake / Honeywell",
+      "B2B · data integration and productivity",
+      "A manufacturing client's analysts spend two days reconciling reports from different systems. How would you solve this?",
+      "Buyer: CIO or operations leader; users: analysts and plant engineers; blockers: IT, security and data owners. Define a recurring decision and the time until trusted data is available, not a request for a new dashboard.",
+      "Illustrative: 40 reports/month × 8 hours of reconciliation = 320 hours; loaded labour $50/hour = $16,000/month of capacity, not guaranteed cash savings.",
+      "Observe the actual reports and trace ERP, warehouse and CRM fields. Segment errors by inconsistent IDs, stale data, access, transformation and ownership. If duplicate supplier IDs explain most manual work, replay sample reports with mapped IDs. Compare schema mapping, source correction and a unified semantic layer; do not migrate every system prematurely.",
+      "Pilot one report family with validated mappings and source timestamps. Target reconciliation 8→2 hours: 240 hours/month potentially freed, or $12,000 capacity value before costs. Measure correctness, freshness, adoption, cost and reconciliation effort. Confirm customer ROI before expansion.",
+      "What if the client asks you to connect all 33 warehouses immediately?",
+      "Prioritise the first high-value workflow and security-approved sources; validate data contracts and migration costs. Expand only after measurable success.",
+      "Snowflake's published Honeywell story describes consolidation of 33 data warehouses; this interview scenario and numerical inputs are original illustrations, not Honeywell performance data.",
+      "https://www.snowflake.com/en/customers/all-customers/video/honeywell/"
+    ],
+    [
+      "ServiceNow / ASML",
+      "B2B · IT service desk efficiency",
+      "An enterprise handles 1,000 support tickets a day. How would you identify automation opportunities?",
+      "Buyer: head of IT; users: employees and IT agents. Define successful resolution and SLA (service-level agreement: agreed response or resolution expectation), including escalation. Do not optimise ticket deflection alone.",
+      "ASML's published story reports around 1,000 tickets/day. Hypothetical split: 300 repetitive low-risk tickets; 8 minutes each = 40 agent-hours/day.",
+      "Sample ticket intents and time by category, interview agents and employees, inspect first-contact resolution, reopens, queues and permissions. Distinguish password/account access, device faults and complex incidents. Check whether repeated tickets reflect underlying system failure rather than knowledge gaps.",
+      "If repetitive approved knowledge questions dominate, pilot source-linked self-service and contextual handoff. If tickets stem from a broken access process, fix that process. If 150 of 300 tickets resolve correctly without human assistance, potential capacity freed is 20 hours/day before oversight. Track true resolution, repeat contacts, SLA, satisfaction and security.",
+      "What if ticket volume falls but unresolved employee problems rise?",
+      "Treat that as failure: compare successful task completion and repeat contacts, provide accessible human escalation and adjust the pilot.",
+      "ServiceNow's ASML customer story establishes the ticket-volume context; segmentation and outcomes here are fictional.",
+      "https://www.servicenow.com/in/customers/asml.html"
+    ],
+    [
+      "Microsoft Copilot / Regal Rexnord",
+      "B2B · AI knowledge search and adoption",
+      "A client buys an AI assistant for 2,000 employees but only 200 use it weekly. What would you do?",
+      "Buyer: CIO; sponsor: department head; users: employees. Define meaningful accepted work rather than login frequency. Find whether non-use is due to access, awareness, trust or poor task fit.",
+      "Fictional 2,000 provisioned seats, 500 first successful answers, 200 weekly meaningful users: activation 25%, weekly adoption 10%.",
+      "Break down provisioned → signed in → first useful task → repeat task. Segment by job role and department; interview non-adopters. Test retrieval relevance, document freshness and permissions. If employees cannot find policy documents, measure the knowledge gap before introducing training.",
+      "If source coverage is the issue, improve approved document indexing and citations; if training is the barrier, embed task-specific guidance. Pilot one department. Proposed activation 25→45%, weekly meaningful adoption 10→20%, with accepted answer rate, time saved and no access violations. Quantify renewal impact only with account evidence.",
+      "Would you remove access restrictions to make the AI more useful?",
+      "No. Permission enforcement is non-negotiable. Fix authorised source coverage, identity mapping and escalation, rather than expose documents.",
+      "Microsoft's Regal Rexnord story documents enterprise knowledge integrations and agent handoff; the adoption scenario is fictional.",
+      "https://www.microsoft.com/en/customers/story/26197-regal-rexnord-microsoft-copilot-studio"
+    ],
+    [
+      "Salesforce / Slack",
+      "B2B · customer support SLA and collaboration",
+      "A company's customer support resolution time is rising despite stable case volume. How would you investigate?",
+      "Buyer: customer service leader; users: support agents and specialists. Define elapsed resolution time and active handling time separately. Identify SLA obligations and customer pain.",
+      "Illustrative 5,000 cases/month; average 60 minutes active effort; 20% require specialist input. Of those, 30 minutes are spent searching or coordinating.",
+      "Decompose intake, routing, assignment, investigation, escalation and resolution. Compare category, severity, team and backlog. Read ticket histories; test whether handoff delay, incorrect routing or lack of customer context causes the increase.",
+      "If specialist coordination is the bottleneck, test structured escalation with existing Slack/Service Cloud integrations, not a new ticket system. Saving 15 minutes on 1,000 cases frees 250 hours/month. Compare resolution time, reopens, CSAT, SLA and specialist workload; confirm total elapsed time improves.",
+      "What if average handle time improves but customers reopen cases?",
+      "The intervention may encourage premature closure. Measure durable resolution and revisit the quality threshold rather than reward speed alone.",
+      "Salesforce publishes a customer support collaboration case using Slack and Service Cloud. The numerical drill is fictional.",
+      "https://www.salesforce.com/salesforce-stories/slack-improves-customer-service/"
+    ],
+    [
+      "Stripe / AdaptedMind",
+      "B2B2C · payment reliability and revenue recovery",
+      "A subscription merchant's renewal revenue drops despite stable customer demand. How would you investigate?",
+      "Buyer: merchant finance/growth leader; user: billing team; affected consumers: subscribers. Separate voluntary churn, failed payment and entitlement errors.",
+      "Fictional 10,000 renewals × $20; 800 fail, $16,000 at risk. 500 failures are temporary and eligible for compliant recovery.",
+      "Reconcile invoices, payments and entitlement records. Segment by issuer, country, failure reason, retry, authentication and expired card. Distinguish recoverable declines from permanent failures or cancellations; verify no duplicate charges.",
+      "If recoverable failures dominate, test appropriate retry timing and customer-authorised payment updates using existing billing features. Recovering 200 incremental renewals yields $4,000 gross revenue, not profit; subtract fees and servicing costs. Measure successful renewal, refunds, disputes, complaints and entitlement accuracy.",
+      "Why not retry every failure repeatedly?",
+      "Permanent declines, cancellations and regulatory or network limits require different handling. Respect consent and retry policies; avoid duplicate payment and customer harm.",
+      "Stripe's AdaptedMind story describes payment recovery and segmentation. Figures in this interview drill are hypothetical.",
+      "https://stripe.com/customers/adaptedmind"
+    ],
+    [
+      "ServiceNow / Siemens",
+      "B2B · employee onboarding and workflow",
+      "New employees wait several days before receiving system access. How would you reduce time to productivity?",
+      "Buyer: HR/IT executive; users: new hires and managers; approvals: identity, security and application owners. Define day-one readiness as required access and equipment, not number of completed forms.",
+      "Fictional 200 hires/month, 80 are not ready on day one; average two days lost among affected hires = 160 employee-days/month of potential productivity loss.",
+      "Map offer acceptance, HR record creation, manager approval, identity provisioning, device delivery and role-specific permissions. Timestamp handoffs; segment role and location. Validate whether approvals, missing employee records or physical equipment are the bottleneck.",
+      "If missing role data causes approval loops, improve validated HR-to-IT event mapping and standard role-based access templates with exceptions reviewed by humans. Pilot one role: day-one readiness 60→85%; verify actual access, errors, inappropriate permissions and manager effort.",
+      "Should we automate administrator access for all hires?",
+      "No. Apply least privilege and authorised approval for elevated access; test joiner, role-change and leaver scenarios independently.",
+      "ServiceNow's Siemens story describes improving employee services and onboarding. Scenario counts and targets are fictional.",
+      "https://www.servicenow.com/customers/siemens-ag.html"
+    ],
+    [
+      "Snowflake / ABB",
+      "B2B · enterprise implementation and procurement analytics",
+      "A multinational customer asks for one report across 40 ERP systems. How do you prioritise the integration?",
+      "Buyer: enterprise data or procurement leader; users: procurement analysts; stakeholders: regional ERP owners, finance and security. Find the decision the report supports, not just the request to connect everything.",
+      "Fictional: 8 ERP systems cover 70% of procurement spend; the other 32 cover 30%. Reporting currently takes 10 working days per month.",
+      "Map required entities, currency, product codes, freshness, access and data ownership; check whether common definitions exist. Segment spend and reporting pain by system. Compare one high-impact region with broad integration. Validate with finance-approved reconciliation.",
+      "Pilot the 8 highest-value systems only if they are representative and approved. Target reporting cycle 10→3 days with reconciled totals, coverage explicitly 70%, no unauthorised access. Compare maintenance cost and usefulness before adding the remainder.",
+      "What if the biggest customer insists that every region is included?",
+      "Clarify contractual scope and decision urgency. Offer phased delivery with explicit coverage or escalate the trade-off; never present partial coverage as complete.",
+      "Snowflake's ABB story documents unifying data from 40 ERPs. Scenario coverage and time figures are invented.",
+      "https://www.snowflake.com/en/customers/all-customers/case-study/abb/"
+    ],
+    [
+      "Emergence AI",
+      "B2B · semiconductor yield and engineering triage",
+      "A semiconductor customer reports low manufacturing yield. How would you identify the product problem before building an agent?",
+      "Buyer: VP manufacturing or engineering; users: yield engineers; IT/security control data access. Yield means the proportion meeting specification. Separate physical process yield from time spent investigating it.",
+      "Fictional 10,000 chips, 500 fail; one group of 2,000 has 300 failures (15%), other 8,000 have 200 (2.5%). 20 investigations/month × 2 hours = 40 engineer-hours.",
+      "Observe existing investigation workflow and correlate permitted inspection, lot and machine records. Validate IDs, sampling, test conditions and data completeness. Higher group failure rate is a signal, not proof of causation. Identify whether the real software bottleneck is retrieval, data mapping, report quality or review.",
+      "If reconciliation consumes 70 minutes of each investigation, improve existing data mapping and evidence validation first. Proposed time saving 50 minutes per run = 16.7 hours/month. Compare accepted report accuracy and reviewer effort; never claim recovered yield or reduced scrap until controlled process evidence supports it. No unapproved production actions.",
+      "Would you let the agent change machine settings to increase yield?",
+      "Not as an initial release. Start read-only, have qualified engineers validate causal hypotheses, and use governed change control for any production action.",
+      "Emergence publicly describes semiconductor test analysis and yield triage; the failure counts and intervention are hypothetical, not client data.",
+      "https://www.emergence.ai/semi-production"
+    ],
+    [
+      "Enterprise AI platform",
+      "B2B · security, evaluation and deployment",
+      "A large customer blocks an AI pilot after a restricted record appears in a generated report. What is your decision?",
+      "Buyer: CIO; users: authorised analysts; veto holders: security and data owners. Treat this as a critical access-control incident, not a small accuracy issue.",
+      "Fictional: 100 test cases, 99 useful and one cross-tenant data leak. Average usefulness 99% cannot offset a critical security failure.",
+      "Stop affected exposure and involve incident owners. Trace identity, scoped credentials, retrieval filters, cache, tool permissions and logs in approved environments. Reproduce using synthetic records; distinguish missing enforcement from model behavior.",
+      "Enforce access in the data and tool layer; regression-test allowed and denied access, tenant separation, logging and no sensitive output. Require independent security sign-off and critical-gate passes before limited rollout. Evaluate accepted outputs separately. Never promise zero lifetime incidents from a finite test set.",
+      "The client wants a demo tomorrow. Would you release?",
+      "No affected feature. Present a safe isolated demo or defer, disclose the limitation and show evidence of verified remediation before real customer data is used.",
+      "Original enterprise AI interview scenario based on documented enterprise governance and workflow requirements; not a reported Emergence incident.",
+      "https://www.emergence.ai/semi-overview"
+    ],
+    [
+      "Enterprise SaaS / Slack",
+      "B2B · bespoke requests and roadmap trade-offs",
+      "A large customer demands a custom workflow worth $200,000 ARR, but it would delay a reusable feature for 30 customers. What do you do?",
+      "ARR is annual recurring revenue, not profit. Clarify contractual commitments, retention risk, user job, buyer and decision deadline. Ask whether the underlying need exists elsewhere.",
+      "Hypothetical $200k ARR at 70% gross margin = $140k gross profit/year if incremental and retained. Custom build $80k plus $30k/year maintenance; reusable option may serve 30 accounts but value is unknown.",
+      "Research requested workflow, existing workarounds and actual adoption risk. Compare contractual urgency, revenue probability, reusable scope, opportunity cost and ongoing maintenance. Distinguish promised revenue from validated demand.",
+      "Offer a configurable bounded solution if it meets the job and can generalise; otherwise quantify custom vs reusable options and escalate trade-off. Agree acceptance and rollout evidence. Measure adoption, realised contract value, margin and maintenance burden, not signed scope alone.",
+      "Would you always choose the larger ARR?",
+      "No. Contractual, security and long-term product costs may override short-term revenue; assess confidence and incremental contribution.",
+      "Original enterprise roadmap exercise, using Slack's public enterprise collaboration context rather than claiming this request occurred.",
+      "https://www.salesforce.com/salesforce-stories/slack-improves-customer-service/"
+    ],
+    [
+      "Shopify / Everlane",
+      "B2C · checkout activation and conversion",
+      "An online fashion retailer has high cart additions but falling completed orders. Diagnose it.",
+      "Customer wants to purchase the right product at an understandable total price. Define eligible checkout start and completed paid order; distinguish retailer outcomes from platform metrics.",
+      "Illustrative 10,000 cart sessions, 5,000 checkout starts, 2,500 purchases. Checkout conversion 50%; 2,500 abandoned checkout starts.",
+      "Segment by device, payment method, geography, shipping cost, delivery estimate and form step. Observe usability and reconcile payment events. If unexpected shipping appears at the final step, test earlier price transparency; if payment errors dominate, fix payment instead.",
+      "Pilot the evidenced change versus control. 50→55% checkout conversion among 5,000 starts gives 250 additional orders under equal exposure. At hypothetical $20 contribution each, $5,000 before intervention costs and returns. Check retained orders, complaints, chargebacks and margin.",
+      "What if the fastest checkout increases returns?",
+      "Measure retained contribution and customer confidence. Ensure order details, total price and return terms remain clear.",
+      "Shopify's Everlane customer story documents accelerated checkout and conversion; the drill numbers are fictional.",
+      "https://www.shopify.com/case-studies/everlane"
+    ],
+    [
+      "Airbnb",
+      "B2C marketplace · cancellations and trust",
+      "Guests are experiencing more host cancellations before check-in. How would you solve the problem?",
+      "Users include guests and hosts. The goal is reliable completed stays, not only bookings. Segment cancellations by legitimate disruption versus preventable listing or calendar issues.",
+      "Fictional 20,000 bookings/month, 600 host cancellations = 3%. 240 happen within 48 hours of check-in; these may cause disproportionate harm.",
+      "Check measurement, listing availability, calendar sync, double bookings, host communication, location and cancellation reason. Interview affected guests and hosts; distinguish emergencies from avoidable calendar problems.",
+      "If stale availability drives cancellations, test calendar reconciliation and confirmation prompts. Use existing rebooking/refund policy for impacted guests. Proposed cancellations 3→2.4% = 120 fewer cancellations per month at constant bookings. Measure completed stays, support cost, rebooking quality and host fairness.",
+      "Would you penalise all hosts with cancellations?",
+      "No. Distinguish preventable behavior from legitimate exceptions, preserve appeals and support guest recovery.",
+      "Airbnb's published cancellation and rebooking policies establish the real workflow. Numbers and intervention are fictional interview practice.",
+      "https://www.airbnb.com/help/article/1360"
+    ],
+    [
+      "Razorpay / DeoDap",
+      "B2B2C · Indian commerce and payment conversion",
+      "A merchant's UPI payments suddenly fail more often. What would you do as the payment product manager?",
+      "Merchant is the business customer, shopper is the end user, payment partners are dependencies. Define authorised successful payment and completed order separately.",
+      "Illustrative 10,000 payment attempts, success drops 90%→82% = 800 fewer successful attempts, not necessarily 800 lost unique orders because retries exist.",
+      "Reconcile merchant order IDs and gateway events. Segment bank, UPI app, gateway, error code, version and time; inspect outages, expiry and status mismatches. Identify whether problem is routing or merchant checkout integration.",
+      "If a gateway-specific degradation is verified, apply approved routing or fallback and test status reconciliation. Restore 82→90% success on comparable attempts; measure unique order completion, duplicate charges, refunds, latency and complaints. No retry without checking transaction state.",
+      "Why not count every failed attempt as lost revenue?",
+      "The same shopper may retry successfully or abandon for another reason. Measure unique eligible orders and incremental completed payments, not raw attempts.",
+      "Razorpay's published DeoDap story documents checkout improvement; scenario values are hypothetical.",
+      "https://razorpay.com/blog/magic-checkout-case-study-deodap/"
+    ],
+    [
+      "Netflix-style subscription",
+      "B2C · pricing, plan mix and profitability",
+      "A subscription product increases prices and revenue rises, but renewal falls. Was the price increase successful?",
+      "Define decision horizon, target segment, billing cycle and margin. Separate acquisition, renewal, downgrades and voluntary versus failed-payment churn.",
+      "Fictional before: 10,000 subscribers × ₹200 = ₹20 lakh/month. After: 9,000 × ₹230 = ₹20.7 lakh/month; revenue +3.5%, customers −10%.",
+      "Analyse cohorts, plan mix, cancellations, competitive alternatives, payment failures and seasonality. Compare with a concurrent unaffected cohort where feasible; distinguish a one-time price effect from lasting value.",
+      "Evaluate retained contribution over multiple billing cycles, acquisition and support costs, complaints and satisfaction. Consider clear plan differentiation or tested entry tier only if evidence supports affordability issues. Do not judge success from one month's revenue.",
+      "If the CFO wants higher near-term revenue, what would you recommend?",
+      "Present short- and long-term scenarios and uncertainty, then agree the objective and guardrails. Protect transparent billing and customer choice.",
+      "Original subscription interview exercise; no claim about Netflix's actual pricing or performance.",
+      "https://www.allthingspm.app/blog/netflix-product-manager-interview"
+    ]
+  ],
+  "tailored": {
+    "gaana": [
+      [
+        "Diagnose conversion",
+        "1,000 eligible users in each period. Before: 100 plan selections, 80 successful payments. After: 100 selections, 64 payments.",
+        "8% to 6.4% conversion is a 20% relative fall. Selection is unchanged; payment completion falls from 80% to 64%.",
+        "I would first check tracking and segment checkout failures by platform and version. I would not change price or push offers until I establish whether billing broke. After fixing it, check entitlement activation, refunds and retained conversion.",
+        "Spotify, Instagram"
+      ],
+      [
+        "Build listening habit",
+        "1,000 new listeners; 800 play, 400 return in week one, 200 in week four. Lapsed listeners cite difficulty finding relevant songs (assumption).",
+        "Week-four meaningful return = 20% of starters. There is a drop between first play and return, but interviews and cohort data are needed to establish why.",
+        "I would segment by language and catalog, then test contextual mixes for eligible listeners. Measure repeat listening and renewal; inspect saves and skips to understand why the change works.",
+        "Spotify, Netflix"
+      ]
+    ],
+    "emergence-ai": [
+      [
+        "Define a customer workflow",
+        "An engineer spends 2 hours per investigation, 20 investigations monthly. Assume an agent-assisted process including review takes 45 minutes.",
+        "Baseline 40 hours; proposed 15 hours. Potential 25 hours saved monthly, before integration and operating cost. This is hypothetical capacity, not proven cash savings.",
+        "I would observe the task and define a read-only report with correct batch ID, source-linked facts and explicit missing-data behavior. I would agree acceptance tests, check actual delivery, and measure usefulness and review time before proposing any automated write.",
+        "Slack, ChatGPT / enterprise AI"
+      ],
+      [
+        "Release fails staging",
+        "Ten items are marked done; seven pass acceptance, two have functional defects, one exposes another customer's data.",
+        "First-pass acceptance = 70%. The security failure independently blocks the affected capability. A high average cannot justify unsafe release.",
+        "I would reproduce the failed cases, capture environment and version, reopen tickets and explain impact. Recommend safe exclusion or rollback, retest after the fix, and present evidence to the senior lead.",
+        "Instagram, ChatGPT / enterprise AI"
+      ],
+      [
+        "Generalisation and evals",
+        "20 familiar demos pass; of 30 unseen tests, 18 useful supported answers, 8 appropriate abstentions, 4 unsupported claims.",
+        "Useful 60%; appropriate abstention 26.7%; unsupported claims 13.3%. If abstention is allowed, acceptable behavior 86.7%.",
+        "I would inspect why those four failed, add regression cases, and preserve fresh held-out cases for independent testing. Report correctness and abstention separately and block on critical security failures.",
+        "ChatGPT / enterprise AI"
+      ]
+    ],
+    "careers360": [
+      [
+        "Admissions journey",
+        "10,000 results visitors, 2,000 college-page visitors, 1,000 shortlists, 100 verified applications (assume complete tracking).",
+        "Shortlist-to-application = 10%; result-to-application = 1%. Not every result visitor needs admission help.",
+        "Interview shortlisted users who did not apply. Test verified eligibility and deadline guidance; monitor application completion and incorrect advice. Improve off-platform measurement where consented.",
+        "Google Maps, LinkedIn"
+      ],
+      [
+        "Prediction quality",
+        "100 historical checks; 90 correct overall, but eight of 20 checks in one category are wrong.",
+        "Overall 90% accuracy masks 60% accuracy in that subgroup (12/20).",
+        "Check category-specific eligibility rules and dates. Restrict uncertain predictions, explain coverage, and test a later unseen year. Avoid guarantees of admission.",
+        "ChatGPT / enterprise AI, YouTube"
+      ]
+    ],
+    "medanta": [
+      [
+        "Patient queue",
+        "Illustrative sequential waiting components: registration 10 minutes, doctor queue 50 minutes. Typical total 60 minutes.",
+        "Eliminating registration entirely could save at most 10 minutes in this simplified example. A 30% target means 18 minutes, so doctor queue must also improve.",
+        "Shadow the department; check arrival patterns and doctor schedule variability. Pilot fair tokens and assisted check-in plus scheduling improvements. Compare total waiting and access for non-app users.",
+        "Uber, Google Maps"
+      ],
+      [
+        "Appropriate follow-up",
+        "100 patients have clinician-documented follow-up and consent. Currently 40 complete it; pilot cohort 50 complete.",
+        "Completion rises from 40% to 50%, ten percentage points. Verify comparable groups and clinical appropriateness.",
+        "I would use consented reminders and assistance for the documented care plan, not blanket calls. Compare appropriate follow-up, complaints and staff effort; route medical decisions to clinicians.",
+        "Netflix, LinkedIn"
+      ]
+    ],
+    "pw": [
+      [
+        "Learner retention",
+        "1,000 learners start; 800 complete lesson one, 350 complete week-one practice, 200 complete meaningful activity in week four.",
+        "Week-four retention = 20%. The lesson-to-practice step drops from 800 to 350; investigate prerequisite gaps, schedule and friction.",
+        "Segment by exam and course. Test a small catch-up plan with practice, measure mastery and meaningful return, and compare concurrent cohorts rather than unrelated exam months.",
+        "Spotify, Netflix"
+      ],
+      [
+        "AI tutor quality",
+        "100 approved curriculum questions: 85 correct, 10 appropriate escalations, 5 incorrect explanations.",
+        "85% correct direct answers, 10% appropriate escalation, 5% wrong. Engagement cannot offset serious errors.",
+        "Review wrong explanations with teachers, restrict unsupported topics, add labelled cases, compare independent practice mastery and only expand after quality gates pass.",
+        "ChatGPT / enterprise AI, YouTube"
+      ]
+    ],
+    "lenskart": [
+      [
+        "Eye-test conversion",
+        "1,000 completed eye tests, 600 customers with a relevant prescription need, 300 purchases; later 60 purchases returned (fictional).",
+        "Purchase among relevant need = 50%; return rate = 20% of purchases. Counting all tests as sales opportunities misstates the goal.",
+        "Interview customers about fit, guidance, availability and price. Test approved first-prescription assistance; track retained margin and returns, not forced conversion.",
+        "Amazon, Uber"
+      ],
+      [
+        "Repeat purchases",
+        "1,000 eligible consented customers; 100 purchases in holdout, 120 in treatment. Incremental 20 purchases at ₹300 contribution; messaging costs ₹2,000.",
+        "Illustrative incremental contribution = 20 × ₹300 − ₹2,000 = ₹4,000 before other costs.",
+        "Use only appropriate eligibility and professional-approved reminders. Verify comparable cohorts, returns and complaints, and do not determine clinical recall from marketing metrics.",
+        "Netflix, Amazon"
+      ]
+    ],
+    "amar-ujala": [
+      [
+        "Result-day return",
+        "10,000 results visitors; 500 opt into a next-step plan; 100 later complete a verified step.",
+        "Opt-in 5%; verified next step among opt-ins 20%. This does not mean all visitors should be pushed into the plan.",
+        "Preserve fast results, test optional Hindi-first plans for users who need guidance, compare verified outcomes and consent/complaints.",
+        "LinkedIn, Google Maps"
+      ],
+      [
+        "Traffic overload",
+        "During peak hour 10,000 requests; 8,000 return correct results in time and 2,000 fail or time out.",
+        "Successful result request rate = 80%. A homepage loading is not sufficient if results fail.",
+        "Identify the critical request bottleneck, test capacity and cache permitted information. Defer nonessential features during peaks, report upstream outages honestly and monitor p95 latency.",
+        "Instagram, Uber"
+      ]
+    ],
+    "et": [
+      [
+        "Subscription churn",
+        "1,000 first-month members; 200 fail to renew, 60 payment failures and 140 voluntary non-renewals.",
+        "20% total churn; 6% involuntary, 14% voluntary on starting cohort.",
+        "Improve failed-payment recovery separately from member-value problems. Interview cancellations, test relevant repeat workflows, compare retained contribution and refund guardrails.",
+        "Netflix, Spotify"
+      ],
+      [
+        "Search acquisition",
+        "Search visits fall 20% from 100,000 to 80,000; direct visits remain 40,000 (fictional).",
+        "Overall combined visits fall from 140,000 to 120,000, 14.3%. The source change is concentrated in search.",
+        "Check measurement, rankings, topic demand and technical issues. Test saved topics and member briefings for repeat value; retain useful SEO and measure paying members rather than just traffic.",
+        "Instagram, LinkedIn"
+      ]
+    ],
+    "times-health": [
+      [
+        "Week-three habit",
+        "1,000 users start a self-chosen goal; 600 complete week one and 250 complete week three. Interviews suggest plans are too demanding (hypothesis).",
+        "Week-three completion = 25% of starters. Among week-one completers, 250/600 = 41.7% if the cohorts are nested.",
+        "Test smaller flexible plans and non-punitive recovery. Measure sustainable participation and satisfaction; do not increase intensity to maximise engagement.",
+        "Netflix, Spotify"
+      ],
+      [
+        "Event-to-wellness conversion",
+        "500 eligible consenting runners per arm; 50 holdout and 70 treatment users sustain meaningful wellness activity.",
+        "10% vs 14% = four percentage points, 40% relative lift, 20 additional active users. Assess costs and uncertainty.",
+        "Offer opt-in relevant support and compare sustained appropriate activity. Do not treat race registration as retention or make medical promises.",
+        "LinkedIn, Google Maps"
+      ]
+    ],
+    "radio-mirchi": [
+      [
+        "Sponsorship funnel",
+        "100,000 views, 2,000 interactions, 100 WhatsApp inquiries, 20 qualified sponsorship inquiries (fictional).",
+        "Qualified inquiries = 20% of inbound messages; do not count all views as unique people or inquiries as revenue.",
+        "Ask sponsors what audience and deliverables they need. Test a tagged rights-cleared show package, measure qualified pipeline and conversion, deduplicate reach.",
+        "LinkedIn, YouTube"
+      ],
+      [
+        "Digital event retention",
+        "Illustrative event earns ₹2 lakh sponsorship; direct production, rights and promotion cost ₹1.7 lakh. Of 1,000 registrants, 400 attend and 100 return.",
+        "Contribution ₹30,000 before fixed cost; attendance 40%; return 25% of attendees. Compare against alternatives and sponsor obligations.",
+        "Test improved format and timing with a small rights-cleared pilot. Track meaningful repeat participation, sponsor value and net contribution; avoid merging with Gaana without measured benefit.",
+        "LinkedIn, Amazon"
+      ]
+    ]
+  }
+}

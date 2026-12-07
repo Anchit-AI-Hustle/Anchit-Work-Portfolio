@@ -253,6 +253,8 @@ async function caseStudy(browser, vp) {
   }));
   check(`${L}: summary first, then the problem; the proposal is stated once, with six named features`,
     sys.order.join() === 'summary,problem' && /Eye Test Follow-up Engine/.test(sys.h2) && sys.feats.join() === FEATURES.join(), JSON.stringify(sys));
+  check(`${L}: problem-first diagnosis stays within the existing problem slide`,
+    await page.locator('#problem #pm-diagnosis').count() === 1 && await page.locator('main > #pm-diagnosis').count() === 0, '');
   // A first-time visitor must be told what this is before being told a claim:
   // that it is outside-in, from public data, not Lenskart's, the finding, and
   // how to read it. Reviewer feedback: no self-introduction in the opening, and

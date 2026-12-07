@@ -13,6 +13,9 @@ import { fileURLToPath } from 'node:url';
 import { deferGoogleFontsIn } from './defer-fonts.mjs';
 import { PAGE_TURN_MARKER, PAGE_TURN_TAG, PAGE_TURN_GUARD_TAG } from './page-turn.mjs';
 import { buildXazina } from './build-xazina.mjs';
+import { buildInterviewBooks } from './build-interview-books.mjs';
+import { buildProblemFirstStudies } from './build-problem-first-studies.mjs';
+import { completeBuiltMetadata } from './build-page-metadata.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -94,7 +97,35 @@ const assets = [
   'xazina-revamp',
   'pw-study',
   'radio-mirchi',
+  'medanta-study',
+  'epoch-times',
+  'toi-product-strategy.html',
+  'et-product-strategy.html',
+  'et-gtm-operations.html',
+  'toi-life-integration.html',
+  'toi-life-concept.html',
+  'toi-life-live.html',
+  'parwah-toi-integration.html', // Legacy URL compatibility
+  'toi-life-deck.html',
+  'et-life-integration.html',
+  'et-life-concept.html',
+  'et-life-live.html',
+  'et-life-deck.html',
+  'emergence-ai-study',
+  'gaana-study',
+  'careers360-study',
+  'building-next',
   'radio-mirchi-interview-prep.html',
+  'gaana-interview.html',
+  'emergence-ai-interview.html',
+  'careers360-interview.html',
+  'medanta-interview.html',
+  'pw-interview.html',
+  'lenskart-interview.html',
+  'amar-ujala-interview.html',
+  'et-interview.html',
+  'times-health-interview.html',
+  'radio-mirchi-interview.html',
   'lenskart-study',
   'amar-ujala',
   'ET_Study',
@@ -560,9 +591,12 @@ async function main() {
     console.log(`[build-www] copied ${a}`);
   }
 
+  await buildInterviewBooks(WWW, ROOT);
+  await buildProblemFirstStudies(WWW, ROOT);
   await patchHowToCardRoute();
   await buildHowTo();
   await buildXazina(WWW, ROOT);
+  await completeBuiltMetadata(WWW);
   await fingerprintStudyAssets();
   await minifyGames();
   await optimizeGames();
@@ -588,6 +622,8 @@ async function main() {
   // URL. Removed rather than left uncalled, so it cannot be "fixed" by
   // wiring it up.
 
+  // Keep the interview assignment's independent routes and evidence in every deployment.
+  execSync('node scripts/epoch-times-check.mjs www', { cwd: ROOT, stdio: 'inherit' });
   console.log(`[build-www] done → ${WWW}`);
 }
 

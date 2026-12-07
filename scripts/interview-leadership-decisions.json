@@ -1,0 +1,317 @@
+{
+  "company": {
+    "emergence-ai": [
+      [
+        "Compare investigation speed against answer reliability and integration effort. Prioritise the workflow with repeated usage and expensive manual work, not the flashiest demonstration. Ask the budget owner which process has an approved business case.",
+        "16.7 hours/month × customer-validated loaded hourly cost = potential capacity value; subtract incremental compute, integration and reviewer cost. Do not claim yield improvement or cash savings from faster reports.",
+        "Yield engineers validate useful output; manufacturing sponsor owns value; IT/data owners approve connectors; security can block release. Reuse a configurable mapping layer rather than hardcode a customer's schema.",
+        "Start with one authorised lot workflow. Expand only if total accepted-task time falls, accuracy holds and users repeat voluntarily. If time merely moves into review or mapping maintenance, revise or stop.",
+        "Before suggesting another agent, I would understand where the existing investigation consumes time and who is affected. In this example, engineers spend 40 hours a month on investigations, of which roughly 23 hours are reconciliation. If trace analysis and a replay confirm that inconsistent lot IDs cause the delay, I would prioritise reusable mapping and validation rather than another model or dashboard. I would pilot one workflow and compare the time to an engineer-accepted report, accuracy and review effort. A saving of 50 minutes per investigation frees about 16.7 hours a month, but that is capacity value, not proven yield improvement or cash savings. Security and data owners must approve access before expansion."
+      ],
+      [
+        "A cross-tenant leak overrides the numerical prioritisation score. Defer new requests while the affected release is unsafe; independent access controls are a product requirement.",
+        "Rework hours × loaded team cost plus delayed value of the affected release; do not estimate a contract loss without account evidence.",
+        "Engineering owns remediation; security independently reviews; Solutions explains customer impact; senior product lead decides readiness. Record exceptions and decision ownership.",
+        "Block affected functionality; restore only after independent critical gate passes and regression evidence. Monitor escape rate and lead time, not ticket count.",
+        "I would first contain the security exposure because a critical cross-tenant failure cannot be traded off against delivery speed. I would map the three failed cases back to the requirements, test coverage and environment to understand why the existing process missed them. If the root cause is missing negative acceptance tests, I would fix the release process and the underlying control, not add another tracker. Engineering would remediate, security would independently verify the access boundary, and I would bring the evidence to the senior lead. I would measure first-pass acceptance, rework and verified lead time; I would not ship the affected scope just because most cases pass."
+      ],
+      [
+        "Rank the four failed outputs by severity and actual customer task impact. Fix freshness if replay establishes it; avoid switching models until the source pipeline is tested.",
+        "Compare cost per accepted result = total run and review costs ÷ accepted outputs. Reducing errors without retaining useful completion may destroy value.",
+        "Data owner owns freshness; engineering owns pipeline; domain reviewers agree correctness rubric; security owns permissions. Use reusable evaluation cases, with approved customer data handling.",
+        "Compare held-out outputs with current version; reject a fix that achieves low hallucination by abstaining on most valid tasks. Keep a rollback and monitor review burden.",
+        "I would separate usefulness, appropriate abstention and unsupported claims. Four of 30 unseen cases contain unsupported claims in this example, so I would trace the four failures through retrieval, data freshness, tool responses and reasoning. If stale records explain most failures, I would repair freshness before switching models. I would test on a fresh held-out set with domain reviewers and compare the cost per accepted result and review burden. I would not accept a lower error rate achieved by refusing every difficult question. The outcome is more reliable useful work, not a higher average score."
+      ]
+    ],
+    "gaana": [
+      [
+        "Separate checkout reliability from subscription merchandising and listening value. Payment failure has a directly identifiable lost-payment denominator; fix only the confirmed issue first.",
+        "16 additional successful payments per 1,000 eligible users × net contribution per retained subscription; subtract refunds, platform fees, rights and recovery costs. Do not multiply by all visitors.",
+        "Payments and app engineering own reliability; finance confirms contribution; growth owns experiment; rights constraints determine plan availability.",
+        "Restore payment and entitlement in affected cohort; if payment succeeds but paid retention or refund guardrails deteriorate, investigate before broader rollout.",
+        "The conversion decline needs decomposition before a paywall redesign. In the example, 100 users select plans in both periods, but payments fall from 80 to 64, so I would investigate checkout and store billing first. I would reconcile subscription events, segment failures by platform and version, and reproduce the affected flow. If payment errors explain the decline, fix those; if users misunderstand the charge, test clearer plan terms instead. Restoring the 16 lost payments per 1,000 eligible users matters only if entitlements activate and subscriptions are retained. I would compare net contribution, refunds and listening interruption before scaling."
+      ],
+      [
+        "Compare catalog, playback reliability and discovery; prioritise the most prevalent evidenced cause of repeat-listening failure, not features already available.",
+        "40 additional week-four returning users per 1,000 if 20→24% is achieved; value depends on incremental renewal/ad contribution after rights costs. Do not call retention lift revenue.",
+        "Content/rights teams determine availability; recommendation engineers own ranking; growth measures incremental usage. Avoid a custom queue per language unless justified.",
+        "Pilot affected language/device cohort, check intentional play and renewal; stop if skips, complaints or rights costs outweigh retained value.",
+        "I would define meaningful week-four listening and investigate why only 200 of 1,000 starters return. I would segment by language, catalog, playback reliability and offer interruptions, then observe actual first sessions. If irrelevant queues are the confirmed cause, I would improve existing recommendations for the affected group; if music is unavailable, that is a catalog or rights problem, not an algorithm problem. I would test against the current experience and look for repeat intentional listening, renewal and contribution after rights costs. More autoplay alone would not satisfy the goal."
+      ]
+    ],
+    "careers360": [
+      [
+        "Before building, distinguish students genuinely eligible and intending to apply from information-only visitors. Prioritise the largest preventable decision bottleneck.",
+        "At 1,000 eligible shortlists, 10→13% gives 30 incremental verified applications; revenue exists only where a consented commercial service is actually used. Measure outcome quality separately.",
+        "Counsellors and admissions experts validate rules; data team reconciles off-platform outcomes; commercial team cannot alter eligibility or organic ranking.",
+        "Pilot a single exam cohort; stop if incorrect guidance or forced consent rises. If applications happen elsewhere, first repair measurement.",
+        "First I would check whether the 1,000 shortlisting students are eligible and intending to apply, and whether applications completed elsewhere are observable. If 100 verified applications are real, that is a 10% completion rate. I would interview non-completers and distinguish eligibility uncertainty, deadlines, affordability and measurement gaps. If missing next-step guidance is the largest preventable barrier, I would test an improvement in the existing predictor journey. I would measure verified applications, accuracy and consent; 30 additional applications per 1,000 eligible shortlists at the proposed target is progress, not automatically revenue."
+      ],
+      [
+        "A minority category's low accuracy can be a critical trust issue despite a good overall average. Correct authoritative eligibility rules before improving recommendations.",
+        "8 errors in 20 subgroup cases; quantify affected decision volume with actual traffic, not extrapolation from a tiny test. Avoid claiming guaranteed admission revenue.",
+        "Admissions specialists approve source rules; data engineers version updates; product owns clear uncertainty and coverage reporting.",
+        "Test a separate later year and relevant subgroups; restrict unsupported coverage if accuracy fails rather than hide the weakness.",
+        "An overall accuracy of 90% hides the 60% result for one category. I would investigate the subgroup's official eligibility rules, quota definitions, source dates and sample quality rather than immediately change the prediction model. If stale rules cause the errors, version and validate the rules before changing ranking. I would test on unseen year and category combinations, report coverage and uncertainty, and restrict unsupported recommendations. The priority is trustworthy student decisions, not maximising the number of predictions."
+      ]
+    ],
+    "medanta": [
+      [
+        "Doctor queue dominates the example; faster check-in alone cannot deliver the objective. Validate scheduling bottleneck before buying or building queue software.",
+        "18 minutes saved per completed visit is time value, not automatically more capacity or revenue. Estimate throughput only if the constrained resource can serve more patients safely.",
+        "Department head and clinical teams own triage and schedules; hospital operations own queue; HIS team validates identity. Preserve assisted access.",
+        "Pilot one department; require median/p90 total wait improvement and fairness. Roll back if clinical priority or patient identification is compromised.",
+        "I would define arrival-to-consultation as the outcome and observe one department before building a queue feature. In the example, the doctor queue accounts for 50 of 60 minutes, so even removing registration entirely cannot meet the 18-minute reduction target. I would investigate appointment variability, late arrivals and staffing while respecting clinical triage. If scheduling is the actual bottleneck, test staggered appointments and fair token updates with assisted check-in. I would compare total wait, p90, appropriate completed visits and access for non-app users; faster registration alone is not success."
+      ],
+      [
+        "Distinguish clinical need, capacity and patient preference. Do not optimise repeat visits as a sales funnel.",
+        "10 more appropriate follow-ups per 100 eligible patients at target; assess patient benefit and staff effort. Do not assign profit to unnecessary visits.",
+        "Clinician determines need and due date; patient chooses participation; scheduling and privacy teams own safe handoffs.",
+        "Only expand if eligible follow-up completion improves without unwanted contact, inappropriate visits or burden on staff.",
+        "I would define the cohort as patients with clinically documented follow-ups who consent to support. If only 40 of 100 complete them, I would investigate scheduling capacity, cost, preferences and whether the follow-up remains appropriate. If booking friction is the cause, offer assistance and relevant reminders; if slots are unavailable, address capacity. The target is 10 additional appropriate completions per 100 eligible patients, with patient choice and staff burden monitored. I would never use a sales target to determine clinical need."
+      ]
+    ],
+    "pw": [
+      [
+        "Prioritise learning barriers with evidence of prevalence and mastery impact. If teacher availability, schedule or content is the problem, a new AI feature may be irrelevant.",
+        "50 additional meaningful week-four learners per 1,000 at 20→25%; validate renewal or contribution separately and account for teacher/support effort.",
+        "Teachers validate prerequisites; content/product teams design recovery; data team compares concurrent cohorts. Protect minors and learner autonomy.",
+        "Require improved independent mastery alongside return; stop if activity grows while learning or workload worsens.",
+        "I would start with the cohort that begins the course and define a meaningful learning action, not an app open. Here, week-four retention is 20%, and the biggest visible drop is between early lessons and practice. I would segment by course and exam, interview learners and check prerequisites, schedule and unresolved doubts. If prerequisite gaps are confirmed, test a short teacher-approved recovery sequence in the existing course. If unanswered doubts cause the dropout, improve the existing support path instead. I would scale only if meaningful return and independent mastery improve together, without unreasonable teacher workload."
+      ],
+      [
+        "Correctness is a quality gate, not a growth lever to average away. Fix the actual failure class before expanding tutor access.",
+        "Measure cost per correct useful explanation and teacher-review burden. The five wrong answers cannot be treated as harmless because students interact more.",
+        "Teachers own curriculum accuracy; engineers own retrieval and tests; product owns bounded rollout. Escalate unsupported topics.",
+        "Validate on held-out questions and unseen learner practice; pause scope with serious errors, even if engagement rises.",
+        "I would treat five incorrect AI explanations as a learning-quality problem, regardless of how popular the tutor is. Teachers would classify each failure by wrong source, wrong reasoning or curriculum mismatch. If retrieval from unapproved content is the cause, restrict the source set and add teacher-reviewed regression cases. I would compare held-out direct correctness, appropriate escalation, cost per useful answer and independent learning outcomes. I would pause unsafe or unreliable scope rather than compensate with more engagement."
+      ]
+    ],
+    "lenskart": [
+      [
+        "Prioritise eligible customer need and fit confidence over raw purchase conversion. Compare stock accuracy, advice and price independently.",
+        "If 600 eligible customers convert 50→55%, 30 extra purchases; retained contribution depends on returns, product costs and service. At 20% returns, 24 retained only if rates stay constant.",
+        "Store managers and inventory own availability; qualified optometrists own prescription; product owns reliable handoff and consent.",
+        "Compare appropriate purchases and fit-related returns; stop if higher conversion is offset by returned or unsuitable eyewear.",
+        "I would avoid treating every eye test as a sales opportunity. In the example, 600 customers have relevant need, 300 buy and 60 return, so both appropriate conversion and retained value matter. I would interview non-buyers and returners, segment stores and examine fit, price, availability and advice. If fitting uncertainty dominates, improve approved guidance and cross-channel continuity using existing services; if stock is wrong, fix inventory. I would measure appropriate purchases, returns and incremental contribution while preserving professional judgement and customer choice."
+      ],
+      [
+        "Determine whether customers actually need or request replacement; avoid indiscriminate recall. Separate clinical follow-up from shopping communications.",
+        "Example ₹4,000 incremental contribution before omitted costs; extend window to detect demand pulled forward and include refunds/service.",
+        "Qualified professionals set clinical eligibility; CRM respects consent; finance validates incremental margin.",
+        "Scale only for relevant segments with positive net contribution and acceptable complaint rate; stop if clinical need is unclear.",
+        "I would separate requested replacement needs from clinically advised review before running lifecycle messages. In the example, the treatment creates 20 additional purchases and ₹4,000 contribution before omitted costs, but we need to verify returns and whether purchases were merely pulled forward. I would test only relevant, consenting cohorts and use professional guidance for clinical follow-up. I would extend the observation period and stop if complaints, unnecessary care or poor net economics appear."
+      ]
+    ],
+    "amar-ujala": [
+      [
+        "Protect the result task first. A large result audience is not evidence of a guidance market; compare voluntary demand and trust barriers before extending Disha Stars.",
+        "At 500 opt-ins, 20→25% gives 25 additional verified next steps, not 25 paying customers. Measure consented qualified outcomes separately.",
+        "Editorial team protects result accuracy; education team validates rules; commercial partners respect disclosures and consent.",
+        "Pilot one exam, measure verified next steps without reducing result access; stop if lead quality or trust falls.",
+        "I would protect result access and first find which students actually need more help. Of 10,000 result visitors in the example, 500 opt in and 100 take a verified next step. I would interview those who want guidance but stop, and check language, trust, deadlines and the existing Disha Stars handoff. If the handoff is the issue, test an optional clearer Hindi-first path rather than create another platform. Measure verified student progress and consented qualified enquiries, while keeping results fast and accurate. I would not treat all result traffic as commercial demand."
+      ],
+      [
+        "Reliability of the main result task overrides optional commercial modules. Prioritise the measured bottleneck rather than generic infrastructure spend.",
+        "At 10,000 requests, 80→99% means 1,900 more timely correct responses at comparable load. Requests are not necessarily unique users.",
+        "Engineering and upstream data providers own availability; editorial verifies official results; product defines graceful degradation.",
+        "Load test correct responses and latency, rehearse failure; stop or disable noncritical modules if core result accuracy suffers.",
+        "The core problem is correct timely result access, not homepage uptime. With 2,000 failed requests out of 10,000, I would trace upstream data availability, CDN, origin and database behavior under peak load. If origin saturation is confirmed, protect the essential request and defer noncritical modules. If upstream data is missing, show an honest status rather than stale results. I would rehearse realistic load and scale only after correctness and latency pass; the commercial experience is secondary during the incident."
+      ]
+    ],
+    "et": [
+      [
+        "Separate failed payment from voluntary non-renewal. Compare addressable loss, confidence, cost and editorial reach before investing in discounts or new content tools.",
+        "Illustrative 30 fewer voluntary and 20 fewer involuntary non-renewals per 1,000 if targets are met; multiply by retained contribution, not list price; account for overlap and incentives.",
+        "Billing team owns payment recovery; editorial and growth agree member value; finance validates incremental contribution.",
+        "Test distinct eligible cohorts; scale only when retained contribution improves and refunds/trust hold. Do not use historical resume results as today's baseline.",
+        "I would decompose the 20% non-renewal into payment failure and voluntary churn. Sixty of 1,000 members face billing failure and 140 voluntarily do not renew in this example. I would reconcile billing events and investigate cancellation reasons and recurring member value by cohort. If payment reliability is the cause, fix eligible recovery; if members cannot find useful reporting or market tools, test onboarding into existing benefits. I would measure incremental retained contribution rather than discounted renewals alone and keep editorial trust as a guardrail. My previous ET experience informs discovery, but is not evidence of today's baseline."
+      ],
+      [
+        "Diagnose a structural demand change separately from own ranking or indexing defects. Retain useful acquisition while testing direct customer value.",
+        "20k search visits lost; estimate lost paying members from qualified source-specific conversion, not a global average; direct visit growth alone is insufficient.",
+        "SEO and engineering own diagnostics; editorial owns quality; growth tests repeat workflows and finance checks incremental value.",
+        "Fix confirmed technical issues; test a direct-return loop with cohort outcomes; abandon tactics that compromise editorial trust.",
+        "I would first verify that the 20,000 lost search visits reflect a real change rather than tracking. Then I would separate lower demand, rankings, indexing and technical issues by topic, device and page. If indexing is broken, fix it; if acquisition is changing structurally, test direct return through useful recurring workflows. I would compare qualified reach and incremental paying members, not replace one traffic metric with another. The decision depends on retained contribution and editorial quality."
+      ]
+    ],
+    "times-health": [
+      [
+        "Distinguish chosen breaks from unwanted attrition. Prioritise the actual scheduling or relevance barrier rather than maximise screen time.",
+        "50 additional appropriate week-three participants per 1,000 at target; compare renewal contribution and session capacity, not unsupported health improvement.",
+        "Wellness instructors validate suitable activities; operations own session availability; users control goals and reminders.",
+        "Scale only if sustained voluntary participation and satisfaction improve; stop if users feel pressured or unsupported.",
+        "I would define meaningful participation against goals users chose for themselves. If week-three participation is 25%, I would ask lapsed users about schedule, difficulty, relevance and technical friction, distinguishing a chosen break from an unwanted one. If timing is the main barrier, test flexible access to existing sessions rather than more notifications. I would compare sustained voluntary activity, satisfaction and renewal, accounting for instructor capacity. I would not claim health improvement from activity data alone."
+      ],
+      [
+        "Validate post-event need before using an event funnel. Compare relevant existing session access with alternative onboarding investments.",
+        "20 incremental sustained users among 500 per arm at target; calculate support and delivery costs and renewal contribution using observed outcomes.",
+        "Event operations and consent owners establish permitted contact; wellness team checks appropriateness; finance validates value.",
+        "Pilot opt-in support; stop if consent, safety or contribution fails. Event registration is not subscription retention.",
+        "I would not assume marathon participants want a wellness subscription. First research post-event needs and consent, then compare an optional relevant session offer with a holdout. The illustrative change from 10% to 14% gives 20 additional sustained users in 500, but we still need evidence of useful engagement, contribution after support costs and safety. I would expand only if the offer genuinely helps the eligible cohort rather than converting registrations into misleading retention numbers."
+      ]
+    ],
+    "radio-mirchi": [
+      [
+        "Identify whether the bottleneck is audience fit, package clarity or sales response. More content is not justified if qualification or handoff is broken.",
+        "At 100 comparable inquiries, 20→30% yields 10 incremental qualified leads. Multiply by observed close probability and contribution per deal, not gross audience reach.",
+        "Sales owns qualification and contracts; content owns deliverables and rights; finance validates margins; product measures tagged funnel.",
+        "Pilot an existing format; scale on qualified pipeline and signed contribution, not views. Stop if sponsor value or audience experience falls.",
+        "I would distinguish audience reach, interaction, incoming messages, qualified enquiries and signed sponsorships. In the example, 20 of 100 enquiries qualify. I would ask advertisers about fit and package clarity, review response time and verify attribution. If unclear deliverables are the cause, test a measurable package around an existing rights-cleared format; if the sales handoff is slow, improve that. I would measure qualified pipeline, contracted value and incremental contribution, with audience experience protected. More views without qualified business is not a sponsorship solution."
+      ],
+      [
+        "Compare a repeat format with a one-off event using audience demand, rights and alternative production capacity.",
+        "At 400 attendees, 25→35% repeat adds 40 repeat attendees; ₹30k example contribution is before fixed costs. Do not assume repeat directly causes sponsorship revenue.",
+        "Programming and rights teams approve format; sponsor sales owns obligations; production tracks direct costs.",
+        "Expand only if repeat and incremental contribution justify opportunity cost and contracted deliverables are met.",
+        "I would assess why only 100 of 400 attendees return. I would compare event timing, content relevance, distribution and sponsor obligations, then interview attendees and no-shows. If format relevance is the cause, test a recurring RJ-led pilot within existing event capacity; if timing is the issue, fix that first. The illustrative ₹30,000 contribution before fixed costs is not enough to scale without comparing other uses of production resources. I would require credible repeat audience value and positive incremental contribution with rights and sponsor obligations met."
+      ]
+    ]
+  },
+  "common": [
+    [
+      "Choose discovery only if it is the largest evidenced reason for weak return, not merely because a competitor has a feature.",
+      "40 extra week-four returners per 1,000 at target; estimate retained contribution only after renewal and rights economics are known.",
+      "Content rights and ranking teams own supply/relevance; growth runs holdout.",
+      "Scale if meaningful repeat improves without degraded diversity or unwanted listening; otherwise revisit the cause."
+    ],
+    [
+      "A release-specific 1m decline warrants containment before new engagement initiatives.",
+      "Estimate lost meaningful users and affected revenue from verified segment behavior; do not assume every DAU is monetised.",
+      "Incident owner and mobile engineering own rollback; analytics reconciles events; product communicates impact.",
+      "Rollback if confirmed regression; verify restoration against independent events and affected version."
+    ],
+    [
+      "Prioritise worst pickup context rather than all-city redesign; include driver and rider costs.",
+      "Calculate minutes saved × affected trips and cancellation changes; account for extra walking and driver distance.",
+      "Operations, mapping and safety own location constraints; drivers and riders inform feasibility.",
+      "Pilot stations only; reject improvements that shift excessive burden to riders or reduce accessibility."
+    ],
+    [
+      "Do not reward watch time when satisfaction and quality deteriorate. Compare long-term value and creator effects.",
+      "Quantify retained satisfied sessions and contribution, including moderation costs; one short-run ad lift cannot justify harm.",
+      "Ranking, safety and creator teams review impacts; product owns launch criteria.",
+      "Stop rollout when critical guardrails fail; inspect affected categories before retrying."
+    ],
+    [
+      "Choose safe arrival success over a navigation feature checklist; account for route/user variation.",
+      "50 additional successful trips per 1,000 in example; validate uncertainty, safety and measurement validity.",
+      "Maps, accessibility and safety teams own guidance checks; experiment team controls exposure.",
+      "Segment rollout if benefits are confined to tourists; stop on safety regressions."
+    ],
+    [
+      "Separate payment recovery from weak content value. Compare cost and addressable churn before discounting.",
+      "₹6,000 first-month incremental contribution in example before intervention costs; evaluate multi-month retention.",
+      "Billing owns retries; content and recommendations own discovery; finance confirms net value.",
+      "Require incremental retained contribution; stop discounts if cannibalisation erases gains."
+    ],
+    [
+      "Compare options under the same engineering budget and confidence; returns reduction wins the illustrative net value comparison unless strategic evidence changes it.",
+      "₹50k vs ₹20k net before other costs; test assumptions and downstream effects.",
+      "Logistics, category, returns and finance validate costs and customer fairness.",
+      "Pilot first, then fund the larger verified return; do not suppress legitimate refunds."
+    ],
+    [
+      "Enterprise collaboration needs meaningful repeat workflow and admin approval, not enabled workspaces.",
+      "15% meaningful adoption; estimate value from collaboration time or reduced tool switching with customer evidence.",
+      "Budget owner and administrators approve; users and external partners validate usefulness.",
+      "Expand only with secure repeat collaboration; do not trade access policy for invites."
+    ],
+    [
+      "Fix failure type before choosing bigger models; deterministic controls are mandatory for exact facts and permissions.",
+      "Calculate cost per accepted output and human review effort; distinguish appropriate abstention from useless refusal.",
+      "Domain experts calibrate evaluation; engineering owns controls; security has independent release veto.",
+      "Reject critical failure; require useful completion and lower unsupported claims on held-out tasks."
+    ],
+    [
+      "Measure meaningful attendance and organizer value before buying more registrations.",
+      "80 attendees and 30 meaningful interactions from 1,000 viewers; monetisation requires actual downstream evidence.",
+      "Organisers, attendees and trust teams agree consent and relevance.",
+      "Test eligible cohort; stop if attendance does not improve or spam rises."
+    ],
+    [
+      "Select a single costly recurring report, not an enterprise-wide migration before validating the business case.",
+      "$12k potential monthly capacity value before integration and maintenance; ask whether hours translate into cash or redeployed work.",
+      "CIO sponsors; plant analysts validate; security and data owners approve; finance validates value.",
+      "Expand by reusable data contracts after first report meets correctness and time targets."
+    ],
+    [
+      "Prioritise resolution of frequent low-risk cases; fix underlying broken systems if repeat tickets are symptoms.",
+      "20 agent-hours/day potential before review; quantify labour capacity and actual resolved tickets, not deflection.",
+      "IT service leader owns SLA; agents validate escalation; security controls identity.",
+      "Stop if unresolved requests or reopens rise; maintain human route."
+    ],
+    [
+      "Confirm the adoption problem with users, not licence count alone; distinguish poor fit from missing knowledge.",
+      "200 additional weekly meaningful users at target, but ROI needs accepted tasks and actual time savings minus licence and operating cost.",
+      "CIO buys; department sponsor owns workflow; IT/security approve; employees decide repeat use.",
+      "Pilot one role; scale only when useful outcomes improve; protect permissions."
+    ],
+    [
+      "Prioritise handoff latency only if ticket trace confirms it; do not replace the ticket system.",
+      "250 hours potential monthly capacity; validate total elapsed resolution and specialist burden.",
+      "Service leader buys; agents and specialists validate; operations owns SLA.",
+      "Stop if cases reopen or coordination burden moves to specialists."
+    ],
+    [
+      "Separate involuntary churn from cancellations; only recover eligible payments.",
+      "$4k gross recovered revenue before fees and refunds; compare incremental contribution versus control.",
+      "Merchant finance, billing and risk own retries and customer permission.",
+      "Stop if duplicate charges, disputes or entitlement errors occur."
+    ],
+    [
+      "Fix the specific joiner handoff rather than automate every access decision.",
+      "160 employee-days potential loss; estimate actual productive time recovered rather than claim salary savings.",
+      "HR owns identity source, IT provisions, manager approves, security verifies privilege.",
+      "Pilot one role; expand only after day-one readiness and privilege tests pass."
+    ],
+    [
+      "Choose scope by business decision coverage and feasibility, not number of connectors.",
+      "70% coverage for 8 systems in example; compare cycle-time savings against connector and reconciliation costs.",
+      "Procurement sponsor owns decision; finance validates totals; regional IT and security approve access.",
+      "Explicitly report partial coverage; expand only after reconciled output and maintainability."
+    ],
+    [
+      "Do not confuse manufacturing yield loss with investigation time. A read-only workflow may save time without changing yield.",
+      "16.7 hours potential monthly capacity; scrap savings require independent causal process evidence.",
+      "Manufacturing sponsor owns value; engineers validate reports; data owners and security approve.",
+      "Scale only with faster accepted reports, no unauthorised actions and no burden shift."
+    ],
+    [
+      "A security incident is a stop condition, regardless of contract pressure or average utility.",
+      "Do not assign speculative loss; estimate remediation effort and verified disruption separately from contractual exposure.",
+      "Security incident owner leads; engineering fixes; customer owner communicates; independent sign-off required.",
+      "Isolate affected feature and release only after critical controls and regression gates pass."
+    ],
+    [
+      "Compare reusable capability, configuration and bespoke work; test demand and opportunity cost before accepting a sales promise.",
+      "$140k gross profit less $80k build and $30k maintenance = $30k illustrative first-year balance before opportunity cost; revenue not certain.",
+      "Account owner validates contract; product owns roadmap; engineering estimates maintenance; finance checks economics.",
+      "Offer bounded configurable scope if feasible; escalate explicit trade-off and stop unsupported commitments."
+    ],
+    [
+      "Diagnose checkout friction vs payment failure before discounts or redesign.",
+      "250 incremental orders × $20 contribution = $5k before extra costs and returns.",
+      "Merchant growth, payment engineering and fulfilment own different steps.",
+      "Scale only on retained orders and net contribution; monitor returns and transparency."
+    ],
+    [
+      "Protect guest recovery while diagnosing preventable cancellations; don't punish legitimate exceptions.",
+      "120 fewer cancellations at target; evaluate rebooking cost, completed stays and host impact.",
+      "Guest support, host operations and trust teams agree fair rules.",
+      "Pilot calendar fixes; stop if listing availability or legitimate host appeals worsen."
+    ],
+    [
+      "Distinguish attempts from unique orders before estimating revenue loss.",
+      "800 fewer successful attempts is not 800 lost orders; use reconciled unique payments and merchant margin.",
+      "Payment partners, merchant engineering, risk and support own failure classes.",
+      "Restore success without duplicate charges; rollback on reconciliation defects."
+    ],
+    [
+      "Judge pricing over a retention horizon, not the first month; compare affordability and plan value before reversing.",
+      "Revenue +3.5% despite customers −10%; calculate multi-cycle contribution, churn and acquisition effects.",
+      "Finance and growth agree horizon; support and product validate customer reasons.",
+      "Retain price only if incremental long-term value and trust support it; otherwise revise targeted plan design."
+    ]
+  ]
+}

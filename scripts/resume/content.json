@@ -1,15 +1,36 @@
 {
-  "profile": "An engineer who learned to love the funnel. Senior product manager and hands-on AI builder with 6+ years across backend engineering, product management and D2C growth: consumer subscriptions at Times Internet, international D2C at VAHDAM India, and now founder of Parwah. Combines discovery, experimentation and commercial judgement with the ability to design and ship working products.",
+  "profile": "An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder with 6+ years across backend engineering, subscriptions and D2C growth. Combines problem discovery, commercial judgement and rapid experimentation with the ability to prototype, integrate AI agents and build working products. Focused on turning user needs into measurable outcomes with AI.",
   "roles": [
     {
-      "title": "Parwah | Founder",
+      "title": "Independent AI Product Builder",
       "dates": "Sep 2026 - Present",
-      "sub": "Family-care platform for India, built end to end; alongside it, independent AI and consumer products.",
+      "sub": "Product discovery, AI-native prototyping and hands-on technical experimentation.",
       "bullets": [
-        "Founded and built Parwah, a live family-care platform, owning discovery, UX and engineering, so relatives in different cities can coordinate care through shared tasks, documents and parent-controlled permissions.",
-        "Lifecycle OS: Designed and built a 16-module D2C marketing platform with a 90-day campaign-planning workflow, connecting audience analysis, campaign briefs and creative production in one workspace.",
-        "The Third Eye: Built a personal AI assistant with retrieval memory, tool calling and voice-driven task execution.",
-        "Mailer Architect: Built a multi-model email-generation workflow with catalogue-aware product selection and provider fallbacks, turning campaign briefs into brand-aligned HTML emails."
+        "Translate user problems into product hypotheses, prioritised workflows and functional prototypes; iterate from testing and feedback.",
+        "Design and build agentic workflows, retrieval systems, tool integrations and full-stack applications; experiment with model routing, output quality and reliability.",
+        "Apply growth and engineering experience to evaluate feasibility, user value, cost and potential commercial impact before scaling."
+      ],
+      "featured_projects": [
+        {
+          "name": "The Third Eye",
+          "url": "https://the-third-eye.anchit-tandon.com",
+          "text": "Personal AI assistant combining retrieval memory, voice interaction and tool calling."
+        },
+        {
+          "name": "Lifecycle OS",
+          "url": "https://lifecycle-os.anchit-tandon.com",
+          "text": "D2C marketing workspace connecting audience analysis, campaign planning and creative production."
+        },
+        {
+          "name": "Parwah",
+          "url": "https://parwah-hq.anchit-tandon.com",
+          "text": "Family-care platform for coordinating shared tasks, records and parent-controlled permissions."
+        },
+        {
+          "name": "Mailer Architect",
+          "url": "https://marketing-mailers-html-architect.anchit-tandon.com",
+          "text": "Multi-model AI workflow generating brand-aligned HTML emails from campaign briefs."
+        }
       ]
     },
     {
@@ -33,7 +54,7 @@
         "Built assisted-buying journeys that increased qualified leads from approximately 30 to 150+ per day; onboarding and engagement experiments improved subscriber retention by 10%.",
         "Built AI TeleSuite for call transcription, quality scoring and pitch guidance to standardise Assisted Sales coaching."
       ],
-      "previous_roles": "Promoted twice in under three years: APM (Jun 2022) → PM (Sep 2023) → Senior PM (Apr 2025)"
+      "previous_roles": "Promoted twice in under three years: Senior PM (Apr 2025) · PM (Sep 2023) · APM (Jun 2022)"
     }
   ],
   "projects": [

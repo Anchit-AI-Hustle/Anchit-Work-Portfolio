@@ -1,0 +1,45 @@
+name: Myra Autopilot checks
+on:
+  pull_request:
+    paths:
+      - 'myra/node.cjs'
+      - 'myra/**'
+      - 'worker.js'
+      - 'wrangler.jsonc'
+      - 'scripts/myra-worker.test.mjs'
+      - 'scripts/myra-buddy-browser.mjs'
+      - 'building-next/**'
+      - 'scripts/myra-autopilot.test.cjs'
+      - '.github/workflows/myra-autopilot.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'myra/node.cjs'
+      - 'myra/**'
+      - 'worker.js'
+      - 'wrangler.jsonc'
+      - 'scripts/myra-worker.test.mjs'
+      - 'scripts/myra-buddy-browser.mjs'
+      - 'building-next/**'
+      - 'scripts/myra-autopilot.test.cjs'
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/myra-autopilot.test.cjs
+      - run: node --check myra/node.cjs
+      - run: node --test scripts/myra-worker.test.mjs
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/myra-buddy-browser.mjs

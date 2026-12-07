@@ -26,7 +26,7 @@ const run = (text, o = {}) => new TextRun({ text, font: FONT, size: o.size || 20
 // "**x**" -> bold runs; numbers are what a reader scans for first.
 const rich = (text, o = {}) => text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((part) =>
   /^\*\*.*\*\*$/.test(part) ? run(part.slice(2, -2), { ...o, bold: true }) : run(part, o));
-const link = (text, url) => new ExternalHyperlink({ link: url, children: [new TextRun({ text, font: FONT, size: 19, color: DIM })] });
+const link = (text, url) => new ExternalHyperlink({ link: url, children: [new TextRun({ text, font: FONT, size: 19, color: DIM, underline: {} })] });
 
 const section = (title) => new Paragraph({
   spacing: { before: 190, after: 70 }, keepNext: true,
@@ -69,7 +69,7 @@ const STATS = [
   ['5× revenue', '₹15L → ₹80L/mo in 4 months'],
   ['400%+ ROI', 'ET Prime, in 6 months'],
   ['New revenue stream', 'Half Marathon, 18K+ runners'],
-  ['20 products', 'built in 5\u20116 months'],
+  ['Product builds', 'AI & consumer experiments'],
   ['9 books, 62 tracks', '7.7K+ YouTube views'],
 ];
 // Widths follow the text: the marathon headline is the longest.
@@ -108,7 +108,7 @@ const body = [
 
   section('Profile'),
   para(rich(HIRE
-    ? 'An engineer who learned to love the funnel. I’m a product manager who builds to solve a problem: most PMs write the specs, **I build them myself**. Close to **4 years at Times Internet**, **promoted twice in under 3 years** (APM to Senior PM), scaling subscriptions and assisted sales, then **AGM, Product Management and D2C Growth at Vahdam India** across the US, UK and global markets. In the last 5\u20116 months I have built **20 products** end to end, and since September 2026 I have been building full time as **Founder of Parwah**, a family-care app for Indian families. I am looking for a role where product and AI meet: shaping the product and building it hands-on with customers.'
+    ? 'An engineer who learned to love the funnel. Senior product manager and hands-on AI product builder across engineering, subscriptions and international D2C growth. I combine problem discovery, experimentation and commercial judgement with rapid prototyping, AI integration and technical execution. Since September 2026 I have focused on independent product builds and AI experiments, across consumer and enterprise use cases. I bring proven growth experience to teams building useful AI-native products.'
     : 'Engineer turned product leader across consumer platforms, subscriptions, sales operations and international ecommerce. I connect problem definition, customer journeys, AI-assisted development and experimentation to ship products that lift conversion, retention and operational efficiency. Currently building **Parwah**, a family-care app for Indian families looking after ageing parents, and available for freelance builds and fractional product and growth engagements.')),
 
   section('Skills'),
@@ -117,10 +117,15 @@ const body = [
   skills('AI and build', ['AI agents and workflows', 'Next.js', 'Supabase', 'Vercel', 'Android and iPhone apps', 'Cross-functional delivery']),
 
   section('Professional experience'),
-  role('Parwah · Founder, family-care app for India', 'Sep 2026 to Present', { first: true }),
-  bullet('Building a family-care app for Indian families looking after ageing parents, so siblings in different cities can share their parents’ care without anything slipping.'),
-  bullet('Treated care as **a task problem, not a chat problem**: every need moves from open to assigned, claimed and done, with one tap to say “I’m on it”, ending the family WhatsApp group’s “I thought you did”.'),
-  bullet('Made handing a task back normal, with full history kept, and every action checks that the right family member is making the change. **Live at parwah-hq.anchit-tandon.com.**'),
+  role('Independent AI Product Builder', 'Sep 2026 to Present', { first: true }),
+  bullet('Translate user problems into product hypotheses, prioritised workflows and functional prototypes; iterate from testing and feedback.'),
+  bullet('Design and build agentic workflows, retrieval systems, tool integrations and full-stack applications; experiment with model routing, output quality and reliability.'),
+  bullet('Apply growth and engineering experience to evaluate feasibility, user value, cost and potential commercial impact before scaling.'),
+  group('Selected builds'),
+  para([link("The Third Eye", "https://the-third-eye.anchit-tandon.com"), run(" — Personal AI assistant combining retrieval memory, voice interaction and tool calling.", { size: 19 })]),
+  para([link("Lifecycle OS", "https://lifecycle-os.anchit-tandon.com"), run(" — D2C marketing workspace connecting audience analysis, campaign planning and creative production.", { size: 19 })]),
+  para([link("Parwah", "https://parwah-hq.anchit-tandon.com"), run(" — Family-care platform for coordinating shared tasks, records and parent-controlled permissions.", { size: 19 })]),
+  para([link("Mailer Architect", "https://marketing-mailers-html-architect.anchit-tandon.com"), run(" — Multi-model AI workflow generating brand-aligned HTML emails from campaign briefs.", { size: 19 })]),
 
   role('Vahdam India', 'Apr 2026 to Sep 2026'),
   sub('AGM, Product Management and D2C Growth', ''),
@@ -130,8 +135,8 @@ const body = [
 
   role('Times Internet', 'Jun 2022 to Apr 2026'),
   sub('Senior Product Manager', 'Apr 2025 to Apr 2026'),
-  sub('Product Manager', 'Oct 2023 to Mar 2025'),
-  sub('Associate Product Manager', 'Jun 2022 to Oct 2023'),
+  sub('Product Manager', 'Sep 2023 to Mar 2025'),
+  sub('Associate Product Manager', 'Jun 2022 to Sep 2023'),
   group('Assisted Sales, conversion and subscriptions (Economic Times, ET Prime)'),
   bullet('Scaled Economic Times assisted-sales monthly revenue **5× within 4 months, from ₹15L to ₹80L**, through funnel redesign and continuous experimentation; delivered **400%+ ROI within six months** on ET Prime’s structured assisted-conversion funnel, winning the **Times Internet Team Award ’25**.'),
   bullet('Built **AI TeleSuite** for call transcription, quality scoring and pitch assistance, standardising conversion execution across high-intent traffic.'),
@@ -150,37 +155,27 @@ const body = [
   section('Education'),
   role('B.Tech, Computer Science and Engineering, Vellore Institute of Technology', '2016 to 2020', { first: true }),
 
-  section(HIRE ? 'All 20 products, built in 5\u20116 months' : 'Selected independent product builds'),
-  ...product('LifeCycle-OS, lifecycle marketing platform', 'lifecycle-os.anchit-tandon.com', 
-    'For D2C growth teams shipping emails, ads and landing pages for every cohort, every week: any brand in, a full lifecycle plan and on-brand content out in seconds, with missing facts marked **“data required”, never invented**.', true),
-  ...product('The Third Eye, personal AI operating system', 'the-third-eye.anchit-tandon.com', 
-    'For people whose tasks, notes and goals live in separate apps: one assistant, by voice and camera, that plans, remembers and acts across their email, calendar and **76 linked apps**.'),
-  ...product('Predict Natural Disasters, live global hazard map', 'predict-natural-disasters.anchit-tandon.com', 
-    'For newsrooms, NGOs and operations teams who need one trustworthy view in a disaster: one map across **8 official sources**, where every forecast shows its evidence and is **graded afterwards**.'),
-  ...product('LoosenUp, stress relief for your worst 2 minutes', 'loosenup.anchit-tandon.com', 
-    'For the tense moment, not a 20-minute programme: a **2-minute** guided break with a before-and-after Calm gain, no account, works offline, and an SOS on every screen.'),
-  ...(HIRE ? [
-    ...product('Edu AI, a learning planner from birth to Class 12', 'edu-ai.anchit-tandon.com', 
-    'So a child’s learning carries over from app to app and year to year: one skill map from age 0 to 18 across CBSE, ICSE, NIOS and state boards, branching into **JEE, NEET, CUET and UPSC**.'),
-    ...product('Airpane, an AR browser with no headset or app', 'airpane.anchit-tandon.com', 
-    'AR without a headset: pins any website in your room with a phone, turns a laptop webcam into head-tracked 3D, and **throws pages to a TV** with a gesture.'),
-    ...product('ANCHOR, an AI techno artist', 'anchor.anchit-tandon.com', 
-    'Artists fail at consistency, so a robot releases a track a day at ₹0: **62 tracks since 4 Sep 2026** and **7.7K+ YouTube views**. YouTube **@ANCHOR_AT**, Instagram **@anchor_at2803**.'),
-    ...product('Book publishing engine, 9 books on Amazon', 'amazon.in/Anchit-Tandon/e/B0HL6RW348', 
-    'Can one person with AI run a real publishing business? A quality-gated engine behind **The Watermark Files** (4 thrillers) and **5 Doodle Lane** drawing books for kids; Instagram **@ai_at2803**.'),
-    group('Also built (plus Parwah, above)'),
-    mini('AI TeleSuite', 'AI scores every sales call so managers can coach', 'demo on request'),
-    mini('Hey Yaara', 'a Hinglish voice friend to talk to, any time', 'hey-yaara.anchit-tandon.com'),
-    mini('Animind', 'tells pet owners from a 10-second clip when to worry', 'pet-mind.anchit-tandon.com'),
-    mini('TH+ LifeEngine', 'yoga and food plans you can follow, log and adjust', 'th-life-engine.anchit-tandon.com'),
-    mini('Kolab', 'creators run their business, brands find verified creators', 'kolab.anchit-tandon.com'),
-    mini('Shoutout', 'musicians find gigs and collaborators, and get paid', 'shoutout.anchit-tandon.com'),
-    mini('JobHunt', 'tailors a résumé to each real job, never exaggerating', 'anchit-tandon.com/jobhunt'),
-    mini('Anchit LLM', 'recruiters question my work instead of reading a PDF', 'anchit-tandon.com'),
-    mini('Markets Pro', 'retail investors test strategies on honest numbers', 'being fixed'),
-    mini('MuseVibe Studio', 'turns how a song should feel into a full song', 'being fixed'),
-    mini('The Passion Table', 'daily home-style food, so nobody has to cook', 'being fixed'),
-  ] : []),
+  section('Other projects'),
+  para([link("AI TeleSuite", "https://ai-tele-suite.anchit-tandon.com"), run(" — Sales teams get live call transcripts, scores and coaching.", { size: 19 })]),
+  para([link("The How-To Engine", "https://anchit-tandon.com/how-to"), run(" — Answers any \"how do I...\" with a step-by-step visual guide.", { size: 19 })]),
+  para([link("JobHunt", "https://anchit-tandon.com/jobhunt"), run(" — Searches four job boards at once; no duplicates, apply links.", { size: 19 })]),
+  para([link("Anchit LLM", "https://anchit-tandon.com/#chat"), run(" — Recruiters chat with an AI about my experience and projects.", { size: 19 })]),
+  para([link("Predict Natural Disasters", "https://predict-natural-disasters.anchit-tandon.com"), run(" — Live 195-country hazard map that checks if forecasts held.", { size: 19 })]),
+  para([link("Markets Pro", "https://markets-pro.anchit-tandon.com"), run(" — Rule-based daily trade ideas for India and US, paper-traded.", { size: 19 })]),
+  para([link("Kolab", "https://kolab.anchit-tandon.com"), run(" — Brands find creators, track analytics and run collaborations.", { size: 19 })]),
+  para([link("Shoutout", "https://shoutout.anchit-tandon.com"), run(" — Musicians find gigs, auditions and collaborators in one place.", { size: 19 })]),
+  para([link("Book Publishing Engine", "https://anchit-tandon.com/#project-ebooks"), run(" — AI workflow behind my 9 Amazon books, as web editions.", { size: 19 })]),
+  para([link("Find-a-Flatmate", "https://find-a-flatmate.anchit-tandon.com/"), run(" — Matches flatmates on compatibility, budget and trust signals.", { size: 19 })]),
+  para([link("Edu AI", "https://edu-ai.anchit-tandon.com"), run(" — Students get personalised study plans for school and exams.", { size: 19 })]),
+  para([link("LoosenUp", "https://loosenup.anchit-tandon.com/"), run(" — Two-minute guided breaks to reset stress and track mood.", { size: 19 })]),
+  para([link("TH+ LifeEngine", "https://th-life-engine.anchit-tandon.com"), run(" — Turns wellness goals into daily movement, food, habit plans.", { size: 19 })]),
+  para([link("Hey Yaara", "https://hey-yaara.anchit-tandon.com"), run(" — One-button Hinglish voice companion for elderly people.", { size: 19 })]),
+  para([link("Animind", "https://pet-mind.anchit-tandon.com"), run(" — Helps pet owners read behaviour from audio and video cues.", { size: 19 })]),
+  para([link("Airpane", "https://airpane.anchit-tandon.com"), run(" — Any website as a floating screen, run by phone or webcam.", { size: 19 })]),
+  para([link("ANCHOR", "https://anchor.anchit-tandon.com"), run(" — Automates making and posting my techno YouTube channel.", { size: 19 })]),
+  para([link("MuseVibe Studio", "https://music-gen-ai.anchit-tandon.com/"), run(" — Turns a mood or prompt into a full song with lyrics, vocals.", { size: 19 })]),
+  para([link("The Passion Table", "https://the-passion-table.anchit-tandon.com"), run(" — Home-style meals by subscription, delivery or dine-in.", { size: 19 })]),
+  para([link("Teleprompter", "https://teleprompter.anchit-tandon.com/"), run(" — Scrolls your script by the webcam for clean recorded takes.", { size: 19 })]),
 
   ...(HIRE ? [] : [
     section('Engagement focus'),
