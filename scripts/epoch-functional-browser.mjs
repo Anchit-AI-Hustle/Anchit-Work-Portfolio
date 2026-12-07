@@ -36,6 +36,28 @@ try{
   await load(6);assert.equal(await page.locator('[data-experiment]').count(),3);host='[data-experiment="personalization"]';await click('arm:B');await click('benefit:briefing');await title('Five-minute reading briefing');await click('arm:C');await page.selectOption(host+' [data-role="scenario"]','access');await click('diagnose');await title('Sample diagnosis');
   host='[data-experiment="shared"]';await click('arm:C');await page.selectOption(host+' [data-role="scenario"]','ineligible');assert.equal(await page.locator(host+' [data-lab="invite"]').count(),0);await page.selectOption(host+' [data-role="scenario"]','eligible');await click('invite');await title('Fictional invitation created');await click('fullscreen');await title('Fictional invitation created');await click('activate');await title('Sample separate account activated');await click('fullscreen');await title('Sample separate account activated');await click('stay');await title('Explicit decision to stay');await page.selectOption(host+' [data-role="iteration"]','alternate');await title('Review existing shared access');assert.equal(await page.locator(host+' [data-lab="invite"]').count(),0);await click('seat-info');await click('invite');await title('Fictional invitation created');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal page overflow');
-  assert.equal(await page.locator('[data-experiment="support"] [data-lab="arm:A"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-experiment="personalization"] [data-lab="arm:C"]').getAttribute('aria-pressed'),'true');assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);
+  assert.equal(await page.locator('[data-experiment="support"] [data-lab="arm:A"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-experiment="personalization"] [data-lab="arm:C"]').getAttribute('aria-pressed'),'true');  // Consolidated print view must preserve every written answer, every original evidence image,
+  // the existing authorship disclosure, and work without loading the simulation widgets.
+  const sourceAnswers=[];
+  for(let n=1;n<=6;n++){
+    await page.goto(origin+'/epoch-times/q'+n);
+    assert.equal(await page.locator('a.pdf-cta[href="/epoch-times/print.html"]').count(),1);
+    sourceAnswers.push((await page.locator('section.page#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()));
+  }
+  await page.goto(origin+'/epoch-times');
+  await page.locator('a.pdf-cta').click();
+  await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
+  assert.equal(await page.locator('.print-question').count(),6);
+  assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
+  assert.equal(await page.locator('[data-experiment]').count(),0);
+  assert.ok(await page.evaluate(()=>Array.from(document.querySelectorAll('#print-answers img')).every(i=>i.complete&&i.naturalWidth>0)));
+  for(let n=1;n<=6;n++)assert.deepEqual((await page.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1],'Print answer text '+n);
+  await page.evaluate(()=>{window.print=()=>{window.__didPrint=true}});
+  await page.locator('#print-pdf').click();
+  assert.equal(await page.evaluate(()=>window.__didPrint),true);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No print-view page overflow');
+  const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
+  assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);
  }
 }finally{await browser.close();await new Promise(r=>server.close(r))}
