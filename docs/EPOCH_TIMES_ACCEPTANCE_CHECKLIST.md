@@ -88,3 +88,12 @@ Six written-answer source files unchanged since the previous substantive review;
 - [x] Direct deterministic model validation: 528 reason/context/arm/iteration paths reaching cancellation, 7,235 distinct explored states and 22,104 valid transitions. This is model validation, not live browser certification.
 - [ ] Dedicated CI, browser tests and production deployment verification for the new reason-selection release.
 - [ ] Non-price branches remain illustrative unless independently checked against all supplied screenshots; no new offers or account entitlements introduced.
+
+## Metadata validator repair — quality gate
+- [x] PR #425 merged; the previously failing TOI/ET Life browser suite passed in full CI run 47936784113.
+- [x] PR #426 merged; dedicated cancellation survey, backend, mobile/desktop and PDF checks passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47936783756. CI validated 528 reason/context/variant paths.
+- [x] Cloudflare reported success for survey release SHA 1384614d674a960877020251eb76980b2c2d278f.
+- [x] Identified structural CI root cause: the metadata validator truncated double-quoted attributes at embedded apostrophes. Corrected quote-aware parsing on PR #427; all eight source descriptions independently checked, 91–149 characters (required 60–160), including the print view. Regression fixtures passed. Existing length, duplicate, canonical, image and favicon validation retained.
+- [ ] Full CI for PR #427 and subsequent merged commit: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47939240751 (in progress when checked). PR: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/427.
+- [ ] Direct production visual verification of all routes; overview, Q1 and print view could not be retrieved by public web verification in this review. A successful build is not proof of browser availability.
+- [ ] Per-answer 9.5 threshold remains open: no substantive written answers or AI disclosure modified; independent authorship is required by the assessment policy. Per-widget production quality gates also remain open.
