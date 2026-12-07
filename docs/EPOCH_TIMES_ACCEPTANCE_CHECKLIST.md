@@ -78,7 +78,8 @@ Six written-answer source files unchanged since the previous substantive review;
 - [x] Committed responsive reflow patch for TOI/ET Life integration pages; original strict overflow assertion retained with element-level diagnostics. PR #425: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/425
 - [ ] Verify full CI result for patch: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47935495518 (in progress when checked).
 - [x] Cloudflare build for prior main SHA bd0b8ef8c9ce179327df71728aedde533ceb5a9a succeeded; this does not certify the new responsive patch.
-- [ ] Merge verified patch and check subsequent deployment; public browser retrieval remains unavailable.
+- [x] Responsive patch PR #425 merged; TOI/ET browser tests passed subsequently.
+- [ ] Direct public browser verification remains unavailable.
 - [ ] Written assessment quality and independent authorship gates remain open; no substantive answers or disclosures modified.
 
 ## Complete user-selected reason and screen relevance gate
@@ -86,7 +87,8 @@ Six written-answer source files unchanged since the previous substantive review;
 - [x] Distinct screen placement: Q1 survey/offer path; Q2 and Q6 support before survey for B/C and reason-specific help for A; Q4 extra page before final offers; Q5 warning on final offer path; Q6 personalization on low-use reason, shared-access on cost/low-use with existing eligible-seat context; Q3 measurement workbench has no subscriber-facing survey.
 - [x] Selected reason retained across navigation, full-screen state, and demo history; change reason and optional local-only feedback controls. No substantive written answers changed.
 - [x] Direct deterministic model validation: 528 reason/context/arm/iteration paths reaching cancellation, 7,235 distinct explored states and 22,104 valid transitions. This is model validation, not live browser certification.
-- [ ] Dedicated CI, browser tests and production deployment verification for the new reason-selection release.
+- [x] Dedicated CI and local mobile/desktop browser tests passed for the new reason-selection release; Cloudflare build succeeded for 1384614d674a960877020251eb76980b2c2d278f.
+- [ ] Direct production browser verification of that release remains open.
 - [ ] Non-price branches remain illustrative unless independently checked against all supplied screenshots; no new offers or account entitlements introduced.
 
 ## Metadata validator repair — quality gate
@@ -97,3 +99,11 @@ Six written-answer source files unchanged since the previous substantive review;
 - [ ] Full CI for PR #427 and subsequent merged commit: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47939240751 (in progress when checked). PR: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/427.
 - [ ] Direct production visual verification of all routes; overview, Q1 and print view could not be retrieved by public web verification in this review. A successful build is not proof of browser availability.
 - [ ] Per-answer 9.5 threshold remains open: no substantive written answers or AI disclosure modified; independent authorship is required by the assessment policy. Per-widget production quality gates also remain open.
+
+## Production verification and latest CI
+- [x] Metadata parser repair PR #427 merged as bfabd185cf50b3c61eaea79bcfd3e8e879077a7d.
+- [ ] Full main CI for the metadata fix: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47940316115 (running; build and sitemap passed at last check).
+- [ ] Cloudflare build for metadata-fix commit queued when checked; earlier survey deployment successfully built.
+- [x] Added production mode reusing the exact existing mobile/desktop functional suite, with canonical-origin/status and expected prototype-version/sandbox readiness checks. Workflow triggers on relevant main changes and is manually dispatchable. PR #428: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/428.
+- [ ] Production-verification PR CI and merge, followed by successful live-browser workflow. Direct public retrieval of overview, Q1–Q6, print and sandbox API was unavailable in this chat; connected browser requires originating browser context.
+- [ ] Written-answer analytical quality and independent authorship remain open; no substantive answers or AI disclosure changed.
