@@ -25,16 +25,27 @@ const EXTERNAL = [
   ['/markets-pro', 'https://markets-pro.vercel.app/markets-pro'],
 ];
 
+function unavailable(isApi) {
+  return isApi
+    ? new Response(JSON.stringify({ error: 'upstream_unavailable' }), {
+        status: 503,
+        headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+      })
+    : new Response(
+        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Temporarily unavailable</title><body style="font-family:system-ui;max-width:32rem;margin:15vh auto;padding:0 1rem"><h1>Temporarily unavailable</h1><p>This app is being moved to a new host. Please check back soon.</p><p><a href="/">Back to the portfolio</a></p></body>',
+        { status: 503, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } }
+      );
+}
+
 async function pass(request, target, isApi) {
   try {
-    return await fetch(new Request(target, request), { redirect: 'manual' });
+    const res = await fetch(new Request(target, request), { redirect: 'manual' });
+    // 402 / 5xx from Vercel means the project is paused or down: answer with a clean 503
+    // so the site falls back to its offline answers instead of showing a Vercel error.
+    if (res.status === 402 || res.status >= 500) return unavailable(isApi);
+    return res;
   } catch (err) {
-    return isApi
-      ? new Response(JSON.stringify({ error: 'upstream_unavailable' }), {
-          status: 503,
-          headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-        })
-      : new Response('Temporarily unavailable', { status: 503 });
+    return unavailable(isApi);
   }
 }
 
