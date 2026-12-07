@@ -43,7 +43,17 @@ This is an engineering/verification record, not part of the interview submission
 - [x] Cloudflare build succeeded for baseline commit.
 - [ ] Full portfolio CI failed at TOI/ET Life browser stage: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47930224999 — investigate and fix without weakening assertions.
 - [ ] Direct production browser verification at https://anchit-tandon.com/epoch-times/ and q1–q6, print.html and sandbox API. Public URL could not be accessed using current verification tool.
-- [ ] Gemini alternative epoch-times-v2.html comparison: exact local file unavailable; upload needed.
+- [x] Gemini alternative written answers received as pasted text and compared against existing answers, brief and Claude feedback (8 December 2026). No replacement assessment prose adopted.
+- [ ] Gemini actual HTML rendering, screenshot annotations and functional behavior not verified: pasted text contains screenshot placeholders; original HTML bytes not supplied.
 
 ## Maintenance rule
 For each subsequent change, record the commit, test-run links, production deployment SHA and direct verification evidence. Reopen affected checks on regression; do not infer success from a merge or build alone. Keep the assessment compliance gate separate from engineering quality.
+
+## Gemini written-review follow-up (8 December 2026)
+- [ ] Q1: verify the selected comparison plan and every pre-cancellation offer against the source; distinguish hypothesis from measured cohort churn.
+- [ ] Q2: candidate independently reviews trade-off between narrow reason-specific diagnosis and broad optional assistance.
+- [ ] Q3: reconcile immediate saves versus mature paid renewal, flow entrant grain, non-causal metrics, selected population, and whether help events indicate harm.
+- [ ] Q4: personally inspect CTA prominence and playbook-link destination; distinguish expected performance from observed results and avoid conditioning causal estimates on saved users only.
+- [ ] Q5: verify exact warning, plan eligibility, winback billing and renewal terms before asserting a contradiction; examine price formatting in original screenshot.
+- [ ] Q6: candidate reviews meaningful ship thresholds, durable business outcomes, recommendation-quality guardrails and existing-seat eligibility; do not introduce unapproved sharing, pricing or billing changes.
+- [ ] Employer grammar-only policy unchanged; Gemini-generated assessment text is also not independently authored. No substantive AI-generated answer changes integrated.
