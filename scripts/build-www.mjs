@@ -619,6 +619,8 @@ async function main() {
   // URL. Removed rather than left uncalled, so it cannot be "fixed" by
   // wiring it up.
 
+  // Keep the interview assignment's independent routes and evidence in every deployment.
+  execSync('node scripts/epoch-times-check.mjs www', { cwd: ROOT, stdio: 'inherit' });
   console.log(`[build-www] done → ${WWW}`);
 }
 
