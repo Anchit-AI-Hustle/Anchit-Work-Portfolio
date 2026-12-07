@@ -95,6 +95,7 @@ const assets = [
   'pw-study',
   'radio-mirchi',
   'medanta-study',
+  'epoch-times',
   'toi-product-strategy.html',
   'et-product-strategy.html',
   'et-gtm-operations.html',
