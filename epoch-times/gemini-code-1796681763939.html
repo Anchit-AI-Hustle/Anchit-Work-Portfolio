@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Cancel Flow - Case Study (v2)</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --ink: #171717;
+      --muted: #525252;
+      --rule: #e5e5e5;
+      --accent: #1e3a8a;
+      --accent-soft: #eff6ff;
+      --warn-bg: #fef2f2;
+      --warn-border: #fecaca;
+      --warn-ink: #991b1b;
+      --badge-bg: #f3f4f6;
+      --badge-ink: #374151;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      max-width: 72ch;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--rule);
+      margin-bottom: 28px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .byline-pill {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .print-btn {
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .print-btn:hover {
+      opacity: 0.9;
+    }
+
+    header.doc-header h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .doc-subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .toc-nav a {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .toc-nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section.qa-block {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .qa-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .q-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .word-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    section.qa-block h2 {
+      margin: 0 0 14px;
+      font-size: 1.3rem;
+      line-height: 1.3;
+    }
+
+    section.qa-block h3 {
+      margin: 18px 0 8px;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+
+    section.qa-block p {
+      margin: 0 0 12px;
+    }
+
+    section.qa-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul, ol {
+      margin: 8px 0 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .proto-box {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .proto-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .proto-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+
+    .step-list li {
+      margin-bottom: 6px;
+    }
+
+    .mock-screen {
+      background: #ffffff;
+      border: 1px solid #d4d4d4;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    .warn-banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary-demo {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-right: 12px;
+    }
+
+    .link-plain-demo {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: underline;
+    }
+
+    .test-card {
+      border-top: 1px solid var(--rule);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+
+    .test-card:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 8px;
+    }
+
+    footer.doc-footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .print-btn, .toc-nav, .tab-btn {
+        display: none;
+      }
+      .page-shell {
+        max-width: 100%;
+        padding: 0;
+      }
+      section.qa-block {
+        border: 1px solid #d4d4d4;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <div class="topbar">
+      <span class="byline-pill">Grammar checked with AI · Independent interview exercise</span>
+      <button class="print-btn" type="button" onclick="window.print()">Save / Print PDF</button>
+    </div>
+
+    <header class="doc-header">
+      <h1>Subscription Cancel Flow Assessment (v2)</h1>
+      <p class="doc-subtitle">Structured responses, interactive flow prototypes, experiment design, and measurement review in one single-column pass.</p>
+    </header>
+
+    <nav class="toc-nav" aria-label="Questions">
+      <a href="#q1">1. The Flow</a>
+      <a href="#q2">2. One Change</a>
+      <a href="#q3">3. Measuring It</a>
+      <a href="#q4">4. Extra-Page Test</a>
+      <a href="#q5">5. Warning-Message Test</a>
+      <a href="#q6">6. Proposed Tests</a>
+    </nav>
+
+    <main>
+      <section id="q1" class="qa-block">
+        <div class="qa-meta">
+          <span class="q-label">Question 1</span>
+          <span class="word-count">148 / 150 words</span>
+        </div>
+        <h2>The Flow</h2>
+        <p>For the trial-rate flow (marked up on the trial monthly screenshot), selecting "My subscription is too expensive" routes the subscriber through sequential retention offers and reminders before final cancellation confirmation.</p>
+        <p>The most important difference between this flow and the full-price annual flow is commercial objective rather than mere discount depth. A subscriber on a trial or introductory cadence has not yet settled into a stable long-term billing habit and carries higher early churn risk, so the flow tests whether shifting them onto a discounted or structured annual commitment locks in longer tenure. By contrast, a full-price annual subscriber has already proven willingness to pay upfront for a full year, so the flow focuses on preserving that annual relationship and preventing a complete exit rather than engineering an initial annual conversion. Offering an annual switch inside a trial cancel flow is an intentional commitment-upgrade lever for price-sensitive early cohorts.</p>
+
+        <div class="proto-box">
+          <div class="proto-header">
+            <span class="proto-title">Interactive Prototype: Flow Path After "My subscription is too expensive"</span>
+            <div class="pill-group">
+              <button type="button" class="tab-btn active" onclick="setFlowPath('trial', this)">Trial Monthly Path</button>
+              <button type="button" class="tab-btn" onclick="setFlowPath('annual', this)">Full-Price Annual Path</button>
+            </div>
+          </div>
+          <div id="flow-prototype-view" class="mock-screen">
+            <ol class="step-list">
+              <li><strong>Reason Selected:</strong> "My subscription is too expensive" inside cancel flow.</li>
+              <li><strong>Offer / Commitment Step:</strong> Presents discounted or structured annual commitment option aimed at locking in multi-month/annual tenure.</li>
+              <li><strong>Final Cancel / Post-Cancel Winback:</strong> If cancelled, subscriber can still encounter winback offers ($1/week for year 1 billed annually at $52, then $99/year).</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="q2" class="qa-block">
+        <div class="qa-meta">
+          <span class="q-label">Question 2</span>
+          <span class="word-count">132 / 150 words</span>
+        </div>
+        <h2>One Change Without New or Deeper Discounts</h2>
+        <p>If I could change one thing without adding new or deeper discounts, I would add a diagnostic sub-reason and instant self-serve resolution step right after "My subscription is too expensive" (for example, checking whether they are seeing an unexpected renewal charge, already have another pass or account, or want to switch billing frequency before cancelling).</p>
+        <p>I would expect a small positive lift in saves and fewer frustrated exits. Most subscribers picking "too expensive" are reacting to price, so the upside is bounded to the smaller slice whose frustration comes from billing confusion or avoidable friction. The trade-off is clear: adding a step before offers slightly increases friction for users who already know they want to leave, so we would watch completion and drop-off closely.</p>
+      </section>
+
+      <section id="q3" class="qa-block">
+        <div class="qa-meta">
+          <span class="q-label">Question 3</span>
+          <span class="word-count">278 / 300 words</span>
+        </div>
+        <h2>Measuring the Flow</h2>
+        <ol>
+          <li><strong>Flow Save Rate:</strong> Among users who start the cancel flow (<code>cancel_flow_started</code>), the share who complete the flow without cancelling (<code>COUNT(DISTINCT CASE WHEN flow_outcome = 'saved' THEN user_id END) / NULLIF(COUNT(DISTINCT user_id), 0)</code> over the flow window). Captures immediate deflection, but misses users who save today and cancel on the next billing cycle.</li>
+          <li><strong>Net Retained Revenue at 90 Days:</strong> For users entering the cancel flow in cohort <code>c</code>, total net subscription revenue recognized from day 0 to day 90 (net of refunds, credits, and discounts), divided by entering cohort size. Aligns retention with actual dollar value, though 90 days delays feedback and reflects broader pricing or product changes.</li>
+          <li><strong>Cancel-Flow Friction and Support Rate:</strong> Share of cancel-flow entrants who trigger a support ticket, help-center exit, or negative feedback or error event within 24 hours of entering the flow (<code>COUNT(DISTINCT problem_user_id) / NULLIF(COUNT(DISTINCT user_id), 0)</code>). Catches confusing UX before churn spikes, though under-reports quiet abandonment.</li>
+        </ol>
+        <p><strong>Two structural shortfalls across all three metrics:</strong> First, without a control group, none of these metrics is causal on its own because baseline save or retention shifts could reflect seasonality, marketing traffic mix, or billing changes. Second, measuring only cancel-flow entrants creates a selected population that excludes subscribers who churn silently or cancel outside this flow, so the metrics cannot describe total subscriber churn.</p>
+      </section>
+
+      <section id="q4" class="qa-block">
+        <div class="qa-meta">
+          <span class="q-label">Question 4</span>
+          <span class="word-count">224 / 250 words</span>
+        </div>
+        <h2>Past Test: Extra-Page Test</h2>
+        <p><strong>Hypothesis and Performance:</strong> The hypothesis was likely that reminding subscribers they will lose access to The Insider's Playbook before seeing offers increases perceived value and raises saves. Even if saves rose, any lift is hard to trust at face value because the UI strongly nudges one choice: "Keep my subscription and benefits" appears as a filled primary button while "Continue Cancellation" is plain, unstyled text. In addition, the header shows "Step 2 of 3" and includes a "View Playbook" link that can pull users out of the intended path.</p>
+        <h3>Data Order to Judge It</h3>
+        <ol>
+          <li>Split or randomization validity, exposure counts, and net save rate (including 30, 60, and 90-day hold, not just click-away).</li>
+          <li>Click distribution across the primary button, unstyled cancel text, and "View Playbook" exit link.</li>
+          <li>Downstream refunds, chargebacks, and support complaints after saving.</li>
+          <li>Next-cycle retention of saved users versus baseline.</li>
+        </ol>
+        <p><strong>Result That Would Make Me Remove It Despite Higher Saves:</strong> I would remove the extra-page test even with higher immediate saves if post-save refunds, chargebacks, or angry support tickets rose, or if 30-to-90-day retention collapsed, showing the screen pushed or confused users into temporary saves that erode trust and long-term revenue.</p>
+
+        <div class="proto-box">
+          <div class="proto-header">
+            <span class="proto-title">Interactive Prototype: Extra-Page Test Anatomy &amp; Risk Lens</span>
+            <div class="pill-group">
+              <button type="button" class="tab-btn active" onclick="setExtraPageMode('ui', this)">UI &amp; CTA Asymmetry</button>
+              <button type="button" class="tab-btn" onclick="setExtraPageMode('risk', this)">Post-Save Risk Check</button>
+            </div>
+          </div>
+          <div id="extra-page-view" class="mock-screen">
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Header: <strong>Step 2 of 3</strong> · "If You Cancel, You Will Lose Access To The Insider's Playbook..."</p>
+            <div>
+              <span class="btn-primary-demo">Keep my subscription and benefits</span>
+              <span class="link-plain-demo">Continue Cancellation</span>
+              <span class="link-plain-demo" style="margin-left:10px;">View Playbook (exit path)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="q5" class="qa-block">
+        <div class="qa-meta">
+          <span class="q-label">Question 5</span>
+          <span class="word-count">229 / 250 words</span>
+        </div>
+        <h2>Past Test: Warning-Message Test</h2>
+        <p><strong>Goal:</strong> The red "Warning" banner tries to shift a subscriber from viewing cancellation as reversible or low-stakes to treating it as a permanent loss of value.</p>
+        <h3>What Makes Results Questionable Before Seeing Numbers</h3>
+        <ul>
+          <li><strong>Direct contradiction with winback copy:</strong> The warning states the discounted rate "cannot be restored if you choose to rejoin later," yet the post-cancel winback offer documented in Q1 offers reactivation at $1 per week for one year ($52 billed annually, then $99 per year), matching the headline rate the warning claims is gone permanently. That creates a credibility and consumer-trust risk if users spot the contradiction.</li>
+          <li><strong>Broken price formatting:</strong> The screen displays "$4 $1/ week" without strikethrough styling, making the comparison ambiguous right where clarity matters most.</li>
+          <li><strong>Channel mismatch:</strong> Showing a print-delivery reference to a digital subscriber adds noise and confusion.</li>
+        </ul>
+        <p><strong>How to Measure If It Worked:</strong> Compare treatment versus control on final cancellation rate, downstream winback or rejoin rate and net revenue (checking whether promised lost rates were actually honored or contradicted), and support or complaint volume citing misleading pricing or warnings.</p>
+
+        <div class="proto-box">
+          <div class="proto-header">
+            <span class="proto-title">Interactive Prototype: Warning Screen vs. Winback Contradiction</span>
+            <div class="pill-group">
+              <button type="button" class="tab-btn active" onclick="setWarningMode('current', this)">Current Warning Issues</button>
+              <button type="button" class="tab-btn" onclick="setWarningMode('fix', this)">Clarity Fix Direction</button>
+            </div>
+          </div>
+          <div id="warning-proto-view" class="mock-screen">
+            <div class="warn-banner">Warning: Discounted rate "cannot be restored if you choose to rejoin later."</div>
+            <p style="font-size:0.88rem;margin-bottom:6px;">Displayed rate string: <strong>"$4 $1/ week"</strong> (un-struck price + digital/print mismatch)</p>
+            <p style="font-size:0.84rem;color:var(--muted);margin:0;">Conflict: Q1 winback shows reactivation at $1/week for year 1 ($52/yr, then $99/yr).</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="q6" class="qa-block">
+        <div class="qa-meta">
+          <span class="q-label">Question 6</span>
+          <span class="word-count">574 / 600 words</span>
+        </div>
+        <h2>Three Proposed Tests and Execution Order</h2>
+
+        <div class="test-card">
+          <h3>Test 1 (Low Effort): Copy and Price-Formatting Clarity Fix</h3>
+          <ul>
+            <li><strong>Effort rating:</strong> Low — copy and formatting edit on existing screens with no new backend or recommender system.</li>
+            <li><strong>Hypothesis and change:</strong> Fixing the warning and winback wording contradiction and formatting prices cleanly (instead of "$4 $1/ week" or contradictory permanence claims) reduces confusion and increases trust.</li>
+            <li><strong>Who is included:</strong> Subscribers entering the cancel flow on eligible plans, randomized 50/50.</li>
+            <li><strong>Primary metric and guardrail:</strong> Primary is immediate cancel-flow save rate; guardrail is support or complaint contact rate within 24 hours.</li>
+            <li><strong>Ship rule:</strong> Ship if immediate save rate is non-negative and the guardrail does not worsen significantly.</li>
+            <li><strong>Prep:</strong> Audit exact copy strings, align winback and warning rules with product and legal, instrument event tracking, and verify randomization split.</li>
+          </ul>
+        </div>
+
+        <div class="test-card">
+          <h3>Test 2 (Medium Effort): Personalized Topic or Article Value Reminder</h3>
+          <ul>
+            <li><strong>Effort rating:</strong> Medium — requires lightweight personalization logic pulling a subscriber's recent reading or topic activity into the retention step.</li>
+            <li><strong>Hypothesis and change:</strong> Surfacing one or two relevant articles or series tied to what the subscriber actually read reminds them of personal utility better than generic messaging.</li>
+            <li><strong>Who is included:</strong> Active subscribers with recent engagement history who enter the cancel flow.</li>
+            <li><strong>Primary metric and guardrail:</strong> Primary is offer or save-path acceptance rate within the cancel flow; guardrail is irrelevant, off-topic, or embarrassing recommendation rate (measured via skip or dismissal events and content-relevance audits).</li>
+            <li><strong>Ship rule:</strong> Ship if acceptance improves without a statistically meaningful rise in off-target or embarrassing recommendations or cancellations.</li>
+            <li><strong>Prep:</strong> Pull recent read or topic events, define fallback copy when history is sparse, log recommendation IDs, and validate latency.</li>
+          </ul>
+        </div>
+
+        <div class="test-card">
+          <h3>Test 3 (High Effort): Shared or Multi-Seat Access Option</h3>
+          <ul>
+            <li><strong>Effort rating:</strong> High — requires entitlement, billing, and account-sharing logic across subscription states.</li>
+            <li><strong>Hypothesis and change:</strong> Offering a structured shared or multi-seat option gives households or work readers a way to split cost or share access instead of cancelling outright.</li>
+            <li><strong>Who is included:</strong> Eligible subscribers citing cost or value pressure in the cancel flow.</li>
+            <li><strong>Primary metric and guardrail:</strong> Primary is day-90 active paid retention rate; guardrail is net revenue per user at day 90 so sharing does not cannibalize full-price seats.</li>
+            <li><strong>Ship rule:</strong> Ship if day-90 retention rises while day-90 net revenue per user stays flat or increases.</li>
+            <li><strong>Prep:</strong> Confirm entitlement and billing rules with engineering and finance, build eligibility flags and analytics events, and set a 90-day evaluation window.</li>
+          </ul>
+        </div>
+
+        <p><strong>Run Order:</strong> Run Test 1 first (fastest to ship, fixes misleading or confusing copy and establishes clean baseline trust), Test 2 second (uses existing engagement data for faster signal on relevance before heavier billing changes), and Test 3 last (highest engineering and billing complexity, and requires a 90-day window to judge durable retention and net revenue).</p>
+
+        <div class="proto-box">
+          <div class="proto-header">
+            <span class="proto-title">Interactive Prototype: Test Matrix &amp; Sequenced Rollout</span>
+            <div class="pill-group">
+              <button type="button" class="tab-btn active" onclick="setTestTab('t1', this)">1. Low Effort</button>
+              <button type="button" class="tab-btn" onclick="setTestTab('t2', this)">2. Medium Effort</button>
+              <button type="button" class="tab-btn" onclick="setTestTab('t3', this)">3. High Effort</button>
+            </div>
+          </div>
+          <div id="test-matrix-view" class="mock-screen">
+            <p style="font-size:0.88rem;margin:0;"><strong>Order #1 · Low Effort:</strong> Copy &amp; price-formatting clarity fix · Primary: Immediate cancel-flow save rate · Guardrail: 24h support/complaint contact rate.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <span>Subscription Cancel Flow Case Study · v2</span>
+      <span>Single-column layout · Print/PDF ready</span>
+    </footer>
+  </div>
+
+  <script>
+    function setActiveButton(btn) {
+      const group = btn.parentElement;
+      if (!group) return;
+      group.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function setFlowPath(mode, btn) {
+      setActiveButton(btn);
+      const view = document.getElementById('flow-prototype-view');
+      if (mode === 'trial') {
+        view.innerHTML = `
+          <ol class="step-list">
+            <li><strong>Reason Selected:</strong> "My subscription is too expensive" inside cancel flow.</li>
+            <li><strong>Offer / Commitment Step:</strong> Presents discounted or structured annual commitment option aimed at locking in multi-month/annual tenure.</li>
+            <li><strong>Final Cancel / Post-Cancel Winback:</strong> If cancelled, subscriber can still encounter winback offers ($1/week for year 1 billed annually at $52, then $99/year).</li>
+          </ol>
+        `;
+      } else {
+        view.innerHTML = `
+          <ol class="step-list">
+            <li><strong>Reason Selected:</strong> "My subscription is too expensive" on an already committed full-price annual plan.</li>
+            <li><strong>Retention Focus:</strong> Prioritizes preserving the existing annual relationship rather than engineering a new annual conversion.</li>
+            <li><strong>Final Cancel Path:</strong> Steps through remaining reminders and confirmation before cancellation takes effect.</li>
+          </ol>
+        `;
+      }
+    }
+
+    function setExtraPageMode(mode, btn) {
+      setActiveButton(btn);
+      const view = document.getElementById('extra-page-view');
+      if (mode === 'ui') {
+        view.innerHTML = `
+          <p style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;">Header: <strong>Step 2 of 3</strong> · "If You Cancel, You Will Lose Access To The Insider's Playbook..."</p>
+          <div>
+            <span class="btn-primary-demo">Keep my subscription and benefits</span>
+            <span class="link-plain-demo">Continue Cancellation</span>
+            <span class="link-plain-demo" style="margin-left:10px;">View Playbook (exit path)</span>
+          </div>
+        `;
+      } else {
+        view.innerHTML = `
+          <p style="font-size:0.88rem;margin:0;"><strong>Removal Trigger:</strong> Even if immediate saves rise, remove the extra page if post-save refunds, chargebacks, or support complaints climb, or if 30-to-90-day retention drops.</p>
+        `;
+      }
+    }
+
+    function setWarningMode(mode, btn) {
+      setActiveButton(btn);
+      const view = document.getElementById('warning-proto-view');
+      if (mode === 'current') {
+        view.innerHTML = `
+          <div class="warn-banner">Warning: Discounted rate "cannot be restored if you choose to rejoin later."</div>
+          <p style="font-size:0.88rem;margin-bottom:6px;">Displayed rate string: <strong>"$4 $1/ week"</strong> (un-struck price + digital/print mismatch)</p>
+          <p style="font-size:0.84rem;color:var(--muted);margin:0;">Conflict: Q1 winback shows reactivation at $1/week for year 1 ($52/yr, then $99/yr).</p>
+        `;
+      } else {
+        view.innerHTML = `
+          <p style="font-size:0.88rem;margin:0;"><strong>Clarity Standard:</strong> Align permanence claims with actual winback rules, use clean strikethrough/comparison formatting, and keep digital vs. print messaging consistent.</p>
+        `;
+      }
+    }
+
+    function setTestTab(tab, btn) {
+      setActiveButton(btn);
+      const view = document.getElementById('test-matrix-view');
+      if (tab === 't1') {
+        view.innerHTML = `<p style="font-size:0.88rem;margin:0;"><strong>Order #1 · Low Effort:</strong> Copy &amp; price-formatting clarity fix · Primary: Immediate cancel-flow save rate · Guardrail: 24h support/complaint contact rate.</p>`;
+      } else if (tab === 't2') {
+        view.innerHTML = `<p style="font-size:0.88rem;margin:0;"><strong>Order #2 · Medium Effort:</strong> Personalized topic/article reminder · Primary: Offer/save-path acceptance rate · Guardrail: Off-topic or embarrassing recommendation rate.</p>`;
+      } else {
+        view.innerHTML = `<p style="font-size:0.88rem;margin:0;"><strong>Order #3 · High Effort:</strong> Shared or multi-seat access option · Primary: Day-90 active paid retention rate · Guardrail: Day-90 net revenue per user.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
