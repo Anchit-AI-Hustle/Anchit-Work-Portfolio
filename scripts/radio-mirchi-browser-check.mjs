@@ -98,7 +98,7 @@ try{
    assert(dimensions.doc<=dimensions.viewport+2,'Mobile/desktop overflow '+route+' width '+width+' '+JSON.stringify(dimensions));
    assert.deepEqual(errors,[],'Four-app JavaScript page errors '+route);
    if(route.includes('/platforms.html')){
-    assert.equal(await page.locator('#ranked-mobile-issues tbody tr').count(),28,'Full 28-row source table must remain');
+    assert.equal(await page.locator('#ranked-mobile-issues tbody tr:has([data-heading="Rank"])').count(),28,'Full 28 ranked-issue rows must remain (exclude the separate evidence inventory)');
     assert.equal(await page.locator('.issue-visual-card').count(),28,'28 illustrated issue cards');
     await page.locator('#issue-priority-filter').selectOption('P0');
     assert.equal(await page.locator('.issue-visual-card:visible').count(),8,'P0 filter reveals eight highest-priority issues');

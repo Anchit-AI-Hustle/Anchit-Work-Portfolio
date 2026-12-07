@@ -1,3 +1,4 @@
+import { compareRenewals } from '../epoch-times/experiment-statistics.mjs';
 import { visit } from '../epoch-times/experiment-model.mjs';
 // Independent interview sandbox. No real customer data, billing, emails or live support.
 const actions={
@@ -11,20 +12,24 @@ const actions={
 const offers={free:'Two free months',rate:'$1/week for eight more weeks',annual:'$60 first year, then $99 annually',pause:'Pause'};
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 export async function handleEpochDemo(request){
- if(request.method==='GET')return reply(200,{service:'epoch-times-demo',version:3,mode:'sandbox'});
+ if(request.method==='GET')return reply(200,{service:'epoch-times-demo',version:6,mode:'sandbox'});
  if(request.method!=='POST')return reply(405,{error:'POST required'});
  let data;try{const raw=await request.text();if(raw.length>4000)return reply(413,{error:'Request too large'});data=JSON.parse(raw)}catch{return reply(400,{error:'Invalid JSON'})}
  if(!data||typeof data!=='object')return reply(400,{error:'Invalid payload'});
  const {demo,action,step,reason,offer,agreed,duration,eligible,profile,mode}=data;
  if(demo==='functional-lab'){
-   const {test,arm,scenario,history,action}=data;
+   const {test,arm,scenario,history,action,iteration='standard'}=data;
    try{
      if(!Array.isArray(history)||typeof action!=='string')throw Error('Invalid visit');
-     const before=visit(test,arm,scenario,history);
+     const before=visit(test,arm,scenario,history,iteration);
      if(!before.actions.some(a=>a.id===action))throw Error('Action unavailable in this variant or step');
-     const nextHistory=[...history,action],view=visit(test,arm,scenario,nextHistory);
+     const nextHistory=[...history,action],view=visit(test,arm,scenario,nextHistory,iteration);
      return reply(200,{mode:'sandbox',view,history:nextHistory,source:'synthetic account scenario'});
    }catch(error){return reply(422,{error:error.message})}
+ }
+ if(demo==='experiment-statistics'){
+  try{return reply(200,{mode:'sandbox',...compareRenewals(data.counts,data.baseline,data.mde)})}
+  catch(error){return reply(422,{error:error.message})}
  }
  if(demo==='lab'){
    const {test,arm,event,counts}=data;
