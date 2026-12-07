@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { resolve,extname } from 'node:path';
+import { chromium } from 'playwright';
+import {handleEpochDemo} from '../epoch-demo/handler.mjs';
+const base=resolve('epoch-times');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png'};
+const server=createServer(async(req,res)=>{
+ try{
+  const path=new URL(req.url,'http://localhost').pathname;
+  if(path==='/api/epoch-demo'){const chunks=[];for await(const c of req)chunks.push(c);const r=await handleEpochDemo(new Request('http://localhost/api/epoch-demo',{method:req.method,...(req.method==='GET'?{}:{body:Buffer.concat(chunks)})}));res.writeHead(r.status,{'content-type':'application/json'});res.end(await r.text());return}
+  if(!path.startsWith('/epoch-times')){res.writeHead(404);res.end();return}
+  const rel=path.slice('/epoch-times'.length).replace(/^\/+/,'')||'index.html';
+  const file=resolve(base,extname(rel)?rel:rel+'.html');if(!file.startsWith(base+'/'))throw Error('Invalid path');
+  const data=await readFile(file);res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'});res.end(data);
+ }catch{res.writeHead(404);res.end()}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true});
+try{
+ for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+  const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const load=async n=>{await page.goto(origin+'/epoch-times/q'+n);await page.locator('#experiment-studio').waitFor();};
+  const click=async a=>{await page.locator('#experiment-studio [data-lab="'+a+'"]').click();};
+  const title=async s=>{await page.locator('#lab-live h3').filter({hasText:s}).waitFor()};
+  await load(1);await click('arm:C');await click('need:cost');await title('Your comparison');await click('offer:rate');await title('Keep $1/week');await click('accept');await title('Explicit decision to stay');
+  await load(2);await click('arm:B');await click('help');await title('Searchable Help Center');await page.locator('#lab-search').fill('billing');assert.equal(await page.locator('#experiment-studio [data-lab="topic:access"]').isVisible(),false);await click('topic:billing');await title('Help guidance');await click('cancel');await title('Cancellation confirmed');
+  await click('arm:C');await click('diagnose');await title('Sample diagnosis');await click('recover');await title('Assistance preview');await click('stay');await title('Explicit decision to stay');
+  await click('fullscreen');assert.equal(await page.locator('.lab-expanded').count(),1);await page.keyboard.press('Escape');assert.equal(await page.locator('.lab-expanded').count(),0);
+  await load(3);assert.equal(await page.locator('#lab-live').count(),0);
+  await page.locator('[data-count="0:n"]').fill('100');await page.locator('[data-count="0:s"]').fill('20');await page.locator('[data-count="0:saves"]').fill('35');await page.locator('[data-count="0:revenue"]').fill('1000');await page.locator('[data-count="0:cost"]').fill('100');await click('readout');await page.locator('#lab-readout table').waitFor();assert.match(await page.locator('#lab-readout').innerText(),/20.0%/);assert.match(await page.locator('#lab-readout').innerText(),/\$9.00/);
+  await load(4);await click('arm:B');await click('benefit:health');await title('Healthcare playbook');await click('arm:C');await page.selectOption('#lab-scenario','time');await click('benefit:briefing');await title('Five-minute reading briefing');
+  await load(5);await click('arm:B');await click('exit');await title('Returned to management');await click('arm:C');await click('summary');await title('Account summary');await click('cancel');await title('Cancellation confirmed');
+  await load(6);await page.selectOption('#lab-test','personalization');await click('arm:B');await click('benefit:briefing');await title('Five-minute reading briefing');await click('arm:C');await page.selectOption('#lab-scenario','access');await click('diagnose');await title('Sample diagnosis');
+  await page.selectOption('#lab-test','shared');await click('arm:C');await page.selectOption('#lab-scenario','ineligible');assert.equal(await page.locator('#experiment-studio [data-lab="invite"]').count(),0);await page.selectOption('#lab-scenario','eligible');await click('invite');await title('Fictional invitation created');await click('activate');await title('Sample separate account activated');await click('stay');await title('Explicit decision to stay');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal page overflow');
+  assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);
+ }
+}finally{await browser.close();await new Promise(r=>server.close(r))}
