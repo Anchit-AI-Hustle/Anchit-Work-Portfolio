@@ -8,3 +8,51 @@
 .experiment-host.experiment-lab{margin:0;padding:16px;border:1px solid var(--line);border-radius:14px;min-width:0;align-self:start}.experiment-host .lab-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.experiment-host .lab-heading h3{margin:5px 0 0}.experiment-host .lab-layout{grid-template-columns:minmax(0,1fr);gap:10px;margin:12px 0}.experiment-host .lab-compare{grid-template-columns:minmax(0,1fr);margin:12px 0}.experiment-host .lab-compare button{width:100%;gap:4px}.experiment-host .lab-builder{padding:10px 12px}.experiment-host .lab-stage{padding:8px}.experiment-host .lab-details{margin:14px 0}.experiment-host .lab-details summary{cursor:pointer;font-weight:600}.experiment-host .lab-measurements{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.experiment-host .lab-measurements h4{margin:0 0 8px}.experiment-host .lab-table-wrap{max-width:100%}.experiment-host.lab-expanded{width:100%;height:100dvh;max-width:none;box-sizing:border-box;align-self:auto;display:block}.experiment-host.lab-expanded .lab-heading{position:sticky;top:0;background:#f5f7f9;padding:8px 0;z-index:3}.experiment-host.lab-expanded .lab-layout{grid-template-columns:minmax(220px,.7fr) minmax(0,1.5fr);max-width:1400px;margin:18px auto}.experiment-host.lab-expanded .lab-compare{grid-template-columns:repeat(3,minmax(0,1fr))}.experiment-host.lab-expanded .lab-stage{padding:18px}.experiment-host .lab-preview [hidden]{display:none!important}.experiment-host :focus-visible{outline:2px solid #126b70;outline-offset:3px}@media(max-width:760px){.experiment-host,.experiment-host.lab-expanded{padding:12px!important}.experiment-host.lab-expanded .lab-layout,.experiment-host.lab-expanded .lab-compare{grid-template-columns:minmax(0,1fr)}}@media print{.experiment-host{display:none!important}}
 
 .assignment-export{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.assignment-export .pdf-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid #126b70;border-radius:6px;background:#126b70;color:#fff;text-decoration:none;font-size:14px;font-weight:650}.assignment-export .pdf-cta:hover{background:#0d565a}.assignment-export .pdf-cta:focus-visible{outline:3px solid #168a91;outline-offset:2px}@media(max-width:760px){.assignment-export .pdf-cta{min-height:44px}.assignment-export button{min-height:44px}}@media print{.assignment-export{display:none!important}.authorship-note{display:block!important}}
+
+/* Reader-first layout: written answers and optional simulations have separate rows. */
+@media screen{
+section.page{min-height:0}
+section.page .split{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+section.page .answer{max-width:86ch;width:100%;margin:0}
+section.page .answer p{line-height:1.65}
+.answer-boundary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0 10px;margin:14px 0 10px;color:var(--muted);font-size:13px}
+.answer-boundary strong{color:var(--ink);font-size:15px}
+.reader-guide{padding:8px 12px;margin:12px 0;background:#f7f9fb;border:1px solid var(--line);font-size:13px}
+.reader-guide summary{cursor:pointer;font-weight:650}
+.reader-guide p{margin:7px 0 0}
+.experiment-host.experiment-lab{margin:16px 0 22px;padding:clamp(12px,2vw,20px);background:#f8fafb}
+.experiment-host .lab-compare{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.experiment-host .lab-layout{grid-template-columns:minmax(190px,.65fr) minmax(0,1.35fr);gap:12px;align-items:start}
+.experiment-host .lab-stage{padding:10px;background:#f2f5f7}
+.experiment-host .lab-preview{margin:0 auto;max-width:720px}
+.experiment-host .lab-preview[data-size=phone]{max-width:390px}
+.experiment-host .lab-heading [data-lab=fullscreen]{background:#126b70;color:white;border-color:#126b70;margin:0}
+.lab-evidence,.lab-details{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding:8px 0;margin:8px 0}
+.lab-evidence summary,.lab-details summary{cursor:pointer;font-weight:650;color:var(--ink)}
+.lab-evidence p{margin:6px 0}
+.lab-measure-link{font-size:13px;margin:4px 0}
+.lab-measure-link a{color:var(--accent)}
+.experiment-host[data-experiment=metrics]{max-width:960px}
+.lab-table-wrap table{table-layout:auto;min-width:0;overflow-wrap:normal;word-break:normal}
+.lab-table-wrap:not(:has(.lab-input-table)) table{min-width:480px}
+.lab-measurements [data-role=readout] table{min-width:780px}
+.lab-input-table{table-layout:fixed!important;width:100%;min-width:0!important}
+.lab-input-table caption{text-align:left;font-weight:650;padding:6px 0}
+.lab-input-table th:first-child{width:37%;white-space:normal;overflow-wrap:normal}
+.lab-input-table th:not(:first-child),.lab-input-table td{width:21%;text-align:center}
+.lab-input-table input{min-width:0!important;width:100%;max-width:120px;padding:8px 4px;text-align:center}
+.journey-explainer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.journey-explainer> .tag,.journey-explainer>h2,.journey-explainer>p{grid-column:1/-1;margin:0}
+.journey-stage{display:flex;flex-direction:column;gap:10px;padding:14px;margin:0;min-width:0}
+.journey-stage h3{font-size:18px;margin:6px 0}
+.journey-stage .annotation-list li{padding:5px 0;font-size:14px}
+.journey-stage figure{width:100%;margin-top:auto}
+.journey-stage figure img{max-height:420px;object-fit:contain}
+.journey-stage figcaption{font-size:12px}
+section.page .single{max-width:540px;width:100%;margin:0 auto}
+section.page .single img{max-height:520px}
+#q6 .subpage{margin-top:0}
+@media(max-width:900px){.journey-explainer{grid-template-columns:1fr}.journey-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.journey-stage figure{margin:0}}
+@media(max-width:700px){.experiment-host .lab-layout,.experiment-host .lab-compare,.journey-stage{grid-template-columns:minmax(0,1fr)}.journey-stage figure img{max-height:480px}.lab-input-table th,.lab-input-table td{padding:5px 2px}.lab-input-table input{font-size:13px}.answer-boundary{font-size:12px}}
+}
+@media print{.answer-boundary{display:none!important}}
