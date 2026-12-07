@@ -28,7 +28,7 @@ function start(test,arm,scenario){
  if(test==='support'){
   if(arm==='A')return screen('Why are you leaving?','Support is shown after selecting the access-related reason.',[btn('reason:access','Difficulty accessing features'),btn('offers','Choose another reason / skip'),btn('cancel','Cancel subscription')]);
   if(arm==='B')return screen('Having trouble with your subscription?','Optional help before the survey.',[btn('help','Search Help Center'),btn('chat','Chat with support (demo)'),...continuation()]);
-  return screen('Your subscription assistant',context[scenario][0],[btn('diagnose',context[scenario][1]),btn('chat','Contact support (demo)'),...continuation()],{facts:['Sample account context only','No real account checked']});
+  return screen('Your subscription assistant',context[scenario][0],[scenario==='unknown'?btn('help','Choose one optional help topic'):btn('diagnose',context[scenario][1]),btn('chat','Contact support (demo)'),...continuation()],{facts:['Sample account context only','No real account checked']});
  }
  if(test==='playbook'){
   if(arm==='A')return screen('Consider keeping your subscription','No extra benefit page.',[...allOffers(),btn('cancel','Confirm cancellation')]);
@@ -43,7 +43,7 @@ function start(test,arm,scenario){
  }
  if(test==='personalization'){
   if(arm==='A')return screen('Explore our content','Generic content discovery for all sample profiles.',[btn('benefit:general','Browse existing newsletters'),...continuation()]);
-  if(arm==='B')return screen('Recommended reading','Reading-based recommendation using sample history; no account diagnosis.',[btn('benefit:'+ (scenario==='unknown'?'general':'briefing'),'Open recommended reading'),btn('benefit:general','Browse topics'),...continuation()]);
+  if(arm==='B')return screen('Recommended reading','Reading-based recommendation using sample history; no account diagnosis.',[btn('benefit:'+ (scenario==='unknown'?'general':'briefing'),'Open recommended reading'),btn('benefit:topics','Browse topics'),...continuation()]);
   const actions=scenario==='access'?[btn('diagnose','Check paid access')]:scenario==='unknown'?[btn('help','Choose an optional preference')]:scenario==='unused'?[btn('benefit:unused','Explore unused eligible benefits')]:[btn('benefit:briefing','Open five-minute briefing'),btn('benefit:unused','Explore unused eligible benefits')];
   return screen('Your subscription assistant','Sample context drives the next useful action, with no required form.',[...actions,btn('chat','Get support (demo)'),...continuation()]);
  }
@@ -69,7 +69,7 @@ function detail(test,arm,scenario,stage,selected){
  if(stage==='seat-info')return screen('Existing shared access','Sample plan has one unused eligible seat. Invited-reader eligibility depends on existing policy.',[...(arm==='C'?[btn('invite','Create fictional invitation')]:[]),btn('stay','Choose to keep subscription'),...continuation()]);
  if(stage==='invitation')return screen('Fictional invitation created','Sample invitation code generated. No email sent.',[btn('activate','Simulate separate-account activation'),...continuation()],{facts:['Demo code: EPOCH-SAMPLE','One existing seat reserved in this visit']});
  if(stage==='activated')return screen('Sample separate account activated','Existing unused seat is now used in the sample journey. No real account or entitlement was created.',[btn('stay','Choose to keep subscription'),...continuation()]);
- if(stage==='done')return screen(selected==='cancel'?'Cancellation confirmed (demo)':selected==='exit'?'Returned to management':selected.startsWith('pause:')?'Pause selected (demo)':'Explicit decision to stay',selected==='exit'?'Unresolved intent; do not count as a save.':'Synthetic outcome only; paid renewal has not been measured.',[],{outcome:selected==='cancel'?'cancel':selected==='exit'?'exit':'stay'});
+ if(stage==='done')return screen(selected==='cancel'?'Cancellation confirmed (demo)':selected==='exit'?'Returned to management':selected.startsWith('pause:')?'Pause selected (demo)':'Explicit decision to stay',selected==='exit'?'Unresolved intent; do not count as a save.':'Synthetic outcome only; paid renewal has not been measured.',[],{outcome:selected==='cancel'?'cancel':selected==='exit'?'exit':selected.startsWith('pause:')?'pause':'stay'});
  throw Error('Invalid stage');
 }
 export function visit(test,arm,scenario,history=[]){
