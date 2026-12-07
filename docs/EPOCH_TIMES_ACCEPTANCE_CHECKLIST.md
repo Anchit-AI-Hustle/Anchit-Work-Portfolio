@@ -88,7 +88,7 @@ Six written-answer source files unchanged since the previous substantive review;
 - [x] Selected reason retained across navigation, full-screen state, and demo history; change reason and optional local-only feedback controls. No substantive written answers changed.
 - [x] Direct deterministic model validation: 528 reason/context/arm/iteration paths reaching cancellation, 7,235 distinct explored states and 22,104 valid transitions. This is model validation, not live browser certification.
 - [x] Dedicated CI and local mobile/desktop browser tests passed for the new reason-selection release; Cloudflare build succeeded for 1384614d674a960877020251eb76980b2c2d278f.
-- [ ] Direct production browser verification of that release remains open.
+- [x] Hosted mobile and desktop functional verification passed in production workflow 47941300648; visual human review remains open.
 - [ ] Non-price branches remain illustrative unless independently checked against all supplied screenshots; no new offers or account entitlements introduced.
 
 ## Metadata validator repair — quality gate
@@ -96,7 +96,7 @@ Six written-answer source files unchanged since the previous substantive review;
 - [x] PR #426 merged; dedicated cancellation survey, backend, mobile/desktop and PDF checks passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47936783756. CI validated 528 reason/context/variant paths.
 - [x] Cloudflare reported success for survey release SHA 1384614d674a960877020251eb76980b2c2d278f.
 - [x] Identified structural CI root cause: the metadata validator truncated double-quoted attributes at embedded apostrophes. Corrected quote-aware parsing on PR #427; all eight source descriptions independently checked, 91–149 characters (required 60–160), including the print view. Regression fixtures passed. Existing length, duplicate, canonical, image and favicon validation retained.
-- [ ] Full CI for PR #427 and subsequent merged commit: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47939240751 (in progress when checked). PR: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/427.
+- [x] SEO validator repair passed all 1,113 pages in merged-commit CI 47940316115; full CI subsequently failed at punctuation checks.
 - [ ] Direct production visual verification of all routes; overview, Q1 and print view could not be retrieved by public web verification in this review. A successful build is not proof of browser availability.
 - [ ] Per-answer 9.5 threshold remains open: no substantive written answers or AI disclosure modified; independent authorship is required by the assessment policy. Per-widget production quality gates also remain open.
 
@@ -105,5 +105,13 @@ Six written-answer source files unchanged since the previous substantive review;
 - [ ] Full main CI for the metadata fix: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47940316115 (running; build and sitemap passed at last check).
 - [ ] Cloudflare build for metadata-fix commit queued when checked; earlier survey deployment successfully built.
 - [x] Added production mode reusing the exact existing mobile/desktop functional suite, with canonical-origin/status and expected prototype-version/sandbox readiness checks. Workflow triggers on relevant main changes and is manually dispatchable. PR #428: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/428.
-- [ ] Production-verification PR CI and merge, followed by successful live-browser workflow. Direct public retrieval of overview, Q1–Q6, print and sandbox API was unavailable in this chat; connected browser requires originating browser context.
+- [x] PR #428 merged; live-browser workflow 47941300648 passed at 390×844 and 1440×900 against canonical website and sandbox API. Human visual inspection remains unverified.
 - [ ] Written-answer analytical quality and independent authorship remain open; no substantive answers or AI disclosure changed.
+
+## Punctuation and production quality review
+- [x] Latest dedicated prototype CI 47941300778 passed.
+- [x] Live hosted functional browser tests passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47941300648. Test readiness used expected versioned script; this does not prove the exact deployed commit or human visual quality.
+- [x] Full CI 47941300460 failed at punctuation after metadata passed; fixed all five reported lines (eight actual em-dash characters) on PR #429, without changing CI assertions. Measurement placeholders are explicit N/A; Gemini reference changes punctuation only.
+- [x] Corrected the misleading grammar-only byline in the Gemini-generated comparison artifact and marked it noindex; it remains separate from the formal assignment.
+- [ ] PR #429 full CI, merge and deployment: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/429.
+- [ ] Independent written-answer revisions and individual visual quality review remain open; formal assessment AI policy is a separate gate. No substantive assessment answers rewritten.
