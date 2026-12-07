@@ -57,3 +57,18 @@ For each subsequent change, record the commit, test-run links, production deploy
 - [ ] Q5: verify exact warning, plan eligibility, winback billing and renewal terms before asserting a contradiction; examine price formatting in original screenshot.
 - [ ] Q6: candidate reviews meaningful ship thresholds, durable business outcomes, recommendation-quality guardrails and existing-seat eligibility; do not introduce unapproved sharing, pricing or billing changes.
 - [ ] Employer grammar-only policy unchanged; Gemini-generated assessment text is also not independently authored. No substantive AI-generated answer changes integrated.
+
+## Minimum 9.5/10 per component — acceptance gate (8 December 2026)
+The threshold applies individually to each of the six written answers and each corresponding prototype/measurement workbench, not only to an aggregate. Scores are qualitative review judgments, never automatic consequences of passing tests.
+
+- [ ] Q1 written answer — prior 8.5: independent commercial reasoning and verified plan comparison/evidence.
+- [ ] Q2 written answer — prior 8.5: independent bounded impact and trade-off rationale.
+- [ ] Q3 written answer — prior 8.2: independent metric definitions, causality and selected-population limitations.
+- [ ] Q4 written answer — prior 8.0: independent screenshot interpretation, expected performance and removal criteria.
+- [ ] Q5 written answer — prior 7.8: independent review of warning, winback terms, eligibility and trust implications.
+- [ ] Q6 written answer — prior 8.5: independent test-specific metric/guardrail rationale, feasibility, shipping decisions and sequencing.
+- [ ] All six prototypes/workbench individually reviewed on the public deployment at mobile and desktop sizes, including each Q6 widget, every relevant A/B/C path, full-screen parity, responsive readability, sandbox response/error handling and PDF view. Prior aggregate prototype rating 9.7 is provisional; it does not certify every individual widget.
+- [ ] Complete portfolio CI green and production release verified. Latest checked main SHA 7008ec7ee7253d828cd3c276941051fa2b060169: dedicated CI passed (https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47932386671), full CI failed (https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47932386591). Public URL retrieval and connected browser access unsuccessful; do not infer outage.
+- [ ] Formal submission acceptance gate: independently authored analysis and annotations, grammar-only AI usage, or explicit employer permission. Current AI-assisted website is not certified compliant. No AI-generated replacements added in this review.
+
+Six written-answer source files unchanged since the previous substantive review; do not increase their ratings without a new independently authored revision. No claim of achieving the 9.5 threshold until every applicable gate is independently verified.
