@@ -1,3 +1,4 @@
+import { visit } from '../epoch-times/experiment-model.mjs';
 // Independent interview sandbox. No real customer data, billing, emails or live support.
 const actions={
  flow:new Set(['next','surveyback','back','offerback','help','phone','management','accept','cancel','reactivate','keep','news','restart','offer:free','offer:rate','offer:annual','offer:pause','topic:access','topic:billing','topic:app','topic:benefits']),
@@ -15,6 +16,16 @@ export async function handleEpochDemo(request){
  let data;try{const raw=await request.text();if(raw.length>4000)return reply(413,{error:'Request too large'});data=JSON.parse(raw)}catch{return reply(400,{error:'Invalid JSON'})}
  if(!data||typeof data!=='object')return reply(400,{error:'Invalid payload'});
  const {demo,action,step,reason,offer,agreed,duration,eligible,profile,mode}=data;
+ if(demo==='functional-lab'){
+   const {test,arm,scenario,history,action}=data;
+   try{
+     if(!Array.isArray(history)||typeof action!=='string')throw Error('Invalid visit');
+     const before=visit(test,arm,scenario,history);
+     if(!before.actions.some(a=>a.id===action))throw Error('Action unavailable in this variant or step');
+     const nextHistory=[...history,action],view=visit(test,arm,scenario,nextHistory);
+     return reply(200,{mode:'sandbox',view,history:nextHistory,source:'synthetic account scenario'});
+   }catch(error){return reply(422,{error:error.message})}
+ }
  if(demo==='lab'){
    const {test,arm,event,counts}=data;
    if(!['presentation','support','playbook','warning','personalization','shared'].includes(test)||!['A','B','C'].includes(arm)||!['preview','stay','cancel','exit','help','benefit','invite','offer','readout'].includes(event))return reply(422,{error:'Invalid experiment action'});
