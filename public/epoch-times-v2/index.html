@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Epoch Times — Cancel Flow Strategy &amp; Interactive Prototypes</title>
+<style>
+  :root {
+    --navy: #0f1e36;
+    --navy-mid: #1e3a5f;
+    --red: #b91c1c;
+    --blue: #1d4ed8;
+    --green: #15803d;
+    --amber: #b45309;
+    --bg: #eef2f6;
+    --surface: #f8fafc;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #475569;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.62;
+    font-size: 15px;
+  }
+  .page-wrap {
+    max-width: 1040px;
+    margin: 24px auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(15,23,42,.09);
+    overflow: hidden;
+  }
+  .doc-banner {
+    background: linear-gradient(135deg, var(--navy) 0%, #1b3252 100%);
+    color: #fff;
+    padding: 28px 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .kicker-pill {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(255,255,255,.14);
+    color: #e2e8f0;
+  }
+  .kicker-pill.ai {
+    background: rgba(59,130,246,.28);
+    border: 1px solid rgba(147,197,253,.45);
+    color: #dbeafe;
+  }
+  .doc-banner h1 {
+    margin: 0 0 6px 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+  }
+  .doc-banner p { margin: 0; font-size: 13.5px; color: #cbd5e1; }
+  .print-btn {
+    background: #fff;
+    color: var(--navy);
+    border: none;
+    border-radius: 7px;
+    padding: 10px 18px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .print-btn:hover { background: #f8fafc; }
+
+  /* Sticky Jump Nav */
+  .subnav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 36px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .subnav a {
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+  .subnav a:hover { background: var(--surface); color: var(--navy); border-color: var(--border); }
+
+  .content { padding: 30px 36px 44px; }
+  section { margin-bottom: 36px; padding-bottom: 28px; border-bottom: 1px solid #e2e8f0; scroll-margin-top: 56px; }
+  section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  h2 {
+    margin: 0 0 12px 0;
+    font-size: 19.5px;
+    color: var(--navy);
+    border-left: 4px solid var(--navy);
+    padding-left: 12px;
+  }
+  .prompt-quote {
+    background: var(--surface);
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+  h3 { font-size: 15.5px; color: var(--navy); margin: 18px 0 8px; }
+  p { margin: 0 0 11px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; border: 1px solid var(--border); }
+  th { background: var(--navy); color: #fff; text-align: left; padding: 11px 13px; font-weight: 700; }
+  td { padding: 11px 13px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: var(--surface); }
+  code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 12.2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* Interactive Prototype Shell */
+  .proto-box {
+    background: #f8fafc;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 18px 0;
+  }
+  .proto-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .proto-title { font-weight: 700; font-size: 14px; color: var(--navy); }
+  .seg-group { display: inline-flex; background: #e2e8f0; border-radius: 7px; padding: 3px; gap: 3px; }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: #fff; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.14); }
+
+  /* Phone vs Desktop Frame */
+  .viewport-stage { display: flex; justify-content: center; }
+  .device-frame {
+    background: #fff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 10px;
+    width: 100%;
+    transition: max-width .2s ease;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(15,23,42,.08);
+  }
+  .device-frame.phone {
+    max-width: 375px;
+    border: 7px solid #1e293b;
+    border-radius: 28px;
+  }
+  .device-frame.desktop { max-width: 820px; }
+  .device-head {
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 9px 16px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .device-frame.phone .device-head { background: #1e293b; color: #fff; padding: 10px 18px; }
+  .device-body { padding: 18px; }
+  .device-frame.desktop .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: start; }
+  .device-frame.phone .two-col { display: block; }
+
+  /* UI Components */
+  .btn { cursor: pointer; border: none; border-radius: 6px; padding: 8px 14px; font-size: 12.5px; font-weight: 600; transition: opacity .15s; }
+  .btn:hover { opacity: .92; }
+  .btn-navy { background: var(--navy); color: #fff; }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .card.blue { background: #eff6ff; border-color: #3b82f6; }
+  .card.green { background: #f0fdf4; border-color: #22c55e; }
+  .card.amber { background: #fffbeb; border-color: #f59e0b; }
+  .card.red { background: #fef2f2; border-color: #ef4444; }
+  .card-title { font-weight: 700; font-size: 13.2px; color: var(--navy); margin-bottom: 3px; }
+  .card-sub { font-size: 12.2px; color: var(--muted); }
+  .flag-badge {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: #fff;
+  }
+  .pill.low { color: var(--green); border-color: #22c55e; background: #f0fdf4; }
+  .pill.med { color: var(--blue); border-color: #3b82f6; background: #eff6ff; }
+  .pill.high { color: var(--amber); border-color: #f59e0b; background: #fffbeb; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .inline-input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12.5px;
+    margin: 6px 0 9px;
+  }
+  .topic-chip {
+    display: inline-block;
+    padding: 4px 10px;
+    margin: 3px 4px 3px 0;
+    border-radius: 99px;
+    font-size: 11.5px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    cursor: pointer;
+  }
+  .topic-chip.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .telemetry-bar {
+    margin-top: 12px;
+    background: #0f172a;
+    color: #94a3b8;
+    border-radius: 7px;
+    padding: 9px 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .telemetry-bar span strong { color: #38bdf8; }
+
+  .doc-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px 36px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page-wrap { border: none; box-shadow: none; margin: 0; max-width: 100%; }
+    .print-btn, .subnav, .seg-group, .telemetry-bar { display: none !important; }
+    section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <header class="doc-banner">
+    <div>
+      <div class="badge-row">
+        <span class="kicker-pill">Product &amp; Retention Strategy</span>
+        <span class="kicker-pill ai">Built with AI · Interactive Submission</span>
+      </div>
+      <h1>The Epoch Times — Subscription Cancel Flow Assignment</h1>
+      <p>Complete Full-Page Q&amp;A + Working Phone &amp; Desktop Prototypes | Anchit Tandon (anchit.tandon@gmail.com)</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </header>
+
+  <nav class="subnav">
+    <a href="#q1">Q1. Flow &amp; Plans</a>
+    <a href="#q2">Q2. Zero-Discount Change</a>
+    <a href="#q3">Q3. Three Metrics</a>
+    <a href="#q4">Q4. Playbook Test</a>
+    <a href="#q5">Q5. Warning Banner</a>
+    <a href="#q6">Q6. Experiments &amp; Live Prototype</a>
+  </nav>
+
+  <div class="content">
+
+    <!-- Q1 -->
+    <section id="q1">
+      <h2>Q1. Existing Flow &amp; Plan Comparison (8-Week Trial Monthly)</h2>
+      <div class="prompt-quote">Pick one of the three plan flows. Mark up its screenshots to show the path a subscriber takes after choosing "My subscription is too expensive," and every offer they could see before they're fully cancelled. Answer in up to 150 words: what is the most important difference between that plan's flow and one of the other two, and why do you think we built it that way?</div>
+
+      <p><strong>Selected Plan:</strong> <em>8-week trial monthly (4-week billing)</em> ($1/week intro stepping up to $4/week) compared against <em>First-year discounted annual</em>.</p>
+
+      <div class="proto-box">
+        <div class="proto-toolbar">
+          <span class="proto-title">Q1 Interactive Flow Explorer (AS-IS Architecture)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group" id="q1-plan-tabs">
+              <button class="seg-btn active" onclick="setQ1Plan('trial', this)">8-Week Trial Monthly</button>
+              <button class="seg-btn" onclick="setQ1Plan('annual_disc', this)">Discounted Annual</button>
+              <button class="seg-btn" onclick="setQ1Plan('annual_full', this)">Full-Price Annual</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setDevice('q1-frame', 'desktop', this)">Desktop</button>
+              <button class="seg-btn" onclick="setDevice('q1-frame', 'phone', this)">Phone</button>
+            </div>
+          </div>
+        </div>
+        <div class="viewport-stage">
+          <div id="q1-frame" class="device-frame desktop">
+            <div class="device-head">
+              <span id="q1-plan-label">THE EPOCH TIMES — 8-Week Trial Monthly</span>
+              <span>AS-IS Flow</span>
+            </div>
+            <div class="device-body two-col">
+              <div>
+                <div id="q1-step1" class="screen active">
+                  <div class="card green">
+                    <div class="card-title">1. Existing Banner: Get 2 months on us</div>
+                    <div class="card-sub">Unlimited access free for 2 months. <button class="btn btn-outline" style="padding:3px 8px; font-size:11px; margin-left:6px;" onclick="q1Result('Retained via Step 1 Banner (2 Free Months)')">Accept Offer</button></div>
+                  </div>
+                  <div class="card blue">
+                    <div class="card-title">2. Step 1 Survey: "My subscription is too expensive"</div>
+                    <div class="card-sub" style="margin-bottom:8px;">Inline options shown immediately:</div>
+                    <div id="q1-inline-offers" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                    <button class="btn btn-outline" onclick="q1Result('Exited via Return to Management')">Return to Management</button>
+                    <button class="btn btn-navy" onclick="showScreen('q1-frame', 'q1-step2')">4. Continue &rarr;</button>
+                  </div>
+                </div>
+
+                <div id="q1-step2" class="screen">
+                  <div class="card-title" style="margin-bottom:8px;">Step 2 of 2: Consider keeping your subscription</div>
+                  <div id="q1-step2-offers"></div>
+                  <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                    <button class="btn btn-outline" onclick="showScreen('q1-frame', 'q1-step1')">&larr; Back</button>
+                    <button class="btn btn-red" onclick="q1Result('Fully Cancelled — Path Ends')">5. Confirm Cancellation</button>
+                  </div>
+                </div>
+
+                <div id="q1-done" class="screen">
+                  <div id="q1-outcome-msg" class="card green"></div>
+                  <button class="btn btn-navy" onclick="showScreen('q1-frame', 'q1-step1')">Reset Q1 Flow</button>
+                </div>
+              </div>
+
+              <div class="card amber" style="margin-bottom:0;">
+                <div class="card-title">Markup &amp; Plan Difference Notes</div>
+                <div id="q1-notes" class="card-sub"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Key Difference &amp; Why It Was Built That Way</h3>
+      <p>Both flows offer two free months, a subscription pause (1 or 2 months), and an extension of the existing discounted rate: <strong>8 more weeks</strong> at $1/week for the monthly trial versus <strong>another year</strong> for the discounted annual plan. The most important difference is that monthly trial subscribers are also offered an <strong>annual plan at $60 for the first year</strong> (then $99/year)—shown both inline on Step 1 and again on Step 2.</p>
+      <p><strong>Why it was built that way:</strong> The monthly trial flow is designed not only to prevent immediate churn, but also to convert a short-term trial relationship into a longer annual commitment, improving revenue predictability and lifetime value. For discounted annual subscribers, that commitment already exists, so the flow focuses on preserving it by extending their promotional rate.</p>
+    </section>
+
+    <!-- Q2 -->
+    <section id="q2">
+      <h2>Q2. One Change Without Additional Discounts</h2>
+      <div class="prompt-quote">If you could change one thing in these flows, without adding any new or deeper discount, what would it be, and what would you expect to happen? (Up to 150 words.)</div>
+
+      <div class="proto-box">
+        <div class="proto-toolbar">
+          <span class="proto-title">Q2 Interactive Comparison: Hidden Support vs. Discoverable Help</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setQ2Mode('after', this)">Proposed (Discoverable)</button>
+              <button class="seg-btn" onclick="setQ2Mode('before', this)">Current (Hidden)</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setDevice('q2-frame', 'desktop', this)">Desktop</button>
+              <button class="seg-btn" onclick="setDevice('q2-frame', 'phone', this)">Phone</button>
+            </div>
+          </div>
+        </div>
+        <div class="viewport-stage">
+          <div id="q2-frame" class="device-frame desktop">
+            <div class="device-head"><span>THE EPOCH TIMES — Step 1 of 2</span><span id="q2-mode-tag">Proposed</span></div>
+            <div class="device-body two-col">
+              <div>
+                <div id="q2-help-panel" class="card blue">
+                  <div class="card-title">Is there a problem we can help resolve?</div>
+                  <div class="card-sub" style="margin-bottom:8px;">Access, billing, or app trouble? Chat with us before cancelling.</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-blue" onclick="document.getElementById('q2-feedback').textContent='Opened live chat with subscriber context — zero discount needed.'">Chat with customer support &rarr;</button>
+                    <button class="btn btn-outline" onclick="document.getElementById('q2-feedback').textContent='Opened Help Center.'">Help Center</button>
+                  </div>
+                </div>
+                <div class="card" style="margin-bottom:0;">
+                  <div class="card-title">Why are you leaving? (Optional)</div>
+                  <div id="q2-survey-note" class="card-sub">Cancellation remains equally easy (same clicks to Continue).</div>
+                  <div id="q2-feedback" style="margin-top:8px; font-size:12px; font-weight:600; color:var(--green);"></div>
+                </div>
+              </div>
+              <div class="card green" style="margin-bottom:0;">
+                <div class="card-title">Expected Impact (Zero Discount)</div>
+                <div class="card-sub">
+                  • Higher support chat uptake for solvable login/billing issues.<br><br>
+                  • Lower avoidable cancellations without sacrificing margin.<br><br>
+                  • Zero added friction to reach Continue or Confirm Cancellation.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>I would make <strong>customer assistance prominently accessible at the start</strong> of the cancellation journey. Today, support is hidden inside one specific survey reason (<em>"difficulties accessing certain subscription features"</em>), so subscribers facing login, billing, or app issues may not connect their frustration with that option.</p>
+      <p>Adding a clear <em>"Is there a problem we can help resolve?"</em> panel (direct to existing live chat and Help Center) above the survey lets frustrated users solve their issue without adding clicks to cancel. Since live chat already exists in subscription management, this is low effort and reduces avoidable churn without any new or deeper discount.</p>
+    </section>
+
+    <!-- Q3 -->
+    <section id="q3">
+      <h2>Q3. Measuring Performance (Three Core Metrics)</h2>
+      <div class="prompt-quote">What three metrics would you use to judge how well this flow is performing? Define each one precisely enough that an analyst could write the query, explain why you chose it, and point out its shortfalls, if any. (Up to 300 words.)</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:22%;">Metric</th>
+            <th style="width:40%;">Analyst-Ready Definition (Numerator / Denominator)</th>
+            <th style="width:38%;">Why Chosen &amp; Shortfalls</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Subscriber Retention Rate</strong><br>(Immediate + 90-Day Paid)</td>
+            <td><strong>Immediate Save:</strong> <code>COUNT(DISTINCT sub_id accepting offer) / COUNT(DISTINCT sub_id entering flow)</code>.<br><strong>90-Day Paid:</strong> <code>COUNT(DISTINCT same cohort active &amp; paying on Day 90, not paused or pending cancel) / COUNT(DISTINCT flow entrants)</code>.</td>
+            <td><strong>Why:</strong> Immediate save gives a fast signal; 90-day paid separates real retention from delayed churn.<br><strong>Shortfall:</strong> Annual subscribers may not face renewal within 90 days; segment by original plan.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Net Revenue per Flow Entrant</strong><br>(90-Day)</td>
+            <td><code>SUM(subscription revenue in Days 0–90 minus refunds &amp; chargebacks; paused = $0 until resumed) / COUNT(DISTINCT sub_id entering flow)</code>.</td>
+            <td><strong>Why:</strong> Captures the combined impact of retention and pricing across all entrants, not just saved users.<br><strong>Shortfall:</strong> Excludes support costs and misses longer-term annual LTV gains.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Cancellation Complaint Rate</strong><br>(30-Day)</td>
+            <td><code>COUNT(DISTINCT flow entrants filing &gt;= 1 complaint about cancel difficulty, unwanted renewal, or misleading offer within 30 days) / COUNT(DISTINCT flow entrants)</code>.</td>
+            <td><strong>Why:</strong> Ensures retention is never achieved at the expense of customer trust.<br><strong>Shortfall:</strong> Not all dissatisfied customers complain; ticket tagging can be inconsistent.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:13px; color:var(--muted);"><em>Measurement discipline:</em> Compare against Control, segment by original plan, use each subscription's first flow entry in the cohort window, and wait for mature 90-day cohorts.</p>
+    </section>
+
+    <!-- Q4 -->
+    <section id="q4">
+      <h2>Q4. Past Test Review: Extra "Insider's Playbook" Page</h2>
+      <div class="prompt-quote">Extra-page test ("If You Cancel, You Will Lose Access To The Insider's Playbook..."). Added as a new step before the offers. (Up to 250 words.)</div>
+
+      <div class="proto-box">
+        <div class="proto-toolbar">
+          <span class="proto-title">Q4 Interactive Diagnostic: Extra "Step 2 of 3" Playbook Screen</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="toggleDiag('q4-diag', false, this)">Normal View</button>
+              <button class="seg-btn" onclick="toggleDiag('q4-diag', true, this)">Highlight Critique</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setDevice('q4-frame', 'desktop', this)">Desktop</button>
+              <button class="seg-btn" onclick="setDevice('q4-frame', 'phone', this)">Phone</button>
+            </div>
+          </div>
+        </div>
+        <div class="viewport-stage">
+          <div id="q4-frame" class="device-frame desktop">
+            <div class="device-head"><span>THE EPOCH TIMES — Step 2 of 3</span><span>Past Test #1</span></div>
+            <div class="device-body two-col">
+              <div class="card" style="text-align:center;">
+                <div class="card-title" style="font-size:14px;">If You Cancel, You Will Lose Access To The Insider's Playbook To The Healthcare System</div>
+                <div class="card-sub" style="margin:8px 0; text-align:left;">• Reduce ER out-of-pocket costs<br>• Get doctor appointments fast<br>• Avoid unnecessary tests</div>
+                <div style="background:#1e3a8a; color:#fff; padding:12px; border-radius:6px; font-weight:700; font-size:12px; margin:8px 0;">THE SMART PATIENT'S PLAYBOOK</div>
+                <button class="btn btn-navy" style="width:100%; margin-bottom:6px;">Keep my subscription and benefits</button>
+                <div style="font-size:12px; text-decoration:underline; color:var(--muted);">Continue Cancellation</div>
+              </div>
+              <div id="q4-diag" class="card amber" style="margin-bottom:0;">
+                <div class="card-title">Why Expected Impact Is Limited</div>
+                <div class="card-sub">
+                  1. <strong>Niche appeal:</strong> Healthcare guide only resonates with a subset of news readers.<br><br>
+                  2. <strong>Abrupt shift:</strong> Appears right after the cancel survey without addressing why the user wants to leave.<br><br>
+                  3. <strong>Extra friction:</strong> Adds another step for subscribers ready to cancel.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Hypothesis &amp; Expected Performance:</strong> Hypothesis: Reminding subscribers of a valuable benefit they will lose encourages them to stay without a discount. Expected performance: Limited positive impact—a healthcare playbook appeals to a subset of readers, creates an abrupt context shift after the survey, and adds friction.</li>
+        <li><strong>Data to Request (Priority Order):</strong> (1) Overall save rate vs. Control; (2) Share of users who chose to stay on the Playbook page itself; (3) Performance among health-content readers; (4) 90-day paid retention &amp; net revenue; (5) Cancellation-related complaints.</li>
+        <li><strong>When to Remove Even If Saves Rose:</strong> Remove the page if <strong>cancellation complaints rose meaningfully</strong> OR if <strong>90-day paid retention stayed flat</strong> (delayed churn, not real retention). If it worked mainly for health readers, test showing it only to that segment.</li>
+      </ul>
+    </section>
+
+    <!-- Q5 -->
+    <section id="q5">
+      <h2>Q5. Past Test Review: Red "Warning" Banner</h2>
+      <div class="prompt-quote">Warning-message test (screenshot with the red "Warning" banner). What is it trying to change, what makes you question results before seeing them, and how would you measure it? (Up to 250 words.)</div>
+
+      <div class="proto-box">
+        <div class="proto-toolbar">
+          <span class="proto-title">Q5 Interactive Markup Inspector: Red "Warning" Banner (Flags A–D)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setQ5Flags(true, this)">Flags A–D On</button>
+              <button class="seg-btn" onclick="setQ5Flags(false, this)">Clean Screen</button>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" onclick="setDevice('q5-frame', 'desktop', this)">Desktop</button>
+              <button class="seg-btn" onclick="setDevice('q5-frame', 'phone', this)">Phone</button>
+            </div>
+          </div>
+        </div>
+        <div class="viewport-stage">
+          <div id="q5-frame" class="device-frame desktop">
+            <div class="device-head"><span>THE EPOCH TIMES — Step 2 of 2</span><span>Past Test #2</span></div>
+            <div class="device-body two-col">
+              <div>
+                <div class="card red">
+                  <div class="card-title" style="color:var(--red);"><span class="flag-badge q5f">A</span> ! Warning</div>
+                  <div class="card-sub">You are subscribed at a discounted rate that is no longer available. <span class="flag-badge q5f">D</span> It cannot be restored if you rejoin later.</div>
+                  <button class="btn btn-red" style="margin-top:8px; font-size:11.5px;"><span class="flag-badge q5f" style="background:#7f1d1d;">B</span> Return to Subscription Management</button>
+                </div>
+                <div class="card">
+                  <div class="card-title">Offers 1–7 Below</div>
+                  <div class="card-sub">Includes 2 print-only offers on a digital plan &amp; duplicate $60/yr offers.</div>
+                </div>
+                <div class="card red" style="margin-bottom:0;">
+                  <div class="card-title"><span class="flag-badge q5f">C</span> Offer 4: Keep your discounted rate for [8 weeks]</div>
+                </div>
+              </div>
+              <div class="card amber" style="margin-bottom:0;">
+                <div class="card-title">Pre-Result Screen Flags (A–D)</div>
+                <div class="card-sub">
+                  <strong>Flag A:</strong> Red banner sits above offers, creating anxiety instead of reinforcing value.<br><br>
+                  <strong>Flag B:</strong> "Return to Subscription Management" exits without a true save decision.<br><br>
+                  <strong>Flag C:</strong> Unfilled <code>[8 weeks]</code> placeholder hurts trust.<br><br>
+                  <strong>Flag D:</strong> "Permanent loss" claim clashes with 7 discounted offers right below.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>What It Is Trying to Change:</strong> Uses loss aversion to make subscribers reconsider cancelling by warning that their current discounted rate cannot be restored if they leave.</li>
+        <li><strong>How to Measure Success:</strong> Track (1) Immediate save rate vs. Control (excluding <em>"Return to Subscription Management"</em> exits from saves), (2) 90-day paid retention and net revenue, and (3) Cancellation-related complaints. Ship only if genuine retention rises without hurting revenue or trust.</li>
+      </ul>
+    </section>
+
+    <!-- Q6 -->
+    <section id="q6">
+      <h2>Q6. Proposed Experiments &amp; Working Prototypes (Zero-Discount Tests)</h2>
+      <div class="prompt-quote">Propose three tests you'd run on these flows. Rate effort as low, medium or high and explain. Include hypothesis &amp; changes, who is included, primary &amp; guardrail metric, ship criteria, prep walkthrough, and execution order. (Up to 600 words.)</div>
+
+      <div class="proto-box">
+        <div class="proto-toolbar">
+          <span class="proto-title">Q6 Working Prototype: Test All 3 Zero-Discount Experiments Live</span>
+          <div class="seg-group">
+            <button class="seg-btn active" onclick="setDevice('q6-frame', 'desktop', this)">Desktop Version</button>
+            <button class="seg-btn" onclick="setDevice('q6-frame', 'phone', this)">Phone Screen Version</button>
+          </div>
+        </div>
+        <div class="viewport-stage">
+          <div id="q6-frame" class="device-frame desktop">
+            <div class="device-head">
+              <span>THE EPOCH TIMES — Proposed Flow</span>
+              <span id="q6-step-badge">Step 1 of 2</span>
+            </div>
+            <div class="device-body">
+              <div id="q6-s1" class="screen active">
+                <div class="card blue">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span class="card-title" style="margin:0;">Exp 1: Is there a problem we can help resolve?</span>
+                    <span class="pill low">Low Effort</span>
+                  </div>
+                  <div class="card-sub" style="margin-bottom:8px;">Access, billing, or login trouble? Talk to us before cancelling.</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-blue" onclick="q6Finish('Live Chat Opened (Exp 1)', 'Opened authenticated live chat with subscriber ID &amp; plan context. Note: Chat click is NOT counted as a save until issue is resolved and user stays active at Day 90.', false, 'assistance_chat_clicked')">Chat with Support &rarr;</button>
+                    <button class="btn btn-outline" onclick="q6Finish('Help Center Opened (Exp 1)', 'Opened self-serve troubleshooting without blocking cancellation.', false, 'assistance_helpcenter_clicked')">Visit Help Center</button>
+                  </div>
+                </div>
+
+                <div class="card-title" style="margin:10px 0 8px;">Why are you leaving? (Optional)</div>
+                <label class="card" style="display:block; cursor:pointer;"><input type="radio" name="q6reason" value="low_use" checked> My subscription isn't getting enough use</label>
+                <label class="card" style="display:block; cursor:pointer;"><input type="radio" name="q6reason" value="expensive"> My subscription is too expensive</label>
+                <label class="card" style="display:block; cursor:pointer;"><input type="radio" name="q6reason" value="access"> I'm having difficulties accessing features</label>
+
+                <div style="display:flex; justify-content:space-between; margin-top:12px;">
+                  <button class="btn btn-outline" onclick="q6Finish('Exited to Management', 'Returned to Subscription Management (excluded from immediate save count).', false, 'return_to_management_exit')">Return</button>
+                  <button class="btn btn-navy" onclick="q6GoStep2()">Continue &rarr;</button>
+                </div>
+              </div>
+
+              <div id="q6-s2" class="screen">
+                <div id="q6-ai-card" class="card amber">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span class="card-title" style="margin:0;">Exp 2: AI-Powered 1-Min Daily Briefing</span>
+                    <span class="pill high">High Effort (AI)</span>
+                  </div>
+                  <div class="card-sub" style="margin-bottom:6px;">Short on time? Pick 1–3 topics for an AI-curated 1-minute daily brief:</div>
+                  <div id="ai-topics" style="margin-bottom:8px;">
+                    <span class="topic-chip selected" onclick="this.classList.toggle('selected')">US &amp; World</span>
+                    <span class="topic-chip selected" onclick="this.classList.toggle('selected')">Markets</span>
+                    <span class="topic-chip" onclick="this.classList.toggle('selected')">Health</span>
+                    <span class="topic-chip" onclick="this.classList.toggle('selected')">Epoch TV</span>
+                  </div>
+                  <button class="btn btn-navy" onclick="q6EnableAI()">Enable AI Daily Brief (No Price Cut)</button>
+                </div>
+
+                <div class="card green">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span class="card-title" style="margin:0;">Exp 3: One Subscription. Twice the Value.</span>
+                    <span class="pill med">Medium Effort</span>
+                  </div>
+                  <div class="card-sub">Share a complimentary digital seat with a friend or family member (new/lapsed email only to prevent cannibalisation):</div>
+                  <input id="seat-email" class="inline-input" type="email" placeholder="friend@example.com">
+                  <button class="btn btn-blue" onclick="q6SendSeat()">Send Free Seat Invite</button>
+                </div>
+
+                <div class="card">
+                  <div class="card-title">Cleaned Plan-Matched Offers (Zero New Discounts)</div>
+                  <div class="card-sub" style="margin-bottom:8px;">Fixed <code>8 weeks</code> text, deduplicated $60/yr, removed print-only offers:</div>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-outline" onclick="q6Finish('Extended $1/wk for 8 Weeks', 'Accepted existing trial extension (tracked at Day 90).', false, 'offer_accepted_8wk_ext')">Keep $1/wk (8 wks)</button>
+                    <button class="btn btn-outline" onclick="q6Finish('Switched to Annual ($60/yr)', 'Converted to annual plan.', false, 'offer_accepted_annual_60')">Annual ($60/yr)</button>
+                    <button class="btn btn-outline" onclick="q6Finish('Paused 1 Month', 'Subscription paused; $0 revenue until resumed.', false, 'offer_accepted_pause')">Pause 1 Month</button>
+                  </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; margin-top:12px;">
+                  <button class="btn btn-outline" onclick="q6Back()">&larr; Back</button>
+                  <button class="btn btn-red" onclick="q6Finish('Subscription Cancelled', 'Cancelled cleanly with equal ease across all variants.', true, 'cancellation_confirmed')">Confirm Cancellation</button>
+                </div>
+              </div>
+
+              <div id="q6-s3" class="screen">
+                <div id="q6-outcome" class="card green"></div>
+                <button class="btn btn-navy" onclick="q6Reset()">Restart Prototype</button>
+              </div>
+
+              <div class="telemetry-bar">
+                <span>Live Telemetry Event: <strong id="tel-event">cancel_flow_entered</strong></span>
+                <span>Counted as Immediate Save? <strong id="tel-save">Pending</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:9%;">Order</th>
+            <th style="width:31%;">Experiment</th>
+            <th style="width:12%;">Effort</th>
+            <th style="width:24%;">Primary Metric</th>
+            <th style="width:24%;">Guardrail Metric</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1st</strong></td>
+            <td>Exp 1: Make customer assistance discoverable</td>
+            <td><strong>Low</strong></td>
+            <td>Immediate save &rarr; 90-day paid</td>
+            <td>Cancellation complaint rate</td>
+          </tr>
+          <tr>
+            <td><strong>2nd</strong></td>
+            <td>Exp 3: Shared access (Seats for Friends)</td>
+            <td><strong>Medium</strong></td>
+            <td>90-day paid (primary sub)</td>
+            <td>Net revenue per entrant</td>
+          </tr>
+          <tr>
+            <td><strong>3rd</strong></td>
+            <td>Exp 2: AI-powered content personalisation</td>
+            <td><strong>High</strong></td>
+            <td>90-day paid retention</td>
+            <td>Newsletter unsubscribes</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Experiment 1 — Make Customer Assistance Discoverable (Effort: Low)</h3>
+      <p><strong>Why Low:</strong> Reuses existing live chat and Help Center, requiring primarily UI placement and tracking. <strong>Hypothesis &amp; Change:</strong> Frustrated users with solvable access, login, or billing issues stay if help is visible before the survey without interrupting cancellation. <strong>Audience:</strong> All flow entrants. <strong>Metrics:</strong> Immediate save validated at 90-day paid retention; Guardrail: Complaint rate. <strong>Prep:</strong> Confirm support capacity, pass subscriber context to chat, split randomly, track uptake and resolution. <strong>Ship:</strong> Meaningful 90-day retention lift with complaints below threshold.</p>
+
+      <h3>Experiment 3 — Shared Access: Retention &amp; Acquisition (Effort: Medium)</h3>
+      <p><strong>Why Medium:</strong> Reuses existing <em>Seats for Friends</em> functionality, adding eligibility checks, invite/activation flows, and dual-account tracking. <strong>Hypothesis &amp; Change:</strong> Letting low-usage or price-sensitive subscribers share complimentary access via a separate email ID preserves their price while acquiring a new reader. <strong>Audience:</strong> Low-usage or price-sensitive subscribers (restrict invitees to new or lapsed emails to prevent household cannibalisation). <strong>Metrics:</strong> 90-day paid retention; Guardrail: Net revenue per entrant. <strong>Prep:</strong> Validate seat entitlements, enable separate-email invites, track invitee activation and conversion. <strong>Ship:</strong> Higher sustained retention without revenue drop, supported by new reader acquisition.</p>
+
+      <h3>Experiment 2 — AI-Powered Content Personalisation (Effort: High)</h3>
+      <p><strong>Why High:</strong> Requires connecting reading history, AI topic-clustering, summary generation, and delivery channels. <strong>Hypothesis &amp; Change:</strong> Low-usage subscribers often face time pressure or content overload; an AI-curated 1-minute daily briefing, smart topic newsletters, and personalised story picks lift value-per-minute without discounts. <strong>Audience:</strong> Subscribers selecting <em>"My subscription isn't getting enough use."</em> <strong>Metrics:</strong> 90-day paid retention; Guardrail: Newsletter unsubscribes. <strong>Prep:</strong> Configure AI interest matching on reading history, build quick preference-confirm UI, track engagement. <strong>Ship:</strong> Higher 90-day retention and engagement without increasing unsubscribes.</p>
+
+      <h3>Sequencing &amp; Test Discipline: Exp 1 &rarr; Exp 3 &rarr; Exp 2</h3>
+      <p>Run <strong>Exp 1 first</strong> (lowest effort, broadest reach, fastest to validate). Run <strong>Exp 3 second</strong> (reuses existing <em>Seats for Friends</em> for both retention and acquisition). Run <strong>Exp 2 third</strong> (highest build effort; validate the need with simpler newsletters before building full AI personalisation). For all tests, lock baseline metrics, sample size, and equal cancellation ease across variants.</p>
+    </section>
+
+  </div>
+
+  <footer class="doc-footer">
+    <span>Built with AI · Product Strategy &amp; Interactive Prototyping by Anchit Tandon</span>
+    <span>The Epoch Times — Subscription Cancel Flow Assignment</span>
+  </footer>
+</div>
+
+<script>
+const q1Data = {
+  trial: {
+    label: "THE EPOCH TIMES — 8-Week Trial Monthly",
+    inline: ["3A. Annual ($60/yr, then $99)", "3B. Pause (1 or 2 mo)", "3C. Keep $1/wk (8 wks)"],
+    step2: ["1. Get 2 free months", "2. Keep $1/wk for 8 weeks", "3. Switch to annual ($60/yr)", "4. Pause (1 or 2 months)"],
+    notes: "<strong>8-Week Trial Monthly:</strong><br>• Offers <strong>$60/yr annual conversion</strong> inline on Step 1 AND on Step 2.<br>• Extends $1/week intro rate for 8 weeks.<br>• Built to convert short trials into predictable annual revenue."
+  },
+  annual_disc: {
+    label: "THE EPOCH TIMES — First-Year Discounted Annual",
+    inline: ["Pause (1 or 2 mo)", "Keep discounted rate (1 yr)"],
+    step2: ["1. Get 2 free months", "2. Extend discounted rate for 1 year", "3. Pause (1 or 2 months)"],
+    notes: "<strong>First-Year Discounted Annual:</strong><br>• <strong>No annual upgrade offer</strong> (already annual).<br>• Extends promotional rate for 1 full year.<br>• Focuses on preserving existing annual commitment."
+  },
+  annual_full: {
+    label: "THE EPOCH TIMES — Full-Price Annual",
+    inline: ["Pause (1 or 2 mo)", "Claim annual discount"],
+    step2: ["1. Get 2 free months", "2. Claim annual discount ($60/yr)", "3. Pause (1 or 2 months)"],
+    notes: "<strong>Full-Price Annual:</strong><br>• <strong>No trial extension or annual switch.</strong><br>• Introduces targeted annual discount only when full-price user cites price.<br>• Final fallback is 1–2 month pause."
+  }
+};
+
+function setQ1Plan(plan, btn) {
+  document.querySelectorAll('#q1-plan-tabs .seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = q1Data[plan];
+  document.getElementById('q1-plan-label').textContent = d.label;
+  document.getElementById('q1-inline-offers').innerHTML = d.inline.map(x => `<span class="pill">${x}</span>`).join('');
+  document.getElementById('q1-step2-offers').innerHTML = d.step2.map(x =>
+    `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><span>${x}</span><button class="btn btn-outline" style="padding:4px 9px;font-size:11px;" onclick="q1Result('Retained: ${x}')">Select</button></div>`
+  ).join('');
+  document.getElementById('q1-notes').innerHTML = d.notes;
+  showScreen('q1-frame', 'q1-step1');
+}
+
+function q1Result(msg) {
+  const box = document.getElementById('q1-outcome-msg');
+  box.className = msg.includes('Cancelled') ? 'card red' : 'card green';
+  box.innerHTML = `<div class="card-title">${msg}</div><div class="card-sub">Flow complete.</div>`;
+  showScreen('q1-frame', 'q1-done');
+}
+
+function setQ2Mode(mode, btn) {
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const panel = document.getElementById('q2-help-panel');
+  const tag = document.getElementById('q2-mode-tag');
+  const note = document.getElementById('q2-survey-note');
+  document.getElementById('q2-feedback').textContent = '';
+  if (mode === 'after') {
+    panel.style.display = 'block';
+    tag.textContent = 'Proposed';
+    note.textContent = 'Cancellation remains equally easy (same clicks to Continue).';
+  } else {
+    panel.style.display = 'none';
+    tag.textContent = 'Current (Hidden)';
+    note.textContent = 'Support is hidden inside "difficulties accessing features" — frustrated billing/login users miss it.';
+  }
+}
+
+function showScreen(frameId, screenId) {
+  const f = document.getElementById(frameId);
+  f.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function setDevice(frameId, mode, btn) {
+  const f = document.getElementById(frameId);
+  f.classList.remove('phone', 'desktop');
+  f.classList.add(mode);
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function toggleDiag(id, highlight, btn) {
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).style.borderWidth = highlight ? '2px' : '1px';
+  document.getElementById(id).style.background = highlight ? '#fef2f2' : '#fffbeb';
+}
+
+function setQ5Flags(show, btn) {
+  btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.q5f').forEach(el => el.style.display = show ? 'inline-block' : 'none');
+}
+
+function setTel(ev, save) {
+  document.getElementById('tel-event').textContent = ev;
+  document.getElementById('tel-save').textContent = save;
+}
+
+function q6GoStep2() {
+  const r = document.querySelector('input[name="q6reason"]:checked').value;
+  document.getElementById('q6-ai-card').style.display = (r === 'low_use') ? 'block' : 'none';
+  document.getElementById('q6-step-badge').textContent = 'Step 2 of 2';
+  setTel('survey_submitted (' + r + ')', 'Pending');
+  showScreen('q6-frame', 'q6-s2');
+}
+function q6Back() {
+  document.getElementById('q6-step-badge').textContent = 'Step 1 of 2';
+  setTel('cancel_flow_step1_viewed', 'Pending');
+  showScreen('q6-frame', 'q6-s1');
+}
+function q6EnableAI() {
+  const topics = Array.from(document.querySelectorAll('#ai-topics .topic-chip.selected')).map(t => t.textContent);
+  q6Finish('AI Daily Brief Enabled (Exp 2)', 'Subscribed to 1-Min AI Briefing for: ' + (topics.join(', ') || 'Top Stories') + ' — saved without any discount!', false, 'ai_briefing_enabled');
+}
+function q6SendSeat() {
+  const em = document.getElementById('seat-email').value.trim() || 'friend@example.com';
+  q6Finish('Free Seat Invite Sent (Exp 3)', 'Sent complimentary seat invite to ' + em + ' (new/lapsed check passed). Primary subscriber retained at full price!', false, 'seat_invite_sent');
+}
+function q6Finish(title, msg, isRed, evName) {
+  const out = document.getElementById('q6-outcome');
+  out.className = isRed ? 'card red' : 'card green';
+  out.innerHTML = `<div class="card-title">${title}</div><div class="card-sub">${msg}</div>`;
+  document.getElementById('q6-step-badge').textContent = 'Completed';
+  const isSave = evName.startsWith('offer_') || evName === 'ai_briefing_enabled' || evName === 'seat_invite_sent';
+  setTel(evName, isSave ? 'Yes (Validate at Day 90)' : 'No (Excluded from Immediate Save)');
+  showScreen('q6-frame', 'q6-s3');
+}
+function q6Reset() {
+  document.getElementById('q6-step-badge').textContent = 'Step 1 of 2';
+  setTel('cancel_flow_entered', 'Pending');
+  showScreen('q6-frame', 'q6-s1');
+}
+
+setQ1Plan('trial', document.querySelector('#q1-plan-tabs .seg-btn'));
+</script>
+</body>
+</html>
