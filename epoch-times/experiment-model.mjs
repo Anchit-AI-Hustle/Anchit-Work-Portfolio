@@ -19,7 +19,24 @@ const context={
  unknown:['No reliable issue signal available.','Choose one optional help topic','No issue inferred without evidence.','Review help guidance']
 };
 function screen(title,body,actions,extra={}){return {title,body,actions,...extra}}
-function start(test,arm,scenario){
+export const iterationOptions={
+ presentation:['Ask one optional preference','Compare eligible terms directly'],
+ support:['Offer contextual diagnosis','Offer diagnosis or self-service help'],
+ playbook:['One contextual benefit preview','Choose a contextual or general preview'],
+ warning:['Account summary on demand','Show account summary immediately'],
+ personalization:['Recommend one contextual action','Offer a choice of assistance or content'],
+ shared:['Direct invitation or eligibility review','Review eligibility before inviting']
+};
+function start(test,arm,scenario,iteration){
+ if(arm==='C'&&iteration==='alternate'){
+  if(test==='presentation')return screen('Compare your existing options','No preference question. Compare the existing terms directly.',[...allOffers(),btn('cancel','Confirm cancellation')],{facts:Object.values(offers).map(x=>x[1])});
+  if(test==='support')return screen('Choose how to resolve your issue',context[scenario][0],[...(scenario==='unknown'?[]:[btn('diagnose',context[scenario][1])]),btn('help','Search help topics'),btn('chat','Contact support (demo)'),...continuation()]);
+  if(test==='playbook')return screen('Choose an optional benefit preview','Sample eligible content only. Continue without viewing anything.',[...(scenario==='health'?[btn('benefit:health','Open healthcare guide')]:scenario==='time'?[btn('benefit:briefing','Open short briefing')]:[]),btn('benefit:general','Explore included categories'),...continuation()]);
+  if(test==='warning')return detail(test,arm,scenario,'summary','',iteration);
+  if(test==='personalization')return screen('What would be useful right now?','Optional choices using sample context; no required form.',[...(scenario==='access'?[btn('diagnose','Check paid access')]:[]),btn('help','Choose optional assistance'),btn('benefit:general','Browse content'),...(scenario==='unused'||scenario==='time'?[btn('benefit:unused','Explore unused eligible benefits')]:[]),...continuation()]);
+  if(test==='shared'&&scenario==='eligible')return screen('Review existing shared access','Confirm the sample eligibility before creating an invitation; cancellation remains available.',[btn('seat-info','Review eligibility'),...continuation()]);
+ }
+
  if(test==='presentation'){
   if(arm==='A')return screen('Why are you leaving?','Step 1 of 2 · optional survey. The existing two-free-month offer is shown before choosing a reason.',[btn('offer:free','Accept two free months'),btn('reason:price','My subscription is too expensive'),btn('reason:time','My subscription isn’t getting enough use'),btn('reason:access','I’m having difficulties accessing certain subscription features'),btn('reason:coverage','I’m not satisfied with The Epoch Times’ coverage'),btn('reason:other','I want to cancel for a different reason'),btn('offers','Skip survey / continue'),btn('exit','Return to subscription management')],{survey:true});
   if(arm==='B'){if(['access','coverage','other','skip'].includes(scenario))return screen('Existing options remain available','No financial recommendation is inferred from this reason. Optional assistance is available.',[btn('help','Visit Help Center'),btn('offers','See existing offers'),btn('cancel','Confirm cancellation')]);const k=scenario==='price'?'rate':scenario==='time'?'pause':'free';return screen('An option relevant to your reason','Based on the sample reason, this existing option is highlighted. All offers remain available.',[btn('offer:'+k,offers[k][0]),btn('offers','Compare all existing offers'),btn('cancel','Confirm cancellation')],{facts:[offers[k][1]]});}
@@ -55,8 +72,8 @@ function start(test,arm,scenario){
  }
  throw Error('Unknown experiment');
 }
-function detail(test,arm,scenario,stage,selected){
- if(stage==='start')return start(test,arm,scenario);
+function detail(test,arm,scenario,stage,selected,iteration){
+ if(stage==='start')return start(test,arm,scenario,iteration);
  if(stage==='reason'){
  const common=[btn('offers','Continue'),btn('exit','Return to subscription management')];
  const labels={price:'My subscription is too expensive',time:'My subscription isn’t getting enough use',access:'I’m having difficulties accessing certain subscription features',coverage:'I’m not satisfied with The Epoch Times’ coverage',other:'I want to cancel for a different reason'};
@@ -84,10 +101,10 @@ function detail(test,arm,scenario,stage,selected){
  if(stage==='done')return screen(selected==='cancel'?'Cancellation confirmed (demo)':selected==='exit'?'Returned to management':selected.startsWith('pause:')?'Pause selected (demo)':'Explicit decision to stay',selected==='exit'?'Unresolved intent; do not count as a save.':'Synthetic outcome only; paid renewal has not been measured.',[],{outcome:selected==='cancel'?'cancel':selected==='exit'?'exit':selected.startsWith('pause:')?'pause':'stay'});
  throw Error('Invalid stage');
 }
-export function visit(test,arm,scenario,history=[]){
- if(!Object.hasOwn(experiments,test)||!['A','B','C'].includes(arm)||!experiments[test].scenarios.includes(scenario)||!Array.isArray(history)||history.length>40||history.some(x=>typeof x!=='string'))throw Error('Invalid experiment visit');
+export function visit(test,arm,scenario,history=[],iteration='standard'){
+ if(!['standard','alternate'].includes(iteration)||(arm!=='C'&&iteration!=='standard')||!Object.hasOwn(experiments,test)||!['A','B','C'].includes(arm)||!experiments[test].scenarios.includes(scenario)||!Array.isArray(history)||history.length>40||history.some(x=>typeof x!=='string'))throw Error('Invalid experiment visit');
  let stage='start',selected='';
- for(const a of history){const view=detail(test,arm,scenario,stage,selected);if(!view.actions.some(x=>x.id===a))throw Error('Action unavailable in this variant or step');
+ for(const a of history){const view=detail(test,arm,scenario,stage,selected,iteration);if(!view.actions.some(x=>x.id===a))throw Error('Action unavailable in this variant or step');
  if(a.startsWith('offer:')){stage='offer';selected=a.slice(6)}
  else if(a.startsWith('reason:')&&test==='presentation'){stage='reason';selected=a.slice(7)}
  else if(a.startsWith('article:')){stage='article';selected=a.slice(8)}
@@ -100,5 +117,5 @@ export function visit(test,arm,scenario,history=[]){
  else if(['stay','cancel','exit','accept'].includes(a)||a.startsWith('pause:')){stage='done';selected=a}
  else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invitation',activate:'activated','reason:access':'help'})[a]||a;
  }
- return {...detail(test,arm,scenario,stage,selected),stage,steps:history.length};
+ return {...detail(test,arm,scenario,stage,selected,iteration),stage,steps:history.length};
 }
