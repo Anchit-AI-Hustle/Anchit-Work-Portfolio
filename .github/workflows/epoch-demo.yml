@@ -1,10 +1,10 @@
 name: Epoch Times prototype checks
 on:
   push:
-    branches: [main, epoch-times-complete-prototype]
-    paths: ['epoch-times/**', 'epoch-demo/**', 'api/epoch-demo.js', 'scripts/epoch-demo-check.mjs', '.github/workflows/epoch-demo.yml']
+    branches: [main, epoch-times-complete-prototype, epoch-functional-experiments]
+    paths: ['epoch-times/**', 'epoch-demo/**', 'api/epoch-demo.js', 'scripts/epoch-demo-check.mjs', 'scripts/epoch-functional-browser.mjs', '.github/workflows/epoch-demo.yml']
   pull_request:
-    paths: ['epoch-times/**', 'epoch-demo/**', 'api/epoch-demo.js', 'scripts/epoch-demo-check.mjs', '.github/workflows/epoch-demo.yml']
+    paths: ['epoch-times/**', 'epoch-demo/**', 'api/epoch-demo.js', 'scripts/epoch-demo-check.mjs', 'scripts/epoch-functional-browser.mjs', '.github/workflows/epoch-demo.yml']
 permissions:
   contents: read
 jobs:
@@ -17,3 +17,7 @@ jobs:
           node-version: '22'
       - run: node --check epoch-times/assignment.js
       - run: node scripts/epoch-demo-check.mjs
+
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/epoch-functional-browser.mjs
