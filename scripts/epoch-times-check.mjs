@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+const root=process.argv[2]||'www';const base=join(root,'epoch-times');
+const expected=[[],['flow'],['support'],['metrics'],['play'],['warning'],['support','ai','seat']];
+for(let i=0;i<=6;i++){const page=i?'q'+i:'index';const html=readFileSync(join(base,page+'.html'),'utf8');assert(html.includes('Built with AI assistance'),page);assert(html.includes('noindex,nofollow'),page);assert.equal((html.match(/aria-current="page"/g)||[]).length,1,page);assert.deepEqual([...html.matchAll(/class="demo" id="([^"]+)"/g)].map(m=>m[1]),expected[i],page);assert(!/href="#q\d"/.test(html),page);for(const [,file] of html.matchAll(/src="\/epoch-times\/(evidence-[^"]+)"/g))assert(existsSync(join(base,file)),file);}
+const js=readFileSync(join(base,'assignment.js'),'utf8');assert(js.includes('.filter(id=>$(id)).forEach(reset)'));assert(js.includes('mRenew'));assert(js.includes('sample-preview'));console.log('Epoch Times route, evidence, disclosure and widget manifest checks passed.');
