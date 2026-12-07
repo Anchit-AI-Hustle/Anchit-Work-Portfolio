@@ -46,6 +46,19 @@ const localFile = (url, page) => {
   return fs.existsSync(abs);
 };
 
+// Match the opening quote, then consume only until that same quote. An
+// apostrophe inside a double-quoted attribute is valid HTML.
+const TAG = /<(?:meta|link)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const ATTR = /(?:^|\s)([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
+function tagsWith(head, tagName, key, expected, valueKey) {
+  return [...head.matchAll(TAG)].flatMap(([tag]) => {
+    if (!new RegExp('^<' + tagName + '\\b', 'i').test(tag)) return [];
+    const attrs = Object.fromEntries([...tag.matchAll(ATTR)].map(m => [m[1].toLowerCase(), m[2] ?? m[3]]));
+    return (attrs[key] || '').toLowerCase() === expected && Object.hasOwn(attrs, valueKey)
+      ? [attrs[valueKey]] : [];
+  });
+}
+
 const files = walk(WWW).filter((f) => !/[\\/]how-to[\\/]assets[\\/]/.test(f));
 const problems = [];
 for (const file of files) {
@@ -53,24 +66,24 @@ for (const file of files) {
   const src = fs.readFileSync(file, 'utf8');
   let head = (src.match(/<head[\s>][\s\S]*?<\/head>/i) || [''])[0];
   if (process.env.MUT === 'desc' && rel === 'freelancer.html') head = head.replace(/<meta name="description"[^>]*>/, '');
-  const all = (re) => [...head.matchAll(re)].map((m) => m[1]);
+
   const bad = (what) => problems.push(rel + ': ' + what);
 
   const title = decode((head.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]).trim();
   if (!title) bad('no <title>');
 
-  const descs = all(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/gi);
+  const descs = tagsWith(head, 'meta', 'name', 'description', 'content');
   if (descs.length !== 1) bad(descs.length + ' meta descriptions');
   else {
     const n = [...decode(descs[0])].length;
     if (n < 60 || n > 160) bad('description is ' + n + ' characters (60-160)');
   }
 
-  const canon = all(/<link\s+rel=["']canonical["']\s+href=["']([^"']*)["']/gi);
+  const canon = tagsWith(head, 'link', 'rel', 'canonical', 'href');
   if (canon.length !== 1) bad(canon.length + ' canonical tags');
   else if (!canon[0].startsWith(DOMAIN + '/')) bad('canonical is not absolute on ' + DOMAIN + ': ' + canon[0]);
 
-  const og = all(/<meta\s+property=["']og:image["']\s+content=["']([^"']*)["']/gi);
+  const og = tagsWith(head, 'meta', 'property', 'og:image', 'content');
   if (og.length !== 1) bad(og.length + ' og:image tags');
   else if (!/^https:\/\//.test(og[0])) bad('og:image is not an absolute https URL: ' + og[0]);
   else if (localFile(og[0], file) === false) bad('og:image file missing from www/: ' + og[0]);
@@ -98,6 +111,20 @@ for (const file of files) {
   const output = result.match(/<meta name="description" content="([^"]*)">/)?.[1];
   if (!output || !output.includes('AT &amp; Co, Literal &amp;lt; tag &amp;gt;') || result !== completePageMetadata(result, 'fixture.html')) {
     problems.push('metadata generator: literal entity preservation or idempotence failed');
+  }
+}
+
+// Regression: valid opposite-quote characters, arbitrary attribute order,
+// and duplicate descriptions must be handled without truncation or suppression.
+{
+  const double = '<meta name="description" content="Anchit Tandon\'s subscription cancellation assignment and annotated prototype evidence.">';
+  const single = '<meta content=\'A subscriber says "too expensive" and reviews the existing retention offers.\' name=\'description\'>';
+  const d = tagsWith(double, 'meta', 'name', 'description', 'content');
+  const a = tagsWith(single, 'meta', 'name', 'description', 'content');
+  if (d.length !== 1 || !d[0].includes("Tandon's subscription") || d[0].length < 60 ||
+      a.length !== 1 || !a[0].includes('"too expensive"') || a[0].length < 60 ||
+      tagsWith(double + single, 'meta', 'name', 'description', 'content').length !== 2) {
+    problems.push('metadata parser: quoted values, attribute order or duplicate detection failed');
   }
 }
 
