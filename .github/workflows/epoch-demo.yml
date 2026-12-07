@@ -1,0 +1,19 @@
+name: Epoch Times prototype checks
+on:
+  push:
+    branches: [main, epoch-times-complete-prototype]
+    paths: ['epoch-times/**', 'epoch-demo/**', 'api/epoch-demo.js', 'scripts/epoch-demo-check.mjs', '.github/workflows/epoch-demo.yml']
+  pull_request:
+    paths: ['epoch-times/**', 'epoch-demo/**', 'api/epoch-demo.js', 'scripts/epoch-demo-check.mjs', '.github/workflows/epoch-demo.yml']
+permissions:
+  contents: read
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check epoch-times/assignment.js
+      - run: node scripts/epoch-demo-check.mjs
