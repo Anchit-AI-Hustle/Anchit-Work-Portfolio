@@ -1,0 +1,31 @@
+name: Epoch Times production verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'epoch-times/**'
+      - 'epoch-demo/**'
+      - 'worker.js'
+      - 'scripts/epoch-functional-browser.mjs'
+      - '.github/workflows/epoch-production.yml'
+permissions:
+  contents: read
+concurrency:
+  group: epoch-times-production
+  cancel-in-progress: true
+jobs:
+  live-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise the live canonical website and sandbox API
+        env:
+          EPOCH_PRODUCTION: '1'
+        run: node scripts/epoch-functional-browser.mjs
