@@ -16,13 +16,35 @@ const server=createServer(async(req,res)=>{
   const data=await readFile(file);res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'});res.end(data);
  }catch{res.writeHead(404);res.end()}
 });
-await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const origin='http://127.0.0.1:'+server.address().port;
+const production=process.env.EPOCH_PRODUCTION==='1';
+const productionOrigin='https://anchit-tandon.com';
+if(production){
+ const expected=await readFile(resolve(base,'q1.html'),'utf8');
+ const asset=expected.match(/src="(\/epoch-times\/assignment\.js\?v=\d+)"/)?.[1];
+ assert.ok(asset,'Expected versioned prototype script in checked-out Q1');
+ let ready=false,lastError='';
+ // Cloudflare deploys asynchronously from the same main branch. Do not test an older release.
+ for(let attempt=0;attempt<20;attempt++){
+  try{
+   const page=await fetch(productionOrigin+'/epoch-times/q1',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   const html=await page.text();
+   const api=await fetch(productionOrigin+'/api/epoch-demo',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   const status=await api.json();
+   if(page.ok&&new URL(page.url).origin===productionOrigin&&html.includes(asset)&&api.ok&&status.mode==='sandbox'){
+    ready=true;break;
+   }
+   lastError='Unexpected route, script version or sandbox status: '+page.status+' / '+api.status;
+  }catch(error){lastError=String(error)}
+  if(attempt<19)await new Promise(r=>setTimeout(r,15000));
+ }
+ assert.ok(ready,'Production release not ready: '+lastError);
+}else await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const origin=production?productionOrigin:'http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});
 try{
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const load=async n=>{await page.goto(origin+'/epoch-times/q'+n);await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('.lab-measurements').count(),n===3?1:0,'Only Q3 contains measurement inputs');assert.equal(await page.locator('.answer-boundary').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No page overflow Q'+n);};
+  const load=async n=>{const response=await page.goto(origin+'/epoch-times/q'+n);assert.ok(response?.ok(),'HTTP status for Q'+n);assert.equal(new URL(page.url()).origin,origin,'Canonical host for Q'+n);await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('.lab-measurements').count(),n===3?1:0,'Only Q3 contains measurement inputs');assert.equal(await page.locator('.answer-boundary').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No page overflow Q'+n);};
   let host='#experiment-studio';const click=async a=>{await page.locator(host+' [data-lab="'+a+'"]').click();};
   const title=async s=>{await page.locator(host+' [data-role="live"] h3').filter({hasText:s}).waitFor()};
   await load(1);await click('reason:price');await title('My subscription is too expensive');await click('offers');await title('Existing retention offers');await click('cancel');await title('We’re sorry to see you go');await click('reactivate');await title('Reactivate your subscription');await click('confirm-reactivate');await title('Reactivation confirmed');await click('arm:C');await click('reason:price');await click('need:cost');await title('Your comparison');await click('offer:rate');await title('Keep $1/week');await click('accept');await title('Explicit decision to stay');
@@ -81,4 +103,4 @@ try{
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
 assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);
  }
-}finally{await browser.close();await new Promise(r=>server.close(r))}
+}finally{await browser.close();if(server.listening)await new Promise(r=>server.close(r))}
