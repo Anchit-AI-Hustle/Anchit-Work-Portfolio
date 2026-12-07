@@ -67,3 +67,14 @@ assert.equal((await functional('warning','C','price',['summary'],'exit')).status
 assert.equal((await functional('presentation','C','price',['need:cost'],'offer:rate')).status,200);
 assert.equal((await functional('personalization','B','access',[],'diagnose')).status,422);
 console.log('Functional journey coverage:',views,'distinct views;',transitions,'valid transitions');
+
+const stats=(await import('../epoch-times/experiment-statistics.mjs')).compareRenewals;
+const example=stats([{n:1000,s:200},{n:1000,s:230},{n:1000,s:250}],.2,.02);
+assert.ok(example.sample>6000);assert.ok(example.comparisons[1].lower<.03&&example.comparisons[1].upper>.03);
+assert.throws(()=>stats([{n:100,s:101},{n:0,s:0},{n:0,s:0}],.2,.02));
+assert.equal((await send({demo:'experiment-statistics',counts:[{n:100,s:20},{n:100,s:25},{n:0,s:0}],baseline:.2,mde:.02})).status,200);
+assert.equal(visit('presentation','A','price',['reason:price','offers','cancel']).outcome,'cancel');
+assert.equal(visit('presentation','A','price',['reason:price','offers','cancel','reactivate','confirm-reactivate']).outcome,'reactivated');
+assert.throws(()=>visit('presentation','A','price',['reactivate']));
+assert.equal(visit('playbook','C','health',['benefit:health','article:health']).stage,'article');
+console.log('Statistics, complete survey and reactivation checks passed');
