@@ -72,3 +72,11 @@ The threshold applies individually to each of the six written answers and each c
 - [ ] Formal submission acceptance gate: independently authored analysis and annotations, grammar-only AI usage, or explicit employer permission. Current AI-assisted website is not certified compliant. No AI-generated replacements added in this review.
 
 Six written-answer source files unchanged since the previous substantive review; do not increase their ratings without a new independently authored revision. No claim of achieving the 9.5 threshold until every applicable gate is independently verified.
+
+## Full-portfolio CI remediation
+- [x] Identified failing TOI/ET Life narrow viewport browser assertion.
+- [x] Committed responsive reflow patch for TOI/ET Life integration pages; original strict overflow assertion retained with element-level diagnostics. PR #425: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/425
+- [ ] Verify full CI result for patch: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47935495518 (in progress when checked).
+- [x] Cloudflare build for prior main SHA bd0b8ef8c9ce179327df71728aedde533ceb5a9a succeeded; this does not certify the new responsive patch.
+- [ ] Merge verified patch and check subsequent deployment; public browser retrieval remains unavailable.
+- [ ] Written assessment quality and independent authorship gates remain open; no substantive answers or disclosures modified.
