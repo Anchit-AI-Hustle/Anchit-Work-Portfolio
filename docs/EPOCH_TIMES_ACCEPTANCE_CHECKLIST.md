@@ -72,3 +72,11 @@ The threshold applies individually to each of the six written answers and each c
 - [ ] Formal submission acceptance gate: independently authored analysis and annotations, grammar-only AI usage, or explicit employer permission. Current AI-assisted website is not certified compliant. No AI-generated replacements added in this review.
 
 Six written-answer source files unchanged since the previous substantive review; do not increase their ratings without a new independently authored revision. No claim of achieving the 9.5 threshold until every applicable gate is independently verified.
+
+## Complete user-selected reason and screen relevance gate
+- [x] Shared optional survey implemented: all five source cancellation reasons, skip, existing free offer and return to management. Reason choices are real transitions, not just experiment scenario settings.
+- [x] Distinct screen placement: Q1 survey/offer path; Q2 and Q6 support before survey for B/C and reason-specific help for A; Q4 extra page before final offers; Q5 warning on final offer path; Q6 personalization on low-use reason, shared-access on cost/low-use with existing eligible-seat context; Q3 measurement workbench has no subscriber-facing survey.
+- [x] Selected reason retained across navigation, full-screen state, and demo history; change reason and optional local-only feedback controls. No substantive written answers changed.
+- [x] Direct deterministic model validation: 528 reason/context/arm/iteration paths reaching cancellation, 7,235 distinct explored states and 22,104 valid transitions. This is model validation, not live browser certification.
+- [ ] Dedicated CI, browser tests and production deployment verification for the new reason-selection release.
+- [ ] Non-price branches remain illustrative unless independently checked against all supplied screenshots; no new offers or account entitlements introduced.
