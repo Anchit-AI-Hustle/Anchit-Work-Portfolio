@@ -121,6 +121,10 @@ check('Ayushi❤️’s Growth Studio is in the build',
 {
   const fns = fs.readdirSync(path.join(ROOT, 'api')).filter((f) => /\.(js|mjs|cjs|ts)$/.test(f) && !f.startsWith('_'));
   check('api/ stays within the 12-function deployment limit', fns.length <= 12, fns.length + ' functions');
+  const epochRoute = (vercel.rewrites || []).find(r => r.source === '/api/epoch-demo');
+  const worker = fs.readFileSync(path.join(ROOT, 'worker.js'), 'utf8');
+  const native = epochRoute?.destination === 'https://anchit-work-portfolio.anchit-tandon.workers.dev/api/epoch-demo' && worker.includes("if (path === '/api/epoch-demo' || path === '/api/epoch-demo/') return handleEpochDemo(request);") && !fns.includes('epoch-demo.js');
+  check('Epoch Times API uses native Worker without duplicate Vercel function', native, native ? 'canonical rewrite and native handler present' : 'API routing invariant failed');
 }
 
 // ── Discoverability, both directions ──────────────────────────────────────

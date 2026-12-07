@@ -113,5 +113,14 @@ Six written-answer source files unchanged since the previous substantive review;
 - [x] Live hosted functional browser tests passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47941300648. Test readiness used expected versioned script; this does not prove the exact deployed commit or human visual quality.
 - [x] Full CI 47941300460 failed at punctuation after metadata passed; fixed all five reported lines (eight actual em-dash characters) on PR #429, without changing CI assertions. Measurement placeholders are explicit N/A; Gemini reference changes punctuation only.
 - [x] Corrected the misleading grammar-only byline in the Gemini-generated comparison artifact and marked it noindex; it remains separate from the formal assignment.
-- [ ] PR #429 full CI, merge and deployment: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/429.
+- [x] PR #429 merged and Cloudflare build succeeded for b97818b7da032d8095a4a461063a3f13f04e6ac5. Dedicated prototype and live browser tests passed; full CI passed punctuation but failed at function count.
 - [ ] Independent written-answer revisions and individual visual quality review remain open; formal assessment AI policy is a separate gate. No substantive assessment answers rewritten.
+
+## Function budget and latest release verification
+- [x] Dedicated prototype suite passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47942256877.
+- [x] Hosted production browser suite passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/47942256883.
+- [x] Cloudflare build for PR #429 merged SHA b97818b7da032d8095a4a461063a3f13f04e6ac5 succeeded.
+- [x] Full CI 47942256884 passed metadata, punctuation, link and related structural checks; next failure was 13 Vercel functions versus the existing 12-function budget.
+- [x] PR #430 removes redundant Vercel wrapper while routing /api/epoch-demo to the existing native Cloudflare Worker, preserving API contract and original budget assertion. Added explicit routing regression assertion. https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/pull/430.
+- [ ] PR #430 CI, merge and deployment verification. Vercel account restriction remains external to this fix.
+- [ ] Visual design rating and written-answer quality require independent review; no substantive content or authorship disclosures changed.
