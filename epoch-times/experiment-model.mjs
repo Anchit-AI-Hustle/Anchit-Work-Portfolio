@@ -8,6 +8,15 @@ export const experiments={
  shared:{title:'Existing shared access',hypotheses:['No reminder: baseline.','Benefit reminder may increase discovery.','Guided invitation and activation may increase use of existing seats.'],arms:['No additional reminder','Discover existing seats','Guided activation'],metric:'Paid renewal; eligible seat activation',guardrail:'Cannibalisation / complaints',scenarios:['eligible','ineligible']}
 };
 export const labels={coverage:'Editorial coverage concern',other:'Other cancellation reason',skip:'Skip optional survey',price:'Affordability concern',time:'Limited reading time',value:'Uncertain subscription value',access:'Recent paid-access failure',billing:'Confusing billing channel',reading:'App reading issue',unknown:'Insufficient history',health:'Health content interest',unused:'Unused eligible benefits',eligible:'One unused eligible seat',ineligible:'No unused eligible seat'};
+export const cancellationReasons=Object.freeze({price:'My subscription is too expensive',time:'My subscription isn’t getting enough use',access:'I’m having difficulties accessing certain subscription features',coverage:'I’m not satisfied with The Epoch Times’ coverage',other:'I want to cancel for a different reason'});
+const surveyScreen=()=>screen('Why are you leaving?','Step 1 of 2 · Optional cancellation survey. Select a reason or skip. The existing two-free-month offer remains available.',[btn('offer:free','Accept two free months'),...Object.entries(cancellationReasons).map(([key,label])=>btn('reason:'+key,label)),btn('skip-reason','Skip survey / continue'),btn('exit','Return to subscription management')],{survey:true});
+function interventionEligible(test,arm,reason){
+ if(test==='presentation')return arm!=='A'&&['price','time'].includes(reason);
+ if(test==='support')return false; // B/C assistance is before the survey, A assistance is reason-specific.
+ if(test==='personalization')return reason==='time';
+ if(test==='shared')return ['price','time'].includes(reason);
+ return test==='playbook'||test==='warning'; // Supplied historical tests are shown before/on final offers.
+}
 const offers={free:['Two free months','Two free months of unlimited access; subsequent billing follows existing rules.'],rate:['Keep $1/week for eight weeks','Existing discounted rate continues for eight weeks.'],annual:['Switch to annual',' $60 first year, then $99 annually.'],pause:['Pause subscription','Choose one or two months under the existing pause terms.']};
 const btn=(id,label)=>({id,label});
 const allOffers=()=>Object.keys(offers).map(k=>btn('offer:'+k,offers[k][0]));
@@ -27,7 +36,7 @@ export const iterationOptions={
  personalization:['Recommend one contextual action','Offer a choice of assistance or content'],
  shared:['Direct invitation or eligibility review','Review eligibility before inviting']
 };
-function start(test,arm,scenario,iteration){
+function intervention(test,arm,scenario,iteration){
  if(arm==='C'&&iteration==='alternate'){
   if(test==='presentation')return screen('Compare your existing options','No preference question. Compare the existing terms directly.',[...allOffers(),btn('cancel','Confirm cancellation')],{facts:Object.values(offers).map(x=>x[1])});
   if(test==='support')return screen('Choose how to resolve your issue',context[scenario][0],[...(scenario==='unknown'?[]:[btn('diagnose',context[scenario][1])]),btn('help','Search help topics'),btn('chat','Contact support (demo)'),...continuation()]);
@@ -73,12 +82,12 @@ function start(test,arm,scenario,iteration){
  throw Error('Unknown experiment');
 }
 function detail(test,arm,scenario,stage,selected,iteration){
- if(stage==='start')return start(test,arm,scenario,iteration);
+ if(stage==='survey')return surveyScreen();
+ if(stage==='start')return intervention(test,arm,scenario,iteration);
  if(stage==='reason'){
  const common=[btn('offers','Continue'),btn('exit','Return to subscription management')];
- const labels={price:'My subscription is too expensive',time:'My subscription isn’t getting enough use',access:'I’m having difficulties accessing certain subscription features',coverage:'I’m not satisfied with The Epoch Times’ coverage',other:'I want to cancel for a different reason'};
  const branch=selected==='price'?[btn('offer:annual',offers.annual[0]),btn('offer:pause',offers.pause[0]),btn('offer:rate',offers.rate[0])]:selected==='time'?[btn('offer:pause',offers.pause[0]),btn('offer:rate',offers.rate[0])]:selected==='access'?[btn('help','Help Center'),btn('phone','Phone support (demo)')]:[];
- return screen(labels[selected],selected==='price'?'These three options are visible on the supplied price-related survey screen.':selected==='time'?'Illustrative low-usage branch; the supplied price-path annotation does not establish every other branch.':selected==='access'?'Optional assistance; no real support case is opened.':'Optional feedback is demonstrated locally; exact non-price branch details are not verified here.',[btn('offer:free','Accept two free months'),...branch,...common,btn('start','Change reason')],{feedback:['coverage','other'].includes(selected)});
+ return screen(cancellationReasons[selected],selected==='price'?'These three options are visible on the supplied price-related survey screen.':selected==='time'?'Illustrative low-usage branch; the supplied price-path annotation does not establish every other branch.':selected==='access'?'Optional assistance; no real support case is opened.':'Optional feedback is demonstrated locally; exact non-price branch details are not verified here.',[btn('offer:free','Accept two free months'),...branch,...common,btn('survey','Change cancellation reason')],{feedback:['coverage','other'].includes(selected)});
  }
  if(stage==='phone')return screen('Phone support','The existing flow offers phone support. No call is placed in this independent prototype.',[btn('help','Help Center'),btn('offers','Continue cancellation')]);
  if(stage==='cancelled')return screen('We’re sorry to see you go','Cancellation confirmed in the sample. Access expires on the applicable date. The separate reactivation offer is shown only after cancellation.',[btn('reactivate','Review reactivation offer'),btn('leave','Return to news site (demo)')],{outcome:'cancel'});
@@ -103,19 +112,44 @@ function detail(test,arm,scenario,stage,selected,iteration){
 }
 export function visit(test,arm,scenario,history=[],iteration='standard'){
  if(!['standard','alternate'].includes(iteration)||(arm!=='C'&&iteration!=='standard')||!Object.hasOwn(experiments,test)||!['A','B','C'].includes(arm)||!experiments[test].scenarios.includes(scenario)||!Array.isArray(history)||history.length>40||history.some(x=>typeof x!=='string'))throw Error('Invalid experiment visit');
- let stage='start',selected='';
- for(const a of history){const view=detail(test,arm,scenario,stage,selected,iteration);if(!view.actions.some(x=>x.id===a))throw Error('Action unavailable in this variant or step');
- if(a.startsWith('offer:')){stage='offer';selected=a.slice(6)}
- else if(a.startsWith('reason:')&&test==='presentation'){stage='reason';selected=a.slice(7)}
- else if(a.startsWith('article:')){stage='article';selected=a.slice(8)}
- else if(a==='cancel'&&test==='presentation'){stage='cancelled';selected=a}
- else if(a==='confirm-reactivate'){stage='reactivated';selected=a}
- else if(a==='leave'){stage='left';selected=a}
- else if(a.startsWith('need:')){stage='compare';selected=a.slice(5)}
- else if(a.startsWith('topic:')){stage='topic';selected=a.slice(6)}
- else if(a.startsWith('benefit:')){stage='benefit';selected=a.slice(8)}
- else if(['stay','cancel','exit','accept'].includes(a)||a.startsWith('pause:')){stage='done';selected=a}
- else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invitation',activate:'activated','reason:access':'help'})[a]||a;
+ const earlySupport=test==='support'&&arm!=='A';
+ let stage=earlySupport?'start':'survey',selected='',reason=null,interventionShown=earlySupport;
+ const effectiveScenario=()=>test==='presentation'&&reason?reason:scenario;
+ function current(){
+  const view=detail(test,arm,effectiveScenario(),stage,selected,iteration);
+  let actions=view.actions;
+  if(earlySupport&&reason===null&&!view.outcome&&stage!=='survey'){
+   actions=actions.map(a=>a.id==='offers'?btn('offers','Continue to cancellation survey'):a.id==='cancel'?btn('cancel','Skip optional survey and cancel'):a);
+  }
+  if(!view.outcome&&stage!=='survey'&&!['reactivate','cancelled','left','reactivated','done'].includes(stage)&&!actions.some(a=>a.id==='survey')){
+   actions=[...actions,btn('survey',reason===null?'Select cancellation reason':'Change cancellation reason')];
+  }
+  return {...view,actions,reason,stage};
  }
- return {...detail(test,arm,scenario,stage,selected,iteration),stage,steps:history.length};
+ function proceed(){
+  if(reason===null){stage='survey';selected='';return}
+  if(!interventionShown&&interventionEligible(test,arm,reason)){stage='start';selected='';interventionShown=true;return}
+  stage='offers';selected='';
+ }
+ for(const a of history){
+  const view=current();if(!view.actions.some(x=>x.id===a))throw Error('Action unavailable in this variant or step');
+  if(a==='survey'){stage='survey';selected='';reason=null;interventionShown=earlySupport}
+  else if(a==='skip-reason'){reason='skip';proceed()}
+  else if(a.startsWith('reason:')){
+   reason=a.slice(7);selected=reason;stage='reason';
+   if(test==='presentation'&&interventionEligible(test,arm,reason)){stage='start';selected='';interventionShown=true}
+  }
+  else if(a==='offers'){proceed()}
+  else if(a.startsWith('offer:')){stage='offer';selected=a.slice(6)}
+  else if(a.startsWith('article:')){stage='article';selected=a.slice(8)}
+  else if(a==='cancel'&&test==='presentation'){stage='cancelled';selected=a}
+  else if(a==='confirm-reactivate'){stage='reactivated';selected=a}
+  else if(a==='leave'){stage='left';selected=a}
+  else if(a.startsWith('need:')){stage='compare';selected=a.slice(5)}
+  else if(a.startsWith('topic:')){stage='topic';selected=a.slice(6)}
+  else if(a.startsWith('benefit:')){stage='benefit';selected=a.slice(8)}
+  else if(['stay','cancel','exit','accept'].includes(a)||a.startsWith('pause:')){stage='done';selected=a}
+  else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invitation',activate:'activated'})[a]||a;
+ }
+ return {...current(),steps:history.length};
 }
