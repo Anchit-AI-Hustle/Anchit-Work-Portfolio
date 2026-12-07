@@ -18,12 +18,12 @@ export async function handleEpochDemo(request){
  if(!data||typeof data!=='object')return reply(400,{error:'Invalid payload'});
  const {demo,action,step,reason,offer,agreed,duration,eligible,profile,mode}=data;
  if(demo==='functional-lab'){
-   const {test,arm,scenario,history,action}=data;
+   const {test,arm,scenario,history,action,iteration='standard'}=data;
    try{
      if(!Array.isArray(history)||typeof action!=='string')throw Error('Invalid visit');
-     const before=visit(test,arm,scenario,history);
+     const before=visit(test,arm,scenario,history,iteration);
      if(!before.actions.some(a=>a.id===action))throw Error('Action unavailable in this variant or step');
-     const nextHistory=[...history,action],view=visit(test,arm,scenario,nextHistory);
+     const nextHistory=[...history,action],view=visit(test,arm,scenario,nextHistory,iteration);
      return reply(200,{mode:'sandbox',view,history:nextHistory,source:'synthetic account scenario'});
    }catch(error){return reply(422,{error:error.message})}
  }
