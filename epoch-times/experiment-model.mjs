@@ -28,7 +28,7 @@ function start(test,arm,scenario){
  if(test==='support'){
   if(arm==='A')return screen('Why are you leaving?','Support is shown after selecting the access-related reason.',[btn('reason:access','Difficulty accessing features'),btn('offers','Choose another reason / skip'),btn('cancel','Cancel subscription')]);
   if(arm==='B')return screen('Having trouble with your subscription?','Optional help before the survey.',[btn('help','Search Help Center'),btn('chat','Chat with support (demo)'),...continuation()]);
-  return screen('Your subscription assistant',context[scenario][0],[scenario==='unknown'?btn('help','Choose one optional help topic'):btn('diagnose',context[scenario][1]),btn('chat','Contact support (demo)'),...continuation()],{facts:['Sample account context only','No real account checked']});
+  return screen('Your subscription assistant',context[scenario][0],[scenario==='unknown'?btn('topic:unknown','Review general subscription guidance'):btn('diagnose',context[scenario][1]),btn('chat','Contact support (demo)'),...continuation()],{facts:['Sample account context only','No real account checked']});
  }
  if(test==='playbook'){
   if(arm==='A')return screen('Consider keeping your subscription','No extra benefit page.',[...allOffers(),btn('cancel','Confirm cancellation')]);
