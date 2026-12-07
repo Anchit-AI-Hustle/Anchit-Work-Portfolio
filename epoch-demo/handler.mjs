@@ -2,8 +2,8 @@
 const actions={
  flow:new Set(['next','surveyback','back','offerback','help','phone','management','accept','cancel','reactivate','keep','news','restart','offer:free','offer:rate','offer:annual','offer:pause','topic:access','topic:billing','topic:app','topic:benefits']),
  support:new Set(['start','chat','help','topic:access','topic:billing','topic:app','topic:benefits','stay','cancel','confirm-cancel']),
- play:new Set(['control','variant','stay','continue','again']),
- warning:new Set(['control','variant','stay','continue','return','again']),
+ play:new Set(['control','variant','stay','continue','again','confirm-cancel','offer:free','offer:rate','offer:annual','offer:pause','accept-offer','offers-back']),
+ warning:new Set(['control','variant','stay','continue','return','again','confirm-cancel','offer:free','offer:rate','offer:annual','offer:pause','accept-offer','offers-back']),
  ai:new Set(['simple','ai','question','pref:briefing','pref:topics','pref:access','pref:skip','close-preview','open','benefit','cancel']),
  seat:new Set(['invite','activate','cancel'])
 };
@@ -46,6 +46,6 @@ export async function handleEpochDemo(request){
   if(!['busy','access','unknown'].includes(profile)||!['ai','simple'].includes(mode))return reply(422,{error:'Invalid sample profile'});
   const rec={busy:'Short editorial briefing and eligible unused video benefit',access:'Optional sign-in and access assistance',unknown:'Generic eligible benefits or one optional preference question'};
   outcome=action==='open'?(mode==='simple'?'Existing newsletter discovery':rec[profile]):'Demo recommendation action validated';
- }else if(demo==='warning'||demo==='play'){outcome=action==='stay'?'Explicit choice to stay; renewal not established':action==='return'?'Unresolved intent, not a save':'Demo comparison action validated'}
+ }else if(demo==='warning'||demo==='play'){if(action==='accept-offer'&&(step!=='offer'||!Object.hasOwn(offers,offer)))return reply(409,{error:'Select an eligible offer first'});if(action==='accept-offer'&&offer==='pause'&&!['1 month','2 months'].includes(duration))return reply(422,{error:'Choose a pause duration'});outcome=action==='stay'?'Explicit choice to stay; renewal not established':action==='return'?'Unresolved intent, not a save':'Demo comparison action validated'}
  return reply(200,{mode:'sandbox',outcome,action})
 }
