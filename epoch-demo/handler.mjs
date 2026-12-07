@@ -15,6 +15,15 @@ export async function handleEpochDemo(request){
  let data;try{const raw=await request.text();if(raw.length>4000)return reply(413,{error:'Request too large'});data=JSON.parse(raw)}catch{return reply(400,{error:'Invalid JSON'})}
  if(!data||typeof data!=='object')return reply(400,{error:'Invalid payload'});
  const {demo,action,step,reason,offer,agreed,duration,eligible,profile,mode}=data;
+ if(demo==='lab'){
+   const {test,arm,event,counts}=data;
+   if(!['presentation','support','playbook','warning','personalization','shared'].includes(test)||!['A','B','C'].includes(arm)||!['preview','stay','cancel','exit','help','benefit','invite','offer','readout'].includes(event))return reply(422,{error:'Invalid experiment action'});
+   if(event==='readout'){
+     if(!Array.isArray(counts)||counts.length!==3||counts.some(x=>!x||!Number.isInteger(x.n)||!Number.isInteger(x.s)||x.n<0||x.s<0||x.s>x.n||x.n>1000000))return reply(422,{error:'Invalid counts'});
+     return reply(200,{mode:'sandbox',rates:counts.map(x=>x.n?x.s/x.n:null),source:'visitor-entered demo counts; not measured paid retention'});
+   }
+   return reply(200,{mode:'sandbox',outcome:'Demo event validated: '+event,source:'synthetic interaction'});
+ }
  if(demo==='metrics'){
    const {n,r,v,c,d,p}=data;const whole=x=>Number.isInteger(x)&&x>=0;
    if(![n,r,c,d,p].every(whole)||n===0||d===0||r>n||c>n||p>d||!Number.isFinite(v))return reply(422,{error:'Invalid cohort counts'});
