@@ -17,7 +17,7 @@ for(const [index,lab] of mounts.entries()){
  function renderPreview(){
   const view=visit(test,arm,scenario,history,iteration),prompt=view.prompt,items=new Set(prompt?.items||[]);
   const action=(a,primary=false,label=a.label)=>eb(label.replace(/ \(demo\)/g,''),a.id,primary);
-  const promptHtml=prompt?'<section class="subscriber-prompt">'+(prompt.kind==='walter'?'<span class="subscriber-avatar" aria-hidden="true">W</span>':prompt.kind==='shared'?'<span class="subscriber-avatar" aria-hidden="true">2</span>':'')+'<h4>'+safe(prompt.title)+'</h4><p>'+safe(prompt.body)+'</p><div class="prompt-actions">'+view.actions.filter(a=>items.has(a.id)).map(a=>action(a)).join('')+'</div></section>':'';
+  const promptHtml=prompt?'<section class="subscriber-prompt">'+(prompt.kind==='walter'?'<svg class="subscriber-avatar" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#d5e7eb"/><path d="M10 64v-8q2-14 22-14t22 14v8" fill="#315d70"/><path d="m25 43 7 12 7-12" fill="#fff"/><rect x="19" y="13" width="26" height="32" rx="13" fill="#e9b991"/><path d="M18 26v-7q0-13 14-13 14 0 14 15l-3 5-1-10q-10 5-20 2l-1 8" fill="#727b84"/><circle cx="26" cy="27" r="1.7" fill="#243644"/><circle cx="38" cy="27" r="1.7" fill="#243644"/><path d="M27 35q5 5 10 0" fill="none" stroke="#87534a" stroke-width="2" stroke-linecap="round"/><path d="m30 54 2 9 2-9-2-3z" fill="#bd805a"/></svg>':prompt.kind==='shared'?'<span class="subscriber-avatar" aria-hidden="true">2</span>':'')+'<h4>'+safe(prompt.title)+'</h4><p>'+safe(prompt.body)+'</p><div class="prompt-actions">'+view.actions.filter(a=>items.has(a.id)).map(a=>action(a)).join('')+'</div></section>':'';
   const actions=view.actions.filter(a=>!items.has(a.id));
   const header='<div class="subscriber-screenhead">‹ &nbsp; Subscription management</div>';
   const open='<div class="lab-preview subscriber-screen" data-size="'+device+'">'+header+'<div class="subscriber-content">';
@@ -40,7 +40,7 @@ for(const [index,lab] of mounts.entries()){
   };
   const body=customerBody[view.stage]??view.body;
   const facts=(view.facts||[]).filter(x=>!/sample account context|no real account checked|sample invitation only|sample dates only|illustrative reading slots/i.test(x));
-  return open+(view.reason?'<p class="subscriber-muted lab-selected-reason">'+safe(view.reason==='skip'?'Survey skipped':cancellationReasons[view.reason])+'</p>':'')+'<h3 tabindex="-1">'+safe(view.title.replace(/ \(demo\)/g,''))+'</h3><div class="'+(view.warning?'lab-warning':'')+'"><p>'+safe(body)+'</p></div>'+promptHtml+(facts.length?'<ul>'+facts.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'')+(view.search?'<label>Search help topics<input data-role="search" type="search" value="'+safe(query)+'" placeholder="Access, billing, reading…"></label>':'')+'<div class="lab-offers">'+actions.map((a,i)=>action(a,a.id==='cancel'||(!actions.some(x=>x.id==='cancel')&&i===0))).join('')+'</div>'+(view.outcome?eb('Start again','restart'):'')+'</div></div>';
+  return open+(view.reason?'<p class="subscriber-muted lab-selected-reason">'+safe(view.reason==='skip'?'Survey skipped':cancellationReasons[view.reason])+'</p>':'')+'<h3 tabindex="-1">'+safe(view.title.replace(/ \(demo\)/g,''))+'</h3><div class="'+(view.warning?'lab-warning':'')+'"><p>'+safe(body)+'</p></div>'+promptHtml+(facts.length?'<ul>'+facts.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'')+(view.inviteForm?'<label>Friend’s email<input data-role="invite-email" type="email" required value="friend@example.com" autocomplete="off"></label>':'')+(view.search?'<label>Search help topics<input data-role="search" type="search" value="'+safe(query)+'" placeholder="Access, billing, reading…"></label>':'')+'<div class="lab-offers">'+actions.map((a,i)=>action(a,a.id==='cancel'||(!actions.some(x=>x.id==='cancel')&&i===0))).join('')+'</div>'+(view.outcome?eb('Start again','restart'):'')+'</div></div>';
  }
  function renderSubscriber(){
   const t=experiments[test],ev=evidence[test];
@@ -82,6 +82,7 @@ for(const [index,lab] of mounts.entries()){
   if(action.startsWith('arm:')){arm=action.slice(4);iteration='standard';resetVisit();render();return}
   if(action==='random'){arm=arms[Math.floor(Math.random()*3)];iteration='standard';resetVisit();render();return}
   if(action==='restart'){resetVisit();render();return}
+  if(action==='prepare-invite'){const email=find('invite-email');if(!email?.reportValidity())return;}
   const status=find(action==='readout'?'readout':'status');busy=true;const controls=[...lab.querySelectorAll('button,select,input')];controls.forEach(c=>c.disabled=true);
   try{
    if(action==='readout'){
