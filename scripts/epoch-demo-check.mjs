@@ -46,7 +46,8 @@ for(const [test,t] of Object.entries(experiments)){
  for(const scenario of t.scenarios){
   const actions=['A','B','C'].map(arm=>visit(test,arm,scenario,test==='support'?[]:test==='presentation'?['reason:price']:['reason:time','offers']).actions.map(a=>a.id).join(','));
   // Ineligible seat users must not be exposed to a new entitlement; equal B/C is intentional.
-  if(!(test==='shared'&&scenario==='ineligible'))assert.equal(new Set(actions).size,3,test+' '+scenario+' needs distinct functional actions');
+  if(!['shared','personalization'].includes(test))assert.equal(new Set(actions).size,3,test+' '+scenario+' needs distinct functional actions');
+  if(test==='personalization'||test==='shared'&&scenario==='eligible'){const action=test==='personalization'?'benefit:briefing':'invite';assert.ok(visit(test,'B',scenario,[]).actions.some(a=>a.id===action));assert.ok(visit(test,'C',scenario,['reason:time']).actions.some(a=>a.id===action));assert.ok(!visit(test,'A',scenario,[]).actions.some(a=>a.id===action));}
   for(const arm of ['A','B','C']){
    const queue=[[]],seen=new Set();
    while(queue.length){
@@ -62,7 +63,7 @@ assert.equal((await functional('support','C','access',[],'diagnose')).status,200
 assert.equal((await functional('support','A','access',[],'diagnose')).status,422);
 assert.equal((await functional('shared','C','ineligible',[],'invite')).status,422);
 assert.equal((await functional('shared','C','eligible',[],'activate')).status,422);
-assert.equal((await functional('shared','C','eligible',['reason:price','offers','invite'],'activate')).status,200);
+assert.equal((await functional('shared','C','eligible',['reason:price','invite'],'activate')).status,200);
 assert.equal((await functional('warning','C','price',['reason:price','offers','summary'],'exit')).status,200);
 assert.equal((await functional('presentation','C','price',['reason:price','need:cost'],'offer:rate')).status,200);
 assert.equal((await functional('personalization','B','access',[],'diagnose')).status,422);
@@ -89,15 +90,15 @@ for(const [test,t] of Object.entries(experiments)){
  }
 }
 assert.throws(()=>visit('support','A','access',[],'alternate'));
-assert.throws(()=>visit('shared','C','eligible',['reason:price','offers','invite'],'alternate'));
-assert.equal(visit('shared','C','eligible',['reason:price','offers','seat-info','invite'],'alternate').stage,'invitation');
+assert.throws(()=>visit('shared','C','eligible',['reason:price','invite'],'alternate'));
+assert.equal(visit('shared','C','eligible',['reason:price','seat-info','invite'],'alternate').stage,'invitation');
 assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:[],action:'invite',iteration:'alternate'})).status,422);
-assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:['reason:price','offers','seat-info'],action:'invite',iteration:'alternate'})).status,200);
+assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:['reason:price','seat-info'],action:'invite',iteration:'alternate'})).status,200);
 console.log('Alternative functional iterations validated');
 
 let reasonChecks=0;
 for(const [test,t] of Object.entries(experiments))for(const scenario of t.scenarios)for(const arm of ['A','B','C'])for(const iteration of arm==='C'?['standard','alternate']:['standard']){
- const prefix=test==='support'&&arm!=='A'?['offers']:[];
+ const prefix=[];
  const survey=visit(test,arm,scenario,prefix,iteration);
  assert.equal(survey.survey,true,test+' '+arm+' survey');
  assert.deepEqual(survey.actions.filter(a=>a.id.startsWith('reason:')).map(a=>a.id),Object.keys(cancellationReasons).map(k=>'reason:'+k));
@@ -107,7 +108,7 @@ for(const [test,t] of Object.entries(experiments))for(const scenario of t.scenar
   assert.equal(view.reason,reason);
   if(view.stage==='reason'){history.push('offers');view=visit(test,arm,scenario,history,iteration)}
   assert.equal(view.reason,reason);
-  const eligible=test==='presentation'?arm!=='A'&&['price','time'].includes(reason):test==='support'?false:test==='personalization'?reason==='time':test==='shared'?['price','time'].includes(reason):true;
+  const eligible=test==='presentation'?arm!=='A'&&['price','time'].includes(reason):test==='support'?false:['personalization','shared'].includes(test)?false:true;
   assert.equal(view.stage,eligible?'start':'offers',test+' '+arm+' '+reason+' relevant intervention');
   if(!view.actions.some(a=>a.id==='cancel')){assert.ok(view.actions.some(a=>a.id==='offers'));history.push('offers');view=visit(test,arm,scenario,history,iteration)}
   const outcome=visit(test,arm,scenario,[...history,'cancel'],iteration);
@@ -123,3 +124,10 @@ assert.equal(visit('support','A','access',['reason:access','help']).title,'Searc
 assert.equal((await functional('personalization','C','access',['reason:price','offers'],'diagnose')).status,422);
 assert.equal((await functional('shared','C','eligible',['reason:access','offers'],'invite')).status,422);
 console.log('Complete optional reason survey and relevant routing:',reasonChecks,'reason/context/variant paths');
+
+for(const reason of ['time','coverage'])assert.ok(visit('personalization','C','time',['reason:'+reason]).actions.some(a=>a.id==='benefit:briefing'));
+for(const reason of ['price','time'])assert.ok(visit('shared','C','eligible',['reason:'+reason]).actions.some(a=>a.id==='invite'));
+for(const arm of ['A','B','C'])assert.ok(!visit('shared',arm,'ineligible',[]).actions.some(a=>a.id==='invite'));
+assert.equal(visit('personalization','B','time',['benefit:briefing','article:briefing']).stage,'article');
+assert.equal(visit('shared','B','eligible',['invite','activate']).stage,'activated');
+assert.equal(visit('support','B','access',[]).survey,true);
