@@ -87,7 +87,7 @@ try{
     await page.locator(host+' [data-role="feedback"]').fill('Optional sample feedback');
     await click('fullscreen');assert.match(await page.locator(host+' .lab-selected-reason').innerText(),/coverage/);
     assert.equal(await page.locator(host+' [data-role="feedback"]').inputValue(),'Optional sample feedback');
-    await click('fullscreen');await click('survey');await title('Why are you leaving?');await click('reason:other');
+    await click('fullscreen');await visible('[data-lab="reason:other"]');await click('reason:other');
     await page.locator(host+' [data-lab="reason:other"][aria-pressed="true"]').waitFor();assert.equal(await page.locator(host+' [data-role="feedback"]').inputValue(),'');
    }
   }
@@ -118,8 +118,8 @@ try{
   assert.ok(staticResponse.ok(),'Static PDF HTTP status');
   assert.match(staticResponse.headers()['content-type']||'',/application\/pdf/);
   const staticPdf=await staticResponse.body();assert.equal(staticPdf.subarray(0,5).toString(),'%PDF-');assert.ok(staticPdf.length>10000);
-  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');await reader.goto(origin+'/epoch-times/reference.html');assert.equal(await reader.locator('.print-question').count(),6);assert.match(await reader.locator('.print-authorship').innerText(),/AI-generated model answers/);await noJs.close();
-  const refPdf=await page.request.get(origin+'/epoch-times/reference.pdf');assert.ok(refPdf.ok());assert.equal((await refPdf.body()).subarray(0,5).toString(),'%PDF-');
+  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');for(const legacy of ['reference.html','gemini-code-1796681763939.html']){await reader.goto(origin+'/epoch-times/'+legacy);await reader.waitForURL(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6);for(let n=1;n<=6;n++)assert.deepEqual((await reader.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1]);}await noJs.close();
+  const refPdf=await page.request.get(origin+'/epoch-times/reference.pdf');assert.ok(refPdf.ok());assert.deepEqual(await refPdf.body(),staticPdf,'Legacy PDF equals canonical PDF');
   const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
 assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);
