@@ -19,14 +19,14 @@ const server=createServer(async(req,res)=>{
 const production=process.env.EPOCH_PRODUCTION==='1';
 const productionOrigin='https://anchit-tandon.com';
 if(production){
- const expected=await readFile(resolve(base,'q1.html'),'utf8');
+ const expected=await readFile(resolve(base,'q6.html'),'utf8');
  const asset=expected.match(/src="(\/epoch-times\/assignment\.js\?v=\d+)"/)?.[1];
- assert.ok(asset,'Expected versioned prototype script in checked-out Q1');
+ assert.ok(asset,'Expected versioned prototype script in checked-out Q6');
  let ready=false,lastError='';
  // Cloudflare deploys asynchronously from the same main branch. Do not test an older release.
  for(let attempt=0;attempt<20;attempt++){
   try{
-   const page=await fetch(productionOrigin+'/epoch-times/q1',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   const page=await fetch(productionOrigin+'/epoch-times/q6',{cache:'no-store',signal:AbortSignal.timeout(10000)});
    const html=await page.text();
    const api=await fetch(productionOrigin+'/api/epoch-demo',{cache:'no-store',signal:AbortSignal.timeout(10000)});
    const status=await api.json();
@@ -44,17 +44,13 @@ const browser=await chromium.launch({headless:true});
 try{
  for(const viewport of [{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  const load=async n=>{const response=await page.goto(origin+'/epoch-times/q'+n);assert.ok(response?.ok(),'HTTP status for Q'+n);assert.equal(new URL(page.url()).origin,origin,'Canonical host for Q'+n);await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('.lab-measurements').count(),n===3?1:0,'Only Q3 contains measurement inputs');assert.equal(await page.locator('.answer-boundary').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No page overflow Q'+n);};
+  const load=async n=>{const response=await page.goto(origin+'/epoch-times/q'+n);assert.ok(response?.ok(),'HTTP status for Q'+n);assert.equal(new URL(page.url()).origin,origin,'Canonical host for Q'+n);if(n===6)await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('[data-experiment]').count(),n===6?3:0,'Only Q6 contains prototypes');assert.equal(await page.locator('.lab-measurements').count(),0);assert.equal(await page.locator('.answer-boundary').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No page overflow Q'+n);};
   let host='#experiment-studio';const click=async a=>{await page.locator(host+' [data-lab="'+a+'"]').click();};
   const title=async s=>{await page.locator(host+' [data-role="live"] h3').filter({hasText:s}).waitFor()};
-  await load(1);await click('reason:price');await page.locator(host+' [data-lab="reason:price"][aria-pressed="true"]').waitFor();await click('offers');await title('Existing retention offers');await click('cancel');await title('We’re sorry to see you go');await click('reactivate');await title('Reactivate your subscription');await click('confirm-reactivate');await title('Reactivation confirmed');await click('arm:C');await click('reason:price');await click('need:cost');await title('Your comparison');await click('offer:rate');await title('Keep $1/week');await click('accept');await title('Subscription kept');
-  await load(2);assert.ok(await page.locator(host+' .subscriber-help').isVisible());assert.equal(await page.locator(host+' .subscriber-reasons button').count(),5);assert.equal(await page.locator(host+' [data-lab="arm:B"]').getAttribute('aria-pressed'),'true');assert.ok(await page.evaluate(()=>document.querySelector('.subscriber-help').compareDocumentPosition(document.querySelector('.subscriber-reasons'))&Node.DOCUMENT_POSITION_FOLLOWING));await click('subscriber-only');assert.equal(await page.locator(host+' .lab-builder').isVisible(),false);await click('subscriber-only');await click('reset-current');assert.equal(await page.locator(host+' .subscriber-help').count(),0);await click('arm:B');await click('chat');await title('Support handoff');await page.locator(host+' [data-role="search"]').fill('billing');assert.equal(await page.locator('#experiment-studio [data-lab="topic:access"]').isVisible(),false);await click('topic:billing');await title('Help guidance');await click('cancel');await title('Cancellation confirmed');
+  for(let n=1;n<=5;n++)await load(n);
+  await load(6);assert.ok(await page.locator(host+' .subscriber-help').isVisible());assert.equal(await page.locator(host+' .subscriber-reasons button').count(),5);assert.equal(await page.locator(host+' [data-lab="arm:B"]').getAttribute('aria-pressed'),'true');assert.ok(await page.evaluate(()=>document.querySelector('.subscriber-help').compareDocumentPosition(document.querySelector('.subscriber-reasons'))&Node.DOCUMENT_POSITION_FOLLOWING));await click('subscriber-only');assert.equal(await page.locator(host+' .lab-builder').isVisible(),false);await click('subscriber-only');await click('reset-current');assert.equal(await page.locator(host+' .subscriber-help').count(),0);await click('arm:B');await click('chat');await title('Support handoff');await page.locator(host+' [data-role="search"]').fill('billing');assert.equal(await page.locator('#experiment-studio [data-lab="topic:access"]').isVisible(),false);await click('topic:billing');await title('Help guidance');await click('cancel');await title('Cancellation confirmed');
   await click('arm:C');await click('diagnose');await title('Subscription access');await click('recover');await title('Help with your subscription');await click('stay');await title('Subscription kept');
   const stateBefore=await page.locator(host+' [data-role="live"]').innerHTML();await click('fullscreen');assert.equal(await page.locator('.lab-expanded').count(),1);assert.equal(await page.locator(host+' [data-role="live"]').innerHTML(),stateBefore);await page.keyboard.press('Escape');assert.equal(await page.locator('.lab-expanded').count(),0);assert.equal(await page.locator(host+' [data-role="live"]').innerHTML(),stateBefore);
-  await load(3);assert.equal(await page.locator('.lab-input-table thead th').count(),4);assert.equal(await page.locator('.lab-input-table tbody tr').count(),7);assert.equal(await page.locator(host+' [data-role="live"]').count(),0);
-  await page.locator('[data-count="0:n"]').fill('100');await page.locator('[data-count="0:s"]').fill('20');await page.locator('[data-count="0:r90"]').fill('25');await page.locator('[data-count="0:saves"]').fill('35');await page.locator('[data-count="0:revenue"]').fill('1000');await page.locator('[data-count="0:cost"]').fill('100');await click('readout');await page.locator(host+' [data-role="readout"] table').waitFor();assert.match(await page.locator(host+' [data-role="readout"]').innerText(),/20.0%/);assert.match(await page.locator(host+' [data-role="readout"]').innerText(),/25.0%/);assert.match(await page.locator(host+' [data-role="readout"]').innerText(),/\$9.00/);assert.match(await page.locator(host+' [data-role="readout"]').innerText(),/\$3.33/);assert.match(await page.locator(host+' [data-role="readout"]').innerText(),/Planned sample/);
-  await load(4);await click('arm:B');await click('reason:time');await click('offers');await click('benefit:health');await title('Healthcare playbook');await click('arm:C');await page.selectOption(host+' [data-role="scenario"]','time');await click('reason:time');await click('offers');await click('benefit:briefing');await title('Five-minute reading briefing');
-  await load(5);await click('arm:B');await click('reason:price');await click('offers');await click('exit');await title('Subscription management');await click('arm:C');await click('reason:price');await click('offers');await click('summary');await title('Account summary');await click('cancel');await title('Cancellation confirmed');
   await load(6);assert.equal(await page.locator('[data-experiment]').count(),3);
   host='[data-experiment="personalization"]';
   assert.ok(await page.locator(host+' .walter-prompt').isVisible(),'Walter upfront by default');
@@ -75,7 +71,7 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal page overflow');
   assert.equal(await page.locator('[data-experiment="support"] [data-lab="arm:B"]').getAttribute('aria-pressed'),'true');assert.equal(await page.locator('[data-experiment="personalization"] [data-lab="arm:A"]').getAttribute('aria-pressed'),'true');  // User controls the actual reason independently of sample account context.
   host='#experiment-studio';
-  for(const n of [1,2,4,5,6]){
+  for(const n of [6]){
    await load(n);host='#experiment-studio';
    for(const arm of ['A','B','C']){
     await click('arm:'+arm);
@@ -101,19 +97,18 @@ try{
     assert.equal(await page.locator('a.pdf-cta[href="/epoch-times/print.html"]').count(),1);
     sourceAnswers.push((await page.locator('section.page#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()));
   }
-  await page.goto(origin+'/epoch-times/q3?experiment=personalization');await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('[data-role="test"]').inputValue(),'personalization');
   await page.goto(origin+'/epoch-times');
   await page.locator('a.pdf-cta[href="/epoch-times/print.html"]').click();
   await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
   assert.equal(await page.locator('.print-question').count(),6);
   assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
-  assert.equal(await page.locator('[data-experiment]').count(),8);
-  assert.equal(await page.locator('.answer-prototype').count(),6);
+  assert.equal(await page.locator('[data-experiment]').count(),3);
+  assert.equal(await page.locator('.answer-prototype').count(),1);
   assert.equal(await page.locator('.reading-appendix,#customer-evidence,#industry-practices').count(),0);
-  for(let n=1;n<=6;n++){const section=page.locator('#q'+n);assert.equal(await section.locator('.answer-prototype').count(),1);await section.locator('.lab-heading').first().waitFor();assert.equal(await section.locator('[data-experiment]').count(),n===6?3:1);}
-  assert.equal(await page.locator('[data-experiment]').evaluateAll(els=>new Set(els.map(el=>el.id)).size),8,'Unique embedded experiment IDs');
-  await page.locator('#q1 [data-lab="reason:price"]').click();await page.locator('#q1 [data-lab="reason:price"][aria-pressed="true"]').waitFor();
-  assert.equal(await page.locator('#q2 [data-lab="reason:price"][aria-pressed="true"]').count(),0,'Prototype state is independent');
+  for(let n=1;n<=6;n++){const section=page.locator('#q'+n);assert.equal(await section.locator('.answer-prototype').count(),n===6?1:0);if(n===6)await section.locator('.lab-heading').first().waitFor();assert.equal(await section.locator('[data-experiment]').count(),n===6?3:0);}
+  assert.equal(await page.locator('[data-experiment]').evaluateAll(els=>new Set(els.map(el=>el.id)).size),3,'Unique embedded experiment IDs');
+  await page.locator('#q6 [data-experiment="support"] [data-lab="reason:price"]').click();await page.locator('#q6 [data-experiment="support"] [data-lab="reason:price"][aria-pressed="true"]').waitFor();
+  assert.equal(await page.locator('#q6 [data-experiment="shared"] [data-lab="reason:price"][aria-pressed="true"]').count(),0,'Prototype state is independent');
   assert.ok(await page.evaluate(()=>Array.from(document.querySelectorAll('#print-answers img')).every(i=>i.complete&&i.naturalWidth>0)));
   for(let n=1;n<=6;n++)assert.deepEqual((await page.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1],'Print answer text '+n);
   await page.evaluate(()=>{window.print=()=>{window.__didPrint=true}});
