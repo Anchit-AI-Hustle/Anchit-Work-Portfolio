@@ -71,7 +71,7 @@ async function figure(file,caption){
 }
 for(const q of sections){
  if(q.i>1)finish();
- if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para(reference?'AI-generated model answers. Not an independently authored assessment; not for submission.':'Anchit Tandon | Prepared with AI assistance. Review copy; not certified as an independent assessment submission.',{size:10,gap:16});}
+ if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para(reference?'AI-generated model answers. Not an independently authored assessment; not for submission.':'Anchit Tandon | Recommended answers supplied in V4 comparison document. AI-assisted formatting and prototypes; review copy.',{size:10,gap:16});}
  para(clean(q.heading),{size:17,bold:true});
  para(clean(q.question.replace(/<li>/g,' - ')),{size:10,gap:10,color:'0.25 0.33 0.39'});
  para(q.count+' / '+limits[q.i-1]+' words',{size:9,bold:true});
@@ -86,6 +86,7 @@ for(const q of sections){
   if(q.note)para(clean(q.note),{size:9});
  }else if(q.evidence){const f=q.evidence.match(/src="\/epoch-times\/([^"]+)"/)?.[1];assert(f);finish();para('Q'+q.i+' | Annotated source evidence',{size:15,bold:true});await figure(f,clean(q.evidence.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1]||'Original supplied screenshot.'));}
 }
+if(!reference){const industry=view.match(/<section class="industry-context" id="industry-practices">([\s\S]*?)<\/section>/)?.[1];assert(industry,'Industry appendix missing');finish();para('Appendix | Industry practices in subscriber retention',{size:17,bold:true});for(const m of industry.matchAll(/<(p|li)>([\s\S]*?)<\/\1>/g))para(clean(m[2]),{size:10,gap:8});para('Source links are available in the online review appendix.',{size:9});}
 finish();objects[catalog]=Buffer.from('<< /Type /Catalog /Pages '+pages+' 0 R >>');objects[pages]=Buffer.from('<< /Type /Pages /Kids ['+ids.map(n=>n+' 0 R').join(' ')+'] /Count '+ids.length+' >>');
 const header=Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n','latin1'),parts=[header],offsets=[0];let cursor=header.length;
 for(let i=1;i<objects.length;i++){offsets.push(cursor);const b=Buffer.concat([Buffer.from(i+' 0 obj\n'),objects[i],Buffer.from('\nendobj\n')]);parts.push(b);cursor+=b.length}
