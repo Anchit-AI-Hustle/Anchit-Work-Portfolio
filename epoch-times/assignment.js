@@ -3,13 +3,13 @@ async function demoRequest(payload){const response=await fetch('/api/epoch-demo'
 /* One experiment component, one state, two display sizes. */
 (async()=>{
 const mounts=[...document.querySelectorAll('[data-experiment]')];if(!mounts.length)return;
-const {experiments,labels,visit,iterationOptions,cancellationReasons}=await import('/epoch-times/experiment-model.mjs?v=8');
+const {experiments,labels,visit,iterationOptions,cancellationReasons}=await import('/epoch-times/experiment-model.mjs?v=9');
 const arms=['A','B','C'],safe=esc;
 const emptyCounts=()=>arms.map(()=>({n:0,s:0,revenue:0,cost:0,complaints:0,saves:0}));
 let activeFull=null;
 for(const [index,lab] of mounts.entries()){
  const isMetrics=lab.dataset.experiment==='metrics',choices=isMetrics?Object.keys(experiments):[lab.dataset.experiment];
- let test=isMetrics&&choices.includes(new URLSearchParams(location.search).get('experiment'))?new URLSearchParams(location.search).get('experiment'):choices[0],arm=test==='support'?'B':test==='personalization'||test==='shared'?'C':'A',scenario=experiments[test].scenarios[0],history=[],device='phone',subscriberOnly=false,pendingReason=null,full=false,busy=false,logs=[],counts=emptyCounts(),readout='',query='',baseline=20,mde=2,cohort='four-week',iteration='standard',feedback='';
+ let test=isMetrics&&choices.includes(new URLSearchParams(location.search).get('experiment'))?new URLSearchParams(location.search).get('experiment'):choices[0],arm=['support','personalization','shared'].includes(test)?'B':'A',scenario=experiments[test].scenarios[0],history=[],device='phone',subscriberOnly=false,pendingReason=null,full=false,busy=false,logs=[],counts=emptyCounts(),readout='',query='',baseline=20,mde=2,cohort='four-week',iteration='standard',feedback='';
  lab.classList.add('experiment-lab');lab.id=index===0?'experiment-studio':'experiment-studio-'+test;const find=r=>lab.querySelector('[data-role="'+r+'"]');
  const eb=(label,id,primary=false)=>'<button type="button" data-lab="'+safe(id)+'" class="'+(primary?'primary':'')+'">'+safe(label)+'</button>';
  const select=(role,values,value,format)=>'<select data-role="'+role+'">'+values.map(x=>'<option value="'+safe(x)+'" '+(x===value?'selected':'')+'>'+safe(format(x))+'</option>').join('')+'</select>';
@@ -47,16 +47,24 @@ for(const [index,lab] of mounts.entries()){
    if(test==='shared'){title=scenario==='eligible'?'Share your subscription':'Your subscription benefits';body=scenario==='eligible'?'Invite a friend or family member using an available seat. Your subscription price stays the same.':'There are no available sharing seats on this subscription.';}
   }
   if(view.stage==='benefit'){
+   if(test==='personalization')title='Walter · Your daily briefing';
    body=title.includes('briefing')?'Catch up in five minutes: top story, analysis and lifestyle.':title.includes('Healthcare')?'Explore the Insider’s Playbook.':title.includes('Unused')?'Discover more of what is included in your subscription.':'Explore topics you enjoy.';
   }
   if(view.stage==='article')body=test==='personalization'?'Your five-minute reading preview.':'Explore this reading preview.';
   const actions=view.actions;
+  const prompt=(kind,a)=>kind==='personalization'?'<section class="subscriber-help walter-prompt"><strong>Meet Walter, your personal AI newsreader.</strong><p>Get the news that matters to you in a short daily briefing.</p>'+eb('Create my personal news edition',a.id)+'</section>':'<section class="subscriber-help sharing-prompt"><strong>Two readers. One subscription.</strong><p>Share your available seat with a friend or family member. Your price stays the same.</p>'+eb(a.id==='seat-info'?'Review my available seat':'Activate my free additional seat',a.id)+'</section>';
   let contents='';
-  if(view.survey){
-   const help=actions.filter(a=>['help','chat','diagnose','topic:unknown'].includes(a.id));
-   const reasons=actions.filter(a=>a.id.startsWith('reason:'));
-   const free=actions.find(a=>a.id==='offer:free'),skip=actions.find(a=>a.id==='skip-reason'),exit=actions.find(a=>a.id==='exit');
-   contents='<p class="subscriber-step">Step 1 of 2</p><h2 class="subscriber-title">Cancel your subscription</h2>'+(help.length?'<section class="subscriber-help" aria-label="Optional help"><strong>Is there a problem we can help resolve?</strong><p>Access, billing or other subscription issues.</p>'+help.map(a=>actionButton(a)).join('')+'</section>':'')+'<h3 tabindex="-1">Why are you leaving?</h3><p class="subscriber-muted">Optional</p><div class="subscriber-reasons" role="group" aria-label="Cancellation reason">'+reasons.map(a=>'<button type="button" data-lab="'+safe(a.id)+'" aria-pressed="'+(pendingReason===a.id)+'"><span class="reason-dot" aria-hidden="true"></span>'+safe(a.label)+'</button>').join('')+'</div>'+(skip?actionButton(skip,true):'')+(free?'<section class="subscriber-free"><strong>Get 2 months on us</strong><p>Enjoy unlimited access for free.</p>'+eb('View offer',free.id)+'</section>':'')+(exit?actionButton(exit):'');
+  if(view.survey||view.stage==='reason'){
+   const help=view.survey?actions.filter(a=>['help','chat','diagnose','topic:unknown'].includes(a.id)): [];
+   const reasons=Object.entries(cancellationReasons).map(([key,label])=>({id:'reason:'+key,label}));
+   const free=actions.find(a=>a.id==='offer:free'),skip=actions.find(a=>a.id==='skip-reason')||actions.find(a=>a.id==='offers'),exit=actions.find(a=>a.id==='exit');
+   const valueAction=actions.find(a=>['benefit:briefing','invite','seat-info'].includes(a.id));
+   const freeCard=free?'<section class="subscriber-free"><strong>Get 2 months on us</strong><p>Enjoy unlimited access for free.</p>'+eb('View offer',free.id)+'</section>':'';
+   const upfront=view.earlyHelp||view.earlyValue||test==='support'&&arm!=='A';
+   const selected=view.stage==='reason'?'reason:'+view.reason:pendingReason;
+   const inline=view.stage==='reason'?actions.filter(a=>!['offer:free','offers','exit','survey','benefit:briefing','invite','seat-info'].includes(a.id)):[];
+   const inlinePanel=(valueAction&&view.stage==='reason'?prompt(test,valueAction):'')+(inline.length?'<div class="reason-options">'+inline.map(a=>actionButton(a)).join('')+'</div>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'');
+   contents='<p class="subscriber-step">Step 1 of 2</p><h2 class="subscriber-title">Cancel your subscription</h2>'+(!upfront?freeCard:'')+(help.length?'<section class="subscriber-help" aria-label="Optional help"><strong>Is there a problem we can help resolve?</strong><p>Access, billing or other subscription issues.</p>'+help.map(a=>actionButton(a)).join('')+'</section>':'')+(valueAction&&view.earlyValue?prompt(test,valueAction):'')+'<h3 tabindex="-1">Why are you leaving?</h3><p class="subscriber-muted">Optional</p><div class="subscriber-reasons" role="group" aria-label="Cancellation reason">'+reasons.map(a=>'<button type="button" data-lab="'+safe(a.id)+'" aria-pressed="'+(selected===a.id)+'"><span class="reason-dot" aria-hidden="true"></span>'+safe(a.label)+'</button>'+(selected===a.id?inlinePanel:'')).join('')+'</div>'+(skip?eb('Continue',skip.id,true):'')+(upfront?freeCard:'')+(exit?actionButton(exit):'');
   }else{
    const facts=view.stage==='summary'?view.facts?.filter(x=>!x.includes('Sample dates')):view.stage==='offer'||view.stage==='compare'?view.facts:undefined;
    const reading=test==='personalization'&&view.stage==='article'&&title==='Your reading list'?'<div class="newsreader-list"><div><span>ILLUSTRATIVE TOP STORY · 2 MIN</span><strong>Understanding your daily news briefing</strong><p>Start with the central fact, the people affected and the source of the information. Follow the full report when you want more context.</p></div><div><span>ILLUSTRATIVE ANALYSIS · 2 MIN</span><strong>What happened and why it matters</strong><p>Separate established facts from interpretation. A short summary should link back to the publisher’s original reporting and preserve important qualifications.</p></div><div><span>ILLUSTRATIVE LIFESTYLE · 1 MIN</span><strong>Make reading fit your day</strong><p>Pick one topic to explore in depth, or return to the remaining stories later.</p></div></div>':test==='personalization'&&((view.stage==='start'&&arm==='C'&&scenario!=='access')||view.stage==='benefit')?'<div class="newsreader-list" aria-label="Illustrative reading list"><div><span>TOP STORY · 2 MIN</span><strong>Your daily news briefing</strong></div><div><span>ANALYSIS · 2 MIN</span><strong>Understand the stories behind the headlines</strong></div><div><span>LIFESTYLE · 1 MIN</span><strong>Ideas for everyday living</strong></div></div>':'';
@@ -89,8 +97,7 @@ for(const [index,lab] of mounts.entries()){
   const b=e.target.closest('button[data-lab]');if(!b||busy)return;let action=b.dataset.lab;
   if(action==='subscriber-only'){subscriberOnly=!subscriberOnly;render();return}
   if(action==='reset-current'){arm='A';iteration='standard';resetVisit();render();return}
-  if(action.startsWith('reason:')&&visit(test,arm,scenario,history,iteration).survey){pendingReason=action;render();lab.querySelector('[data-lab="skip-reason"]')?.focus({preventScroll:true});return}
-  if(action==='skip-reason'&&pendingReason)action=pendingReason;
+  
   if(action==='fullscreen'){toggleFull();return}
   if(action.startsWith('arm:')){arm=action.slice(4);iteration='standard';resetVisit();render();return}
   if(action==='random'){arm=arms[Math.floor(Math.random()*3)];iteration='standard';resetVisit();render();return}
@@ -103,6 +110,7 @@ for(const [index,lab] of mounts.entries()){
     const pct=(x,n)=>n?(100*x/n).toFixed(1)+'%':'N/A',cash=(x,n)=>n?'$'+(x/n).toFixed(2):'N/A';
     readout='<div class="lab-table-wrap"><table><thead><tr><th>Arm</th><th>Immediate save rate</th><th>Paid renewal rate</th><th>Renewal lift vs A</th><th>97.5% interval (pp)</th><th>Planned sample met</th><th>Contribution / entrant</th><th>Complaint rate</th></tr></thead><tbody>'+counts.map((x,i)=>'<tr><td>'+arms[i]+'</td><td>'+pct(x.saves,x.n)+'</td><td>'+pct(x.s,x.n)+'</td><td>'+(i&&res.rates[i]!==null&&res.rates[0]!==null?((res.rates[i]-res.rates[0])*100).toFixed(1)+' pp':'N/A')+'</td><td>'+(res.comparisons[i]?((res.comparisons[i].lower*100).toFixed(1)+' to '+(res.comparisons[i].upper*100).toFixed(1)):'N/A')+'</td><td>'+(res.comparisons[i]?(res.comparisons[i].plannedSampleMet?'Yes':'No'):'N/A')+'</td><td>'+cash(x.revenue-x.cost,x.n)+'</td><td>'+pct(x.complaints,x.n)+'</td></tr>').join('')+'</tbody></table></div><p class="tiny">Revenue less entered incremental costs, not full margin. Hypothetical data only.</p><p><b>Planned sample:</b> '+res.sample.toLocaleString()+' per arm for 80% power under the entered assumptions.</p><p class="tiny">'+safe(res.method)+' Use pre-agreed guardrail limits, valid assignment, complete follow-up and incremental contribution before shipping.</p>';status.innerHTML=readout;return
    }
+   if(action.startsWith('reason:')&&visit(test,arm,scenario,history,iteration).stage==='reason'){const back=await demoRequest({demo:'functional-lab',test,arm,scenario,history,action:'survey',iteration});history=back.history;}
    const response=await demoRequest({demo:'functional-lab',test,arm,scenario,history,action,iteration});
    history=response.history;pendingReason=null;query='';if(action==='survey'||action.startsWith('reason:')||action==='skip-reason')feedback='';
    if(response.view.outcome&&response.view.outcome!=='cancelled-exit'&&!(response.view.outcome==='cancel'&&action==='cancelled'))logs.push({arm:arm+(arm==='C'&&iteration==='alternate'?' (iteration 2)':''),scenario,reason:response.view.reason,outcome:response.view.outcome,steps:response.view.steps});
