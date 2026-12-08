@@ -61,7 +61,7 @@ assert.equal((await functional('shared','C','ineligible',[],'invite')).status,42
 assert.equal((await functional('shared','C','eligible',[],'activate')).status,422);
 assert.equal((await functional('shared','C','eligible',['reason:price','invite','prepare-invite'],'activate')).status,200);
 assert.equal((await functional('warning','C','price',['reason:price','offers','summary'],'exit')).status,200);
-assert.equal((await functional('presentation','C','price',['reason:price','need:cost'],'offer:rate')).status,200);
+assert.equal((await functional('presentation','C','price',['reason:price','offers','need:cost'],'offer:rate')).status,200);
 assert.equal((await functional('personalization','B','access',[],'diagnose')).status,422);
 console.log('Functional journey coverage:',views,'distinct views;',transitions,'valid transitions');
 
@@ -128,7 +128,7 @@ for(const arm of ['A','B','C']){
  for(const test of ['personalization','shared']){
   const scenario=test==='shared'?'eligible':'time',item=test==='shared'?'invite':'benefit:briefing';
   const start=visit(test,arm,scenario);assert.equal(has(start,item),arm==='B');
-  const relevant=visit(test,arm,scenario,['reason:time']);assert.equal(has(relevant,item),arm==='C');
+  const relevant=visit(test,arm,scenario,['reason:time']);assert.equal(has(relevant,item),arm!=='A');
   const skip=visit(test,arm,scenario,['skip-reason']);assert.equal(skip.stage,'offers');assert.equal(has(skip,item),false);assert.equal(visit(test,arm,scenario,['skip-reason','cancel']).outcome,'cancel');
  }
 }
