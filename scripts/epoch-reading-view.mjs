@@ -6,27 +6,27 @@ import sharp from 'sharp';
 const base=join(process.argv[2]||'.','epoch-times');
 const limits=[150,150,300,250,250,600];
 const clean=s=>s.replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\s+/g,' ').trim();
-const reference=process.argv[3]==='reference';
-const refHtml=reference?await readFile(join(base,'reference.html'),'utf8'):'';
 const sections=[];
 for(let i=1;i<=6;i++){
  const s=await readFile(join(base,'q'+i+'.html'),'utf8');
  const heading=s.match(/<h2>(Q\d\.[\s\S]*?)<\/h2>/)?.[1];
  const question=s.match(/<div class="question">([\s\S]*?)<\/div>/)?.[1];
- const answerSource=reference?refHtml.split('<section class="print-question" id="q'+i+'">')[1]?.split('<section class="print-question"')[0]:s;
- assert(answerSource,'Reference section '+i+' missing');
+ const answerSource=s;
  const answers=[...answerSource.matchAll(/<div class="answer">[\s\S]*?<\/div>/g)].map(m=>m[0]);
  const count=answers.reduce((n,a)=>n+clean(a).split(/\s+/).length,0);
  const evidence=i===1?s.match(/<section class="journey-explainer">[\s\S]*?<\/section>/)?.[0]:s.match(/<figure class="single">[\s\S]*?<\/figure>/)?.[0]||'';
  const note=i===1?s.match(/<p class="note">Source: supplied[\s\S]*?<\/p>/)?.[0]||'':'';
  assert(heading&&question&&answers.length&&count<=limits[i-1], 'Question '+i+' incomplete or above word limit');
  assert(answerSource.includes(count+' / '+limits[i-1]+' words'),'Displayed word count mismatch Q'+i);
- sections.push({i,heading,question,answers,count,evidence,note});
+ const mounts=[...s.matchAll(/<aside[^>]*data-experiment="[^"]+"[\s\S]*?<\/aside>/g)].map(m=>m[0]).join('');
+ assert.equal(!!mounts,i===6,'Prototypes only in Q6');
+ const prototype=i===6?'<section class="answer-prototype" aria-label="Question '+i+' prototype"><h3>Interactive prototype</h3>'+mounts+'<p class="prototype-print-link"><a href="https://anchit-tandon.com/epoch-times/q'+i+'#prototype-supplement">Open question '+i+' prototype online</a></p></section>':'';
+ sections.push({i,heading,question,answers,count,evidence,note,prototype});
 }
 const view=await readFile(join(base,'print.html'),'utf8');
-const fragment=sections.map(q=>'<section class="print-question" id="q'+q.i+'"><h2>'+q.heading+'</h2><div class="question">'+q.question+'</div><p class="answer-count">'+q.count+' / '+limits[q.i-1]+' words</p>'+q.answers.join('')+q.evidence+q.note+'</section>').join('\n');
+const fragment=sections.map(q=>'<section class="print-question" id="q'+q.i+'"><h2>'+q.heading+'</h2><div class="question">'+q.question+'</div><p class="answer-count">'+q.count+' / '+limits[q.i-1]+' words</p>'+q.answers.join('')+q.evidence+q.note+q.prototype+'</section>').join('\n');
 assert(view.includes('<!-- ANSWERS:START -->')&&view.includes('<!-- ANSWERS:END -->'));
-if(!reference)await writeFile(join(base,'print.html'),view.replace(/<!-- ANSWERS:START -->[\s\S]*?<!-- ANSWERS:END -->/,'<!-- ANSWERS:START -->\n'+fragment+'\n<!-- ANSWERS:END -->'));
+await writeFile(join(base,'print.html'),view.replace(/<!-- ANSWERS:START -->[\s\S]*?<!-- ANSWERS:END -->/,'<!-- ANSWERS:START -->\n'+fragment+'\n<!-- ANSWERS:END -->'));
 // PDF uses standard PDF fonts, a conservative text-width estimate, and high-quality
 // embedded image streams. The output is a static file in the deployment directory.
 const objects=[null];const add=b=>(objects.push(Buffer.isBuffer(b)?b:Buffer.from(b,'latin1')),objects.length-1);
@@ -71,7 +71,7 @@ async function figure(file,caption){
 }
 for(const q of sections){
  if(q.i>1)finish();
- if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para(reference?'AI-generated model answers. Not an independently authored assessment; not for submission.':'Anchit Tandon | Reviewer-supplied V4 recommended answers. AI-assisted formatting. Independent authorship not verified.',{size:10,gap:16});}
+ if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para('Anchit Tandon | Recommended answers supplied in V4 comparison document. Prepared with AI assistance; review copy, not certified as an independent assessment submission.',{size:10,gap:16});}
  para(clean(q.heading),{size:17,bold:true});
  para(clean(q.question.replace(/<li>/g,' - ')),{size:10,gap:10,color:'0.25 0.33 0.39'});
  para(q.count+' / '+limits[q.i-1]+' words',{size:9,bold:true});
@@ -85,17 +85,14 @@ for(const q of sections){
   }
   if(q.note)para(clean(q.note),{size:9});
  }else if(q.evidence){const f=q.evidence.match(/src="\/epoch-times\/([^"]+)"/)?.[1];assert(f);finish();para('Q'+q.i+' | Annotated source evidence',{size:15,bold:true});await figure(f,clean(q.evidence.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1]||'Original supplied screenshot.'));}
-}
-if(!reference){
- finish();para('Supplementary industry research',{size:17,bold:true});
- const appendix=view.match(/<section id="industry-practices"[\s\S]*?<\/section>/)?.[0];assert(appendix,'Industry research appendix missing');
- for(const m of appendix.matchAll(/<(h3|p|a)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g))para(clean(m[2]),{size:m[1]==='h3'?12:10,bold:m[1]==='h3',gap:7});
- para('Sources and clickable links: https://anchit-tandon.com/epoch-times/print.html#industry-practices',{size:9});
+ if(q.i===6)para('Interactive prototype: https://anchit-tandon.com/epoch-times/q'+q.i+'#prototype-supplement',{size:9,gap:10});
 }
 finish();objects[catalog]=Buffer.from('<< /Type /Catalog /Pages '+pages+' 0 R >>');objects[pages]=Buffer.from('<< /Type /Pages /Kids ['+ids.map(n=>n+' 0 R').join(' ')+'] /Count '+ids.length+' >>');
 const header=Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n','latin1'),parts=[header],offsets=[0];let cursor=header.length;
 for(let i=1;i<objects.length;i++){offsets.push(cursor);const b=Buffer.concat([Buffer.from(i+' 0 obj\n'),objects[i],Buffer.from('\nendobj\n')]);parts.push(b);cursor+=b.length}
 const xref='xref\n0 '+objects.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+objects.length+' /Root '+catalog+' 0 R /Info '+info+' 0 R >>\nstartxref\n'+cursor+'\n%%EOF\n';
 parts.push(Buffer.from(xref));const pdf=Buffer.concat(parts);assert(pdf.length>10000&&ids.length>=6);
-await writeFile(join(base,reference?'reference.pdf':'assignment-review.pdf'),pdf);
+await writeFile(join(base,'assignment-review.pdf'),pdf);
+// Legacy download URL serves the same canonical bytes, never a second answer set.
+await writeFile(join(base,'reference.pdf'),pdf);
 console.log('Static assignment HTML and PDF built: '+ids.length+' pages, '+pdf.length+' bytes');

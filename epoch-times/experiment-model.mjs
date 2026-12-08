@@ -4,8 +4,8 @@ export const experiments={
  support:{title:'Resolve subscriber problems',hypotheses:['Existing reason-specific support: baseline.','Earlier human help increases issue resolution.','Context-aware diagnosis reduces subscriber effort and resolves more issues.'],arms:['Reason-specific support','Early searchable help','Context-aware recovery'],metric:'Paid renewal; issue resolution',guardrail:'Cancellation complaints and support cost',scenarios:['access','billing','reading','unknown']},
  playbook:{title:'Relevance of benefit reminders',hypotheses:['No added page: baseline.','A fixed healthcare reminder may improve explicit saves.','Relevant eligible benefit preview may increase usage and renewal.'],arms:['Original offers','Historical healthcare page','Contextual benefit preview'],metric:'Paid renewal; benefit usage',guardrail:'Cancellation complaints',scenarios:['health','time','unknown']},
  warning:{title:'Informed cancellation decisions',hypotheses:['No additional warning: baseline.','Loss framing may prompt reconsideration.','An account summary may improve comprehension and trust.'],arms:['Original offers','Historical warning','Interactive account summary'],metric:'Paid renewal; comprehension',guardrail:'Repeat cancellation attempts / complaints',scenarios:['price','value']},
- personalization:{title:'Walter, personal AI newsreader',hypotheses:['No additional prompt.','An upfront personal edition can reach eligible readers who skip the survey.','The same edition prompt is shown only after a relevant reason.'],arms:['Current flow','Walter upfront','Walter after low usage or coverage'],metric:'Paid renewal; meaningful engagement',guardrail:'Cancellation complaints / recommendation accuracy',scenarios:['time','access','unused','unknown']},
- shared:{title:'Seats for Friends',hypotheses:['No additional reminder.','An upfront prompt can reach eligible readers who skip the survey.','The same prompt is shown only after a relevant reason.'],arms:['Current flow','Shared access upfront','Shared access after low usage or price'],metric:'Paid renewal; eligible seat activation',guardrail:'Cannibalisation / complaints',scenarios:['eligible','ineligible']}
+ personalization:{title:'Walter · personal AI newsreader',hypotheses:['Current flow without a new prompt.','Show Walter before the optional survey.','Show the identical Walter prompt within low usage or coverage dissatisfaction.'],arms:['Current flow','Walter upfront','Walter in relevant reason'],metric:'Paid renewal; meaningful engagement',guardrail:'Cancellation complaints / recommendation accuracy',scenarios:['time','access','unused','unknown']},
+ shared:{title:'Seats for Friends',hypotheses:['Current flow without a reminder.','Show sharing before the optional survey when eligible.','Show the identical sharing prompt within low usage or price.'],arms:['Current flow','Sharing upfront','Sharing in relevant reason'],metric:'Paid renewal; eligible seat activation',guardrail:'Cannibalisation / complaints',scenarios:['eligible','ineligible']}
 };
 export const labels={coverage:'Editorial coverage concern',other:'Other cancellation reason',skip:'Skip optional survey',price:'Affordability concern',time:'Limited reading time',value:'Uncertain subscription value',access:'Recent paid-access failure',billing:'Confusing billing channel',reading:'App reading issue',unknown:'Insufficient history',health:'Health content interest',unused:'Unused eligible benefits',eligible:'One unused eligible seat',ineligible:'No unused eligible seat'};
 export const cancellationReasons=Object.freeze({price:'My subscription is too expensive',time:'My subscription isn’t getting enough use',access:'I’m having difficulties accessing certain subscription features',coverage:'I’m not satisfied with The Epoch Times’ coverage',other:'I want to cancel for a different reason'});
@@ -13,9 +13,9 @@ const surveyScreen=()=>screen('Why are you leaving?','Step 1 of 2 · Optional ca
 function interventionEligible(test,arm,reason){
  if(test==='presentation')return arm!=='A'&&['price','time'].includes(reason);
  if(test==='support')return false; // B/C assistance is before the survey, A assistance is reason-specific.
- if(test==='personalization'||test==='shared')return false; // inline prompts, not another cancellation step
- if(test==='playbook')return arm==='B';
- return test==='warning'; // Supplied historical tests are shown before/on final offers.
+ if(test==='personalization')return false; // contextual prompt is inline on the relevant reason
+ if(test==='shared')return false; // contextual prompt is inline on the relevant reason
+ return test==='playbook'||test==='warning'; // Supplied historical tests are shown before/on final offers.
 }
 const offers={free:['Two free months','Two free months of unlimited access; subsequent billing follows existing rules.'],rate:['Keep $1/week for eight weeks','Existing discounted rate continues for eight weeks.'],annual:['Switch to annual',' $60 first year, then $99 annually.'],pause:['Pause subscription','Choose one or two months under the existing pause terms.']};
 const btn=(id,label)=>({id,label});
@@ -77,7 +77,7 @@ function intervention(test,arm,scenario,iteration){
   if(arm==='A')return screen('Existing offers','No additional shared-access reminder.',[...allOffers(),btn('cancel','Confirm cancellation')]);
   if(scenario==='ineligible')return screen('Existing subscription benefits','No unused eligible seat; no invitation can be created.',continuation());
   if(arm==='B')return screen('Seats for Friends','Discover an unused seat already included in the sample plan.',[btn('seat-info','Learn about existing shared access'),...continuation()]);
-  return screen('Invite a reader','One unused eligible seat in this sample account. No new entitlement or discount.',[btn('seat-info','Review eligibility'),btn('invite','Share my subscription'),...continuation()]);
+  return screen('Invite a reader','One unused eligible seat in this sample account. No new entitlement or discount.',[btn('seat-info','Review eligibility'),btn('invite','Create fictional invitation'),...continuation()]);
  }
  throw Error('Unknown experiment');
 }
@@ -86,8 +86,12 @@ function detail(test,arm,scenario,stage,selected,iteration){
  if(stage==='start')return intervention(test,arm,scenario,iteration);
  if(stage==='reason'){
  const common=[btn('offers','Continue'),btn('exit','Return to subscription management')];
+ const upfrontHelp=test==='support'&&arm!=='A';
+ const upfrontValue=arm==='B'&&(test==='personalization'||test==='shared'&&scenario==='eligible');
+ const earlyActions=upfrontHelp?(arm==='B'?[btn('chat','Chat with customer support'),btn('help','Help Center')]:[...(scenario==='unknown'?[btn('chat','Chat with customer support')]:[btn('diagnose',context[scenario][1]),btn('chat','Chat with customer support')])]):upfrontValue?[btn(test==='personalization'?'benefit:briefing':'invite',test==='personalization'?'Create my personal news edition':'Activate my free additional seat')]:[];
+ const relevant=test==='personalization'&&arm==='C'&&['time','coverage'].includes(selected)?[btn('benefit:briefing','Create my personal news edition')]:test==='shared'&&arm==='C'&&scenario==='eligible'&&['time','price'].includes(selected)?[btn(iteration==='alternate'?'seat-info':'invite',iteration==='alternate'?'Review eligibility':'Activate my free additional seat')]:[];
  const branch=selected==='price'?[btn('offer:annual',offers.annual[0]),btn('offer:pause',offers.pause[0]),btn('offer:rate',offers.rate[0])]:selected==='time'?[btn('offer:pause',offers.pause[0]),btn('offer:rate',offers.rate[0])]:selected==='access'?[btn('help','Help Center'),btn('phone','Phone support (demo)')]:[];
- return screen(cancellationReasons[selected],selected==='price'?'These three options are visible on the supplied price-related survey screen.':selected==='time'?'Illustrative low-usage branch; the supplied price-path annotation does not establish every other branch.':selected==='access'?'Optional assistance; no real support case is opened.':'Optional feedback is demonstrated locally; exact non-price branch details are not verified here.',[btn('offer:free','Accept two free months'),...branch,...common,btn('survey','Change cancellation reason')],{feedback:['coverage','other'].includes(selected)});
+ return screen(cancellationReasons[selected],selected==='price'?'These three options are visible on the supplied price-related survey screen.':selected==='time'?'Illustrative low-usage branch; the supplied price-path annotation does not establish every other branch.':selected==='access'?'Optional assistance; no real support case is opened.':'Optional feedback is demonstrated locally; exact non-price branch details are not verified here.',[...new Map([btn('offer:free','Accept two free months'),...earlyActions,...relevant,...branch,...common,btn('survey','Change cancellation reason')].map(a=>[a.id,a])).values()],{earlyHelp:upfrontHelp,earlyValue:upfrontValue,feedback:['coverage','other'].includes(selected)});
  }
  if(stage==='phone')return screen('Phone support','The existing flow offers phone support. No call is placed in this independent prototype.',[btn('help','Help Center'),btn('offers','Continue cancellation')]);
  if(stage==='cancelled')return screen('We’re sorry to see you go','Cancellation confirmed in the sample. Access expires on the applicable date. The separate reactivation offer is shown only after cancellation.',[btn('reactivate','Review reactivation offer'),btn('leave','Return to news site (demo)')],{outcome:'cancel'});
@@ -101,48 +105,30 @@ function detail(test,arm,scenario,stage,selected,iteration){
  if(stage==='topic')return screen('Help guidance',context[selected][2],[btn('stay','Issue resolved: choose to stay'),btn('chat','Contact support (demo)'),...continuation()]);
  if(stage==='diagnosis'){const k=context[scenario]?scenario:'access';return screen('Sample diagnosis',context[k][2],[btn('recover',context[k][3]),btn('chat','Contact support (demo)'),...continuation()]);}
  if(stage==='recovered')return screen('Assistance preview','The sample recovery or guidance was completed. Actual entitlement or billing was not changed.',[btn('stay','Choose to keep subscription'),...continuation()],{facts:[scenario==='access'?'Requested article preview is accessible in the sample.':scenario==='billing'?'Correct channel instructions shown.':'Sample troubleshooting guidance shown.']});
- if(stage==='article'&&test==='personalization')return screen('Walter: Your daily briefing',selected==='health'?'Health and lifestyle: a short selection of practical guides and relevant articles.':selected==='general'?'News and analysis: a short selection of reporting and context.':'Your five-minute edition: top stories (2 min), analysis (2 min), lifestyle (1 min).',[btn('benefit:briefing','Back to my edition'),btn('stay','Keep my subscription'),btn('survey','Continue cancellation')],{facts:['Illustrative reading slots, not live journalism']});
  if(stage==='article')return screen('Illustrative reading preview',selected==='health'?'Healthcare guide preview: prepare a list of questions, confirm the appointment and bring relevant records. This is original sample content, not the supplied paid guide.':selected==='briefing'?'Sample briefing: review the day’s headlines, read one analysis and save a lifestyle story for later. These are illustrative content slots, not live journalism.':'Sample benefit preview: browse included categories and choose a topic to explore. Access requires verified entitlement.',[btn('stay','Choose to keep subscription'),btn('offers','Continue cancellation')]);
- if(stage==='benefit'&&test==='personalization')return screen('Walter: Your personal news edition','A short edition based on your interests and available time. Choose a topic to preview, or continue cancellation.',[btn('article:briefing','Preview my five-minute edition'),btn('article:health','Health and lifestyle'),btn('article:general','News and analysis'),btn('survey','Back to cancellation')]);
  if(stage==='benefit')return screen(selected==='health'?'Healthcare playbook':selected==='briefing'?'Five-minute reading briefing':selected==='unused'?'Unused eligible benefits':'Content discovery',selected==='health'?'Preview of the supplied health benefit; not medical advice.':selected==='briefing'?'Sample reading slots: top story (2 min), analysis (2 min), lifestyle (1 min).':selected==='unused'?'Sample account: one eligible video benefit not yet used.':'Sample approved content categories: news, culture, health.',[btn('article:'+selected,'Open sample preview'),btn('stay','Choose to keep subscription'),...continuation()]);
  if(stage==='summary')return screen('Account summary','Existing preferential rate is not guaranteed after cancellation. Access ends on the applicable expiry date. The sample cannot determine a real billing date.',[btn('stay','Keep existing subscription'),btn('offers','Compare existing options'),btn('exit','Return to management'),btn('cancel','Confirm cancellation')],{facts:['Current sample rate: $1/week','Illustrative expiry: 20 December 2026','Illustrative next payment: 21 December 2026 · $4 for four weeks at $1/week, if this rate remains eligible','Sample dates only; actual renewal terms are account-specific']});
- if(stage==='seat-info')return screen('Share your subscription','Use your existing unused seat to give a friend their own account. Your subscription price stays the same.',[...(arm==='C'?[btn('invite','Create fictional invitation')]:[]),btn('stay','Choose to keep subscription'),...continuation()]);
- if(stage==='invite-form')return screen('Share with a friend','Give a friend or family member their own digital access. Your subscription price stays the same.',[btn('prepare-invite','Prepare invitation'),btn('survey','Back to cancellation')],{inviteForm:true});
- if(stage==='invitation')return screen('Your invitation is ready','Your friend can activate access with their own account.',[btn('activate','Preview friend’s activation'),...continuation()],{facts:['Sample invitation only; no email sent']});
- if(stage==='activated')return screen('Your friend’s access is ready','Your friend has separate digital access. You remain the paying subscriber.',[btn('stay','Choose to keep subscription'),...continuation()]);
+ if(stage==='seat-info')return screen('Existing shared access','Sample plan has one unused eligible seat. Invited-reader eligibility depends on existing policy.',[...(arm==='C'?[btn('invite','Create fictional invitation')]:[]),btn('stay','Choose to keep subscription'),...continuation()]);
+ if(stage==='invitation')return screen('Fictional invitation created','Sample invitation code generated. No email sent.',[btn('activate','Simulate separate-account activation'),...continuation()],{facts:['Demo code: EPOCH-SAMPLE','One existing seat reserved in this visit']});
+ if(stage==='activated')return screen('Sample separate account activated','Existing unused seat is now used in the sample journey. No real account or entitlement was created.',[btn('stay','Choose to keep subscription'),...continuation()]);
  if(stage==='done')return screen(selected==='cancel'?'Cancellation confirmed (demo)':selected==='exit'?'Returned to management':selected.startsWith('pause:')?'Pause selected (demo)':'Explicit decision to stay',selected==='exit'?'Unresolved intent; do not count as a save.':'Synthetic outcome only; paid renewal has not been measured.',[],{outcome:selected==='cancel'?'cancel':selected==='exit'?'exit':selected.startsWith('pause:')?'pause':'stay'});
  throw Error('Invalid stage');
 }
 export function visit(test,arm,scenario,history=[],iteration='standard'){
  if(!['standard','alternate'].includes(iteration)||(arm!=='C'&&iteration!=='standard')||!Object.hasOwn(experiments,test)||!['A','B','C'].includes(arm)||!experiments[test].scenarios.includes(scenario)||!Array.isArray(history)||history.length>40||history.some(x=>typeof x!=='string'))throw Error('Invalid experiment visit');
  const earlySupport=test==='support'&&arm!=='A';
- let stage='survey',selected='',reason=null,interventionShown=earlySupport;
+ const earlyValue=arm==='B'&&(test==='personalization'||test==='shared'&&scenario==='eligible');
+ const early=earlySupport||earlyValue;
+ let stage=early?'start':'survey',selected='',reason=null,interventionShown=early;
  const effectiveScenario=()=>test==='presentation'&&reason?reason:scenario;
  function current(){
   const view=detail(test,arm,effectiveScenario(),stage,selected,iteration);
-  let actions=view.actions;let prompt=null;
-  // The same optional prompt is embedded in the existing survey, not a new gate.
-  if(test==='support'&&earlySupport&&['survey','reason'].includes(stage)){
-   const items=arm==='B'?[btn('chat','Chat with customer support'),btn('help','Help Center')]:[...(scenario==='unknown'?[]:[btn('diagnose','Check your subscription')]),btn('chat','Chat with customer support'),btn('help','Help Center')];
-   prompt={title:'Is there a problem we can help resolve?',body:'Access, billing or other subscription issues.',items:items.map(a=>a.id),placement:'upfront'};
-   actions=[...items,...actions];
-  }
-  const upfront=arm==='B'&&['survey','reason'].includes(stage);
-  const contextual=arm==='C'&&stage==='reason';
-  if(test==='personalization'&&(upfront||contextual&&['time','coverage'].includes(reason))){
-   const item=btn('benefit:briefing','Create my personal news edition');
-   prompt={title:'Meet Walter, your personal AI newsreader',body:'Find the news that matters to you in a short daily briefing.',items:[item.id],kind:'walter',placement:upfront?'upfront':'contextual'};
-   actions=[item,...actions];
-  }
-  if(test==='shared'&&scenario==='eligible'&&(upfront||contextual&&['time','price'].includes(reason))){
-   const item=btn(arm==='C'&&iteration==='alternate'?'seat-info':'invite','Share my subscription');
-   prompt={title:'Two readers. One subscription.',body:'Give a friend or family member their own digital access using your existing unused seat. You keep paying the same price.',items:[item.id],kind:'shared',placement:upfront?'upfront':'contextual'};
-   actions=[item,...actions];
-  }
-  if(test==='playbook'&&arm==='C'&&stage==='offers'&&scenario!=='unknown'){
-   const item=btn(scenario==='health'?'benefit:health':'benefit:briefing','Preview included reading');
-   prompt={title:scenario==='health'?'Explore the healthcare playbook':'Try a short briefing',body:'Explore an included benefit before you decide.',items:[item.id]};
-   actions=[item,...actions];
+  let actions=view.actions;
+  if(early&&stage==='start'&&reason===null){
+   const survey=surveyScreen();
+   const prompt=earlySupport?actions.filter(a=>['help','chat','diagnose','topic:unknown'].includes(a.id)):[btn(test==='personalization'?'benefit:briefing':'invite',test==='personalization'?'Create my personal news edition':'Activate my free additional seat')];
+   actions=[...prompt,btn('offers','Continue'),...survey.actions];
+   return {...view,actions,reason,stage,survey:true,earlyHelp:earlySupport,earlyValue:earlyValue};
   }
   if(earlySupport&&reason===null&&!view.outcome&&stage!=='survey'){
    actions=actions.map(a=>a.id==='offers'?btn('offers','Continue to cancellation survey'):a.id==='cancel'?btn('cancel','Skip optional survey and cancel'):a);
@@ -150,9 +136,7 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
   if(!view.outcome&&stage!=='survey'&&!['reactivate','cancelled','left','reactivated','done'].includes(stage)&&!actions.some(a=>a.id==='survey')){
    actions=[...actions,btn('survey',reason===null?'Select cancellation reason':'Change cancellation reason')];
   }
-  if(stage==='reason')actions=[...Object.entries(cancellationReasons).map(([key,label])=>btn('reason:'+key,label)),...actions];
-  actions=actions.filter((a,i,list)=>list.findIndex(b=>b.id===a.id)===i);
-  return {...view,actions,reason,stage,prompt};
+  return {...view,actions,reason,stage};
  }
  function proceed(){
   if(reason===null){stage='survey';selected='';return}
@@ -161,11 +145,11 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
  }
  for(const a of history){
   const view=current();if(!view.actions.some(x=>x.id===a))throw Error('Action unavailable in this variant or step');
-  if(a==='survey'){stage='survey';selected='';reason=null;interventionShown=earlySupport}
+  if(a==='survey'){stage=early?'start':'survey';selected='';reason=null;interventionShown=early}
   else if(a==='skip-reason'){reason='skip';proceed()}
   else if(a.startsWith('reason:')){
    reason=a.slice(7);selected=reason;stage='reason';
-   interventionShown=earlySupport;
+   if(test==='presentation'&&interventionEligible(test,arm,reason)){stage='start';selected='';interventionShown=true}
   }
   else if(a==='offers'){proceed()}
   else if(a.startsWith('offer:')){stage='offer';selected=a.slice(6)}
@@ -177,7 +161,7 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
   else if(a.startsWith('topic:')){stage='topic';selected=a.slice(6)}
   else if(a.startsWith('benefit:')){stage='benefit';selected=a.slice(8)}
   else if(['stay','cancel','exit','accept'].includes(a)||a.startsWith('pause:')){stage='done';selected=a}
-  else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invite-form','prepare-invite':'invitation',activate:'activated'})[a]||a;
+  else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invitation',activate:'activated'})[a]||a;
  }
  return {...current(),steps:history.length};
 }
