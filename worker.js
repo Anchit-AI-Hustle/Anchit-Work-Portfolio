@@ -12,6 +12,7 @@
 // the runtime can find them.
 import { handleEpochDemo } from './epoch-demo/handler.mjs';
 import { handleNet, GameRoom, Lobby, Board } from './net/index.js';
+import { handleChat } from './chat-cf.mjs';
 
 import { handleMyra, MyraTrip } from './myra/worker.mjs';
 export { GameRoom, Lobby, Board, MyraTrip };
@@ -62,6 +63,7 @@ export default {
     if (path.startsWith('/how-to/api/')) path = path.slice('/how-to'.length);
     if (path === '/api/myra-autopilot' || path === '/api/myra-autopilot/') return handleMyra(request, env);
     if (path === '/api/epoch-demo' || path === '/api/epoch-demo/') return handleEpochDemo(request);
+    if (path === '/api/chat') return handleChat(request);
     if (path.startsWith('/api/')) return pass(request, VERCEL + path + url.search, true);
 
     for (const [prefix, dest] of EXTERNAL) {
