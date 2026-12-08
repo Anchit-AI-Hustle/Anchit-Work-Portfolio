@@ -20,6 +20,7 @@ jobs:
 
       - run: npm install --no-audit --no-fund
       - run: node scripts/epoch-reading-view.mjs .
+      - run: node scripts/epoch-reading-view.mjs . reference
       - run: node scripts/epoch-times-check.mjs .
       - run: npx playwright install --with-deps chromium
       - run: node scripts/epoch-functional-browser.mjs
