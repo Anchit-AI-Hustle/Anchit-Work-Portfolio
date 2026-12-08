@@ -67,7 +67,7 @@
     "test:case-studies:browser": "node scripts/case-studies-browser-check.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.3",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^8.1.0",
     "@capacitor/browser": "^8.0.3",
     "@capacitor/core": "^9.1.0",
