@@ -56,11 +56,11 @@ async function figure(file,caption){
  const input=await readFile(join(base,file));
  const meta=await sharp(input).metadata();
  assert(meta.width&&meta.height,file+' invalid image');
- const jpg=await sharp(input).flatten({background:'#ffffff'}).jpeg({quality:95,chromaSubsampling:'4:4:4'}).toBuffer();
+ const jpg=await sharp(input).flatten({background:'#ffffff'}).toColourspace('srgb').jpeg({quality:95,chromaSubsampling:'4:4:4'}).toBuffer();
  const id=add(stream('/Type /XObject /Subtype /Image /Width '+meta.width+' /Height '+meta.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',jpg));
- const scale=Math.min(usable/meta.width,600/meta.height);
+ if(y<360)finish();
+ const scale=Math.min(usable/meta.width,600/meta.height,(y-100)/meta.height);
  const w=meta.width*scale,h=meta.height*scale;
- if(y-h-65<60)finish();
  const name='Im'+(images.length+1);images.push({name,id});
  commands.push('q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+(L+(usable-w)/2).toFixed(2)+' '+(y-h).toFixed(2)+' cm /'+name+' Do Q');
  y-=h+14;para(caption,{size:9,gap:12,color:'0.35 0.40 0.45'});
@@ -69,7 +69,7 @@ for(const q of sections){
  if(q.i>1)finish();
  if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para('Anchit Tandon | Prepared with AI assistance. Review copy; not certified as an independent assessment submission.',{size:10,gap:16});}
  para(clean(q.heading),{size:17,bold:true});
- para(clean(q.question.replace(/<li>/g,' • ')),{size:10,gap:10,color:'0.25 0.33 0.39'});
+ para(clean(q.question.replace(/<li>/g,' - ')),{size:10,gap:10,color:'0.25 0.33 0.39'});
  para(q.count+' / '+limits[q.i-1]+' words',{size:9,bold:true});
  for(const block of q.answers)for(const m of block.matchAll(/<(p|h3)>([\s\S]*?)<\/\1>/g))para(clean(m[2]),{bold:m[1]==='h3',size:m[1]==='h3'?12:11});
  if(q.i===1){
