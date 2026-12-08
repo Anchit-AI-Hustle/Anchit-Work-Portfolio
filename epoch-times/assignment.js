@@ -55,15 +55,15 @@ for(const [index,lab] of mounts.entries()){
   const prompt=(kind,a)=>kind==='personalization'?'<section class="subscriber-help walter-prompt"><strong>Meet Walter, your personal AI newsreader.</strong><p>Get the news that matters to you in a short daily briefing.</p>'+eb('Create my personal news edition',a.id)+'</section>':'<section class="subscriber-help sharing-prompt"><strong>Two readers. One subscription.</strong><p>Share your available seat with a friend or family member. Your price stays the same.</p>'+eb(a.id==='seat-info'?'Review my available seat':'Activate my free additional seat',a.id)+'</section>';
   let contents='';
   if(view.survey||view.stage==='reason'){
-   const help=view.survey?actions.filter(a=>['help','chat','diagnose','topic:unknown'].includes(a.id)): [];
+   const help=view.survey||view.earlyHelp?actions.filter(a=>['help','chat','diagnose','topic:unknown'].includes(a.id)): [];
    const reasons=Object.entries(cancellationReasons).map(([key,label])=>({id:'reason:'+key,label}));
    const free=actions.find(a=>a.id==='offer:free'),skip=actions.find(a=>a.id==='skip-reason')||actions.find(a=>a.id==='offers'),exit=actions.find(a=>a.id==='exit');
    const valueAction=actions.find(a=>['benefit:briefing','invite','seat-info'].includes(a.id));
    const freeCard=free?'<section class="subscriber-free"><strong>Get 2 months on us</strong><p>Enjoy unlimited access for free.</p>'+eb('View offer',free.id)+'</section>':'';
    const upfront=view.earlyHelp||view.earlyValue||test==='support'&&arm!=='A';
    const selected=view.stage==='reason'?'reason:'+view.reason:pendingReason;
-   const inline=view.stage==='reason'?actions.filter(a=>!['offer:free','offers','exit','survey','benefit:briefing','invite','seat-info'].includes(a.id)):[];
-   const inlinePanel=(valueAction&&view.stage==='reason'?prompt(test,valueAction):'')+(inline.length?'<div class="reason-options">'+inline.map(a=>actionButton(a)).join('')+'</div>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'');
+   const inline=view.stage==='reason'?actions.filter(a=>!['offer:free','offers','exit','survey','benefit:briefing','invite','seat-info'].includes(a.id)&&!help.some(h=>h.id===a.id)):[];
+   const inlinePanel=(valueAction&&view.stage==='reason'&&!view.earlyValue?prompt(test,valueAction):'')+(inline.length?'<div class="reason-options">'+inline.map(a=>actionButton(a)).join('')+'</div>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'');
    contents='<p class="subscriber-step">Step 1 of 2</p><h2 class="subscriber-title">Cancel your subscription</h2>'+(!upfront?freeCard:'')+(help.length?'<section class="subscriber-help" aria-label="Optional help"><strong>Is there a problem we can help resolve?</strong><p>Access, billing or other subscription issues.</p>'+help.map(a=>actionButton(a)).join('')+'</section>':'')+(valueAction&&view.earlyValue?prompt(test,valueAction):'')+'<h3 tabindex="-1">Why are you leaving?</h3><p class="subscriber-muted">Optional</p><div class="subscriber-reasons" role="group" aria-label="Cancellation reason">'+reasons.map(a=>'<button type="button" data-lab="'+safe(a.id)+'" aria-pressed="'+(selected===a.id)+'"><span class="reason-dot" aria-hidden="true"></span>'+safe(a.label)+'</button>'+(selected===a.id?inlinePanel:'')).join('')+'</div>'+(skip?eb('Continue',skip.id,true):'')+(upfront?freeCard:'')+(exit?actionButton(exit):'');
   }else{
    const facts=view.stage==='summary'?view.facts?.filter(x=>!x.includes('Sample dates')):view.stage==='offer'||view.stage==='compare'?view.facts:undefined;
