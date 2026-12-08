@@ -20,7 +20,7 @@ const cases=[
  [{demo:'warning',action:'return'},200]
 ];
 for(const [body,status] of cases)assert.equal((await send(body)).status,status,JSON.stringify(body));
-const overview=await readFile('epoch-times/index.html','utf8');assert.ok(overview.includes('Executive brief'));assert.ok(!overview.includes('How this assignment was built'));
+const overview=await readFile('epoch-times/index.html','utf8');assert.ok(overview.includes('url=/epoch-times/print.html'));assert.ok(!overview.includes('How this assignment was built'));
 const q1=await readFile('epoch-times/q1.html','utf8');assert.equal((q1.match(/class="journey-stage"/g)||[]).length,3);
 console.log('All sandbox API and static content tests passed');
 

@@ -98,7 +98,7 @@ try{
     sourceAnswers.push((await page.locator('section.page#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()));
   }
   await page.goto(origin+'/epoch-times');
-  await page.locator('a.pdf-cta[href="/epoch-times/print.html"]').click();
+  await page.waitForURL(url=>url.origin===origin&&/^\/epoch-times\/print(?:\.html)?$/.test(url.pathname));
   await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
   assert.equal(await page.locator('.print-question').count(),6);
   assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
@@ -119,7 +119,7 @@ try{
   assert.ok(staticResponse.ok(),'Static PDF HTTP status');
   assert.match(staticResponse.headers()['content-type']||'',/application\/pdf/);
   const staticPdf=await staticResponse.body();assert.equal(staticPdf.subarray(0,5).toString(),'%PDF-');assert.ok(staticPdf.length>10000);
-  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');for(const legacy of ['reference.html','gemini-code-1796681763939.html']){await reader.goto(origin+'/epoch-times/'+legacy);await reader.waitForURL(url=>url.origin===origin&&/^\/epoch-times\/print(?:\.html)?$/.test(url.pathname));assert.equal(await reader.locator('.print-question').count(),6);for(let n=1;n<=6;n++)assert.deepEqual((await reader.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1]);}await noJs.close();
+  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');for(const legacy of ['index.html','reference.html','gemini-code-1796681763939.html']){await reader.goto(origin+'/epoch-times/'+legacy);await reader.waitForURL(url=>url.origin===origin&&/^\/epoch-times\/print(?:\.html)?$/.test(url.pathname));assert.equal(await reader.locator('.print-question').count(),6);for(let n=1;n<=6;n++)assert.deepEqual((await reader.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1]);}await noJs.close();
   const refPdf=await page.request.get(origin+'/epoch-times/reference.pdf');assert.ok(refPdf.ok());assert.deepEqual(await refPdf.body(),staticPdf,'Legacy PDF equals canonical PDF');
   const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
