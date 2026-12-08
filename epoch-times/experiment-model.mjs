@@ -118,6 +118,11 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
  function current(){
   const view=detail(test,arm,effectiveScenario(),stage,selected,iteration);
   let actions=view.actions;
+  if(earlySupport&&stage==='start'&&reason===null){
+   const survey=surveyScreen();
+   actions=[...actions,...survey.actions.filter(a=>!actions.some(b=>b.id===a.id))];
+   return {...view,actions,reason,stage,survey:true,earlyHelp:true};
+  }
   if(earlySupport&&reason===null&&!view.outcome&&stage!=='survey'){
    actions=actions.map(a=>a.id==='offers'?btn('offers','Continue to cancellation survey'):a.id==='cancel'?btn('cancel','Skip optional survey and cancel'):a);
   }
