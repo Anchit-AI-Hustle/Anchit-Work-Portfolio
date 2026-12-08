@@ -20,8 +20,8 @@ const VERCEL = 'https://anchit-work-portfolio-anchit-ai-hustle.vercel.app';
 
 // Mirrors the external rewrites in vercel.json.
 const EXTERNAL = [
-  ['/linkedin-auto-pilot', 'https://linkedin-auto-pilot.vercel.app/linkedin-auto-pilot'],
-  ['/money-minter', 'https://money-minter-rose.vercel.app/money-minter'],
+  ['/linkedin-auto-pilot', 'https://linkedin-auto-pilot.anchit-tandon.workers.dev/linkedin-auto-pilot'],
+  ['/money-minter', 'https://money-minter.anchit-tandon.workers.dev/money-minter'],
   ['/markets-pro', 'https://markets-pro.anchit-tandon.workers.dev/markets-pro'],
 ];
 
