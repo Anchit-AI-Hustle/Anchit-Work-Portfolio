@@ -5,6 +5,8 @@
   "compatibility_date": "2026-11-04",
   // worker.js handles only the paths below (API to Vercel, external rewrites); all else is static.
   "main": "worker.js",
+  // process.env for the chat handler (api/chat.js) is filled from Worker variables and secrets.
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./www",
     "binding": "ASSETS",
