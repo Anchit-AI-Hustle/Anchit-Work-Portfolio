@@ -87,14 +87,14 @@ try{
     await page.locator(host+' [data-role="feedback"]').fill('Optional sample feedback');
     await click('fullscreen');assert.match(await page.locator(host+' .lab-selected-reason').innerText(),/coverage/);
     assert.equal(await page.locator(host+' [data-role="feedback"]').inputValue(),'Optional sample feedback');
-    await click('fullscreen');await visible('[data-lab="reason:other"]');await click('reason:other');
+    await click('fullscreen');await page.locator(host+' [data-lab="reason:other"]').waitFor({state:'visible'});await click('reason:other');
     await page.locator(host+' [data-lab="reason:other"][aria-pressed="true"]').waitFor();assert.equal(await page.locator(host+' [data-role="feedback"]').inputValue(),'');
    }
   }
   await load(6);host='[data-experiment="personalization"]';await click('arm:C');await click('reason:price');await click('offers');await title('Existing retention offers');assert.equal(await page.locator(host+' [data-lab="diagnose"]').count(),0);
   host='[data-experiment="shared"]';await click('arm:C');await click('reason:access');await click('offers');await title('Existing retention offers');assert.equal(await page.locator(host+' [data-lab="invite"]').count(),0);
   // Consolidated print view must preserve every written answer, every original evidence image,
-  // the existing authorship disclosure, and work without loading the simulation widgets.
+  // the existing authorship disclosure, with interactive prototypes paired with each answer.
   const sourceAnswers=[];
   for(let n=1;n<=6;n++){
     await load(n);
@@ -107,7 +107,13 @@ try{
   await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
   assert.equal(await page.locator('.print-question').count(),6);
   assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
-  assert.equal(await page.locator('[data-experiment]').count(),0);
+  assert.equal(await page.locator('[data-experiment]').count(),8);
+  assert.equal(await page.locator('.answer-prototype').count(),6);
+  assert.equal(await page.locator('.reading-appendix,#customer-evidence,#industry-practices').count(),0);
+  for(let n=1;n<=6;n++){const section=page.locator('#q'+n);assert.equal(await section.locator('.answer-prototype').count(),1);await section.locator('.lab-heading').first().waitFor();assert.equal(await section.locator('[data-experiment]').count(),n===6?3:1);}
+  assert.equal(await page.locator('[data-experiment]').evaluateAll(els=>new Set(els.map(el=>el.id)).size),8,'Unique embedded experiment IDs');
+  await page.locator('#q1 [data-lab="reason:price"]').click();await page.locator('#q1 [data-lab="reason:price"][aria-pressed="true"]').waitFor();
+  assert.equal(await page.locator('#q2 [data-lab="reason:price"][aria-pressed="true"]').count(),0,'Prototype state is independent');
   assert.ok(await page.evaluate(()=>Array.from(document.querySelectorAll('#print-answers img')).every(i=>i.complete&&i.naturalWidth>0)));
   for(let n=1;n<=6;n++)assert.deepEqual((await page.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1],'Print answer text '+n);
   await page.evaluate(()=>{window.print=()=>{window.__didPrint=true}});
@@ -118,7 +124,7 @@ try{
   assert.ok(staticResponse.ok(),'Static PDF HTTP status');
   assert.match(staticResponse.headers()['content-type']||'',/application\/pdf/);
   const staticPdf=await staticResponse.body();assert.equal(staticPdf.subarray(0,5).toString(),'%PDF-');assert.ok(staticPdf.length>10000);
-  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');for(const legacy of ['reference.html','gemini-code-1796681763939.html']){await reader.goto(origin+'/epoch-times/'+legacy);await reader.waitForURL(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6);for(let n=1;n<=6;n++)assert.deepEqual((await reader.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1]);}await noJs.close();
+  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');for(const legacy of ['reference.html','gemini-code-1796681763939.html']){await reader.goto(origin+'/epoch-times/'+legacy);await reader.waitForURL(url=>url.origin===origin&&/^\/epoch-times\/print(?:\.html)?$/.test(url.pathname));assert.equal(await reader.locator('.print-question').count(),6);for(let n=1;n<=6;n++)assert.deepEqual((await reader.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1]);}await noJs.close();
   const refPdf=await page.request.get(origin+'/epoch-times/reference.pdf');assert.ok(refPdf.ok());assert.deepEqual(await refPdf.body(),staticPdf,'Legacy PDF equals canonical PDF');
   const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');

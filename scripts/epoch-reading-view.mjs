@@ -18,10 +18,13 @@ for(let i=1;i<=6;i++){
  const note=i===1?s.match(/<p class="note">Source: supplied[\s\S]*?<\/p>/)?.[0]||'':'';
  assert(heading&&question&&answers.length&&count<=limits[i-1], 'Question '+i+' incomplete or above word limit');
  assert(answerSource.includes(count+' / '+limits[i-1]+' words'),'Displayed word count mismatch Q'+i);
- sections.push({i,heading,question,answers,count,evidence,note});
+ const mounts=[...s.matchAll(/<aside[^>]*data-experiment="[^"]+"[\s\S]*?<\/aside>/g)].map(m=>m[0]).join('');
+ assert(mounts,'Missing prototype Q'+i);
+ const prototype='<section class="answer-prototype" aria-label="Question '+i+' prototype"><h3>Interactive prototype</h3>'+mounts+'<p class="prototype-print-link"><a href="https://anchit-tandon.com/epoch-times/q'+i+'#prototype-supplement">Open question '+i+' prototype online</a></p></section>';
+ sections.push({i,heading,question,answers,count,evidence,note,prototype});
 }
 const view=await readFile(join(base,'print.html'),'utf8');
-const fragment=sections.map(q=>'<section class="print-question" id="q'+q.i+'"><h2>'+q.heading+'</h2><div class="question">'+q.question+'</div><p class="answer-count">'+q.count+' / '+limits[q.i-1]+' words</p>'+q.answers.join('')+q.evidence+q.note+'</section>').join('\n');
+const fragment=sections.map(q=>'<section class="print-question" id="q'+q.i+'"><h2>'+q.heading+'</h2><div class="question">'+q.question+'</div><p class="answer-count">'+q.count+' / '+limits[q.i-1]+' words</p>'+q.answers.join('')+q.evidence+q.note+q.prototype+'</section>').join('\n');
 assert(view.includes('<!-- ANSWERS:START -->')&&view.includes('<!-- ANSWERS:END -->'));
 await writeFile(join(base,'print.html'),view.replace(/<!-- ANSWERS:START -->[\s\S]*?<!-- ANSWERS:END -->/,'<!-- ANSWERS:START -->\n'+fragment+'\n<!-- ANSWERS:END -->'));
 // PDF uses standard PDF fonts, a conservative text-width estimate, and high-quality
@@ -82,11 +85,7 @@ for(const q of sections){
   }
   if(q.note)para(clean(q.note),{size:9});
  }else if(q.evidence){const f=q.evidence.match(/src="\/epoch-times\/([^"]+)"/)?.[1];assert(f);finish();para('Q'+q.i+' | Annotated source evidence',{size:15,bold:true});await figure(f,clean(q.evidence.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1]||'Original supplied screenshot.'));}
-}
-{
- const appendix=view.match(/<section class="industry-context" id="industry-practices">([\s\S]*?)<\/section>/)?.[1];
- assert(appendix,'Industry-practices appendix missing');finish();para('Supplementary evidence | Industry practices',{size:17,bold:true});
- for(const m of appendix.matchAll(/<(p|li)>([\s\S]*?)<\/\1>/g))para(clean(m[2]),{size:11,gap:10});
+ para('Interactive prototype: https://anchit-tandon.com/epoch-times/q'+q.i+'#prototype-supplement',{size:9,gap:10});
 }
 finish();objects[catalog]=Buffer.from('<< /Type /Catalog /Pages '+pages+' 0 R >>');objects[pages]=Buffer.from('<< /Type /Pages /Kids ['+ids.map(n=>n+' 0 R').join(' ')+'] /Count '+ids.length+' >>');
 const header=Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n','latin1'),parts=[header],offsets=[0];let cursor=header.length;
