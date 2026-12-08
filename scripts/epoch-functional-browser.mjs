@@ -5,7 +5,7 @@ import { resolve,extname } from 'node:path';
 import { chromium } from 'playwright';
 import {handleEpochDemo} from '../epoch-demo/handler.mjs';
 const base=resolve('epoch-times');
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,'http://localhost').pathname;
@@ -30,7 +30,7 @@ if(production){
    const html=await page.text();
    const api=await fetch(productionOrigin+'/api/epoch-demo',{cache:'no-store',signal:AbortSignal.timeout(10000)});
    const status=await api.json();
-   if(page.ok&&new URL(page.url).origin===productionOrigin&&html.includes(asset)&&api.ok&&status.mode==='sandbox'){
+   if(page.ok&&new URL(page.url).origin===productionOrigin&&html.includes(asset)&&html.includes('id="prototype-supplement"')&&api.ok&&status.mode==='sandbox'){
     ready=true;break;
    }
    lastError='Unexpected route, script version or sandbox status: '+page.status+' / '+api.status;
@@ -42,7 +42,7 @@ if(production){
 const origin=production?productionOrigin:'http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true});
 try{
- for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
+ for(const viewport of [{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const load=async n=>{const response=await page.goto(origin+'/epoch-times/q'+n);assert.ok(response?.ok(),'HTTP status for Q'+n);assert.equal(new URL(page.url()).origin,origin,'Canonical host for Q'+n);await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('.lab-measurements').count(),n===3?1:0,'Only Q3 contains measurement inputs');assert.equal(await page.locator('.answer-boundary').count(),1);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No page overflow Q'+n);};
   let host='#experiment-studio';const click=async a=>{await page.locator(host+' [data-lab="'+a+'"]').click();};
@@ -88,7 +88,7 @@ try{
   }
   await page.goto(origin+'/epoch-times/q3?experiment=personalization');await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('[data-role="test"]').inputValue(),'personalization');
   await page.goto(origin+'/epoch-times');
-  await page.locator('a.pdf-cta').click();
+  await page.locator('a.pdf-cta[href="/epoch-times/print.html"]').click();
   await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
   assert.equal(await page.locator('.print-question').count(),6);
   assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
@@ -99,6 +99,12 @@ try{
   await page.locator('#print-pdf').click();
   assert.equal(await page.evaluate(()=>window.__didPrint),true);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No print-view page overflow');
+  const staticResponse=await page.request.get(origin+'/epoch-times/assignment-review.pdf');
+  assert.ok(staticResponse.ok(),'Static PDF HTTP status');
+  assert.match(staticResponse.headers()['content-type']||'',/application\/pdf/);
+  const staticPdf=await staticResponse.body();assert.equal(staticPdf.subarray(0,5).toString(),'%PDF-');assert.ok(staticPdf.length>10000);
+  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');await reader.goto(origin+'/epoch-times/reference.html');assert.equal(await reader.locator('.print-question').count(),6);assert.match(await reader.locator('.print-authorship').innerText(),/AI-generated model answers/);await noJs.close();
+  const refPdf=await page.request.get(origin+'/epoch-times/reference.pdf');assert.ok(refPdf.ok());assert.equal((await refPdf.body()).subarray(0,5).toString(),'%PDF-');
   const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
 assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);

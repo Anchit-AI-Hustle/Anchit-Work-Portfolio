@@ -8,6 +8,8 @@ on:
       - 'epoch-demo/**'
       - 'worker.js'
       - 'scripts/epoch-functional-browser.mjs'
+      - 'scripts/epoch-reading-view.mjs'
+      - 'vercel.json'
       - '.github/workflows/epoch-production.yml'
 permissions:
   contents: read
