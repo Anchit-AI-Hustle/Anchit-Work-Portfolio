@@ -5,3 +5,5 @@
 /* Continuous answer-first reading layout: shared experiment renderer, no appendix. */
 @media screen{#print-main{max-width:1100px}.print-question{border-bottom:1px solid #dce3ea;padding-bottom:28px}.print-question:last-child{border-bottom:0}.answer-prototype{margin:24px 0 0;display:grid;gap:14px;min-width:0}.answer-prototype>h3{margin:0}.answer-prototype .experiment-host{min-width:0;max-width:100%}.prototype-print-link{font-size:13px;margin:0}.print-toolbar{z-index:10}.print-toolbar a{white-space:normal}.print-question .lab-table-wrap{max-width:100%;overflow:auto}}
 @media print{.answer-prototype .experiment-host{display:none!important}.answer-prototype{break-inside:avoid}.prototype-print-link{display:block;font-size:9pt;overflow-wrap:anywhere}}
+
+@media screen{.prototype-print-link{display:none}#q6-prototypes{scroll-margin-top:100px}#print-main{scroll-margin-top:85px}}

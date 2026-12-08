@@ -20,7 +20,7 @@ for(let i=1;i<=6;i++){
  assert(answerSource.includes(count+' / '+limits[i-1]+' words'),'Displayed word count mismatch Q'+i);
  const mounts=[...s.matchAll(/<aside[^>]*data-experiment="[^"]+"[\s\S]*?<\/aside>/g)].map(m=>m[0]).join('');
  assert.equal(!!mounts,i===6,'Prototypes only in Q6');
- const prototype=i===6?'<section class="answer-prototype" aria-label="Question '+i+' prototype"><h3>Interactive prototype</h3>'+mounts+'<p class="prototype-print-link"><a href="https://anchit-tandon.com/epoch-times/q'+i+'#prototype-supplement">Open question '+i+' prototype online</a></p></section>':'';
+ const prototype=i===6?'<section class="answer-prototype" id="q6-prototypes" aria-label="Question 6 experiments"><h3>Interactive experiments</h3>'+mounts+'<p class="prototype-print-link"><a href="https://anchit-tandon.com/epoch-times/print.html#q6-prototypes">Open interactive experiments online</a></p></section>':'';
  sections.push({i,heading,question,answers,count,evidence,note,prototype});
 }
 const view=await readFile(join(base,'print.html'),'utf8');
@@ -85,7 +85,7 @@ for(const q of sections){
   }
   if(q.note)para(clean(q.note),{size:9});
  }else if(q.evidence){const f=q.evidence.match(/src="\/epoch-times\/([^"]+)"/)?.[1];assert(f);finish();para('Q'+q.i+' | Annotated source evidence',{size:15,bold:true});await figure(f,clean(q.evidence.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1]||'Original supplied screenshot.'));}
- if(q.i===6)para('Interactive prototype: https://anchit-tandon.com/epoch-times/q'+q.i+'#prototype-supplement',{size:9,gap:10});
+ if(q.i===6)para('Interactive prototype: https://anchit-tandon.com/epoch-times/print.html#q6-prototypes',{size:9,gap:10});
 }
 finish();objects[catalog]=Buffer.from('<< /Type /Catalog /Pages '+pages+' 0 R >>');objects[pages]=Buffer.from('<< /Type /Pages /Kids ['+ids.map(n=>n+' 0 R').join(' ')+'] /Count '+ids.length+' >>');
 const header=Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n','latin1'),parts=[header],offsets=[0];let cursor=header.length;
