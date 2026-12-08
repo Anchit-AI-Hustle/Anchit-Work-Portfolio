@@ -77,7 +77,7 @@ function intervention(test,arm,scenario,iteration){
   if(arm==='A')return screen('Existing offers','No additional shared-access reminder.',[...allOffers(),btn('cancel','Confirm cancellation')]);
   if(scenario==='ineligible')return screen('Existing subscription benefits','No unused eligible seat; no invitation can be created.',continuation());
   if(arm==='B')return screen('Seats for Friends','Discover an unused seat already included in the sample plan.',[btn('seat-info','Learn about existing shared access'),...continuation()]);
-  return screen('Invite a reader','One unused eligible seat in this sample account. No new entitlement or discount.',[btn('seat-info','Review eligibility'),btn('invite','Create fictional invitation'),...continuation()]);
+  return screen('Invite a reader','One unused eligible seat in this sample account. No new entitlement or discount.',[btn('seat-info','Review eligibility'),btn('invite','Share my subscription'),...continuation()]);
  }
  throw Error('Unknown experiment');
 }
@@ -107,6 +107,7 @@ function detail(test,arm,scenario,stage,selected,iteration){
  if(stage==='benefit')return screen(selected==='health'?'Healthcare playbook':selected==='briefing'?'Five-minute reading briefing':selected==='unused'?'Unused eligible benefits':'Content discovery',selected==='health'?'Preview of the supplied health benefit; not medical advice.':selected==='briefing'?'Sample reading slots: top story (2 min), analysis (2 min), lifestyle (1 min).':selected==='unused'?'Sample account: one eligible video benefit not yet used.':'Sample approved content categories: news, culture, health.',[btn('article:'+selected,'Open sample preview'),btn('stay','Choose to keep subscription'),...continuation()]);
  if(stage==='summary')return screen('Account summary','Existing preferential rate is not guaranteed after cancellation. Access ends on the applicable expiry date. The sample cannot determine a real billing date.',[btn('stay','Keep existing subscription'),btn('offers','Compare existing options'),btn('exit','Return to management'),btn('cancel','Confirm cancellation')],{facts:['Current sample rate: $1/week','Illustrative expiry: 20 December 2026','Illustrative next payment: 21 December 2026 · $4 for four weeks at $1/week, if this rate remains eligible','Sample dates only; actual renewal terms are account-specific']});
  if(stage==='seat-info')return screen('Share your subscription','Use your existing unused seat to give a friend their own account. Your subscription price stays the same.',[...(arm==='C'?[btn('invite','Create fictional invitation')]:[]),btn('stay','Choose to keep subscription'),...continuation()]);
+ if(stage==='invite-form')return screen('Share with a friend','Give a friend or family member their own digital access. Your subscription price stays the same.',[btn('prepare-invite','Prepare invitation'),btn('survey','Back to cancellation')],{inviteForm:true});
  if(stage==='invitation')return screen('Your invitation is ready','Your friend can activate access with their own account.',[btn('activate','Preview friend’s activation'),...continuation()],{facts:['Sample invitation only; no email sent']});
  if(stage==='activated')return screen('Your friend’s access is ready','Your friend has separate digital access. You remain the paying subscriber.',[btn('stay','Choose to keep subscription'),...continuation()]);
  if(stage==='done')return screen(selected==='cancel'?'Cancellation confirmed (demo)':selected==='exit'?'Returned to management':selected.startsWith('pause:')?'Pause selected (demo)':'Explicit decision to stay',selected==='exit'?'Unresolved intent; do not count as a save.':'Synthetic outcome only; paid renewal has not been measured.',[],{outcome:selected==='cancel'?'cancel':selected==='exit'?'exit':selected.startsWith('pause:')?'pause':'stay'});
@@ -174,7 +175,7 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
   else if(a.startsWith('topic:')){stage='topic';selected=a.slice(6)}
   else if(a.startsWith('benefit:')){stage='benefit';selected=a.slice(8)}
   else if(['stay','cancel','exit','accept'].includes(a)||a.startsWith('pause:')){stage='done';selected=a}
-  else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invitation',activate:'activated'})[a]||a;
+  else stage=({diagnose:'diagnosis',recover:'recovered',invite:'invite-form','prepare-invite':'invitation',activate:'activated'})[a]||a;
  }
  return {...current(),steps:history.length};
 }
