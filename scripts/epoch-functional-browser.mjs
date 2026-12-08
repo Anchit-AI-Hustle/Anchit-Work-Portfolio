@@ -30,7 +30,7 @@ if(production){
    const html=await page.text();
    const api=await fetch(productionOrigin+'/api/epoch-demo',{cache:'no-store',signal:AbortSignal.timeout(10000)});
    const status=await api.json();
-   if(page.ok&&new URL(page.url).origin===productionOrigin&&html.includes(asset)&&api.ok&&status.mode==='sandbox'){
+   if(page.ok&&new URL(page.url).origin===productionOrigin&&html.includes(asset)&&html.includes('id="prototype-supplement"')&&api.ok&&status.mode==='sandbox'){
     ready=true;break;
    }
    lastError='Unexpected route, script version or sandbox status: '+page.status+' / '+api.status;
@@ -88,7 +88,7 @@ try{
   }
   await page.goto(origin+'/epoch-times/q3?experiment=personalization');await page.locator('#experiment-studio .lab-heading').waitFor();assert.equal(await page.locator('[data-role="test"]').inputValue(),'personalization');
   await page.goto(origin+'/epoch-times');
-  await page.locator('a.pdf-cta').click();
+  await page.locator('a.pdf-cta[href="/epoch-times/print.html"]').click();
   await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
   assert.equal(await page.locator('.print-question').count(),6);
   assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
@@ -103,7 +103,8 @@ try{
   assert.ok(staticResponse.ok(),'Static PDF HTTP status');
   assert.match(staticResponse.headers()['content-type']||'',/application\/pdf/);
   const staticPdf=await staticResponse.body();assert.equal(staticPdf.subarray(0,5).toString(),'%PDF-');assert.ok(staticPdf.length>10000);
-  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');await noJs.close();
+  const noJs=await browser.newContext({viewport,javaScriptEnabled:false});const reader=await noJs.newPage();await reader.goto(origin+'/epoch-times/print.html');assert.equal(await reader.locator('.print-question').count(),6,'All answers available without JavaScript');await reader.goto(origin+'/epoch-times/reference.html');assert.equal(await reader.locator('.print-question').count(),6);assert.match(await reader.locator('.print-authorship').innerText(),/AI-generated model answers/);await noJs.close();
+  const refPdf=await page.request.get(origin+'/epoch-times/reference.pdf');assert.ok(refPdf.ok());assert.equal((await refPdf.body()).subarray(0,5).toString(),'%PDF-');
   const pdf=await page.pdf({format:'A4',preferCSSPageSize:true,printBackground:true});
   assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
 assert.deepEqual(errors,[]);await page.close();console.log('Functional experiments browser pass',viewport);
