@@ -3,7 +3,7 @@ async function demoRequest(payload){const response=await fetch('/api/epoch-demo'
 /* One experiment component, one state, two display sizes. */
 (async()=>{
 const mounts=[...document.querySelectorAll('[data-experiment]')];if(!mounts.length)return;
-const {experiments,labels,visit,iterationOptions,cancellationReasons}=await import('/epoch-times/experiment-model.mjs?v=8');
+const {experiments,labels,visit,iterationOptions,cancellationReasons}=await import('/epoch-times/experiment-model.mjs?v=10');
 const arms=['A','B','C'],safe=esc;
 const emptyCounts=()=>arms.map(()=>({n:0,s:0,revenue:0,cost:0,complaints:0,saves:0}));
 let activeFull=null;
@@ -21,10 +21,15 @@ for(const [index,lab] of mounts.entries()){
   const actions=view.actions.filter(a=>!items.has(a.id));
   const header='<div class="subscriber-screenhead">‹ &nbsp; Subscription management</div>';
   const open='<div class="lab-preview subscriber-screen" data-size="'+device+'">'+header+'<div class="subscriber-content">';
-  if(view.survey){
-   const free=actions.find(a=>a.id==='offer:free');
+  if(view.survey||view.stage==='reason'){
+   const free=actions.find(a=>a.id==='offer:free'),next=actions.find(a=>a.id==='skip-reason')||actions.find(a=>a.id==='offers');
    const reasons=actions.filter(a=>a.id.startsWith('reason:'));
-   return open+'<p class="subscriber-step">STEP 1 OF 2</p><h2>Cancel your subscription</h2>'+(!prompt&&free?'<section class="subscriber-free"><h4>Get 2 months on us</h4><p>Enjoy unlimited access for free.</p>'+action(free,false,'View offer →')+'</section>':'')+promptHtml+'<h3 tabindex="-1">Why are you leaving?</h3><p class="subscriber-muted">Optional</p><div class="subscriber-reasons" role="group" aria-label="Cancellation reason (optional)">'+reasons.map(a=>action(a)).join('')+'</div><div class="lab-offers">'+actions.filter(a=>!a.id.startsWith('reason:')&&a.id!=='offer:free'&&a.id!=='exit').map(a=>action(a,true,a.id==='skip-reason'?'Continue':a.label)).join('')+'</div>'+(prompt&&free?'<section class="subscriber-free"><h4>Get 2 months on us</h4><p>Enjoy unlimited access for free.</p>'+action(free,false,'View offer →')+'</section>':'')+actions.filter(a=>a.id==='exit').map(a=>action(a)).join('')+'</div></div>';
+   const selected=view.stage==='reason'?'reason:'+view.reason:null;
+   const upfront=prompt?.placement==='upfront';
+   const freeCard=free?'<section class="subscriber-free"><h4>Get 2 months on us</h4><p>Enjoy unlimited access for free.</p>'+action(free,false,'View offer →')+'</section>':'';
+   const inline=view.stage==='reason'?actions.filter(a=>!a.id.startsWith('reason:')&&!['offer:free','skip-reason','offers','exit','survey'].includes(a.id)):[];
+   const inlineHtml=(prompt?.placement==='contextual'?promptHtml:'')+(inline.length?'<div class="lab-offers reason-options">'+inline.map(a=>action(a)).join('')+'</div>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'');
+   return open+'<p class="subscriber-step">STEP 1 OF 2</p><h2>Cancel your subscription</h2>'+(!upfront?freeCard:'')+(upfront?promptHtml:'')+'<h3 tabindex="-1">Why are you leaving?</h3><p class="subscriber-muted">Optional</p><div class="subscriber-reasons" role="group" aria-label="Cancellation reason (optional)">'+reasons.map(a=>'<button type="button" data-lab="'+safe(a.id)+'" aria-pressed="'+(a.id===selected)+'">'+safe(a.label)+'</button>'+(a.id===selected?inlineHtml:'')).join('')+'</div>'+(next?'<div class="lab-offers">'+action(next,true,'Continue')+'</div>':'')+(upfront?freeCard:'')+actions.filter(a=>a.id==='exit').map(a=>action(a)).join('')+'</div></div>';
   }
   const customerBody={
    reason: view.reason==='price'?'Would one of these options help?':view.reason==='time'?'Make the most of your subscription.':view.reason==='access'?'We can help you get back to reading.':'Tell us more if you would like to.',
