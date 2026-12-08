@@ -95,3 +95,5 @@ section.page .single img{max-height:520px}
 .experiment-host.subscriber-only .lab-layout{grid-template-columns:minmax(0,1fr)}.experiment-host.subscriber-only .lab-stage{grid-column:1}
 @media(max-width:800px){.experiment-host .lab-layout,.experiment-host.lab-expanded .lab-layout{grid-template-columns:minmax(0,1fr)}.experiment-host .lab-stage,.experiment-host .lab-builder{grid-column:1;grid-row:auto}.experiment-host .lab-stage{order:-1}.experiment-host .subscriber-screen{padding:0 16px 20px}.subscriber-screen .subscriber-nav{margin:0 -16px 18px;padding:12px 16px}}
 .industry-context{margin:20px 0;padding-top:12px;border-top:1px solid var(--line)}.industry-context li{margin:9px 0}
+
+.walter-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.walter-avatar{width:54px;height:54px;flex:0 0 54px;border:1px solid #b5d4de;border-radius:50%}.walter-head small{color:#596b7b;font-size:12px}.subscriber-screen .walter-prompt button,.subscriber-screen .sharing-prompt button{min-height:44px;line-height:1.3}
