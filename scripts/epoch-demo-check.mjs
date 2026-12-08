@@ -44,9 +44,6 @@ const {experiments,visit,cancellationReasons}=await import('../epoch-times/exper
 let views=0, transitions=0;
 for(const [test,t] of Object.entries(experiments)){
  for(const scenario of t.scenarios){
-  const actions=['A','B','C'].map(arm=>visit(test,arm,scenario,test==='support'?[]:test==='presentation'?['reason:price']:['reason:time','offers']).actions.map(a=>a.id).join(','));
-  // Ineligible seat users must not be exposed to a new entitlement; equal B/C is intentional.
-  if(!(test==='shared'&&scenario==='ineligible'))assert.equal(new Set(actions).size,3,test+' '+scenario+' needs distinct functional actions');
   for(const arm of ['A','B','C']){
    const queue=[[]],seen=new Set();
    while(queue.length){
@@ -62,7 +59,7 @@ assert.equal((await functional('support','C','access',[],'diagnose')).status,200
 assert.equal((await functional('support','A','access',[],'diagnose')).status,422);
 assert.equal((await functional('shared','C','ineligible',[],'invite')).status,422);
 assert.equal((await functional('shared','C','eligible',[],'activate')).status,422);
-assert.equal((await functional('shared','C','eligible',['reason:price','offers','invite'],'activate')).status,200);
+assert.equal((await functional('shared','C','eligible',['reason:price','invite','prepare-invite'],'activate')).status,200);
 assert.equal((await functional('warning','C','price',['reason:price','offers','summary'],'exit')).status,200);
 assert.equal((await functional('presentation','C','price',['reason:price','need:cost'],'offer:rate')).status,200);
 assert.equal((await functional('personalization','B','access',[],'diagnose')).status,422);
@@ -89,15 +86,15 @@ for(const [test,t] of Object.entries(experiments)){
  }
 }
 assert.throws(()=>visit('support','A','access',[],'alternate'));
-assert.throws(()=>visit('shared','C','eligible',['reason:price','offers','invite'],'alternate'));
-assert.equal(visit('shared','C','eligible',['reason:price','offers','seat-info','invite'],'alternate').stage,'invitation');
+assert.throws(()=>visit('shared','C','eligible',['reason:price','invite'],'alternate'));
+assert.equal(visit('shared','C','eligible',['reason:price','seat-info','invite','prepare-invite'],'alternate').stage,'invitation');
 assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:[],action:'invite',iteration:'alternate'})).status,422);
-assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:['reason:price','offers','seat-info'],action:'invite',iteration:'alternate'})).status,200);
+assert.equal((await send({demo:'functional-lab',test:'shared',arm:'C',scenario:'eligible',history:['reason:price','seat-info'],action:'invite',iteration:'alternate'})).status,200);
 console.log('Alternative functional iterations validated');
 
 let reasonChecks=0;
 for(const [test,t] of Object.entries(experiments))for(const scenario of t.scenarios)for(const arm of ['A','B','C'])for(const iteration of arm==='C'?['standard','alternate']:['standard']){
- const prefix=test==='support'&&arm!=='A'?['offers']:[];
+ const prefix=[];
  const survey=visit(test,arm,scenario,prefix,iteration);
  assert.equal(survey.survey,true,test+' '+arm+' survey');
  assert.deepEqual(survey.actions.filter(a=>a.id.startsWith('reason:')).map(a=>a.id),Object.keys(cancellationReasons).map(k=>'reason:'+k));
@@ -107,7 +104,7 @@ for(const [test,t] of Object.entries(experiments))for(const scenario of t.scenar
   assert.equal(view.reason,reason);
   if(view.stage==='reason'){history.push('offers');view=visit(test,arm,scenario,history,iteration)}
   assert.equal(view.reason,reason);
-  const eligible=test==='presentation'?arm!=='A'&&['price','time'].includes(reason):test==='support'?false:test==='personalization'?reason==='time':test==='shared'?['price','time'].includes(reason):true;
+  const eligible=test==='presentation'?arm!=='A'&&['price','time'].includes(reason):test==='support'||test==='personalization'||test==='shared'?false:test==='playbook'?arm==='B':true;
   assert.equal(view.stage,eligible?'start':'offers',test+' '+arm+' '+reason+' relevant intervention');
   if(!view.actions.some(a=>a.id==='cancel')){assert.ok(view.actions.some(a=>a.id==='offers'));history.push('offers');view=visit(test,arm,scenario,history,iteration)}
   const outcome=visit(test,arm,scenario,[...history,'cancel'],iteration);
@@ -123,3 +120,23 @@ assert.equal(visit('support','A','access',['reason:access','help']).title,'Searc
 assert.equal((await functional('personalization','C','access',['reason:price','offers'],'diagnose')).status,422);
 assert.equal((await functional('shared','C','eligible',['reason:access','offers'],'invite')).status,422);
 console.log('Complete optional reason survey and relevant routing:',reasonChecks,'reason/context/variant paths');
+
+// V4 reviewer placement checks: exactly the same prompt, different placement, no forced interaction.
+const has=(v,id)=>v.actions.some(a=>a.id===id);
+for(const arm of ['A','B','C']){
+ const support=visit('support',arm,'access');assert.equal(support.survey,true);assert.equal(has(support,'chat'),arm!=='A');assert.equal(has(support,'skip-reason'),true);
+ for(const test of ['personalization','shared']){
+  const scenario=test==='shared'?'eligible':'time',item=test==='shared'?'invite':'benefit:briefing';
+  const start=visit(test,arm,scenario);assert.equal(has(start,item),arm==='B');
+  const relevant=visit(test,arm,scenario,['reason:time']);assert.equal(has(relevant,item),arm==='C');
+  const skip=visit(test,arm,scenario,['skip-reason']);assert.equal(skip.stage,'offers');assert.equal(has(skip,item),false);assert.equal(visit(test,arm,scenario,['skip-reason','cancel']).outcome,'cancel');
+ }
+}
+assert.equal(visit('personalization','C','time',['reason:coverage']).prompt.title,visit('personalization','B','time').prompt.title);
+assert.equal(visit('shared','C','eligible',['reason:price']).prompt.title,visit('shared','B','eligible').prompt.title);
+assert.equal(visit('shared','B','ineligible').prompt,null);
+assert.equal(visit('shared','C','ineligible',['reason:price']).prompt,null);
+assert.equal(visit('shared','B','eligible',['invite']).inviteForm,true);
+assert.equal(visit('shared','B','eligible',['invite','prepare-invite','activate']).stage,'activated');
+assert.equal(visit('personalization','B','time',['benefit:briefing','article:briefing']).stage,'article');
+console.log('V4 optional inline prompts, eligibility, cancellation and independent activation passed');
