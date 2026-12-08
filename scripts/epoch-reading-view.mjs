@@ -32,7 +32,7 @@ await writeFile(join(base,'print.html'),view.replace(/<!-- ANSWERS:START -->[\s\
 const objects=[null];const add=b=>(objects.push(Buffer.isBuffer(b)?b:Buffer.from(b,'latin1')),objects.length-1);
 const catalog=add(''),pages=add('');
 const fonts={regular:add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),bold:add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')};
-const info=add('<< /Title (Epoch Times - Assignment review copy) /Author (Anchit Tandon) /Subject (AI-assisted review copy) >>');
+const info=add('<< /Title (Epoch Times - Subscription cancellation assignment) /Author (Anchit Tandon) /Subject (AI-assisted assignment) >>');
 const stream=(dict,b)=>Buffer.concat([Buffer.from('<< '+dict+' /Length '+b.length+' >>\nstream\n'),b,Buffer.from('\nendstream')]);
 const win={'‘':0x91,'’':0x92,'“':0x93,'”':0x94,'–':0x96,'…':0x85,'·':0xb7,'↗':0x20,'→':0x20};
 const encode=s=>Array.from(s).map(c=>win[c]??(c.codePointAt(0)<=255?c.codePointAt(0):63)).map(n=>n.toString(16).padStart(2,'0')).join('');
@@ -44,7 +44,7 @@ function text(s,x,at,size=11,bold=false,color='0.10 0.16 0.22'){
 }
 function finish(){
  if(!commands.length)return;
- text('AI-assisted review copy | '+(++pageNo),L,22,9,false,'0.35 0.40 0.45');
+ text('Page '+(++pageNo),L,22,9,false,'0.35 0.40 0.45');
  const contents=add(stream('',Buffer.from(commands.join('\n'))));
  const resources='<< /Font << /F1 '+fonts.regular+' 0 R /F2 '+fonts.bold+' 0 R >> /XObject << '+images.map(x=>'/'+x.name+' '+x.id+' 0 R').join(' ')+' >> >>';
  ids.push(add('<< /Type /Page /Parent '+pages+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources '+resources+' /Contents '+contents+' 0 R >>'));
@@ -71,7 +71,7 @@ async function figure(file,caption){
 }
 for(const q of sections){
  if(q.i>1)finish();
- if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para('Anchit Tandon | Recommended answers supplied in V4 comparison document. Prepared with AI assistance; review copy, not certified as an independent assessment submission.',{size:10,gap:16});}
+ if(q.i===1){para('The Epoch Times | Subscription cancellation flow',{size:20,bold:true});para('Anchit Tandon | Prepared with AI assistance',{size:10,gap:16});}
  para(clean(q.heading),{size:17,bold:true});
  para(clean(q.question.replace(/<li>/g,' - ')),{size:10,gap:10,color:'0.25 0.33 0.39'});
  para(q.count+' / '+limits[q.i-1]+' words',{size:9,bold:true});

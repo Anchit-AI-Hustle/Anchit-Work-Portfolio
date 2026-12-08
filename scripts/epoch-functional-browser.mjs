@@ -99,7 +99,7 @@ try{
   }
   await page.goto(origin+'/epoch-times');
   await page.waitForURL(url=>url.origin===origin&&/^\/epoch-times\/print(?:\.html)?$/.test(url.pathname));
-  await page.waitForFunction(()=>document.querySelector('#print-pdf')?.disabled===false);
+  await page.locator('a.download-pdf').waitFor({state:'visible'});assert.equal(await page.locator('a.download-pdf').count(),1);assert.equal(await page.locator('#print-pdf').count(),0);assert.equal(await page.locator('.print-instruction').count(),0);
   assert.equal(await page.locator('.print-question').count(),6);
   assert.match(await page.locator('.print-authorship').innerText(),/Prepared with AI assistance/);
   assert.equal(await page.locator('[data-experiment]').count(),3);
@@ -111,9 +111,7 @@ try{
   assert.equal(await page.locator('#q6 [data-experiment="shared"] [data-lab="reason:price"][aria-pressed="true"]').count(),0,'Prototype state is independent');await assertClean();
   assert.ok(await page.evaluate(()=>Array.from(document.querySelectorAll('#print-answers img')).every(i=>i.complete&&i.naturalWidth>0)));
   for(let n=1;n<=6;n++)assert.deepEqual((await page.locator('#q'+n+' .answer').allTextContents()).map(s=>s.replace(/\s+/g,' ').trim()),sourceAnswers[n-1],'Print answer text '+n);
-  await page.evaluate(()=>{window.print=()=>{window.__didPrint=true}});
-  await page.locator('#print-pdf').click();
-  assert.equal(await page.evaluate(()=>window.__didPrint),true);
+  assert.equal(await page.locator('a.download-pdf').getAttribute('href'),'/epoch-times/assignment-review.pdf');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No print-view page overflow');
   const staticResponse=await page.request.get(origin+'/epoch-times/assignment-review.pdf');
   assert.ok(staticResponse.ok(),'Static PDF HTTP status');
