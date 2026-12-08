@@ -122,21 +122,21 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
   const view=detail(test,arm,effectiveScenario(),stage,selected,iteration);
   let actions=view.actions;let prompt=null;
   // The same optional prompt is embedded in the existing survey, not a new gate.
-  if(test==='support'&&earlySupport&&stage==='survey'){
+  if(test==='support'&&earlySupport&&['survey','reason'].includes(stage)){
    const items=arm==='B'?[btn('chat','Chat with customer support'),btn('help','Help Center')]:[...(scenario==='unknown'?[]:[btn('diagnose','Check your subscription')]),btn('chat','Chat with customer support'),btn('help','Help Center')];
-   prompt={title:'Is there a problem we can help resolve?',body:'Access, billing or other subscription issues.',items:items.map(a=>a.id)};
+   prompt={title:'Is there a problem we can help resolve?',body:'Access, billing or other subscription issues.',items:items.map(a=>a.id),placement:'upfront'};
    actions=[...items,...actions];
   }
-  const upfront=arm==='B'&&stage==='survey';
+  const upfront=arm==='B'&&['survey','reason'].includes(stage);
   const contextual=arm==='C'&&stage==='reason';
   if(test==='personalization'&&(upfront||contextual&&['time','coverage'].includes(reason))){
    const item=btn('benefit:briefing','Create my personal news edition');
-   prompt={title:'Meet Walter, your personal AI newsreader',body:'Find the news that matters to you in a short daily briefing.',items:[item.id],kind:'walter'};
+   prompt={title:'Meet Walter, your personal AI newsreader',body:'Find the news that matters to you in a short daily briefing.',items:[item.id],kind:'walter',placement:upfront?'upfront':'contextual'};
    actions=[item,...actions];
   }
   if(test==='shared'&&scenario==='eligible'&&(upfront||contextual&&['time','price'].includes(reason))){
    const item=btn(arm==='C'&&iteration==='alternate'?'seat-info':'invite','Share my subscription');
-   prompt={title:'Two readers. One subscription.',body:'Give a friend or family member their own digital access using your existing unused seat. You keep paying the same price.',items:[item.id],kind:'shared'};
+   prompt={title:'Two readers. One subscription.',body:'Give a friend or family member their own digital access using your existing unused seat. You keep paying the same price.',items:[item.id],kind:'shared',placement:upfront?'upfront':'contextual'};
    actions=[item,...actions];
   }
   if(test==='playbook'&&arm==='C'&&stage==='offers'&&scenario!=='unknown'){
@@ -150,6 +150,8 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
   if(!view.outcome&&stage!=='survey'&&!['reactivate','cancelled','left','reactivated','done'].includes(stage)&&!actions.some(a=>a.id==='survey')){
    actions=[...actions,btn('survey',reason===null?'Select cancellation reason':'Change cancellation reason')];
   }
+  if(stage==='reason')actions=[...Object.entries(cancellationReasons).map(([key,label])=>btn('reason:'+key,label)),...actions];
+  actions=actions.filter((a,i,list)=>list.findIndex(b=>b.id===a.id)===i);
   return {...view,actions,reason,stage,prompt};
  }
  function proceed(){
@@ -163,7 +165,7 @@ export function visit(test,arm,scenario,history=[],iteration='standard'){
   else if(a==='skip-reason'){reason='skip';proceed()}
   else if(a.startsWith('reason:')){
    reason=a.slice(7);selected=reason;stage='reason';
-   if(test==='presentation'&&interventionEligible(test,arm,reason)){stage='start';selected='';interventionShown=true}
+   interventionShown=earlySupport;
   }
   else if(a==='offers'){proceed()}
   else if(a.startsWith('offer:')){stage='offer';selected=a.slice(6)}
