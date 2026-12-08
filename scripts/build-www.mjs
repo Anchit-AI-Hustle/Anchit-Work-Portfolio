@@ -597,7 +597,6 @@ async function main() {
   await buildHowTo();
   await buildXazina(WWW, ROOT);
   execSync('node scripts/epoch-reading-view.mjs www', { cwd: ROOT, stdio: 'inherit' });
-  execSync('node scripts/epoch-reading-view.mjs www reference', { cwd: ROOT, stdio: 'inherit' });
   await completeBuiltMetadata(WWW);
   await fingerprintStudyAssets();
   await minifyGames();
