@@ -12,3 +12,13 @@ const printHtml=readFileSync(join(base,'print.html'),'utf8');assert(printHtml.in
 const reference=readFileSync(join(base,'reference.html'),'utf8');assert(reference.includes('AI-generated model answers'));assert.equal((reference.match(/class="print-question"/g)||[]).length,6);const refAnswers=[...reference.matchAll(/<div class="answer">([\s\S]*?)<\/div>/g)];assert.equal(refAnswers.length,6);for(let i=0;i<6;i++){const count=refAnswers[i][1].replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;assert(count<=[150,150,300,250,250,600][i]);assert(reference.includes(count+' / '+[150,150,300,250,250,600][i]+' words'));}assert.equal(readFileSync(join(base,'reference.pdf')).subarray(0,5).toString(),'%PDF-');
 
 assert(readFileSync(join(base,'index.html'),'utf8').includes('Industry practices in subscriber retention'));assert(!readFileSync(join(base,'index.html'),'utf8').includes('>AI-authored practice reference</a>'));
+
+// V4 supplied recommended answers: normalized against the uploaded Word source.
+const v4Hashes=['62095518','2a025a7d','ae1d9688','07eaf77e','2149a078','1d8eca22'];
+for(let i=1;i<=6;i++){
+ const raw=readFileSync(join(base,'q'+i+'.html'),'utf8');
+ const answer=[...raw.matchAll(/<div class="answer">([\s\S]*?)<\/div>/g)].map(m=>m[1].replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'")).join(' ').normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');
+ let hash=2166136261;for(const c of answer)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;
+ assert.equal(hash.toString(16).padStart(8,'0'),v4Hashes[i-1],'V4 answer '+i+' text changed beyond presentation/list numbering');
+}
+console.log('All six recommended answer texts match uploaded V4 after presentation normalization.');
