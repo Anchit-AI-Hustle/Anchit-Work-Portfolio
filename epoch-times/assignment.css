@@ -61,3 +61,5 @@ section.page .single img{max-height:520px}
 
 /* Keep the optional survey visibly distinct from the existing free offer. */
 .lab-survey-label{font-size:14px;margin:12px 0 4px;color:var(--ink)}.lab-survey button[data-lab^="reason:"]{text-align:left;background:#fff;border-color:#aebdc9;min-height:44px}.lab-survey button[data-lab="skip-reason"]{background:#eef5f5;color:#124f53;border-color:#9abcbc}.lab-selected-reason{background:#eef5f5;border-left:3px solid #126b70;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}.lab-preview .lab-survey button[data-lab^="reason:"]:focus-visible{outline:3px solid #126b70;outline-offset:2px}
+
+.prototype-supplement{margin:32px 0 20px;border-top:2px solid var(--line);padding-top:18px;scroll-margin-top:120px}.prototype-supplement>h2{font-size:21px}.question ul{margin:8px 0;padding-left:22px}@media screen and (min-width:901px){section.page#q4 .split,section.page#q5 .split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}}@media print{.prototype-supplement{display:none!important}}
