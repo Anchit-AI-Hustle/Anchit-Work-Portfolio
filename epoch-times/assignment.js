@@ -3,7 +3,7 @@ async function demoRequest(payload){const response=await fetch('/api/epoch-demo'
 /* One experiment component, one state, two display sizes. */
 (async()=>{
 const mounts=[...document.querySelectorAll('[data-experiment]')];if(!mounts.length)return;
-const {experiments,labels,visit,iterationOptions,cancellationReasons}=await import('/epoch-times/experiment-model.mjs?v=7');
+const {experiments,labels,visit,iterationOptions,cancellationReasons}=await import('/epoch-times/experiment-model.mjs?v=8');
 const arms=['A','B','C'],safe=esc;
 const emptyCounts=()=>arms.map(()=>({n:0,s:0,revenue:0,cost:0,complaints:0,saves:0}));
 let activeFull=null;
@@ -38,7 +38,7 @@ for(const [index,lab] of mounts.entries()){
    phone:'Contact customer support for help.',
    reactivate:'$1/week for one year, billed annually, subject to eligibility.'
   };
-  let title=view.title,body=bodies[view.stage]??view.body;
+  let title=({'diagnosis':'Subscription access','recovered':'Help with your subscription','invitation':'Invitation ready','activated':'Invitation accepted','done':view.outcome==='cancel'?'Cancellation confirmed':view.outcome==='exit'?'Subscription management':view.outcome==='pause'?'Subscription paused':'Subscription kept','article':'Your reading list'}[view.stage]||view.title),body=bodies[view.stage]??view.body;
   if(view.stage==='start'&&!view.survey){
    if(test==='presentation')body=arm==='B'?'Here is an option you may prefer. All options are available.':'Compare your subscription options.';
    if(test==='playbook')body=arm==='B'?'Keep access to the Insider’s Playbook and your other subscription benefits.':'Explore what is included in your subscription.';
@@ -59,10 +59,10 @@ for(const [index,lab] of mounts.entries()){
    contents='<p class="subscriber-step">Step 1 of 2</p><h2 class="subscriber-title">Cancel your subscription</h2>'+(help.length?'<section class="subscriber-help" aria-label="Optional help"><strong>Is there a problem we can help resolve?</strong><p>Access, billing or other subscription issues.</p>'+help.map(a=>actionButton(a)).join('')+'</section>':'')+'<h3 tabindex="-1">Why are you leaving?</h3><p class="subscriber-muted">Optional</p><div class="subscriber-reasons" role="group" aria-label="Cancellation reason">'+reasons.map(a=>'<button type="button" data-lab="'+safe(a.id)+'" aria-pressed="'+(pendingReason===a.id)+'"><span class="reason-dot" aria-hidden="true"></span>'+safe(a.label)+'</button>').join('')+'</div>'+(skip?actionButton(skip,true):'')+(free?'<section class="subscriber-free"><strong>Get 2 months on us</strong><p>Enjoy unlimited access for free.</p>'+eb('View offer',free.id)+'</section>':'')+(exit?actionButton(exit):'');
   }else{
    const facts=view.stage==='summary'?view.facts?.filter(x=>!x.includes('Sample dates')):view.stage==='offer'||view.stage==='compare'?view.facts:undefined;
-   const reading=test==='personalization'&&(view.stage==='start'&&arm==='C'||view.stage==='benefit'||view.stage==='article')?'<div class="newsreader-list" aria-label="Illustrative reading list"><div><span>TOP STORY · 2 MIN</span><strong>Your daily news briefing</strong></div><div><span>ANALYSIS · 2 MIN</span><strong>Understand the stories behind the headlines</strong></div><div><span>LIFESTYLE · 1 MIN</span><strong>Ideas for everyday living</strong></div></div>':'';
+   const reading=test==='personalization'&&((view.stage==='start'&&arm==='C'&&scenario!=='access')||view.stage==='benefit'||view.stage==='article')?'<div class="newsreader-list" aria-label="Illustrative reading list"><div><span>TOP STORY · 2 MIN</span><strong>Your daily news briefing</strong></div><div><span>ANALYSIS · 2 MIN</span><strong>Understand the stories behind the headlines</strong></div><div><span>LIFESTYLE · 1 MIN</span><strong>Ideas for everyday living</strong></div></div>':'';
    contents='<h3 tabindex="-1">'+safe(title)+'</h3><div class="'+(view.warning?'lab-warning':'')+'"><p>'+safe(body)+'</p></div>'+reading+(facts?'<ul>'+facts.map(x=>'<li>'+safe(x)+'</li>').join('')+'</ul>':'')+(view.feedback?'<label>Optional feedback<textarea data-role="feedback" maxlength="500">'+safe(feedback)+'</textarea></label>':'')+(view.search?'<label>Search help topics<input data-role="search" type="search" value="'+safe(query)+'" placeholder="Access, billing, reading"></label>':'')+'<div class="lab-offers">'+actions.map((a,i)=>actionButton(a,i===0)).join('')+'</div>'+(view.outcome?eb('Start again','restart',true):'');
   }
-  return '<div class="lab-preview subscriber-screen" data-size="'+device+'"><div class="subscriber-nav"><span aria-hidden="true">‹</span> Subscription management</div>'+contents+'</div>';
+  return '<div class="lab-preview subscriber-screen" data-size="'+device+'"><div class="subscriber-nav">Subscription management</div>'+contents+'</div>';
  }
  function render(){
   const t=experiments[test],ev=evidence[test],comparison=arms.map((a,i)=>'<button type="button" data-lab="arm:'+a+'" aria-pressed="'+(arm===a)+'"><b>'+a+' · '+safe(t.arms[i])+'</b><span>'+safe(t.hypotheses[i])+'</span></button>').join('');
