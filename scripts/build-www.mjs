@@ -99,6 +99,7 @@ const assets = [
   'radio-mirchi',
   'medanta-study',
   'epoch-times',
+  'd2c-idea',
   'toi-product-strategy.html',
   'et-product-strategy.html',
   'et-gtm-operations.html',
