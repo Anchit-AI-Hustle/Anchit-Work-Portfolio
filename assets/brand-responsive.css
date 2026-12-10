@@ -1,0 +1,110 @@
+/* Shared geometry for the independently styled brand sites. Brand colours,
+   type, device previews and print layouts remain owned by each page. */
+@media screen {
+ body[data-brand-layout]{--brand-gutter:clamp(14px,3vw,64px);--brand-canvas:2240px}
+ body[data-brand-layout] :is(main,section,article,aside,form,fieldset,figure){min-width:0}
+ body[data-brand-layout] :is(input,select,textarea){min-width:0;max-width:100%;box-sizing:border-box}
+ body[data-brand-layout] :is(button,.btn,.button){max-width:100%;overflow-wrap:anywhere}
+ body[data-brand-layout] :is(img,video,canvas,iframe){max-width:100%}
+ body[data-brand-layout] :is(.grid,.split,.fields,.actions,.controls,.filters,.hero-actions,.tourHead)>*{min-width:0}
+ body[data-brand-layout] :is(.wrap,.cin-wrap){max-width:var(--brand-canvas);width:100%;margin-inline:auto;padding-inline:var(--brand-gutter)}
+ body[data-brand-layout] .book-shell{max-width:var(--brand-canvas)}
+ body[data-brand-layout] .book-content .book-main{max-width:none;width:100%;padding-inline:clamp(16px,2.5vw,48px)}
+ body[data-brand-layout] .book-main :is(p,li){max-width:85ch}
+ body[data-brand-layout] .book-nav-inner{max-width:var(--brand-canvas);width:100%}
+ body[data-brand-layout] .book-header{padding-inline:clamp(16px,2.5vw,48px)}
+ body[data-brand-layout="report"]>main{width:min(calc(100% - var(--brand-gutter)*2),var(--brand-canvas));max-width:none;margin-inline:auto;padding-inline:0}
+ body[data-brand-layout="report"]>header{padding-inline:max(var(--brand-gutter),calc((100vw - var(--brand-canvas))/2))}
+ body[data-brand-layout="report"]>nav{padding-inline:max(var(--brand-gutter),calc((100vw - var(--brand-canvas))/2))}
+ body[data-brand-layout="sidebar"] .shell{max-width:var(--brand-canvas);width:100%;margin-inline:auto}
+ body[data-brand-layout="sidebar"] main{max-width:none;width:100%}
+ body[data-brand-layout="sidebar"] .topbar{padding-inline:max(var(--brand-gutter),calc((100vw - var(--brand-canvas))/2))}
+ body[data-brand-layout="sidebar"]>header:not(.topbar){padding-inline:max(var(--brand-gutter),calc((100vw - var(--brand-canvas))/2))}
+ body[data-brand-layout="publisher"] :is(.shell,.webHeader,.tourInner){max-width:var(--brand-canvas);width:100%;margin-inline:auto}
+ body[data-brand-layout="publisher"] :is(.tourHead,.tourControls,.webEdition,.webnav,.readerTools,.mastTools){flex-wrap:wrap}
+ body[data-brand-layout="publisher"] .tourControls{white-space:normal}
+ body[data-brand-layout="publisher"] .tourLinks{min-width:0}
+ body[data-brand-layout="publisher"] .tourLinks a{min-width:0;overflow-wrap:anywhere}
+ body[data-brand-layout="publisher"] .phone{max-width:none;min-width:0}
+ body[data-brand-layout="publisher"] .screen{min-width:0}
+ body[data-brand-layout="publisher"] .screen :is(button,a,input,select){min-width:0;max-width:100%;white-space:normal}
+ body[data-brand-layout="publisher"] .shell>*{min-width:0}
+ body[data-brand-layout="ayushi"]{--a-gutter:clamp(20px,4vw,96px)}
+ body[data-brand-layout="ayushi"] :is(.a-section,.a-nav){padding-inline:max(var(--a-gutter),calc((100vw - var(--brand-canvas))/2))}
+ /* Cafe sections and their full-width background bands share a wider canvas. */
+ body[data-brand-layout="cafe"] :is(main .max-w-7xl,footer .max-w-7xl,.ch-grid,.chef-grid,.space-grid,.cities-grid,.sub-grid,.dn-wrap){max-width:var(--brand-canvas);width:100%;margin-inline:auto}
+ body[data-brand-layout="cafe"] :is(header.deli-site-header>div,.site-head>div){max-width:var(--brand-canvas)!important}
+ body[data-brand-site="gram-street-coffee"] .hero-inner{max-width:1000px}
+ body[data-brand-site="gram-street-coffee"] #barMenu [data-bar-item]{min-width:0}
+ body[data-brand-site="gram-street-coffee"] #barMenu :is(h3,h4,p){overflow-wrap:anywhere}
+ body[data-brand-site="gram-street-coffee"] #barMenu .shrink-0{flex-shrink:1;flex-wrap:wrap;justify-content:flex-end}
+ body[data-brand-site="gram-street-coffee"] #barMenu .shrink-0 button{min-height:44px;white-space:nowrap}
+ body[data-brand-layout="cafe"] :is(#bagPanel,#dcPanel){padding:clamp(16px,4vw,32px);max-height:100dvh}
+ @media(min-width:1600px){
+  body[data-brand-layout="report"] :is(.hero-layout,.journey-stage){gap:clamp(28px,3vw,64px)}
+  body[data-brand-layout="sidebar"] .shell{grid-template-columns:260px minmax(0,1fr)}
+  body[data-brand-layout="sidebar"] .shell main{padding-inline:clamp(28px,3vw,64px)}
+  body[data-brand-layout="publisher"] .shell{padding-inline:var(--brand-gutter)}
+  body[data-brand-site="toi-life-concept"] .phone{width:100%}
+  body[data-brand-site="et-life-concept"] .shell{grid-template-columns:minmax(0,1fr) minmax(260px,.32fr)}
+  body[data-brand-layout="workbook"] .question-card:has(>.answer-content){display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);column-gap:32px;align-items:start}
+  body[data-brand-layout="workbook"] .question-card>.answer-content{grid-column:2;grid-row:1/span 4}
+  body[data-brand-layout="cafe"] :is(.ch-grid,.chef-grid,.space-grid,.cities-grid){gap:clamp(32px,4vw,88px)}
+ }
+ @media(max-width:760px){
+  body[data-brand-layout] .book-content .book-main{padding-inline:12px}
+  body[data-brand-layout="report"]>main{width:calc(100% - var(--brand-gutter)*2)}
+  body[data-brand-layout="publisher"] :is(.shell,.webHeader,.tourInner){padding-inline:12px}
+  body[data-brand-layout="publisher"] .tourHead{align-items:flex-start;gap:6px 12px}
+  body[data-brand-layout="publisher"] .tourControls{gap:4px 12px;min-height:30px}
+  body[data-brand-layout="publisher"] .tourLinks{flex-wrap:wrap;gap:6px}
+  body[data-brand-layout="publisher"] .tourLinks a{flex:1 1 85px;min-height:44px}
+  body[data-brand-layout="publisher"] .shell{display:block}
+  body[data-brand-layout="publisher"] .webEdition{gap:8px}
+  body[data-brand-layout="publisher"] .phone .screen .utilityNudge .utilityAction{min-width:0;width:100%}
+  body[data-brand-layout="cafe"] :is(.cta-row,.hero-actions){flex-wrap:wrap}
+  body[data-brand-site="gram-street-coffee"] #barMenu .flex.justify-between{flex-wrap:wrap;gap:8px 12px}
+  body[data-brand-site="gram-street-coffee"] #barMenu .shrink-0{margin-left:auto;flex-shrink:0}
+ }
+ @media(max-width:380px){
+  body[data-brand-layout] :is(.book-header h1,.book-main h2,.book-main h3){overflow-wrap:anywhere}
+  body[data-brand-layout="workbook"] .book-main section{padding-inline:12px}
+  body[data-brand-site="gram-street-coffee"] #barMenu .flex.justify-between{display:grid;grid-template-columns:minmax(0,1fr)}
+  body[data-brand-site="gram-street-coffee"] #barMenu .shrink-0{justify-self:end}
+ }
+ @media(max-height:520px) and (orientation:landscape){
+  body[data-brand-layout="cafe"] .hero{min-height:100svh;height:auto;padding-block:36px}
+  body[data-brand-layout="cafe"] :is(#bagPanel,#dcPanel){padding-block:16px}
+  body[data-brand-layout] :is(.book-sidebar,.sidebar){overscroll-behavior:contain}
+ }
+}
+@media screen {
+ body[data-brand-layout] .pm-diagnosis{max-width:none}
+ @media(min-width:1200px){
+  body[data-brand-layout] .pm-case{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,3vw,56px)}
+  body[data-brand-layout] .pm-case>h3{grid-column:1/-1}
+  body[data-brand-layout] .pm-case>.pm-step:last-child{grid-column:1/-1}
+ }
+ @media(max-width:900px){
+  body[data-brand-site="gram-street-coffee"] .hero{justify-content:flex-start;min-height:calc(100svh - 150px);padding-top:32px;padding-bottom:40px}
+  body[data-brand-site="gram-street-coffee"] .counter-scene{opacity:.3}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-brand-site="gram-street-coffee"] .hero :is(.w>span,.lede,.cta-row){animation:none!important;transform:none!important;opacity:1!important}
+}
+@media screen {
+ body[data-brand-layout="travel"] :is(.shell,.hero-in,header .bar,header .nav){width:100%;max-width:var(--brand-canvas);margin-inline:auto;padding-inline:var(--brand-gutter)}
+ body[data-brand-layout="travel"] :is(.hero,.hero-cta){min-width:0}
+ body[data-brand-layout="travel"] .shell{margin-top:-40px}
+ body[data-brand-layout="travel"] :is(.grid,.hero-in,.option,.tile)>*{min-width:0}
+ body[data-brand-layout="hotel"] .lede{padding-inline:var(--brand-gutter)}
+ @media(max-width:760px){body[data-brand-layout="travel"] .shell{margin-top:-24px}}
+}
+@media screen and (max-width:620px){
+ body[data-brand-layout="travel"] header .nav{flex-wrap:wrap;gap:10px}
+ body[data-brand-layout="travel"] .navlinks{flex-wrap:wrap;justify-content:space-between;gap:8px;flex-basis:100%}
+ body[data-brand-layout="travel"] .navlinks .button{flex:none;white-space:normal}
+ body[data-brand-layout="hotel"] :is(.lede,.caption){max-width:100%;overflow-wrap:anywhere}
+ body[data-brand-layout="hotel"] .scene-track{overflow-x:clip}
+}

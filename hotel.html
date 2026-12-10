@@ -41,7 +41,7 @@
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   ::selection { background: var(--amber); color: #1A120A; }
 
@@ -272,7 +272,7 @@
 <!-- ═══ 1A, the drape lifts. The hero mechanic. ═══ -->
 <section class="scene" id="scene-drape" data-clip="assets/hotel/1a-drape.mp4" data-scrub="1">
   <div class="scene-track">
-    <div class="stage">
+    <div class="stage" data-no-motion>
       <div class="fallback" aria-hidden="true">
         <div class="grounds"></div>
         <div class="sun"></div>
@@ -295,7 +295,7 @@
 <!-- ═══ 1B, inside ═══ -->
 <section class="scene" id="scene-lobby" data-clip="assets/hotel/1b-lobby.mp4">
   <div class="scene-track short">
-    <div class="stage">
+    <div class="stage" data-no-motion>
       <div class="fallback" aria-hidden="true" style="background:
         radial-gradient(90% 60% at 50% 40%, rgba(255,206,140,0.22), transparent 70%),
         linear-gradient(180deg,#241A0F,#120C07);"></div>
@@ -313,7 +313,7 @@
 <!-- ═══ 2, the bar ═══ -->
 <section class="scene" id="scene-bar" data-clip="assets/hotel/2-bar.mp4">
   <div class="scene-track short">
-    <div class="stage">
+    <div class="stage" data-no-motion>
       <div class="fallback" aria-hidden="true" style="background:
         repeating-linear-gradient(90deg, rgba(232,165,82,0.13) 0 3px, transparent 3px 26px),
         linear-gradient(180deg,#2A1B0E,#150E07);"></div>
@@ -331,7 +331,7 @@
 <!-- ═══ 3, the gym ═══ -->
 <section class="scene" id="scene-gym" data-clip="assets/hotel/3-gym.mp4">
   <div class="scene-track short">
-    <div class="stage">
+    <div class="stage" data-no-motion>
       <div class="fallback" aria-hidden="true" style="background:
         linear-gradient(100deg, rgba(255,214,150,0.16) 0 22%, transparent 60%),
         linear-gradient(180deg,#20180F,#100B06);"></div>
@@ -349,7 +349,7 @@
 <!-- ═══ 4, dining ═══ -->
 <section class="scene" id="scene-dining" data-clip="assets/hotel/4-dining.mp4">
   <div class="scene-track short">
-    <div class="stage">
+    <div class="stage" data-no-motion>
       <div class="fallback" aria-hidden="true" style="background:
         radial-gradient(60% 50% at 50% 62%, rgba(255,196,120,0.26), transparent 72%),
         linear-gradient(180deg,#231809,#120C06);"></div>
@@ -367,7 +367,7 @@
 <!-- ═══ 5, the pool, scrubbed down and back up ═══ -->
 <section class="scene" id="scene-pool" data-clip="assets/hotel/5-pool.mp4" data-scrub="1">
   <div class="scene-track">
-    <div class="stage">
+    <div class="stage" data-no-motion>
       <div class="fallback pool" aria-hidden="true">
         <div class="surface" data-p></div>
         <div class="caustics" data-p></div>

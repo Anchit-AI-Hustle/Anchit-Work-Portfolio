@@ -1,5 +1,5 @@
 import { mountModel } from './model.js?v=prism-3';
-import { mountStory } from './story.js?v=prism-4';
+import { mountStory } from './story.js?v=prism-5';
 
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const motion = window.Motion;

@@ -30,6 +30,7 @@ export function mountStory({ motion, media, onEffects }) {
   let sceneProgress = 0, chapterProgress = 0, activeAnimations = [], sceneObserver;
   let frame = 0, start = 0, time = 0, x = 0, y = 0, toX = 0, toY = 0;
   let focused = false, gem, gemLoading = false, scrollOverride = null, scrolling;
+  const compactFilm = matchMedia('(max-height:520px) and (orientation:landscape)');
   const dwell = 5.8;
   let nextCut = dwell, userDirected = false, anchorScroll = window.scrollY;
 
@@ -93,7 +94,7 @@ export function mountStory({ motion, media, onEffects }) {
   }
 
   function updateScroll() {
-    if (!effects || !userDirected) return;
+    if (!effects || !userDirected || compactFilm.matches) return;
     const { top, height } = story.getBoundingClientRect();
     const total = Math.max(1, height - film.offsetHeight);
     sceneProgress = clamp(-top / total);
@@ -112,7 +113,7 @@ export function mountStory({ motion, media, onEffects }) {
       return;
     }
     show(i);
-    if (!effects) return;
+    if (!effects || compactFilm.matches) return;
     scrollOverride = i;
     clearTimeout(scrolling);
     const total = Math.max(0, story.offsetHeight - film.offsetHeight);

@@ -8,7 +8,7 @@ const JOURNAL='/blogs/lab-grown-diamond-journal-by-xazina';
 const COLLECTION='/collections/all';
 const FALLBACK=B+'/media/act-form.webp';
 const ART={jewellery:B+'/media/maison-cover.webp',journal:B+'/media/act-spectrum.webp',atelier:B+'/media/atelier.webp',fragrance:B+'/media/perfume.webp'};
-const VERSION='maison-4';
+const VERSION='maison-5';
 const escape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const plain=value=>String(value??'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();
 const local=path=>B+(path==='/'?'':path);
@@ -117,7 +117,7 @@ function shell(snapshot,item,content) {
  <meta name="description" content="${escape(desc)}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(desc)}">
  <meta property="og:image" content="${escape(item.image?sized(item.image):LIVE+FALLBACK)}"><link rel="canonical" href="${LIVE+local(item.path)}">${extra}
  <link rel="icon" href="${B}/media/mark.svg" type="image/svg+xml"><link rel="preload" href="${B}/media/serif.woff2" as="font" type="font/woff2" crossorigin>
- <link rel="stylesheet" href="${B}/style.css?v=prism-4"><link rel="stylesheet" href="${B}/shop.css?v=${VERSION}">
+ <link rel="stylesheet" href="${B}/style.css?v=prism-5"><link rel="stylesheet" href="${B}/shop.css?v=${VERSION}">
  <script defer src="/assets/vendor/xazina/motion.js"></script><script type="module" src="${B}/shop.js?v=${VERSION}"></script>
  </head><body class="shop-body" id="top" data-shop-kind="${escape(item.kind)}" data-shop-path="${escape(item.path)}">
  <a class="skip" href="#shop-main">Skip to content</a>${CONCEPT_BAR}${icons}${header(snapshot)}
@@ -192,7 +192,7 @@ function product(snapshot,p){
  ${p.options.map((o,i)=>`<label>${escape(o.name)}<select data-option="${i}">${o.values.map(value=>`<option${value===first?.options[i]?' selected':''}>${escape(value)}</option>`).join('')}</select></label>`).join('')}
  <label>Quantity <input type="number" data-quantity min="1" max="20" value="1" inputmode="numeric"></label>
  <button class="shop-button gold" type="submit" data-add ${first?.available?'':'disabled'}>Add to bag ${icon('shop-bag')}</button><p role="status" data-add-status></p></form>
- ${originLink(p,'View on Xazina')}${button(local('/pages/contact-xazina'),'Speak to the atelier','glass')}
+ <div class="shop-product-actions">${originLink(p,'View on Xazina')}${button(local('/pages/contact-xazina'),'Speak to the atelier','glass')}</div>
  <p class="shop-small">Prices and availability are a catalog snapshot. Xazina confirms both at checkout.</p>
  <nav class="shop-product-guide" aria-label="Fit and delivery"><a href="${local('/pages/size-guide')}">Size guide</a><a href="${local('/policies/shipping-policy')}">Shipping</a><a href="${local('/policies/refund-policy')}">Returns</a></nav>
  </div></div></div></section>

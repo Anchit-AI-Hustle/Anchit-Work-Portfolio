@@ -100,6 +100,17 @@ blocks (22px, 18px, 7px …). It is 4 now.
 
 Section padding uses `--gutter: clamp(20px, 3vw, 48px)`.
 
+### Brand page geometry
+
+Brand microsites share responsive geometry while retaining their own palettes and type.
+
+| Token | Value | Use |
+|---|---|---|
+| `--brand-gutter` | `clamp(14px,3vw,64px)` | Brand page edge space |
+| `--brand-canvas` | `2240px` | Maximum brand page canvas |
+
+Use the canvas for grids, media, and navigation. Keep prose at a readable line length. Device previews and print layouts keep their intended proportions.
+
 ### Radius
 
 | Token | Value | Use |
