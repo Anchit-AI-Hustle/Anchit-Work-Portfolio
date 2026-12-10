@@ -103,6 +103,7 @@ const assets = [
   'toi-product-strategy.html',
   'et-product-strategy.html',
   'et-gtm-operations.html',
+  'et-telecalling.html',
   'toi-life-integration.html',
   'toi-life-concept.html',
   'toi-life-live.html',
