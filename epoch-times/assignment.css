@@ -97,3 +97,6 @@ section.page .single img{max-height:520px}
 .industry-context{margin:20px 0;padding-top:12px;border-top:1px solid var(--line)}.industry-context li{margin:9px 0}
 
 .walter-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}.walter-avatar{width:54px;height:54px;flex:0 0 54px;border:1px solid #b5d4de;border-radius:50%}.walter-head small{color:#596b7b;font-size:12px}.subscriber-screen .walter-prompt button,.subscriber-screen .sharing-prompt button{min-height:44px;line-height:1.3}
+
+@media screen{.answer-prototype{margin:16px 0 32px;min-width:0}.answer-prototype .experiment-host{max-width:100%;min-width:0}.prototype-print-link{display:none}.answer-prototype[id]{scroll-margin-top:100px}}
+@media print{.answer-prototype .experiment-host{display:none!important}.prototype-print-link{display:block;font-size:9pt;overflow-wrap:anywhere}}

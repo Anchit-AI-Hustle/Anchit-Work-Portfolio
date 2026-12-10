@@ -7,3 +7,5 @@
 @media print{.answer-prototype .experiment-host{display:none!important}.answer-prototype{break-inside:avoid}.prototype-print-link{display:block;font-size:9pt;overflow-wrap:anywhere}}
 
 @media screen{.prototype-print-link{display:none}#q6-prototypes{scroll-margin-top:100px}#print-main{scroll-margin-top:85px}}
+
+@media screen{.print-question .answer-prototype{margin:12px 0 32px}.print-question .answer-prototype[id]{scroll-margin-top:100px}}

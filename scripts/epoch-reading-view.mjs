@@ -18,13 +18,14 @@ for(let i=1;i<=6;i++){
  const note=i===1?s.match(/<p class="note">Source: supplied[\s\S]*?<\/p>/)?.[0]||'':'';
  assert(heading&&question&&answers.length&&count<=limits[i-1], 'Question '+i+' incomplete or above word limit');
  assert(answerSource.includes(count+' / '+limits[i-1]+' words'),'Displayed word count mismatch Q'+i);
- const mounts=[...s.matchAll(/<aside[^>]*data-experiment="[^"]+"[\s\S]*?<\/aside>/g)].map(m=>m[0]).join('');
- assert.equal(!!mounts,i===6,'Prototypes only in Q6');
- const prototype=i===6?'<section class="answer-prototype" id="q6-prototypes" aria-label="Question 6 experiments"><h3>Interactive experiments</h3>'+mounts+'<p class="prototype-print-link"><a href="https://anchit-tandon.com/epoch-times/print.html#q6-prototypes">Open interactive experiments online</a></p></section>':'';
- sections.push({i,heading,question,answers,count,evidence,note,prototype});
+ const prototypes=[...s.matchAll(/<section class="answer-prototype"[^>]*>[\s\S]*?<\/section>/g)].map(m=>m[0]);
+ const expected=['support','personalization','shared'];
+ if(i===6){assert.equal(answers.length,5);assert.deepEqual(prototypes.map(p=>p.match(/data-experiment="([^"]+)"/)?.[1]),expected);}else assert.equal(prototypes.length,0);
+ const content=answers.map((block,index)=>block+(i===6&&index>=1&&index<=3?prototypes[index-1]:'')).join('');
+ sections.push({i,heading,question,answers,count,evidence,note,prototypes,content});
 }
 const view=await readFile(join(base,'print.html'),'utf8');
-const fragment=sections.map(q=>'<section class="print-question" id="q'+q.i+'"><h2>'+q.heading+'</h2><div class="question">'+q.question+'</div><p class="answer-count">'+q.count+' / '+limits[q.i-1]+' words</p>'+q.answers.join('')+q.evidence+q.note+q.prototype+'</section>').join('\n');
+const fragment=sections.map(q=>'<section class="print-question" id="q'+q.i+'"><h2>'+q.heading+'</h2><div class="question">'+q.question+'</div><p class="answer-count">'+q.count+' / '+limits[q.i-1]+' words</p>'+q.content+q.evidence+q.note+'</section>').join('\n');
 assert(view.includes('<!-- ANSWERS:START -->')&&view.includes('<!-- ANSWERS:END -->'));
 await writeFile(join(base,'print.html'),view.replace(/<!-- ANSWERS:START -->[\s\S]*?<!-- ANSWERS:END -->/,'<!-- ANSWERS:START -->\n'+fragment+'\n<!-- ANSWERS:END -->'));
 // PDF uses standard PDF fonts, a conservative text-width estimate, and high-quality
@@ -75,7 +76,10 @@ for(const q of sections){
  para(clean(q.heading),{size:17,bold:true});
  para(clean(q.question.replace(/<li>/g,' - ')),{size:10,gap:10,color:'0.25 0.33 0.39'});
  para(q.count+' / '+limits[q.i-1]+' words',{size:9,bold:true});
- for(const block of q.answers)for(const m of block.matchAll(/<(p|h3|li)>([\s\S]*?)<\/\1>/g))para((m[1]==='li'?' - ':'')+clean(m[2]),{bold:m[1]==='h3',size:m[1]==='h3'?12:11});
+ for(const [index,block] of q.answers.entries()){
+  for(const m of block.matchAll(/<(p|h3|li)>([\s\S]*?)<\/\1>/g))para((m[1]==='li'?' - ':'')+clean(m[2]),{bold:m[1]==='h3',size:m[1]==='h3'?12:11});
+  if(q.i===6&&index>=1&&index<=3){const href=q.prototypes[index-1].match(/href="([^"]+)"/)?.[1];assert(href);para('Interactive prototype: '+href,{size:9,gap:10});}
+ }
  if(q.i===1){
   for(const stage of q.evidence.matchAll(/<article class="journey-stage">([\s\S]*?)<\/article>/g)){
    const s=stage[1],f=s.match(/src="\/epoch-times\/([^"]+)"/)?.[1];
@@ -85,7 +89,6 @@ for(const q of sections){
   }
   if(q.note)para(clean(q.note),{size:9});
  }else if(q.evidence){const f=q.evidence.match(/src="\/epoch-times\/([^"]+)"/)?.[1];assert(f);finish();para('Q'+q.i+' | Annotated source evidence',{size:15,bold:true});await figure(f,clean(q.evidence.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1]||'Original supplied screenshot.'));}
- if(q.i===6)para('Interactive prototype: https://anchit-tandon.com/epoch-times/print.html#q6-prototypes',{size:9,gap:10});
 }
 finish();objects[catalog]=Buffer.from('<< /Type /Catalog /Pages '+pages+' 0 R >>');objects[pages]=Buffer.from('<< /Type /Pages /Kids ['+ids.map(n=>n+' 0 R').join(' ')+'] /Count '+ids.length+' >>');
 const header=Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n','latin1'),parts=[header],offsets=[0];let cursor=header.length;
