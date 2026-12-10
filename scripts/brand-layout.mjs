@@ -7,7 +7,7 @@ const stylesheet='assets/brand-responsive.css';
 const hash=createHash('sha256').update(await readFile(join(ROOT,stylesheet))).digest('hex').slice(0,12);
 const directories=new Map([
  ['deli-chic','cafe'],['gram-street-coffee','cafe'],['radio-mirchi','sidebar'],
- ['medanta-study','sidebar'],['epoch-times','report'],['pw-study','study'],
+ ['medanta-study','sidebar'],['epoch-times','report'],['pw-study','study'],['d2c-idea','report'],
  ['lenskart-study','study'],['amar-ujala','study'],['ET_Study','study'],
  ['TimesHealth_Study','study'],['gaana-study','report'],['emergence-ai-study','report'],['careers360-study','report']
 ]);

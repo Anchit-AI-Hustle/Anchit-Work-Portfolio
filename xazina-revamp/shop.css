@@ -392,3 +392,13 @@ body:is([data-shop-kind=collection],[data-shop-kind=journal],[data-shop-kind=tag
  .shop-cover-inner{gap:20px;padding-block:18px 22px}
  .shop-main-image{max-height:none}
 }
+
+@media screen and (hover:none) and (pointer:coarse){
+ .shop-body :is(input,select,textarea){font-size:max(16px,1em)}
+}
+/* Native Safari menu-list chrome otherwise compresses these fields. */
+.shop-variant select,.shop-filters select{
+ -webkit-appearance:none;appearance:none;min-height:44px;padding-right:36px;
+ background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+ background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;
+}
