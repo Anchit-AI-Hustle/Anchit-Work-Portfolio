@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "enabled": false,
+  "policy": {
+    "externalSearch": false,
+    "paidInference": false,
+    "customerData": "deny-by-default",
+    "publisherIngestion": "approved-export-only",
+    "maxSteps": 6,
+    "maxConcurrentRuns": 1,
+    "requireEvidence": true,
+    "requireHumanApproval": [
+      "publish",
+      "change-pricing",
+      "outbound-contact",
+      "grant-access"
+    ]
+  },
+  "units": [
+    {
+      "id": "et",
+      "binding": "ET_NEWS",
+      "domain": "economictimes.indiatimes.com",
+      "agents": [
+        "content-ingestion",
+        "market-research",
+        "historical-research",
+        "answer-verification",
+        "quality-evaluation"
+      ]
+    },
+    {
+      "id": "toi",
+      "binding": "TOI_NEWS",
+      "domain": "timesofindia.indiatimes.com",
+      "agents": [
+        "content-ingestion",
+        "news-research",
+        "historical-research",
+        "answer-verification",
+        "quality-evaluation"
+      ]
+    },
+    {
+      "id": "health",
+      "binding": "HEALTH_NEWS",
+      "domain": "timeshealthplus.com",
+      "excludePathPrefix": "/times-events/",
+      "agents": [
+        "programme-knowledge",
+        "schedule-validation",
+        "membership-assistance",
+        "answer-verification"
+      ]
+    },
+    {
+      "id": "marathon",
+      "binding": "MARATHON_NEWS",
+      "domain": "timeshealthplus.com",
+      "pathPrefix": "/times-events/",
+      "agents": [
+        "event-knowledge",
+        "registration-assistance",
+        "eligibility-validation",
+        "answer-verification"
+      ]
+    },
+    {
+      "id": "membership",
+      "agents": [
+        "catalogue-validation",
+        "entitlement-check",
+        "recommendation",
+        "checkout-handoff"
+      ],
+      "readScopes": [
+        "approved-catalogue"
+      ]
+    },
+    {
+      "id": "telesuite",
+      "agents": [
+        "lead-qualification",
+        "sales-copilot",
+        "call-qa",
+        "coaching",
+        "revenue-attribution"
+      ],
+      "readScopes": [
+        "consented-crm",
+        "approved-catalogue"
+      ]
+    }
+  ],
+  "runtime": {
+    "paperclip": {
+      "role": "control-plane",
+      "status": "unconfigured"
+    },
+    "autogpt": {
+      "role": "bounded-workflow-executor",
+      "status": "unconfigured"
+    }
+  }
+}
