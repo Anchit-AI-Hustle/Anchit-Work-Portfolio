@@ -3,7 +3,9 @@ import liveRag from '../api/_live-rag.js';
 
 const { retrieveChunks, buildExtractiveAnswer } = ragEngine;
 const generic=new Set(['situation','days','day','forecast','update','updates','developments','major','recent','information','details']);
-function relevant(question,c){const terms=tokens(question).filter(t=>!generic.has(t));const hay=new Set(tokens(c.title+' '+c.content));return terms.length===0?c.sourceType==='live-article':terms.some(t=>hay.has(t)||new RegExp('\\b'+t.replace(/[^a-z0-9]/gi,'')+'(?:s|es|ed|ing)?\\b','i').test(c.title+' '+c.content));}
+function timestamp(c){const t=Date.parse(c.publishedAt||c.published_at||'');return Number.isFinite(t)&&t<=Date.now()+300000?t:0;}
+function newest(a,b){return timestamp(b)-timestamp(a)||(b.score||0)-(a.score||0);}
+function relevant(question,c){const terms=tokens(question).filter(t=>!generic.has(t));const hay=(c.title+' '+(c.content||c.text||'')).toLowerCase();if(/\bnatural disasters?\b/i.test(question)||/^disasters?[?! ]*$/i.test(question))return /\b(earthquakes?|floods?|cyclones?|landslides?|tsunamis?|wildfires?|hurricanes?|typhoons?|natural disasters?)\b/i.test(hay);if(!terms.length)return c.sourceType==='live-article';return terms.every(t=>hay.split(/[^\p{L}\p{N}]+/u).some(w=>w===t||w===t+'s'||w+'s'===t));}
 function clarify(question,brand){const q=question.trim().toLowerCase().replace(/[?.!]+$/,'');if(/^(weather|weather forecast|forecast|temperature|rain forecast)( today| tomorrow| this week)?$/.test(q))return 'Which city or location would you like the weather forecast for, and for which day?';if(/^(war|war situation|war situation these days|ongoing war|tell me about the ongoing war)$/.test(q))return 'Which conflict do you mean? Please name the country or region so I can find the relevant reporting.';if(brand==='marathon'&&/^(price|registration fee|race date|when is the marathon)$/.test(q))return 'Which city or edition of Times Marathon are you interested in?';return null;}
 const { fetchLiveContext } = liveRag;
 
@@ -41,10 +43,10 @@ async function liveRagFallback(brand, question) {
   }
   const retrieved = retrieveChunks(question, {
     domain: brand,
-    topK: 5,
+    topK: 10,
     extraChunks: live.chunks,
   });
-  retrieved.chunks=retrieved.chunks.filter(c=>c.domain===brand && sourceOK(c.url,brand) && relevant(question,c));
+  retrieved.chunks=retrieved.chunks.filter(c=>c.domain===brand && sourceOK(c.url,brand) && relevant(question,c)).sort(newest).slice(0,4);
   const answer = retrieved.chunks.length?buildExtractiveAnswer(question, retrieved, 'customer'):'No verified matching information is available for this business unit.';
   const sources = retrieved.chunks.slice(0, 4).map((c) => ({
     title: c.title,
@@ -82,7 +84,7 @@ export async function newsQuery(req, env, json) {
           const expression = q.map((t) => '"' + t + '"').join(' OR ');
           const result = await db
             .prepare(
-              "SELECT a.url,a.title,a.published_at,c.text FROM chunk_search JOIN chunks c ON c.id=chunk_search.chunk_id JOIN articles a ON a.id=c.article_id WHERE chunk_search MATCH ? AND a.access='public' AND a.approved_for_answers=1 ORDER BY bm25(chunk_search),a.updated_at DESC LIMIT 20"
+              "SELECT a.url,a.title,a.published_at,c.text FROM chunk_search JOIN chunks c ON c.id=chunk_search.chunk_id JOIN articles a ON a.id=c.article_id WHERE chunk_search MATCH ? AND a.access='public' AND a.approved_for_answers=1 ORDER BY a.published_at DESC,bm25(chunk_search) LIMIT 100"
             )
             .bind(expression)
             .all();
@@ -92,8 +94,8 @@ export async function newsQuery(req, env, json) {
               const all = new Set((x.title + ' ' + x.text).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
               return { ...x, score: q.filter((t) => all.has(t)).length / q.length };
             })
-            .filter((x) => x.score >= 0.5)
-            .sort((a, b) => b.score - a.score);
+            .filter((x) => relevant(v.question,x))
+            .sort(newest);
           const seen = new Set();
           const sources = [];
           for (const x of ranked) {
@@ -105,7 +107,7 @@ export async function newsQuery(req, env, json) {
           if (sources.length) {
             return json({
               status: 'extractive',
-              answer: 'Here is the most relevant verified-source context I found. These are retrieved passages, not a complete synthesized answer.',
+              answer: 'Here is the latest matching reporting available in the archive, followed by earlier context where available. These are source extracts, not a complete news summary.',
               sources,
             });
           }
