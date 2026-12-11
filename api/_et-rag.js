@@ -31,13 +31,13 @@ function formatContext(chunks) {
     .join('\n\n');
 }
 
-async function generateGrounded(query, retrieved, mode, domain, history) {
+async function generateGrounded(query, retrieved, mode, domain, history, freeOnly = false) {
   const system = buildSystemPrompt(mode, domain);
   const context = formatContext(retrieved.chunks);
   const userPrompt = `RETRIEVED CONTEXT:\n${context}\n\nUSER QUESTION:\n${query}`;
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (apiKey) {
+  if (apiKey && !freeOnly) {
     try {
       const msgs = [
         ...(Array.isArray(history) ? history.slice(-4) : []).map((m) => ({
@@ -134,7 +134,7 @@ async function handler(req, res) {
     topK,
     extraChunks: live.chunks,
   });
-  const { answer, engine } = await generateGrounded(query, retrieved, mode, domain, body.history);
+  const { answer, engine } = await generateGrounded(query, retrieved, mode, domain, body.history, body.freeOnly === true);
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-RAG-Engine', engine);
