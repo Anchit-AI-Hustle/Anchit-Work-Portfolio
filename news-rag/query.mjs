@@ -4,7 +4,8 @@ import liveRag from '../api/_live-rag.js';
 const { retrieveChunks, buildExtractiveAnswer } = ragEngine;
 const { fetchLiveContext } = liveRag;
 
-const domains = { et: 'economictimes.indiatimes.com', toi: 'timesofindia.indiatimes.com' };
+const domains = { et: 'economictimes.indiatimes.com', toi: 'timesofindia.indiatimes.com', health: 'timeshealthplus.com', marathon: 'timeshealthplus.com' };
+const bindings={et:'ET_NEWS',toi:'TOI_NEWS',health:'HEALTH_NEWS',marathon:'MARATHON_NEWS'};
 const allowedHostSuffixes = ['.indiatimes.com', 'timeshealthplus.com'];
 const stop = new Set(
   'the a an of to in on for is are was were what how why when where which who and or about from with it this that does do did tell me can you article articles say says please hey latest ongoing current today news'.split(
@@ -20,9 +21,9 @@ function sourceOK(url, brand) {
   try {
     const u = new URL(url);
     if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
-    if (brand === 'et') return u.hostname === domains.et || u.hostname.endsWith('.economictimes.indiatimes.com') || u.hostname === 'buy.indiatimes.com';
-    if (brand === 'toi') return u.hostname === domains.toi || u.hostname === 'buy.indiatimes.com' || u.hostname === 'epaper.indiatimes.com';
-    return allowedHostSuffixes.some((s) => u.hostname === s || u.hostname.endsWith(s));
+    if (brand === 'et') return u.hostname === domains.et || u.hostname.endsWith('.economictimes.indiatimes.com') || (u.hostname === 'buy.indiatimes.com' && u.pathname.startsWith('/ET/'));
+    if (brand === 'toi') return u.hostname === domains.toi || (u.hostname === 'buy.indiatimes.com' && u.pathname.startsWith('/TOI/'));
+    return u.hostname==='timeshealthplus.com' && (brand==='marathon'?u.pathname.startsWith('/times-events/'):brand==='health'&&!u.pathname.startsWith('/times-events/'));
   } catch {
     return false;
   }
@@ -40,7 +41,8 @@ async function liveRagFallback(brand, question) {
     topK: 5,
     extraChunks: live.chunks,
   });
-  const answer = buildExtractiveAnswer(question, retrieved, 'customer');
+  retrieved.chunks=retrieved.chunks.filter(c=>c.domain===brand && sourceOK(c.url,brand));
+  const answer = retrieved.chunks.length?buildExtractiveAnswer(question, retrieved, 'customer'):'No verified matching information is available for this business unit.';
   const sources = retrieved.chunks.slice(0, 4).map((c) => ({
     title: c.title,
     url: c.url,
@@ -66,7 +68,7 @@ export async function newsQuery(req, env, json) {
       return json({ error: 'Invalid question or publication' }, 400);
     }
 
-    const db = env && (v.brand === 'et' ? env.ET_NEWS : env.TOI_NEWS);
+    const db = env && env[bindings[v.brand]];
     if (db) {
       try {
         const count = await db.prepare("SELECT count(*) AS n FROM articles WHERE access='public' AND approved_for_answers=1").first();
