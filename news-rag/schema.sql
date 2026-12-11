@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS articles (id TEXT PRIMARY KEY, url TEXT UNIQUE NOT NULL, title TEXT NOT NULL, section TEXT, published_at TEXT, updated_at TEXT NOT NULL, access TEXT NOT NULL CHECK(access IN ('public','premium')), approved_for_answers INTEGER NOT NULL DEFAULT 0 CHECK(approved_for_answers IN (0,1)));
+CREATE TABLE IF NOT EXISTS chunks (id TEXT PRIMARY KEY, article_id TEXT NOT NULL REFERENCES articles(id) ON DELETE CASCADE, ordinal INTEGER NOT NULL, text TEXT NOT NULL, UNIQUE(article_id,ordinal));
+CREATE VIRTUAL TABLE IF NOT EXISTS chunk_search USING fts5(chunk_id UNINDEXED, text);
+CREATE INDEX IF NOT EXISTS articles_visibility ON articles(access,approved_for_answers,updated_at);
