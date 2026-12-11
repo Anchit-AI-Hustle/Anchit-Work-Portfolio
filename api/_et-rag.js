@@ -134,6 +134,10 @@ async function handler(req, res) {
     topK,
     extraChunks: live.chunks,
   });
+  if (body.strictDomain === true && domain !== 'all') {
+    retrieved.chunks = retrieved.chunks.filter(c => c.domain === domain && (() => {try {const u = new URL(c.url); return u.protocol === 'https:' && (domain === 'et' ? u.hostname === 'economictimes.indiatimes.com' : domain === 'toi' ? u.hostname === 'timesofindia.indiatimes.com' : true);} catch {return false;}})());
+    if (!retrieved.chunks.length) return res.status(200).json({answer:'No matching source evidence was found. Try a more specific editorial topic.', engine:'no-evidence', domain, citations:[]});
+  }
   const { answer, engine } = await generateGrounded(query, retrieved, mode, domain, body.history, body.freeOnly === true);
 
   res.setHeader('Cache-Control', 'no-store');
