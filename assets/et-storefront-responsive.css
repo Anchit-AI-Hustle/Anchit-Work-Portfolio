@@ -1,0 +1,7 @@
+/* The independently deployed Times storefront shares the site canvas. */
+@media screen {
+ body[data-brand-site="et-telecalling"] :is(.brandheader,.storehead){flex-wrap:wrap;gap:12px}
+ body[data-brand-site="et-telecalling"] .brandheader>*{min-width:0;max-width:100%}
+ body[data-brand-site="et-telecalling"] .brandheader a{overflow-wrap:anywhere}
+ body[data-brand-site="et-telecalling"] .brandheader img{max-width:100%;height:auto}
+}
