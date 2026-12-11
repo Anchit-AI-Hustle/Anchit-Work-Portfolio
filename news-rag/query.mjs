@@ -2,14 +2,11 @@ import ragEngine from '../api/_rag-engine.js';
 import liveRag from '../api/_live-rag.js';
 
 const { retrieveChunks, buildExtractiveAnswer } = ragEngine;
-<<<<<<< HEAD
-=======
 const generic=new Set(['situation','days','day','forecast','update','updates','developments','major','recent','information','details']);
 function timestamp(c){const t=Date.parse(c.publishedAt||c.published_at||'');return Number.isFinite(t)&&t<=Date.now()+300000?t:0;}
 function newest(a,b){return timestamp(b)-timestamp(a)||(b.score||0)-(a.score||0);}
 function relevant(question,c){const terms=tokens(question).filter(t=>!generic.has(t));const hay=(c.title+' '+(c.content||c.text||'')).toLowerCase();if(/\bnatural disasters?\b/i.test(question)||/^disasters?[?! ]*$/i.test(question))return /\b(earthquakes?|floods?|cyclones?|landslides?|tsunamis?|wildfires?|hurricanes?|typhoons?|natural disasters?)\b/i.test(hay);if(!terms.length)return c.sourceType==='live-article';return terms.every(t=>hay.split(/[^\p{L}\p{N}]+/u).some(w=>w===t||w===t+'s'||w+'s'===t));}
 function clarify(question,brand){const q=question.trim().toLowerCase().replace(/[?.!]+$/,'');if(/^(weather|weather forecast|forecast|temperature|rain forecast)( today| tomorrow| this week)?$/.test(q))return 'Which city or location would you like the weather forecast for, and for which day?';if(/^(war|war situation|war situation these days|ongoing war|tell me about the ongoing war)$/.test(q))return 'Which conflict do you mean? Please name the country or region so I can find the relevant reporting.';if(brand==='marathon'&&/^(price|registration fee|race date|when is the marathon)$/.test(q))return 'Which city or edition of Times Marathon are you interested in?';return null;}
->>>>>>> 29dbfa33bf92e076108709b5f8a6d007d266c79f
 const { fetchLiveContext } = liveRag;
 
 const domains = { et: 'economictimes.indiatimes.com', toi: 'timesofindia.indiatimes.com', health: 'timeshealthplus.com', marathon: 'timeshealthplus.com' };
