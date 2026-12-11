@@ -2,6 +2,9 @@ import ragEngine from '../api/_rag-engine.js';
 import liveRag from '../api/_live-rag.js';
 
 const { retrieveChunks, buildExtractiveAnswer } = ragEngine;
+const generic=new Set(['situation','days','day','forecast','update','updates','developments','major','recent','information','details']);
+function relevant(question,c){const terms=tokens(question).filter(t=>!generic.has(t));const hay=new Set(tokens(c.title+' '+c.content));return terms.length===0?c.sourceType==='live-article':terms.some(t=>hay.has(t)||new RegExp('\\b'+t.replace(/[^a-z0-9]/gi,'')+'(?:s|es|ed|ing)?\\b','i').test(c.title+' '+c.content));}
+function clarify(question,brand){const q=question.trim().toLowerCase().replace(/[?.!]+$/,'');if(/^(weather|weather forecast|forecast|temperature|rain forecast)( today| tomorrow| this week)?$/.test(q))return 'Which city or location would you like the weather forecast for, and for which day?';if(/^(war|war situation|war situation these days|ongoing war|tell me about the ongoing war)$/.test(q))return 'Which conflict do you mean? Please name the country or region so I can find the relevant reporting.';if(brand==='marathon'&&/^(price|registration fee|race date|when is the marathon)$/.test(q))return 'Which city or edition of Times Marathon are you interested in?';return null;}
 const { fetchLiveContext } = liveRag;
 
 const domains = { et: 'economictimes.indiatimes.com', toi: 'timesofindia.indiatimes.com', health: 'timeshealthplus.com', marathon: 'timeshealthplus.com' };
@@ -41,7 +44,7 @@ async function liveRagFallback(brand, question) {
     topK: 5,
     extraChunks: live.chunks,
   });
-  retrieved.chunks=retrieved.chunks.filter(c=>c.domain===brand && sourceOK(c.url,brand));
+  retrieved.chunks=retrieved.chunks.filter(c=>c.domain===brand && sourceOK(c.url,brand) && relevant(question,c));
   const answer = retrieved.chunks.length?buildExtractiveAnswer(question, retrieved, 'customer'):'No verified matching information is available for this business unit.';
   const sources = retrieved.chunks.slice(0, 4).map((c) => ({
     title: c.title,
@@ -50,7 +53,7 @@ async function liveRagFallback(brand, question) {
     evidence: c.content.slice(0, 450),
   }));
   return {
-    status: 'extractive',
+    status: retrieved.chunks.length?'extractive':'insufficient_evidence',
     answer,
     sources,
   };
@@ -68,6 +71,7 @@ export async function newsQuery(req, env, json) {
       return json({ error: 'Invalid question or publication' }, 400);
     }
 
+    const followup=clarify(v.question,v.brand);if(followup)return json({status:'clarify',answer:followup,sources:[]});
     const db = env && env[bindings[v.brand]];
     if (db) {
       try {
