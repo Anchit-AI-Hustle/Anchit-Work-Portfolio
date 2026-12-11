@@ -1,8 +1,8 @@
-import { createRequire } from 'node:module';
+import ragEngine from '../api/_rag-engine.js';
+import liveRag from '../api/_live-rag.js';
 
-const require = createRequire(import.meta.url);
-const { retrieveChunks, buildExtractiveAnswer } = require('../api/_rag-engine.js');
-const { fetchLiveContext } = require('../api/_live-rag.js');
+const { retrieveChunks, buildExtractiveAnswer } = ragEngine;
+const { fetchLiveContext } = liveRag;
 
 const domains = { et: 'economictimes.indiatimes.com', toi: 'timesofindia.indiatimes.com' };
 const allowedHostSuffixes = ['.indiatimes.com', 'timeshealthplus.com'];

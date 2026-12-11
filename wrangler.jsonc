@@ -11,7 +11,7 @@
     "directory": "./www",
     "binding": "ASSETS",
     "run_worker_first": [
-      "/api/*", "/how-to/api/*", "/teleprompter", "/teleprompter/",
+      "/api/*", "/et-telecalling/api/*", "/how-to/api/*", "/teleprompter", "/teleprompter/",
       "/linkedin-auto-pilot", "/linkedin-auto-pilot/*", "/money-minter", "/money-minter/*",
       "/markets-pro", "/markets-pro/*", "/net/*"
     ],
