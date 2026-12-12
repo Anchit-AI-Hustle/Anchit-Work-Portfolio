@@ -7,6 +7,8 @@ const CORPUS_META = {
 };
 
 const CHUNKS = [
+  // Independent summaries from the existing integration editorial reference library; not full or live articles.
+  ...[],
   // ==================== ET & ET PRIME PLATFORM ====================
   {
     id: 'et-plans-pricing',
