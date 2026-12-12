@@ -3,12 +3,303 @@
 const CORPUS_META = {
   updatedAt: '2026-12-11',
   domains: ['et', 'toi', 'health', 'marathon'],
-  totalSources: 28,
+  totalSources: 58,
 };
 
 const CHUNKS = [
   // Independent summaries from the existing integration editorial reference library; not full or live articles.
-  ...[],
+  ...[
+  {
+    "domain": "et",
+    "title": "10 must-do financial tasks you can plan from April 1, 2026, in new financial year: Save income tax, buy insurance policy, plan for retirement & more",
+    "url": "https://economictimes.indiatimes.com/wealth/invest/10-must-do-financial-tasks-you-need-to-complete-in-new-financial-year-fy-26-27/articleshow/129941507.cms",
+    "content": "ET Wealth sets out ten financial-year planning tasks, including employer declarations, insurance review, KYC and nomination updates.",
+    "id": "editorial-reference-0",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "Your parents are getting older. This 7-step financial checklist could save your family years of stress and conflict",
+    "url": "https://economictimes.indiatimes.com/wealth/plan/your-parents-are-getting-older-this-7-step-financial-checklist-could-save-your-family-years-of-stress-and-conflict/slideshow/131925106.cms",
+    "content": "The seven-part slideshow covers family conversations, financial records, legal authority and preparedness for ageing parents.",
+    "id": "editorial-reference-1",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "AI is changing investment research. Are investors ready to use it well?",
+    "url": "https://economictimes.indiatimes.com/industry/services/education/ai-is-changing-investment-research-are-investors-ready-to-use-it-well/articleshow/136413645.cms",
+    "content": "The article discusses AI-assisted investment research and evaluating information with judgement.",
+    "id": "editorial-reference-2",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "ETMarkets Smart Talk | India's retail investing boom is structural, 40 crore demat accounts possible in 10 years: Sandeep Nayak",
+    "url": "https://economictimes.indiatimes.com/markets/expert-view/etmarkets-smart-talk-indias-retail-investing-boom-is-structural-40-crore-demat-accounts-possible-in-10-years-sandeep-nayak/articleshow/132407187.cms",
+    "content": "An interview discussing long-term retail participation and the role of research. No financial product is promoted here.",
+    "id": "editorial-reference-3",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "Fixed deposit outlook after the December RBI decision",
+    "url": "https://economictimes.indiatimes.com/wealth/save/rbi-mpc-repo-rate-hike-decision-good-days-for-fd-investors-are-back-high-rate-cycle-likely-to-continue-how-depositors-will-benefit/articleshow/136419805.cms",
+    "content": "The article discusses possible implications of the December monetary policy decision for deposit rates.",
+    "id": "editorial-reference-4",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "Revised lending rates at PNB and Bank of India",
+    "url": "https://economictimes.indiatimes.com/wealth/borrow/pnb-and-bank-of-india-hike-mclr-from-december-1-2026-check-revised-lending-rates/articleshow/136324340.cms",
+    "content": "ET reports on revised benchmark lending rates from December 1.",
+    "id": "editorial-reference-5",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "Capital gains on debt funds and bonds: 2026 tax changes",
+    "url": "https://economictimes.indiatimes.com/wealth/tax/capital-gains-on-debt-funds-and-bonds-updated-what-changes-for-fy-202627/articleshow/135726414.cms",
+    "content": "The report discusses how tax treatment varies according to the type of fund and acquisition or redemption dates.",
+    "id": "editorial-reference-6",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "Motor insurance rules from December 15",
+    "url": "https://economictimes.indiatimes.com/wealth/insure/new-motor-insurance-rules-from-december-15-why-your-family-may-not-be-covered-unless-you-opt-for-the-right-add-ons/articleshow/135808453.cms",
+    "content": "The article describes forthcoming motor policy structure changes and the importance of checking coverage.",
+    "id": "editorial-reference-7",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "Rethinking real estate portfolios",
+    "url": "https://economictimes.indiatimes.com/wealth/real-estate/is-it-time-for-indias-hnis-and-uhnis-to-rethink-their-real-estate-portfolios/articleshow/135291592.cms",
+    "content": "An opinion piece explores how wealthy households evaluate different property holdings.",
+    "id": "editorial-reference-8",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "et",
+    "title": "December monetary policy: implications for mutual funds",
+    "url": "https://economictimes.indiatimes.com/mf/analysis/rbi-mpc-outcome-experts-decode-what-the-50-basis-point-rate-hike-means-for-mutual-fund-investors/articleshow/136453973.cms",
+    "content": "ET reports expert views on the impact of the policy decision on different types of funds.",
+    "id": "editorial-reference-9",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Himachal to launch free doorstep healthcare for elderly on Dec 11",
+    "url": "https://timesofindia.indiatimes.com/city/chandigarh/himachal-to-launch-free-doorstep-healthcare-for-elderly-on-dec-11/articleshow/136432485.cms",
+    "content": "Himachal Pradesh announced a home-based healthcare programme for eligible older residents and people with serious illnesses. Read the publisher for programme details.",
+    "publishedAt": "4 Dec 2026",
+    "id": "editorial-reference-10",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "The classic 60-minute rule before bed: Small habits that may improve your sleep",
+    "url": "https://timesofindia.indiatimes.com/etimes/wellness/the-classic-60-minute-rule-before-bed-small-habits-that-may-improve-your-sleep/articleshow/136368680.cms",
+    "content": "The article discusses winding down before bedtime, including reducing screen exposure and finishing work earlier.",
+    "publishedAt": "2 Dec 2026",
+    "id": "editorial-reference-11",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Psychology says grandparents who give you money before you leave are showing love through a little tradition passed down through generations",
+    "url": "https://timesofindia.indiatimes.com/life-style/people/psychology-says-grandparents-who-give-you-money-before-you-leave-are-showing-love-through-a-little-tradition-passed-down-through-generations/articleshow/136329404.cms",
+    "content": "TOI discusses affectionate family rituals that connect generations.",
+    "publishedAt": "2 Dec 2026",
+    "id": "editorial-reference-12",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "The leave request that starts with 'I need just one day' and becomes a five-day break: Psychology says employees who turn one day of leave into a five-day holiday may be doing more than smart calendar planning; why strategically combining weekends, public holidays and paid leave makes time off feel more rewarding",
+    "url": "https://timesofindia.indiatimes.com/etimes/work-career/the-leave-request-that-starts-with-i-need-just-one-day-and-becomes-a-five-day-break-psychology-says-employees-who-turn-one-day-of-leave-into-a-five-day-holiday-may-be-doing-more-than-smart-calendar-planning-why-strategically-combining-weekends-public-holidays-and-paid-leave-makes-time-off-feel-more-rewarding/articleshow/136455978.cms",
+    "content": "TOI examines how combining days off can make rest feel more rewarding.",
+    "publishedAt": "5 Dec 2026",
+    "id": "editorial-reference-13",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Why NRIs plan for their parents’ care and we do not",
+    "url": "https://timesofindia.indiatimes.com/life-style/parenting/moments/why-nris-plan-for-their-parents-care-and-we-do-not/articleshow/128471865.cms",
+    "content": "A physician discusses the importance of structured, proactive care for ageing parents, including regular monitoring and medical oversight.",
+    "publishedAt": "17 Feb 2026, 22:05 IST",
+    "id": "editorial-reference-14",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Struggling to focus? A neurologist shares 5 simple, science-backed ways to train your brain",
+    "url": "https://timesofindia.indiatimes.com/life-style/people/struggling-to-focus-a-neurologist-shares-5-simple-science-backed-ways-to-train-your-brain/photostory/133972910.cms",
+    "content": "A neurologist discusses concentration habits, including reducing task switching and managing distractions.",
+    "publishedAt": "9 Sep 2026",
+    "id": "editorial-reference-15",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Water supply to remain disrupted in several NDMC areas on Dec 7-8",
+    "url": "https://timesofindia.indiatimes.com/city/delhi/water-supply-to-remain-disrupted-in-several-ndmc-areas-on-dec-7-8/articleshow/136462204.cms",
+    "content": "The Delhi Jal Board maintenance work is expected to disrupt water supply in several NDMC areas on December 7 and 8.",
+    "publishedAt": "5 Dec 2026",
+    "id": "editorial-reference-16",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Parliament winter session likely to be held between December 21 & 30",
+    "url": "https://timesofindia.indiatimes.com/india/parliament-winter-session-likely-to-be-held-between-december-21-30/articleshow/136468295.cms",
+    "content": "TOI reports the proposed dates of the parliamentary winter session.",
+    "publishedAt": "5 Dec 2026",
+    "id": "editorial-reference-17",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Shopping, check-ups, hosp visits, company: How eldercare firms have seniors covered",
+    "url": "https://timesofindia.indiatimes.com/toi-plus/society-culture/shopping-check-ups-hosp-visits-company-how-eldercare-firms-have-seniors-covered/articleshow/136212381.cms",
+    "content": "The report describes professional eldercare services for independent older people. No Parwah prompt: the reader may be looking to hire professional care, which Parwah does not provide.",
+    "publishedAt": "27 Nov 2026",
+    "id": "editorial-reference-18",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "From Botswana to Kazakhstan, CP sways to sound of music",
+    "url": "https://timesofindia.indiatimes.com/city/delhi/from-botswana-to-kazakhstan-cp-sways-to-sound-of-music/articleshow/136460962.cms",
+    "content": "The international dance and music festival brings artists to Delhi from several countries.",
+    "publishedAt": "4 Dec 2026",
+    "id": "editorial-reference-19",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "US launches audit of H-1B and PERM programmes",
+    "url": "https://timesofindia.indiatimes.com/world/us/us-launches-nationwide-audit-of-h-1b-and-perm-programmes-amid-concerns-over-visa-fraud-hiring-practices/articleshow/136478044.cms",
+    "content": "The report covers a US Department of Labor review of employment-based immigration programmes.",
+    "publishedAt": "5 Dec 2026",
+    "id": "editorial-reference-20",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "India announce squads for Sri Lanka series",
+    "url": "https://timesofindia.indiatimes.com/sports/cricket/news/sanju-samson-dropped-kl-rahul-named-vice-captain-as-india-announce-squads-for-sri-lanka-series/articleshow/136456069.cms",
+    "content": "India named squads for the December home limited-overs series. The report discusses selection changes.",
+    "publishedAt": "4 Dec 2026",
+    "id": "editorial-reference-21",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Winter health habits: 5 everyday mistakes, from drinking less water to skipping exercise, that may affect immunity, energy levels, sleep and overall well-being",
+    "url": "https://timesofindia.indiatimes.com/health/winter-health-habits-5-everyday-mistakes-from-drinking-less-water-to-skipping-exercise-that-may-affect-immunity-energy-levels-sleep-and-overall-well-being/photostory/136007421.cms",
+    "content": "The article discusses hydration, activity and routine changes during colder months.",
+    "publishedAt": "2 Dec 2026",
+    "id": "editorial-reference-22",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "4 subtle signs you might be suffering from high-functioning anxiety: When being productive comes with constant battle with stress",
+    "url": "https://timesofindia.indiatimes.com/etimes/wellness/4-subtle-signs-you-might-be-suffering-from-high-functioning-anxiety-when-being-productive-comes-with-constant-battle-with-stress/photostory/136395329.cms",
+    "content": "The article discusses anxiety symptoms and the importance of not dismissing persistent distress. No product promotion is shown on symptom-focused coverage.",
+    "publishedAt": "3 Dec 2026",
+    "id": "editorial-reference-23",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Google's December 2026 Android and Pixel update",
+    "url": "https://timesofindia.indiatimes.com/technology/tech-news/google-rolling-out-android-pixel-update-for-december-2026-features-eligible-devices-and-more/articleshow/136433574.cms",
+    "content": "The report covers the December update for supported Pixel phones and new Android features.",
+    "publishedAt": "4 Dec 2026",
+    "id": "editorial-reference-24",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Studying for hours but forgetting everything? 7 proven techniques to improve memory and retain more",
+    "url": "https://timesofindia.indiatimes.com/education/news/studying-for-hours-but-forgetting-everything-7-proven-techniques-to-improve-memory-and-retain-more/articleshow/135926373.cms",
+    "content": "The education article discusses active recall, spaced practice and short breaks during study.",
+    "publishedAt": "17 Nov 2026",
+    "id": "editorial-reference-25",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "December School Holidays 2026: Check state-wise school closure dates in Bihar, Jharkhand and Uttar Pradesh",
+    "url": "https://timesofindia.indiatimes.com/education/news/december-school-holidays-2026-check-state-wise-school-closure-dates-in-bihar-jharkhand-and-uttar-pradesh/articleshow/136261187.cms",
+    "content": "TOI reports school closure schedules and possible weather-related changes.",
+    "publishedAt": "29 Nov 2026",
+    "id": "editorial-reference-26",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Top news audio briefing, 5 December",
+    "url": "https://timesofindia.indiatimes.com/top-news-now/top-news-audio-briefing-05-dec-2026-10-am/amp_videoshow/136470874.cms",
+    "content": "TOI's morning audio news roundup. Audio playback is not included in this independent prototype.",
+    "publishedAt": "5 Dec 2026",
+    "id": "editorial-reference-27",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Why children need life skills early",
+    "url": "https://timesofindia.indiatimes.com/life-style/parenting/moments/why-children-need-life-skills-early-experts-explain-why-emotional-and-financial-skills-cannot-wait/articleshow/135872982.cms",
+    "content": "Experts discuss children's emotional, social and financial skills and the role of parents.",
+    "publishedAt": "16 Nov 2026",
+    "id": "editorial-reference-28",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  },
+  {
+    "domain": "toi",
+    "title": "Parents are choosing more time with their teenagers",
+    "url": "https://timesofindia.indiatimes.com/life-style/parenting/teen/explained-what-is-the-teen-ternity-trend-and-why-some-parents-are-following-it/articleshow/132534376.cms",
+    "content": "The article examines parents prioritising time and steady emotional connection during adolescence.",
+    "publishedAt": "21 Jul 2026",
+    "id": "editorial-reference-29",
+    "sourceType": "editorial-snapshot",
+    "keywords": []
+  }
+],
   // ==================== ET & ET PRIME PLATFORM ====================
   {
     id: 'et-plans-pricing',
