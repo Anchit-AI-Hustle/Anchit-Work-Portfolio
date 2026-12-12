@@ -110,10 +110,10 @@ function retrieveChunks(query, opts = {}) {
       return true;
     } catch { return false; }
   };
-  const generic = new Set(['et','toi','economic','times','india','news','article','articles','story','stories','latest','today','recent','current','update','updates','headline','headlines','live','top','breaking','report','reporting','new','happening']);
+  const generic = new Set(['et','toi','economic','times','india','news','article','articles','story','stories','latest','today','recent','current','update','updates','headline','headlines','live','top','breaking','report','reporting','new','happening','explain','summarize','summarise','say','says','why','mean','meaning','detail','details','information','topic','topics','according']);
   const terms = rawTokens.filter(t => !generic.has(t));
   const freshRequest = /\b(latest|today|recent|current|breaking|this week)\b/i.test(qLower);
-  const genericNews = terms.length === 0 && /\b(news|headlines?|latest|today|breaking|updates?)\b/i.test(qLower);
+  const genericNews = strict && terms.length === 0 && /\b(news|headlines?|latest|today|breaking|updates?)\b/i.test(qLower);
   const norm = t => t.length > 4 ? t.replace(/(?:ies|es|s)$/, m => m === 'ies' ? 'y' : '') : t;
   const sourceUrl = typeof opts.sourceUrl === 'string' ? opts.sourceUrl : '';
   const now = Date.now();
@@ -140,7 +140,7 @@ function retrieveChunks(query, opts = {}) {
       if (freshRequest && (!isRecent || c.sourceType !== 'live-article')) return null;
       const words = new Set(tokenize(c.title + ' ' + c.content).map(norm));
       const matched = terms.filter(t => words.has(norm(t))).length;
-      if (!exactSource && !genericNews && (!terms.length || matched < Math.max(1,Math.ceil(terms.length*0.5)))) return null;
+      if (!exactSource && !genericNews && (!terms.length || matched < Math.max(1,Math.ceil(terms.length*0.67)))) return null;
       if (genericNews && (!isRecent || c.sourceType !== 'live-article')) return null;
       if (exactSource && terms.length && !matched) return null;
       score += matched*3 + (exactSource ? 8 : 0);
