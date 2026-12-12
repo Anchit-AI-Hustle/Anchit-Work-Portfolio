@@ -13,6 +13,7 @@
 import { handleEpochDemo } from './epoch-demo/handler.mjs';
 import { handleNet, GameRoom, Lobby, Board } from './net/index.js';
 import { handleChat, handleEtRag } from './chat-cf.mjs';
+import { handleCascade, handleAnalysis, handleTts, handleChatStream } from './api-cf.mjs';
 import { newsQuery } from './news-rag/query.mjs';
 
 import { handleMyra, MyraTrip } from './myra/worker.mjs';
@@ -66,6 +67,14 @@ export default {
     if (path === '/api/epoch-demo' || path === '/api/epoch-demo/') return handleEpochDemo(request);
     if (path === '/api/chat') return handleChat(request);
     if (path === '/api/et-rag' || path === '/api/et-rag/') return handleEtRag(request);
+    // The rest of what the pages call, run here instead of on Vercel: the same
+    // api/ handlers behind a small shim (api-cf.mjs). /how-to/api/cascade is
+    // the same route, because the /how-to prefix is stripped above. /api/chat
+    // is not touched: it keeps running through chat-cf.mjs on Groq.
+    if (path === '/api/cascade' || path === '/api/cascade/') return handleCascade(request);
+    if (path === '/api/analysis' || path === '/api/analysis/') return handleAnalysis(request);
+    if (path === '/api/tts' || path === '/api/tts/') return handleTts(request);
+    if (path === '/api/chat-stream' || path === '/api/chat-stream/') return handleChatStream(request);
     if (path === '/et-telecalling/api/news/query' || path === '/et-telecalling/api/news/query/') {
       return newsQuery(request, env, (obj, status = 200) =>
         new Response(JSON.stringify(obj), {
