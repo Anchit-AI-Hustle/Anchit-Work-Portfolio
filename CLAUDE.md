@@ -207,3 +207,12 @@ first-player-minute experience, game-loop closure, touch/keyboard controls,
 forced 2D fallback, mobile performance, and screenshot evidence. Never announce
 "all games fixed" without passing game-specific checks and explaining what
 remains untested.
+
+## Universal Adaptive AI Assistant Response Engine
+
+Every assistant across Ask TOI, Ask ET, Times Health+, Times Marathon, Membership Concierge, Personal Intelligence Agents, and AI TeleSuite Copilots (`api/_adaptive-engine.js`, `api/_et-rag.js`, `assets/adaptive-assistant.js`) must follow these rules:
+
+- **Answer-first & voice-first**: Lead directly with the answer in the first sentence. Never open with generic RAG explanations or return a bare list of article links instead of an answer. Generate a separate concise `spokenAnswer` (no raw URLs, tables, or citation brackets) for voice playback and interruption.
+- **Intent & depth adaptation**: Automatically classify user intent (`direct_factual`, `latest_info`, `news_briefing`, `topic_explanation`, `cause_effect`, `impact_analysis`, `historical_timeline`, `comparison`, `numerical_analysis`, `decision_support`, `programme_discovery`, `event_discovery`, `preparation_plan`, `step_by_step`, `agent_creation`, `catch_up`) and adapt depth (`instant`, `quick`, `standard`, `detailed`, `deep`).
+- **Structured response contract**: Return a validated `envelope` (`responseId`, `intent`, `businessUnit`, `answerType`, `depth`, `directAnswer`, `spokenAnswer`, `informationTimestamp`, `freshnessStatus`, `keyFacts`, `visualComponents`, `recommendedActions`, `followUpSuggestions`, `sources`, `evidenceReferences`, `uncertainty`, `contextUpdate`, `entitlementState`, `personalAgentProposal`).
+- **Grounding, safety & business-unit boundaries**: Never fabricate facts, prices, dates, or live quotes. Distinguish verified facts from analysis and uncertainty. Never give personalised investment advice (Ask ET) or clinical medical prescriptions (Times Health+). In Membership Concierge, verify complimentary overlaps and recommend no extra purchase when existing access suffices. Keep raw confidence scores and retrieval logs out of customer-facing copy, and never use em dashes.

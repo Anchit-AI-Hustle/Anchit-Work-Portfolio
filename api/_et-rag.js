@@ -4,14 +4,15 @@ const { dedashResponse } = require('./_nodash.js');
 const { freeGenerate, KEYS } = require('./_models.js');
 const { retrieveChunks, buildExtractiveAnswer, inferDomain, CORPUS_META } = require('./_rag-engine.js');
 const { fetchLiveContext, OFFICIAL_FEEDS } = require('./_live-rag.js');
+const { classifyIntent, resolveDepth, buildAdaptiveInstructions, buildResponseEnvelope, cleanNoEmDash } = require('./_adaptive-engine.js');
 
 const CLAUDE_MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';
 
-function buildSystemPrompt(mode, domain) {
+function buildSystemPrompt(mode, domain, adaptiveInstructions = '') {
   const roleLine =
     mode === 'agent'
       ? 'You are an Assisted Sales & Editorial Copilot for the complete Times Internet ecosystem (ET & ET Prime, ET B2B, TOI & TOI+, Times Health+ Yoga & Diet Plans, and Times Marathon).'
-      : 'You are a helpful Discovery Assistant for the complete Times Internet ecosystem (ET & ET Prime, TOI & TOI+, Times Health+ Yoga & Diet Plans, and Times Marathon).';
+      : 'You are an answer-first Discovery Assistant for the complete Times Internet ecosystem (ET & ET Prime, TOI & TOI+, Times Health+ Yoga & Diet Plans, and Times Marathon).';
 
   return [
     roleLine,
@@ -20,6 +21,7 @@ function buildSystemPrompt(mode, domain) {
     'Cite matching source numbers like [1], [2] inline where relevant, and keep the answer concise, accurate, and actionable.',
     'Never ask for verification codes or payment credentials. Direct users only to official URLs in the retrieved context.',
     domain && domain !== 'all' ? `Focus on the "${domain}" platform unless cross-property entitlements apply.` : '',
+    adaptiveInstructions,
   ]
     .filter(Boolean)
     .join(' ');
@@ -31,8 +33,8 @@ function formatContext(chunks) {
     .join('\n\n');
 }
 
-async function generateGrounded(query, retrieved, mode, domain, history, freeOnly = false) {
-  const system = buildSystemPrompt(mode, domain);
+async function generateGrounded(query, retrieved, mode, domain, history, freeOnly = false, adaptiveInstructions = '') {
+  const system = buildSystemPrompt(mode, domain, adaptiveInstructions);
   const context = formatContext(retrieved.chunks);
   const userPrompt = `RETRIEVED CONTEXT:\n${context}\n\nUSER QUESTION:\n${query}`;
 
@@ -114,6 +116,8 @@ async function handler(req, res) {
       ok: true,
       freeOnlySupported: true,
       strictEditorialRetrieval: true,
+      adaptiveEngine: true,
+      structuredEnvelope: true,
       corpus: {
         ...CORPUS_META,
         liveFeedsConfigured: OFFICIAL_FEEDS.length,
@@ -151,6 +155,11 @@ async function handler(req, res) {
   }
 
   const strict = body.strictDomain === true && domain !== 'all';
+  const depth = resolveDepth(query, body.depth);
+  const classification = classifyIntent(query, inferred, mode);
+  const adaptiveInstructions = buildAdaptiveInstructions(classification, depth, mode);
+  const entitlementTier = body.entitlementTier === 'prime' ? 'prime' : 'free';
+
   const retrieved = retrieveChunks(query, {
     domain,
     topK,
@@ -159,10 +168,34 @@ async function handler(req, res) {
     sourceUrl: typeof body.sourceUrl === 'string' ? body.sourceUrl : '',
   });
   if (strict && !retrieved.chunks.length) {
-    res.setHeader('Cache-Control','no-store');
-    return res.status(200).json({answer:'No sufficiently relevant source evidence was found. Try another topic or a specific article. For current news, the relevant reporting may not yet be available.',engine:'no-evidence',domain,citations:[]});
+    const fallbackMsg = 'No sufficiently relevant source evidence was found. Try another topic or a specific article. For current news, the relevant reporting may not yet be available.';
+    const envelope = buildResponseEnvelope({
+      query,
+      answer: fallbackMsg,
+      engine: 'no-evidence',
+      domain,
+      mode,
+      depth,
+      classification,
+      retrieved,
+      entitlementTier,
+    });
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(200).json({ answer: fallbackMsg, engine: 'no-evidence', domain, citations: [], envelope });
   }
-  const { answer, engine } = await generateGrounded(query, retrieved, mode, domain, body.history, body.freeOnly === true);
+  const { answer: rawAnswer, engine } = await generateGrounded(query, retrieved, mode, domain, body.history, body.freeOnly === true, adaptiveInstructions);
+  const answer = cleanNoEmDash(rawAnswer);
+  const envelope = buildResponseEnvelope({
+    query,
+    answer,
+    engine,
+    domain: retrieved.inferredDomain,
+    mode,
+    depth,
+    classification,
+    retrieved,
+    entitlementTier,
+  });
 
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-RAG-Engine', engine);
@@ -174,6 +207,7 @@ async function handler(req, res) {
     corpusSize: retrieved.corpusSize,
     liveChunksIndexed: live.chunks.length,
     feedsQueried: live.feedsQueried,
+    envelope,
     citations: retrieved.chunks.map((c, idx) => ({
       index: idx + 1,
       id: c.id,

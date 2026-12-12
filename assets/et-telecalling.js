@@ -194,6 +194,17 @@
   function renderRagResult(data) {
     const liveNote = data.liveChunksIndexed ? ' · +' + data.liveChunksIndexed + ' live' : '';
     g('rag-engine-badge').textContent = 'Engine: ' + (data.engine || 'rag') + ' · Scope: ' + (data.domain || 'all').toUpperCase() + liveNote;
+    if (window.TimesAdaptiveAssistant && data.envelope) {
+      window.TimesAdaptiveAssistant.renderResponse(g('rag-answer'), data, {
+        lastQuery: g('rag-input').value,
+        onFollowUp: (q, d) => {
+          if (q) g('rag-input').value = q;
+          askRag(q || g('rag-input').value, d);
+        },
+      });
+      g('rag-sources').innerHTML = '';
+      return;
+    }
     g('rag-answer').textContent = data.answer || '';
     const cites = data.citations || [];
     g('rag-sources').innerHTML = cites.length
@@ -212,7 +223,7 @@
       : '<span class="muted">No matching chunks found.</span>';
   }
 
-  async function askRag(queryText) {
+  async function askRag(queryText, depthOverride) {
     const q = String(queryText || '').trim();
     if (!q) return;
     const domain = g('rag-domain').value;
@@ -224,7 +235,7 @@
       const res = await fetch('/api/et-rag', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: q, domain, mode: ragMode, history: ragHistory.slice(-4), topK: 6, live: true }),
+        body: JSON.stringify({ query: q, domain, mode: ragMode, depth: depthOverride || undefined, history: ragHistory.slice(-4), topK: 6, live: true }),
       });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
