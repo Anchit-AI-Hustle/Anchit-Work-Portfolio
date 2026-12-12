@@ -92,8 +92,17 @@ function streaming(fn) {
       writeHead(c, obj) { code = c || 200; Object.assign(headers, obj || {}); return res; },
       status(c) { code = c; return res; },
       write(s) { if (!closed) { try { controller.enqueue(enc.encode(String(s))); } catch (_) { /* gone */ } } return true; },
-      json(o) { res.write(JSON.stringify(o)); close(); return res; },
-      send(s) { res.write(s); close(); return res; },
+      // A handler that answers with JSON instead of an event stream (for
+      // example chat-stream saying it is not configured) must not be labelled
+      // text/event-stream, or the client tries to parse JSON as SSE.
+      json(o) {
+        if (!headers['content-type']) headers['content-type'] = 'application/json; charset=utf-8';
+        res.write(JSON.stringify(o)); close(); return res;
+      },
+      send(s) {
+        if (!headers['content-type']) headers['content-type'] = 'text/plain; charset=utf-8';
+        res.write(s); close(); return res;
+      },
       end(s) { if (s) res.write(s); close(); return res; },
     };
     Promise.resolve(fn(req, res)).catch(() => {
