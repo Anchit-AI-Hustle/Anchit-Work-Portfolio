@@ -156,9 +156,13 @@ async function proxyAssistant(request, url, path) {
     return json({ ...data, envelope: buildEnvelope(question, brand, data), agentProposal: proposal });
   }
   const target = legacy ? ORIGIN + '/et-telecalling/api/news/query' : ORIGIN + '/api/et-rag';
+  const depth = body.depth || (/\b(short|brief|quick|tl;dr|in two lines)\b/i.test(question) ? 'quick' : /\b(deep|detailed|comprehensive|in depth|everything important)\b/i.test(question) ? 'deep' : 'standard');
+  const language = body.language || (/[\u0900-\u097F]/.test(question) ? 'Hindi' : /\b(kya|kaise|kyun|hai|hain|batao|samjhao|mujhe)\b/i.test(question) ? 'Hinglish' : 'English');
+  const coverage = body.coverage || (/\b(delhi|ncr|mumbai|bengaluru|bangalore|chennai|hyderabad|india)\b/i.test(question) ? 'India' : 'India and Global');
+  const responsePreferences = { intent, depth, language, coverage };
   const payload = legacy
-    ? { brand, question, sessionId: cleanText(body.sessionId, 80), history: Array.isArray(body.history) ? body.history.slice(-8) : [] }
-    : { domain: brand, query: question, mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 6, live: true, depth: body.depth };
+    ? { brand, question, sessionId: cleanText(body.sessionId, 80), history: Array.isArray(body.history) ? body.history.slice(-8) : [], responsePreferences }
+    : { domain: brand, query: question, mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 6, live: true, depth, language, coverage };
   try {
     const upstream = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
     let data; try { data = await upstream.json(); } catch { return json({ error: 'Assistant response could not be read' }, 502); }
@@ -190,9 +194,18 @@ async function runAgent(agent, env) {
   const question = 'What are the latest verified developments about ' + topicList.join(', ') +
     ' that are relevant to this objective: ' + cleanText(agent.objective, 600) +
     '? Explain the important details and why they matter when supported by evidence. Use the existing agent conversation history to avoid repeating unchanged stories. If there is no significant new information, say so clearly.';
+  let agentConfig = {};
+  try { agentConfig = JSON.parse(agent.config_json || '{}'); } catch {}
+  const depthMap = { 'Quick summary': 'quick', 'Detailed analysis': 'detailed', 'Deep research': 'deep' };
+  const responsePreferences = {
+    intent: 'latest_briefing',
+    depth: depthMap[agentConfig.depth] || 'detailed',
+    language: ['English','Hindi','Hinglish'].includes(agentConfig.language) ? agentConfig.language : 'English',
+    coverage: cleanText(agentConfig.coverage || 'India and Global', 80),
+  };
   const response = await fetch(ORIGIN + '/et-telecalling/api/news/query', {
     method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN },
-    body: JSON.stringify({ brand: agent.brand, question, sessionId: ('agent_' + agent.agent_id.replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 70), history: [] }),
+    body: JSON.stringify({ brand: agent.brand, question, sessionId: ('agent_' + agent.agent_id.replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 70), history: [], responsePreferences }),
     signal: AbortSignal.timeout(25000),
   });
   const data = await response.json();
