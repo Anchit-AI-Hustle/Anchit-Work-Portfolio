@@ -86,7 +86,12 @@ function makeAgentProposal(question, brand) {
     .replace(/\b(please|for me|every morning|daily|weekly|keep me updated|keep me informed)\b/ig, '')
     .replace(/^\s*(about|on|for|to)\s+/i, '')
     .replace(/\s+/g, ' ').trim();
-  const topic = (cleaned || raw).replace(/[.!?]+$/, '').slice(0, 100);
+  const topic = (cleaned || raw)
+    .replace(/\b(agent|assistant|tracker|briefing)\b$/i, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[.!?]+$/, '')
+    .trim()
+    .slice(0, 100);
   const nameTopic = topic.length > 44 ? topic.slice(0, 41).trim() + '...' : topic;
   return {
     agentName: 'My ' + (nameTopic || 'News') + ' Agent', brand: BRANDS.has(brand) ? brand : 'toi',
@@ -169,7 +174,7 @@ async function proxyAssistant(request, url, path) {
   const depth = body.depth || (/\b(short|brief|quick|tl;dr|in two lines)\b/i.test(question) ? 'quick' : /\b(deep|detailed|comprehensive|in depth|everything important)\b/i.test(question) ? 'deep' : 'standard');
   const language = body.language || (/[\u0900-\u097F]/.test(question) ? 'Hindi' : /\b(kya|kaise|kyun|hai|hain|batao|samjhao|mujhe)\b/i.test(question) ? 'Hinglish' : 'English');
   const coverage = body.coverage || (/\b(delhi|ncr|mumbai|bengaluru|bangalore|chennai|hyderabad|india)\b/i.test(question) ? 'India' : 'India and Global');
-  const responsePreferences = { intent, depth, language, coverage };
+  const responsePreferences = { intent: intent === 'explanation' ? 'concept_explanation' : intent, depth, language, coverage };
   const payload = legacy && !membership
     ? { brand, question, sessionId: cleanText(body.sessionId, 80), history: Array.isArray(body.history) ? body.history.slice(-8) : [], responsePreferences }
     : { domain: membership ? 'all' : brand, query: question, mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 8, live: true, depth, language, coverage };
