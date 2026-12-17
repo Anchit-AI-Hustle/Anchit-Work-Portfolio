@@ -111,7 +111,7 @@ function deriveAgentProposal(query, businessUnit) {
 
 function buildVisualComponents(intent, businessUnit, chunks, query) {
   const components = [];
-  if (intent === 'agent_creation') {
+  if (intent === 'agent_creation' && ['ask_et', 'ask_toi'].includes(businessUnit)) {
     components.push({
       type: 'agent_card',
       title: 'Proposed Personal Intelligence Agent',
