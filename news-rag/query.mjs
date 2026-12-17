@@ -435,6 +435,22 @@ function normalizeResponsePreferences(value) {
   return { intent, depth, language, coverage };
 }
 
+function citationsAreGrounded(answer, sources) {
+  const refs = [...String(answer || '').matchAll(/\\[(\\d+)\\]/g)].map((m) => Number(m[1]));
+  return refs.length > 0 && refs.every((n) => Number.isInteger(n) && n >= 1 && n <= sources.length);
+}
+
+function classifyEvidenceFreshness(sourceType, publishedAt, now = Date.now()) {
+  const published = Date.parse(publishedAt || '');
+  if (!Number.isFinite(published) || published > now + 300000) return 'undated_reference';
+  const ageHours = Math.max(0, (now - published) / 3600000);
+  const live = /live-rss|live-article|live-page|vectorize/i.test(String(sourceType || ''));
+  if (live && ageHours <= 24) return 'live_recent';
+  if (live && ageHours <= 168) return 'live_older';
+  if (ageHours <= 168) return 'recent_reference';
+  return 'dated_reference';
+}
+
 async function generateGroundedLlm(env, brand, question, sources, history, preferences = {}) {
   const evidenceBlock = sources
     .map(
@@ -475,7 +491,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     `If the user asks a broad comparison without naming entities, compare only what the evidence supports and invite them to name specific ones next. ` +
     `Return ONLY valid JSON with this exact shape: ` +
     `{"explanation":"Direct answer with inline citations [1], [2] and no raw URLs","keyPoints":["specific factual takeaways or ordered steps"],"detailedExplanation":"additional explanation when useful, otherwise empty string","implications":"evidence-supported implications when relevant, otherwise empty string","background":"brief context when useful, otherwise empty string","spokenAnswer":"a concise natural spoken version of the direct answer","followUps":["specific follow-up questions ending with ?"]}. ` +
-    `Never invent prices, dates, facts or URLs. Never use em-dash or en-dash characters.`;
+    `Every factual paragraph must cite one or more supplied evidence items using only [1] through [${sources.length}]. Never cite an item that is not in the evidence block. Never invent prices, dates, facts or URLs. Never use em-dash or en-dash characters.`;
 
   const messages = [
     { role: 'system', content: system },
@@ -485,7 +501,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
 
   const tryParseStructured = (rawInput) => {
     if (rawInput && typeof rawInput === 'object') {
-      if (typeof rawInput.explanation === 'string' && rawInput.explanation.trim().length > 10) {
+      if (typeof rawInput.explanation === 'string' && rawInput.explanation.trim().length > 10 && citationsAreGrounded(rawInput.explanation, sources)) {
         return {
           answer: cleanNoDash(rawInput.explanation),
           keyPoints: Array.isArray(rawInput.keyPoints)
@@ -507,7 +523,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     if (jsonMatch) {
       try {
         const obj = JSON.parse(jsonMatch[0]);
-        if (obj && typeof obj.explanation === 'string' && obj.explanation.trim().length > 10) {
+        if (obj && typeof obj.explanation === 'string' && obj.explanation.trim().length > 10 && citationsAreGrounded(obj.explanation, sources)) {
           return {
             answer: cleanNoDash(obj.explanation),
             keyPoints: Array.isArray(obj.keyPoints)
@@ -527,7 +543,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
       }
     }
     const plain = cleanNoDash(cleaned);
-    if (plain && plain.length > 15 && plain !== '[object Object]') {
+    if (plain && plain.length > 15 && plain !== '[object Object]' && citationsAreGrounded(plain, sources)) {
       return { answer: plain, keyPoints: [], detailedExplanation: '', implications: '', background: '', spokenAnswer: plain.slice(0, 420), followUps: [] };
     }
     return null;
@@ -737,11 +753,17 @@ export async function newsQuery(req, env, json) {
       if (seenUrls.has(u) || (normTitle && seenTitles.has(normTitle))) continue;
       seenUrls.add(u);
       if (normTitle) seenTitles.add(normTitle);
+      const sourceType = item.section || item.sourceType || 'unknown';
+      const publishedAt = item.publishedAt || '';
+      const publishedTs = timestamp({ publishedAt });
       sources.push({
         title: cleanNoDash(item.title),
         url: u,
-        section: item.section || item.sourceType || '',
-        published_at: item.publishedAt || '',
+        section: sourceType,
+        sourceType,
+        published_at: publishedAt,
+        freshnessStatus: classifyEvidenceFreshness(sourceType, publishedAt),
+        ageHours: publishedTs ? Math.round((Date.now() - publishedTs) / 3600000) : null,
         evidence: cleanSnippet(item.text, item.title).slice(0, 420),
       });
       if (sources.length === 4) break;
@@ -767,8 +789,17 @@ export async function newsQuery(req, env, json) {
     const generated = await generateGroundedLlm(env, brand, question, sources, history, responsePreferences);
     await saveMemory(env, brand, sessionId, history, question, generated.answer);
 
+    const freshnessCounts = sources.reduce((acc, source) => {
+      acc[source.freshnessStatus] = (acc[source.freshnessStatus] || 0) + 1;
+      return acc;
+    }, {});
+    const freshnessOrder = ['live_recent', 'recent_reference', 'live_older', 'dated_reference', 'undated_reference'];
+    const freshnessStatus = freshnessOrder.find((key) => freshnessCounts[key]) || 'undated_reference';
     return json({
       status: generated.grounded ? 'grounded' : 'extractive',
+      generatedAt: new Date().toISOString(),
+      freshnessStatus,
+      freshnessCounts,
       engine: generated.engine,
       retrievalMode: 'hybrid-fts-vector',
       vectorMatches,
