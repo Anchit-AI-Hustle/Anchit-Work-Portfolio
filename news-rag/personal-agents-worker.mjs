@@ -187,13 +187,9 @@ async function listAgents(ownerHash, db, brand) {
 }
 async function runAgent(agent, env) {
   const topicList = JSON.parse(agent.topics_json || '[]');
-  const previous = await env.ET_NEWS.prepare('SELECT content_json FROM agent_briefings WHERE agent_id=? AND owner_hash=? ORDER BY generated_at DESC LIMIT 1').bind(agent.agent_id, agent.owner_hash).first();
-  let previousSummary = '';
-  try { previousSummary = JSON.parse(previous?.content_json || '{}').summary || ''; } catch {}
-  const previousContext = previousSummary ? ' Previous briefing to avoid repeating: ' + previousSummary.slice(0, 1200) + '. Only include a story again if there is a material verified change.' : '';
-  const question = 'Prepare my ' + agent.frequency.toLowerCase() + ' intelligence briefing about ' + topicList.join(', ') +
-    '. Objective: ' + cleanText(agent.objective, 600) +
-    '. Include only relevant, verified developments. Explain what happened, the important details, why it matters when supported by evidence, what has changed, and what to watch next. Do not repeat old stories. If there is no significant new information, say so clearly.' + previousContext;
+  const question = 'What are the latest verified developments about ' + topicList.join(', ') +
+    ' that are relevant to this objective: ' + cleanText(agent.objective, 600) +
+    '? Explain the important details and why they matter when supported by evidence. Use the existing agent conversation history to avoid repeating unchanged stories. If there is no significant new information, say so clearly.';
   const response = await fetch(ORIGIN + '/et-telecalling/api/news/query', {
     method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN },
     body: JSON.stringify({ brand: agent.brand, question, sessionId: ('agent_' + agent.agent_id.replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 70), history: [] }),
