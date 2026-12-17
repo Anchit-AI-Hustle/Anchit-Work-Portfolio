@@ -633,7 +633,7 @@
       });
       actionRow.append(listenBtn);
 
-      if (typeof options.onFollowUp === 'function' && env.intent !== 'agent_creation') {
+      if (typeof options.onFollowUp === 'function' && env.intent !== 'agent_creation' && ['et', 'toi'].includes(options.domain)) {
         const trackBtn = document.createElement('button');
         trackBtn.type = 'button';
         trackBtn.textContent = 'Create personal agent';
@@ -641,12 +641,72 @@
         trackBtn.addEventListener('click', () => options.onFollowUp('Create a daily intelligence agent for: ' + (options.lastQuery || 'this topic')));
         actionRow.append(trackBtn);
       }
+      if (['et', 'toi'].includes(options.domain)) {
+        const agentsBtn = document.createElement('button');
+        agentsBtn.type = 'button';
+        agentsBtn.textContent = 'My saved agents';
+        agentsBtn.style.cssText = 'min-height:34px;padding:6px 12px;font-size:12px;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:inherit;cursor:pointer;font-weight:650;';
+        agentsBtn.addEventListener('click', async () => {
+          agentsBtn.disabled = true;
+          const old = container.querySelector('[data-ta-saved-agents]');
+          if (old) old.remove();
+          const panel = document.createElement('div');
+          panel.dataset.taSavedAgents = '1';
+          panel.style.cssText = 'margin:10px 0;padding:12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;';
+          panel.textContent = 'Loading your agents…';
+          container.append(panel);
+          try {
+            const response = await fetch('/api/personal-agents?brand=' + encodeURIComponent(options.domain), { credentials: 'same-origin' });
+            const data = await response.json();
+            panel.replaceChildren();
+            const heading = document.createElement('strong');
+            heading.textContent = 'My News Agents';
+            panel.append(heading);
+            if (!response.ok || !Array.isArray(data.agents) || !data.agents.length) {
+              const empty = document.createElement('p');
+              empty.textContent = response.ok ? 'No saved agents yet. Ask me to create one for a topic you follow.' : (data.message || 'Agents are temporarily unavailable.');
+              panel.append(empty);
+            } else {
+              data.agents.forEach((agent) => {
+                const card = document.createElement('div');
+                card.style.cssText = 'padding:10px 0;border-top:1px solid rgba(255,255,255,.16);';
+                const name = document.createElement('strong'); name.textContent = agent.name || 'Personal agent'; card.append(name);
+                const meta = document.createElement('p'); meta.textContent = (agent.status === 'active' ? 'Active' : 'Paused') + ' · ' + agent.frequency + ' · ' + (agent.topics || []).join(', '); card.append(meta);
+                if (agent.latestBriefing && agent.latestBriefing.content) {
+                  const summary = document.createElement('p'); summary.textContent = agent.latestBriefing.content.summary || ''; card.append(summary);
+                }
+                const action = document.createElement('button'); action.type = 'button'; action.textContent = agent.status === 'active' ? 'Pause' : 'Resume';
+                action.addEventListener('click', async () => {
+                  action.disabled = true;
+                  await fetch('/api/personal-agents/' + encodeURIComponent(agent.id), { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: agent.status === 'active' ? 'paused' : 'active' }) });
+                  agentsBtn.click();
+                });
+                const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete'; remove.style.marginLeft = '6px';
+                remove.addEventListener('click', async () => {
+                  if (!window.confirm('Delete this agent and its briefing history?')) return;
+                  remove.disabled = true;
+                  await fetch('/api/personal-agents/' + encodeURIComponent(agent.id), { method: 'DELETE', credentials: 'same-origin' });
+                  agentsBtn.click();
+                });
+                card.append(action, remove); panel.append(card);
+              });
+            }
+            if (data.notice) { const note = document.createElement('small'); note.textContent = data.notice; panel.append(note); }
+          } catch {
+            panel.textContent = 'Your saved agents could not be loaded. Please try again.';
+          } finally { agentsBtn.disabled = false; }
+        });
+        actionRow.append(agentsBtn);
+      }
       container.append(actionRow);
     }
 
-    if (env && Array.isArray(env.visualComponents) && env.visualComponents.length) {
+    const allowedVisuals = env && Array.isArray(env.visualComponents)
+      ? env.visualComponents.filter((comp) => comp.type !== 'agent_card' || ['et', 'toi'].includes(options.domain))
+      : [];
+    if (allowedVisuals.length) {
       const visWrap = document.createElement('div');
-      visWrap.innerHTML = env.visualComponents.map(renderVisualComponent).join('');
+      visWrap.innerHTML = allowedVisuals.map(renderVisualComponent).join('');
       visWrap.querySelectorAll('[data-ta-checklist] input[type="checkbox"]').forEach((cb) => {
         cb.addEventListener('change', () => {
           const box = cb.closest('[data-ta-checklist]');
