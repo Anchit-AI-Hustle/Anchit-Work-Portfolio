@@ -152,7 +152,7 @@ function append(text,who){const p=document.createElement('p');p.className=who===
     });
   }
   window.addEventListener('times-agent-proposal',e=>renderProposal(e.detail));
-  document.addEventListener('DOMContentLoaded',()=>{refresh('et');refresh('toi');});
-  if(document.readyState!=='loading'){refresh('et');refresh('toi');}
+  const boot=async()=>{await refresh('et');await refresh('toi');};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
 </script></body></html>
