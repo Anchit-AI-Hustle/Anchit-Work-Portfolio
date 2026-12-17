@@ -33,7 +33,7 @@
 1. Agent identity is browser-scoped, not linked to an authenticated ET/TOI account. Clearing browser cookies or using another device creates a different owner identity.
 2. The free limit is enforced. Prime/TOI+ entitlement verification and premium multi-agent allowances are not yet connected to an authenticated subscription service.
 3. Briefings are stored in an in-app inbox. Email, WhatsApp, mobile push and cross-device delivery are not implemented.
-4. The hourly scheduler can run at the requested local delivery time, but execution is at the next hourly :30 trigger. Delivery can therefore be delayed by up to 30 minutes.
+4. The hourly scheduler can run at the requested local delivery time, but execution is at the next hourly :30 trigger. Delivery can therefore be delayed by up to 59 minutes.
 5. Scheduled briefing generation depends on the existing ET/TOI retrieval corpus and source availability. If relevant verified sources are unavailable, the job is skipped rather than inventing a briefing.
 6. The response envelope organises the existing grounded answer and evidence. It does not yet provide a separate model-generated deep-research synthesis for every response type.
 7. Voice output uses the existing browser speech capability and a shortened spoken answer. Full real-time interruption, streaming turn-taking and cross-device voice history are not implemented.
