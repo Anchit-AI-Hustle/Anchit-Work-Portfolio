@@ -84,6 +84,7 @@ function makeAgentProposal(question, brand) {
     .replace(/^(that\s+)?(to\s+)?(track|tracks|tracking|follow|follows|following|monitor|monitors|watch|watches)\s+/i, '')
     .replace(/^(about|on)\s+/i, '')
     .replace(/\b(please|for me|every morning|daily|weekly|keep me updated|keep me informed)\b/ig, '')
+    .replace(/^(about|on|for|to)\s+/i, '')
     .replace(/\s+/g, ' ').trim();
   const topic = (cleaned || raw).replace(/[.!?]+$/, '').slice(0, 100);
   const nameTopic = topic.length > 44 ? topic.slice(0, 41).trim() + '...' : topic;
