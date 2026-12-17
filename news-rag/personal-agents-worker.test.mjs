@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEnvelope, makeAgentProposal } from './personal-agents-worker.mjs';
+import { buildEnvelope, makeAgentProposal } from './response-contract.mjs';
 
 test('assistant envelope exposes citations consumed by the UI', () => {
   const envelope = buildEnvelope('What changed today?', 'toi', {
