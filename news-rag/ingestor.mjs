@@ -51,6 +51,12 @@ export function normalizeIsoDate(raw) {
   return new Date(clamped).toISOString();
 }
 
+export function articleContentUnchanged(existingArticle, existingChunks, record, chunks) {
+  if (!existingArticle || !Array.isArray(existingChunks) || existingChunks.length !== chunks.length) return false;
+  if (existingArticle.title !== String(record.title || '').slice(0, 300) || existingArticle.section !== record.section) return false;
+  return existingChunks.every((row, index) => Number(row.ordinal) === index && row.text === chunks[index]);
+}
+
 export async function sha256Hex(input) {
   const data = new TextEncoder().encode(String(input));
   const digest = await crypto.subtle.digest('SHA-256', data);
@@ -223,8 +229,13 @@ export async function ingestBrandIntoWorkerEnv(env, brand, options = {}) {
 
   const records = await collectApprovedRecords(brand, options);
   let processed = 0;
+  let unchanged = 0;
   let chunksWritten = 0;
   let vectorsWritten = 0;
+  let embeddingSkipped = 0;
+  let embeddingBudget = Number.isFinite(Number(options.maxEmbeddingChunks))
+    ? Math.max(0, Math.floor(Number(options.maxEmbeddingChunks)))
+    : Infinity;
   const vectorizeBatch = [];
 
   for (const rec of records) {
@@ -233,14 +244,30 @@ export async function ingestBrandIntoWorkerEnv(env, brand, options = {}) {
     const chunks = chunkText(rec.text);
     if (!chunks.length) continue;
 
+    const [existingArticle, existingChunkRows] = await Promise.all([
+      db.prepare('SELECT title,section FROM articles WHERE id=?').bind(articleId).first(),
+      db.prepare('SELECT ordinal,text FROM chunks WHERE article_id=? ORDER BY ordinal').bind(articleId).all(),
+    ]);
+    const existingChunks = existingChunkRows?.results || [];
+    if (articleContentUnchanged(existingArticle, existingChunks, rec, chunks)) {
+      await db.prepare("UPDATE articles SET url=?,published_at=?,updated_at=?,access='public',approved_for_answers=1 WHERE id=?")
+        .bind(rec.url, rec.published_at, rec.updated_at, articleId).run();
+      processed++;
+      unchanged++;
+      continue;
+    }
+
     let vectors = null;
-    if (env.AI) {
+    if (env.AI && embeddingBudget > 0) {
+      const count = Math.min(chunks.length, embeddingBudget);
+      embeddingBudget -= count;
       try {
-        vectors = await embedTextsWithAi(env.AI, chunks.map((t) => `${rec.title}. ${t}`));
+        vectors = await embedTextsWithAi(env.AI, chunks.slice(0, count).map((t) => `${rec.title}. ${t}`));
       } catch {
         vectors = null;
       }
     }
+    embeddingSkipped += Math.max(0, chunks.length - (vectors?.length || 0));
 
     const statements = [
       db.prepare('DELETE FROM chunk_vectors WHERE chunk_id IN (SELECT id FROM chunks WHERE article_id=?)').bind(articleId),
@@ -311,7 +338,7 @@ export async function ingestBrandIntoWorkerEnv(env, brand, options = {}) {
     .run()
     .catch(() => {});
 
-  return { brand, processed, chunksWritten, vectorsWritten };
+  return { brand, processed, unchanged, chunksWritten, vectorsWritten, embeddingSkipped };
 }
 
 export async function syncAllBrands(env, options = {}) {
