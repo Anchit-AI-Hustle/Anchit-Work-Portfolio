@@ -43,7 +43,7 @@
     "test:timesstudies": "node scripts/times-studies.js",
     "test:timeslayout": "node scripts/times-layout.js",
     "test:telecalling": "node scripts/et-telecalling-check.mjs",
-    "test:assistant-contract": "node --test news-rag/query.test.mjs",
+    "test:assistant-contract": "node --test news-rag/query.test.mjs news-rag/personal-agents-worker.test.mjs",
     "sync:sidehustle": "node scripts/sidehustle-sync.mjs",
     "sync:sidehustle:write": "node scripts/sidehustle-sync.mjs --write",
     "test:chatblank": "node scripts/chat-blank.js",
