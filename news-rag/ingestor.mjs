@@ -44,7 +44,7 @@ export function sourceOK(url, brand) {
 
 export function normalizeIsoDate(raw) {
   if (raw === null || raw === undefined || String(raw).trim() === '') return null;
-  const value = String(raw).trim().replace(/,/g, ' ').replace(/\\bIST\\b/gi, '+05:30');
+  const value = String(raw).trim().replace(/,/g, ' ').replace(/\bIST\b/gi, '+05:30');
   const parsed = Date.parse(value);
   if (!Number.isFinite(parsed)) return null;
   const clamped = Math.min(parsed, Date.now());
