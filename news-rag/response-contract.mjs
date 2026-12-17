@@ -1,3 +1,5 @@
+const BRANDS = new Set(['et', 'toi']);
+
 function cleanText(value, max = 500) { return typeof value === 'string' ? value.trim().slice(0, max) : ''; }
 function classifyIntent(question) {
   const q = String(question || '').toLowerCase();
