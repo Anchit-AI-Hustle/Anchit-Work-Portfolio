@@ -423,7 +423,19 @@ function buildInfoTiles(brand, sources) {
   });
 }
 
-async function generateGroundedLlm(env, brand, question, sources, history) {
+function normalizeResponsePreferences(value) {
+  const input = value && typeof value === 'object' ? value : {};
+  const intents = new Set(['latest_briefing','concept_explanation','comparison','cause_analysis','impact_analysis','action_plan','direct_answer']);
+  const depths = new Set(['quick','standard','detailed','deep']);
+  const languages = new Set(['English','Hindi','Hinglish']);
+  const intent = intents.has(input.intent) ? input.intent : 'direct_answer';
+  const depth = depths.has(input.depth) ? input.depth : 'standard';
+  const language = languages.has(input.language) ? input.language : 'English';
+  const coverage = cleanSnippet(String(input.coverage || 'India and Global'), 'India and Global').slice(0, 80);
+  return { intent, depth, language, coverage };
+}
+
+async function generateGroundedLlm(env, brand, question, sources, history, preferences = {}) {
   const evidenceBlock = sources
     .map(
       (s, i) =>
@@ -439,14 +451,31 @@ async function generateGroundedLlm(env, brand, question, sources, history) {
     membership: 'Times Membership Concierge, an impartial subscription advisor for ET Prime, TOI+, Times Health+ and Times Marathon',
   }[brand] || 'Times Assistant';
 
+  const intentGuidance = {
+    latest_briefing: 'Lead with the newest relevant verified development. Separate what happened, what changed, why it matters, and what to watch next. Never present an old item as breaking news.',
+    concept_explanation: 'Explain the concept in plain language first, then give a concrete example and the important nuance. Avoid unexplained jargon.',
+    comparison: 'Compare the named options on the same relevant dimensions. State where evidence is missing. Do not declare a winner unless the evidence supports a clear conclusion.',
+    cause_analysis: 'Separate confirmed causes, reported explanations and plausible contributing factors. Do not claim causation from correlation.',
+    impact_analysis: 'Explain who or what is affected, the direction and scale of the impact when evidence supports it, and what remains uncertain.',
+    action_plan: 'Give practical, ordered next steps. Include relevant eligibility, timing and safety constraints. Do not invent capabilities or availability.',
+    direct_answer: 'Answer the exact question immediately. Add only the context needed to make the answer useful.'
+  }[preferences.intent] || 'Answer the exact question immediately.';
+  const depthGuidance = {
+    quick: 'Keep the answer to 1-2 sentences and no more than 2 key points.',
+    standard: 'Use 2-4 clear sentences and 3 specific key points.',
+    detailed: 'Give a fuller explanation with up to 4 key points and include a deeper explanation when evidence supports it.',
+    deep: 'Provide a structured, comprehensive explanation within the retrieved evidence. Include important context, implications and limitations.'
+  }[preferences.depth] || 'Use 2-4 clear sentences and 3 specific key points.';
   const system =
     `You are ${brandRole}. Answer strictly from the RETRIEVED EVIDENCE and prior conversation turns. ` +
-    `Write crisp, natural, editorial-grade prose with concrete details: include exact prices (e.g. Rs 2,999, Rs 64/day, Rs 2,118), batch timings, dates, cut-offs, or metrics whenever present in the evidence. ` +
-    `Never write generic filler phrases such as "This matters because", "They matter because", "As per the program structure", "starting from a certain price point", or "provides comprehensive coverage". ` +
-    `If the user asks a broad comparison without naming entities (like "Compare two companies"), briefly contrast the relevant companies in the evidence and invite them to name specific ones next. ` +
+    `The user's preferred language is ${preferences.language}; answer in that language. Geographic coverage: ${preferences.coverage}. ` +
+    `${intentGuidance} ${depthGuidance} ` +
+    `Write crisp, natural, editorial-grade prose with concrete details: include exact prices, batch timings, dates, cut-offs, or metrics whenever present in the evidence. ` +
+    `Never write generic filler. If evidence is insufficient, say exactly what is missing rather than guessing. ` +
+    `If the user asks a broad comparison without naming entities, compare only what the evidence supports and invite them to name specific ones next. ` +
     `Return ONLY valid JSON with this exact shape: ` +
-    `{"explanation":"2-4 clear, informative sentences directly answering the question with inline citations [1], [2] (no raw URLs)","keyPoints":["3 concise, specific factual takeaways"],"followUps":["3 natural, specific follow-up questions ending with ? that directly continue this conversation"]}. ` +
-    `Never invent prices, dates, or URLs. Never use em-dash or en-dash characters.`;
+    `{"explanation":"Direct answer with inline citations [1], [2] and no raw URLs","keyPoints":["specific factual takeaways or ordered steps"],"detailedExplanation":"additional explanation when useful, otherwise empty string","implications":"evidence-supported implications when relevant, otherwise empty string","background":"brief context when useful, otherwise empty string","spokenAnswer":"a concise natural spoken version of the direct answer","followUps":["specific follow-up questions ending with ?"]}. ` +
+    `Never invent prices, dates, facts or URLs. Never use em-dash or en-dash characters.`;
 
   const messages = [
     { role: 'system', content: system },
@@ -465,6 +494,10 @@ async function generateGroundedLlm(env, brand, question, sources, history) {
           followUps: Array.isArray(rawInput.followUps)
             ? rawInput.followUps.map((x) => cleanNoDash(x)).filter(Boolean).slice(0, 3)
             : [],
+          detailedExplanation: cleanNoDash(rawInput.detailedExplanation || ''),
+          implications: cleanNoDash(rawInput.implications || ''),
+          background: cleanNoDash(rawInput.background || ''),
+          spokenAnswer: cleanNoDash(rawInput.spokenAnswer || rawInput.explanation).slice(0, 420),
         };
       }
       rawInput = JSON.stringify(rawInput);
@@ -483,6 +516,10 @@ async function generateGroundedLlm(env, brand, question, sources, history) {
             followUps: Array.isArray(obj.followUps)
               ? obj.followUps.map((x) => cleanNoDash(x)).filter(Boolean).slice(0, 3)
               : [],
+            detailedExplanation: cleanNoDash(obj.detailedExplanation || ''),
+            implications: cleanNoDash(obj.implications || ''),
+            background: cleanNoDash(obj.background || ''),
+            spokenAnswer: cleanNoDash(obj.spokenAnswer || obj.explanation).slice(0, 420),
           };
         }
       } catch {
@@ -491,7 +528,7 @@ async function generateGroundedLlm(env, brand, question, sources, history) {
     }
     const plain = cleanNoDash(cleaned);
     if (plain && plain.length > 15 && plain !== '[object Object]') {
-      return { answer: plain, keyPoints: [], followUps: [] };
+      return { answer: plain, keyPoints: [], detailedExplanation: '', implications: '', background: '', spokenAnswer: plain.slice(0, 420), followUps: [] };
     }
     return null;
   };
@@ -726,7 +763,7 @@ export async function newsQuery(req, env, json) {
       });
     }
 
-    const generated = await generateGroundedLlm(env, brand, question, sources, history);
+    const responsePreferences = normalizeResponsePreferences(v.responsePreferences);\n    const generated = await generateGroundedLlm(env, brand, question, sources, history, responsePreferences);
     await saveMemory(env, brand, sessionId, history, question, generated.answer);
 
     return json({
@@ -739,6 +776,11 @@ export async function newsQuery(req, env, json) {
       sessionId,
       answer: generated.answer,
       keyPoints: generated.keyPoints || [],
+      detailedExplanation: generated.detailedExplanation || null,
+      implications: generated.implications || null,
+      background: generated.background || null,
+      spokenAnswer: generated.spokenAnswer || generated.answer,
+      responsePreferences,
       infoTiles: buildInfoTiles(brand, sources),
       followUps: generated.followUps || buildFallbackFollowUps(brand, question, sources),
       sources,
