@@ -9,8 +9,17 @@ const headers = {
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/internal/refresh' && request.method === 'POST') {
+      ctx.waitUntil(syncAllBrands(env, {
+        maxFeeds: 6,
+        itemsPerFeed: 10,
+        maxEmbeddingChunks: 80,
+      }).then((results) => console.log('scheduled_news_rag_refresh', JSON.stringify(results)))
+        .catch((error) => console.error('scheduled_news_rag_refresh_failed', String(error?.message || error))));
+      return json({ ok: true, accepted: true, refresh: 'scheduled' }, 202);
+    }
     if (url.pathname === '/et-telecalling/api/news/query') return newsQuery(request, env, json);
     if (url.pathname === '/et-telecalling/api/news/health' && request.method === 'GET') {
       try {
