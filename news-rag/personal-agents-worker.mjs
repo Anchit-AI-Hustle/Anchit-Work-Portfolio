@@ -128,11 +128,11 @@ async function runAgent(agent, env) {
   const previousContext = previousBriefings.map((item, index) =>
     (index + 1) + '. ' + (item.generatedAt || 'Earlier') + ': ' + item.summary +
     (item.sourceTitles.length ? ' Covered sources: ' + item.sourceTitles.join('; ') : '')
-  ).join('\\n').slice(0, 3000);
+  ).join('\n').slice(0, 3000);
   const question = 'What are the latest verified developments about ' + topicList.join(', ') +
     ' that are relevant to this objective: ' + cleanText(agent.objective, 600) +
     '? Explain important details and why they matter when supported by evidence. Compare new evidence with the previous briefings below. Do not repeat unchanged stories; include a previously covered story only when there is a material new development. If nothing material changed, say so clearly.' +
-    (previousContext ? '\\nRecent briefings already delivered (for comparison, not as new evidence):\\n' + previousContext : '');
+    (previousContext ? '\nRecent briefings already delivered (for comparison, not as new evidence):\n' + previousContext : '');
   const history = previousBriefings.map((item) => ({
     role: 'assistant',
     content: 'Earlier briefing: ' + item.summary + (item.sourceTitles.length ? ' Sources covered: ' + item.sourceTitles.join('; ') : ''),
