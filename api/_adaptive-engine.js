@@ -2,7 +2,7 @@
 // Times Marathon, Membership Concierge, Personal Intelligence Agents, and AI TeleSuite Copilots.
 
 const INTENT_RULES = [
-  { intent: 'agent_creation', re: /\b((create|build|set up)\s+(?:an?\s+)?(?:[\w-]+\s+){0,4}agent|keep me updated|track this|monitor|daily briefing|every morning|set up (an? )?alert|news agent)\b/i, answerType: 'Personal intelligence agent' },
+  { intent: 'agent_creation', re: /\b((create|build|set up)\s+(?:an?\s+)?(?:[\w-]+\s+){0,4}agent|keep me updated|keep me informed|track this|monitor|follow (?:the )?(?:topic|news|company|industry)|watch (?:the )?(?:topic|news|company|industry)|daily briefing|every morning|set up (an? )?alert|news agent)\b/i, answerType: 'Personal intelligence agent' },
   { intent: 'catch_up', re: /\b(catch( me)? up|what did i miss|haven'?t followed|missed this week|past week)\b/i, answerType: 'Personalised catch-up briefing' },
   { intent: 'comparison', re: /\b(compare|vs\.?|versus|difference between|better than|which one)\b/i, answerType: 'Comparison table' },
   { intent: 'cause_effect', re: /\b(why did|why is|why are|reason behind|what caused|fell today|falling|rising)\b/i, answerType: 'Cause-and-effect analysis' },
