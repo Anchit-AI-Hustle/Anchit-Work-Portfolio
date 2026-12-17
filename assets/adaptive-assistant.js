@@ -13,23 +13,33 @@
     }[ch]));
   }
 
-  function loadAgents() {
+  async function saveAgent(agent, brand) {
+    if (!['et', 'toi'].includes(brand)) return { ok: false, status: 400, data: { message: 'Personal news agents are available in Ask ET and Ask TOI.' } };
+    const payload = {
+      brand,
+      name: agent.agentName,
+      objective: agent.objective,
+      topics: Array.isArray(agent.topics) ? agent.topics : [],
+      frequency: agent.frequency === 'Weekly' ? 'Weekly' : 'Daily',
+      deliveryTime: String(agent.deliveryTime || '08:00').slice(0, 5),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
+      coverage: agent.coverage || 'India and Global',
+      language: String(agent.language || 'English').split(' ')[0],
+      depth: agent.depth || 'Important developments + analysis',
+      significantUpdateCriteria: agent.significantUpdateCriteria || 'Material developments and verified changes',
+    };
     try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  }
-
-  function saveAgent(agent) {
-    const list = loadAgents();
-    const next = [agent, ...list.filter((a) => a.agentName !== agent.agentName)].slice(0, 10);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-      return { ok: true, count: next.length };
-    } catch {
-      return { ok: false, count: list.length };
+      const response = await fetch('/api/personal-agents', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      let data = {};
+      try { data = await response.json(); } catch {}
+      return { ok: response.ok, status: response.status, data };
+    } catch (error) {
+      return { ok: false, status: 0, data: { message: 'The agent service could not be reached. Please try again.' } };
     }
   }
 
@@ -547,13 +557,15 @@
         '<form data-ta-agent-form="1" style="margin:12px 0;padding:14px;border:1px solid #d5c7be;border-left:4px solid #a3262b;border-radius:8px;background:#fffaf6;color:#1b1715">' +
           '<div style="font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#a3262b">Personal Intelligence Agent Proposal</div>' +
           '<label style="display:block;font-size:12px;font-weight:650;margin-top:8px">Agent name<input name="agentName" type="text" value="' + esc(a.agentName) + '" required style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:3px;color:#111;background:#fff"></label>' +
+          '<label style="display:block;font-size:12px;font-weight:650;margin-top:8px">Topics<input name="topics" type="text" value="' + esc((a.topics || []).join(', ')) + '" required style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:3px;color:#111;background:#fff"></label>' +
+          '<label style="display:block;font-size:12px;font-weight:650;margin-top:8px">What should this agent help you understand?<textarea name="objective" required style="width:100%;min-height:58px;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:3px;color:#111;background:#fff">' + esc(a.objective || '') + '</textarea></label>' +
           '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
             '<label style="font-size:12px;font-weight:650">Frequency<select name="frequency" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:3px;color:#111;background:#fff"><option ' + (a.frequency === 'Daily' ? 'selected' : '') + '>Daily</option><option ' + (a.frequency === 'Weekly' ? 'selected' : '') + '>Weekly</option></select></label>' +
-            '<label style="font-size:12px;font-weight:650">Delivery<input name="deliveryTime" type="text" value="' + esc(a.deliveryTime) + '" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:3px;color:#111;background:#fff"></label>' +
+            '<label style="font-size:12px;font-weight:650">Delivery time<input name="deliveryTime" type="time" value="' + esc(String(a.deliveryTime || '08:00').slice(0,5)) + '" style="width:100%;padding:8px;border:1px solid #ccc;border-radius:6px;margin-top:3px;color:#111;background:#fff"></label>' +
           '</div>' +
-          '<p style="font-size:12px;color:#555;margin:8px 0">Topics: ' + esc((a.topics || []).join(', ')) + ' · Coverage: ' + esc(a.coverage) + '</p>' +
-          '<div style="font-size:11px;color:#555;margin-bottom:8px">7-layer briefing: ' + esc((a.briefingLayers || []).join(' > ')) + '</div>' +
-          '<button type="submit" style="min-height:40px;padding:8px 14px;border-radius:6px;background:#a3262b;color:#fff;border:0;font-weight:700;cursor:pointer">Confirm &amp; save agent on this device</button>' +
+          '<p style="font-size:12px;color:#555;margin:8px 0">Coverage: ' + esc(a.coverage) + ' · Language: ' + esc(a.language) + '</p>' +
+          '<div style="font-size:11px;color:#555;margin-bottom:8px">Briefing includes a summary, new developments, context, important changes and what to watch next.</div>' +
+          '<button type="submit" style="min-height:40px;padding:8px 14px;border-radius:6px;background:#a3262b;color:#fff;border:0;font-weight:700;cursor:pointer">Confirm &amp; save personal agent</button>' +
           '<div data-ta-agent-status="1" style="font-size:12px;margin-top:6px;color:#216647"></div>' +
         '</form>'
       );
@@ -644,18 +656,28 @@
         });
       });
       visWrap.querySelectorAll('[data-ta-agent-form]').forEach((form) => {
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
           const fd = new FormData(form);
-          const res = saveAgent({
+          const status = form.querySelector('[data-ta-agent-status]');
+          const submit = form.querySelector('button[type="submit"]');
+          submit.disabled = true;
+          submit.textContent = 'Saving…';
+          const res = await saveAgent({
             agentName: String(fd.get('agentName') || 'My Intelligence Agent'),
+            objective: String(fd.get('objective') || ''),
+            topics: String(fd.get('topics') || '').split(',').map((x) => x.trim()).filter(Boolean),
             frequency: String(fd.get('frequency') || 'Daily'),
-            deliveryTime: String(fd.get('deliveryTime') || '08:00 IST'),
-            savedAt: new Date().toISOString(),
-          });
-          form.querySelector('[data-ta-agent-status]').textContent = res.ok
-            ? 'Agent saved locally (' + res.count + ' active on this device).'
-            : 'Device storage unavailable.';
+            deliveryTime: String(fd.get('deliveryTime') || '08:00'),
+            coverage: String((env && env.personalAgentProposal && env.personalAgentProposal.coverage) || 'India and Global'),
+            language: String((env && env.personalAgentProposal && env.personalAgentProposal.language) || 'English'),
+            depth: String((env && env.personalAgentProposal && env.personalAgentProposal.depth) || 'Important developments + analysis'),
+          }, options.domain);
+          submit.disabled = false;
+          submit.textContent = 'Confirm & save personal agent';
+          status.textContent = res.ok
+            ? 'Saved to your personal agent inbox. The next briefing is scheduled for ' + new Date(res.data.agent.nextRunAt).toLocaleString() + '.'
+            : (res.data && res.data.message) || 'The agent could not be saved. Please try again.';
         });
       });
       container.append(visWrap);
@@ -942,6 +964,7 @@
         renderResponse(botBubble, data, {
           requireCitations: ctx.strictDomain,
           allowedUrl: ctx.allowedUrl,
+          domain: ctx.domain,
           lastQuery: q,
           onFollowUp: (nextQ, nextDepth) => askQuestion(nextQ || q, nextDepth),
         });
