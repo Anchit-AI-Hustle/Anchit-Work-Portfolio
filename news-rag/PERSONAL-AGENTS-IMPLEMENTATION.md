@@ -16,6 +16,10 @@
 - The shared widget is served by the `times-personal-assistants` Worker at `/assets/adaptive-assistant.js`.
 - Scheduled execution is dispatched hourly by the existing `lifecycle-os-cron` Worker through the `PERSONAL_AGENTS` service binding. The existing Cron slot is reused; no sixth Cron trigger was added.
 
+## Reproducible module build
+
+Before deploying the Workers after changing the canonical CJS RAG engine/live corpus or shared widget, run `node news-rag/build-worker-modules.mjs` from the repository root. It regenerates the ESM Worker modules and the packaged widget source from `api/` and `assets/` files. Keep the generated files committed with the source change.
+
 ## Cloudflare wiring
 
 - Workers: `times-news-query`, `times-personal-assistants`
