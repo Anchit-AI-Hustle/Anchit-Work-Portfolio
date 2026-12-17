@@ -110,4 +110,4 @@ export function buildPreviousBriefingContext(rows) {
   }).filter((item) => item.summary || item.sourceTitles.length).slice(0, 3);
 }
 
-export { classifyIntent, responseType, spoken, makeAgentProposal, safeSources, buildEnvelope, buildPreviousBriefingContext };
+export { classifyIntent, responseType, spoken, makeAgentProposal, safeSources, buildEnvelope };
