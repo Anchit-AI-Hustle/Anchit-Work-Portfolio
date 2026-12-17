@@ -616,6 +616,38 @@
     answerEl.style.cssText = 'white-space:pre-wrap;margin:8px 0;line-height:1.55;';
     container.append(answerEl);
 
+    if (env && Array.isArray(env.keyFacts) && env.keyFacts.length) {
+      const keyTitle = document.createElement('div');
+      keyTitle.style.cssText = 'font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:#ffd27d;margin:10px 0 5px;';
+      keyTitle.textContent = 'Key details';
+      const keyList = document.createElement('ul');
+      keyList.style.cssText = 'margin:0 0 10px 18px;padding:0;line-height:1.5;';
+      env.keyFacts.slice(0, 5).forEach((fact) => {
+        const item = document.createElement('li');
+        item.textContent = String(fact);
+        keyList.append(item);
+      });
+      container.append(keyTitle, keyList);
+    }
+    if (env && env.detailedExplanation && env.detailedExplanation !== env.directAnswer) {
+      const details = document.createElement('details');
+      details.style.cssText = 'margin:10px 0;padding:10px;border:1px solid rgba(255,255,255,.16);border-radius:9px;';
+      const summary = document.createElement('summary');
+      summary.textContent = 'More detail';
+      summary.style.cursor = 'pointer';
+      const body = document.createElement('p');
+      body.textContent = String(env.detailedExplanation);
+      body.style.cssText = 'white-space:pre-wrap;line-height:1.5;margin:8px 0 0;';
+      details.append(summary, body);
+      container.append(details);
+    }
+    if (env && env.background) {
+      const background = document.createElement('p');
+      background.textContent = 'Background: ' + String(env.background);
+      background.style.cssText = 'font-size:13px;line-height:1.5;margin:8px 0;';
+      container.append(background);
+    }
+
     if (env && env.spokenAnswer) {
       const actionRow = document.createElement('div');
       actionRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;';
