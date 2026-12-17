@@ -38,6 +38,11 @@ jobs:
           done
           BASE=http://127.0.0.1:8099 npm run test:telecalling
 
+      - name: Run TOI and ET Life browser QA before deployment
+        env:
+          PORTFOLIO_TEST_ORIGIN: http://127.0.0.1:8099
+        run: node scripts/toi-et-life-browser-check.mjs
+
       - name: Deploy Cloudflare Workers & Sync Knowledge
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
