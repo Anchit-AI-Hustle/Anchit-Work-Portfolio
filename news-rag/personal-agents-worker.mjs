@@ -287,6 +287,7 @@ function agentsPath(path) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url); const path = url.pathname;
+    if (path === '/assets/adaptive-assistant.js') return new Response(assistantWidget, { status: 200, headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
     if (path === '/api/assistant' || path === '/et-telecalling/api/assistant') return proxyAssistant(request, url, path);
     if (path === '/internal/run-due' && request.method === 'POST') {
       const result = await runDueAgents(env);
