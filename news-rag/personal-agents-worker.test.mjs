@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEnvelope } from './personal-agents-worker.mjs';
+import { buildEnvelope, makeAgentProposal } from './personal-agents-worker.mjs';
 
 test('assistant envelope exposes citations consumed by the UI', () => {
   const envelope = buildEnvelope('What changed today?', 'toi', {
@@ -32,4 +32,12 @@ test('assistant envelope never exposes a non-HTTPS citation', () => {
     sources: [{ title: 'Unsafe', url: 'javascript:alert(1)' }],
   });
   assert.equal(envelope.citations.length, 0);
+});
+
+test('natural-language agent requests become clean topics and useful names', () => {
+  const proposal = makeAgentProposal('Create a daily AI & markets intelligence agent', 'et');
+  assert.deepEqual(proposal.topics, ['AI & markets intelligence']);
+  assert.equal(proposal.frequency, 'Daily');
+  assert.equal(proposal.brand, 'et');
+  assert.equal(proposal.agentName, 'My AI & markets intelligence Agent');
 });
