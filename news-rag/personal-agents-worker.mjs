@@ -1,5 +1,5 @@
 import assistantWidget from './assistant-widget.mjs';
-import { classifyIntent, makeAgentProposal, buildEnvelope } from './response-contract.mjs';
+import { classifyIntent, makeAgentProposal, buildEnvelope, buildPreviousBriefingContext } from './response-contract.mjs';
 const ORIGIN = 'https://anchit-tandon.com';
 const COOKIE = '__Host-times-agent';
 const FREE_AGENT_LIMIT = 1;
@@ -121,9 +121,22 @@ async function listAgents(ownerHash, db, brand) {
 }
 async function runAgent(agent, env) {
   const topicList = JSON.parse(agent.topics_json || '[]');
+  const priorRows = await env.ET_NEWS.prepare(
+    'SELECT generated_at,content_json,sources_json FROM agent_briefings WHERE owner_hash=? AND agent_id=? ORDER BY generated_at DESC LIMIT 3'
+  ).bind(agent.owner_hash, agent.agent_id).all();
+  const previousBriefings = buildPreviousBriefingContext(priorRows?.results || []);
+  const previousContext = previousBriefings.map((item, index) =>
+    (index + 1) + '. ' + (item.generatedAt || 'Earlier') + ': ' + item.summary +
+    (item.sourceTitles.length ? ' Covered sources: ' + item.sourceTitles.join('; ') : '')
+  ).join('\\n').slice(0, 3000);
   const question = 'What are the latest verified developments about ' + topicList.join(', ') +
     ' that are relevant to this objective: ' + cleanText(agent.objective, 600) +
-    '? Explain the important details and why they matter when supported by evidence. Use the existing agent conversation history to avoid repeating unchanged stories. If there is no significant new information, say so clearly.';
+    '? Explain important details and why they matter when supported by evidence. Compare new evidence with the previous briefings below. Do not repeat unchanged stories; include a previously covered story only when there is a material new development. If nothing material changed, say so clearly.' +
+    (previousContext ? '\\nRecent briefings already delivered (for comparison, not as new evidence):\\n' + previousContext : '');
+  const history = previousBriefings.map((item) => ({
+    role: 'assistant',
+    content: 'Earlier briefing: ' + item.summary + (item.sourceTitles.length ? ' Sources covered: ' + item.sourceTitles.join('; ') : ''),
+  }));
   let agentConfig = {};
   try { agentConfig = JSON.parse(agent.config_json || '{}'); } catch {}
   const depthMap = { 'Quick summary': 'quick', 'Detailed analysis': 'detailed', 'Deep research': 'deep' };
@@ -135,7 +148,7 @@ async function runAgent(agent, env) {
   };
   const response = await fetch(ORIGIN + '/et-telecalling/api/news/query', {
     method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN },
-    body: JSON.stringify({ brand: agent.brand, question, sessionId: ('agent_' + agent.agent_id.replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 70), history: [], responsePreferences }),
+    body: JSON.stringify({ brand: agent.brand, question, sessionId: ('agent_' + agent.agent_id.replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 70), history, responsePreferences }),
     signal: AbortSignal.timeout(25000),
   });
   const data = await response.json();
