@@ -436,7 +436,7 @@ function normalizeResponsePreferences(value) {
 }
 
 function citationsAreGrounded(answer, sources) {
-  const refs = [...String(answer || '').matchAll(/\\[(\\d+)\\]/g)].map((m) => Number(m[1]));
+  const refs = [...String(answer || '').matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
   return refs.length > 0 && refs.every((n) => Number.isInteger(n) && n >= 1 && n <= sources.length);
 }
 
