@@ -196,6 +196,11 @@ async function runAgent(agent, env) {
   });
   const data = await response.json();
   if (!response.ok || !data?.answer || !Array.isArray(data.sources) || !data.sources.length || data.status === 'insufficient_evidence' || data.status === 'unavailable') return { saved: false, reason: 'insufficient_evidence' };
+  if (/no (significant )?(new )?(developments|information|updates)|nothing significant has changed|no material change/i.test(data.answer)) {
+    await env.ET_NEWS.prepare('UPDATE personal_agents SET last_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=?')
+      .bind(new Date().toISOString(), new Date().toISOString(), agent.agent_id, agent.owner_hash).run();
+    return { saved: false, reason: 'no_significant_change' };
+  }
   const briefingId = 'br_' + crypto.randomUUID().replace(/-/g, '');
   const generatedAt = new Date().toISOString();
   const content = {
@@ -276,8 +281,9 @@ async function handleAgents(request, env, url, path) {
       return json({ ok: true, id, status, nextRunAt: next }, 200, headers);
     }
     if (request.method === 'DELETE') {
-      await env.ET_NEWS.prepare("UPDATE personal_agents SET status='deleted',next_run_at=NULL,updated_at=? WHERE agent_id=? AND owner_hash=?").bind(new Date().toISOString(), id, owner.ownerHash).run();
-      return json({ ok: true, deleted: true }, 200, headers);
+      await env.ET_NEWS.prepare('DELETE FROM agent_briefings WHERE agent_id=? AND owner_hash=?').bind(id, owner.ownerHash).run();
+      await env.ET_NEWS.prepare('DELETE FROM personal_agents WHERE agent_id=? AND owner_hash=?').bind(id, owner.ownerHash).run();
+      return json({ ok: true, deleted: true, briefingsDeleted: true }, 200, headers);
     }
     if (request.method === 'POST' && parts[1] === 'run') {
       const next = nextScheduledAt(existing.timezone, existing.delivery_time, existing.frequency, new Date());
