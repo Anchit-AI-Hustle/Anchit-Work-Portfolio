@@ -146,7 +146,7 @@ function append(text,who){const p=document.createElement('p');p.className=who===
       const payload={brand,name:name.value.trim(),objective:objective.value.trim(),topics:topic.value.split(',').map(x=>x.trim()).filter(Boolean),frequency:frequency.value,deliveryTime:delivery.value||'08:00',timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Kolkata',language:language.value,coverage:proposal.coverage||'India and Global',depth:proposal.depth||'Important developments + analysis'};
       const result=await api('',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       submit.disabled=false;submit.textContent='Save agent';
-      if(!result.ok){status.textContent=result.data.message||'The agent could not be saved. Please try again.';return;}
+      if(!result.ok){status.textContent=result.data.message||'The agent could not be saved. Please try again.';if(result.data.upgradeUrl){const link=document.createElement('a');link.href=result.data.upgradeUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Explore membership plans';link.style.display='inline-block';link.style.marginTop='6px';status.append(document.createTextNode(' '),link);}return;}
       status.textContent='Agent saved. Your next briefing is scheduled for '+when(result.data.agent.nextRunAt)+'.';
       await refresh(brand);
     });
