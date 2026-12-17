@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEnvelope, makeAgentProposal } from './response-contract.mjs';
+import { buildEnvelope, makeAgentProposal, buildPreviousBriefingContext } from './response-contract.mjs';
 
 test('assistant envelope exposes citations consumed by the UI', () => {
   const envelope = buildEnvelope('What changed today?', 'toi', {
@@ -40,4 +40,14 @@ test('natural-language agent requests become clean topics and useful names', () 
   assert.equal(proposal.frequency, 'Daily');
   assert.equal(proposal.brand, 'et');
   assert.equal(proposal.agentName, 'My AI & markets intelligence Agent');
+});
+
+test('personal agents receive compact history from prior briefings', () => {
+  const context = buildPreviousBriefingContext([
+    { generated_at: '2026-12-17T08:00:00Z', content_json: JSON.stringify({ summary: 'The central bank held rates.' }), sources_json: JSON.stringify([{ title: 'Policy statement' }]) },
+    { generated_at: '2026-12-16T08:00:00Z', content_json: JSON.stringify({ summary: 'Inflation eased.' }), sources_json: '[]' },
+  ]);
+  assert.equal(context.length, 2);
+  assert.match(context[0].summary, /central bank held rates/);
+  assert.deepEqual(context[0].sourceTitles, ['Policy statement']);
 });
