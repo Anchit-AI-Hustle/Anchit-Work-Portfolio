@@ -43,7 +43,7 @@ function classifyIntent(query, domain = 'all', mode = 'customer') {
 
   let businessUnit = 'ask_toi';
   if (mode === 'agent') businessUnit = 'telesuite_copilot';
-  else if (matched.intent === 'agent_creation') businessUnit = 'personal_agent';
+  else if (matched.intent === 'agent_creation') businessUnit = domain === 'et' ? 'ask_et' : domain === 'toi' ? 'ask_toi' : 'personal_agent';
   else if (/\b(membership|subscribe|subscription|buy|concierge|complimentary|already have access|cheaper option)\b/i.test(q)) businessUnit = 'membership_concierge';
   else if (domain === 'et') businessUnit = 'ask_et';
   else if (domain === 'toi') businessUnit = 'ask_toi';
