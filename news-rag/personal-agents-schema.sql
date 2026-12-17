@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS personal_agents (
   next_run_at TEXT
 );
 CREATE INDEX IF NOT EXISTS personal_agents_due ON personal_agents(status,next_run_at);
-CREATE INDEX IF NOT EXISTS personal_agents_owner ON personal_agents(owner_hash,status,created_at);
+CREATE INDEX IF NOT EXISTS personal_agents_owner ON personal_agents(owner_hash,status,created_at);\nCREATE UNIQUE INDEX IF NOT EXISTS personal_agents_one_active_per_owner ON personal_agents(owner_hash) WHERE status='active';
 CREATE TABLE IF NOT EXISTS agent_briefings (
   briefing_id TEXT PRIMARY KEY,
   agent_id TEXT NOT NULL REFERENCES personal_agents(agent_id) ON DELETE CASCADE,
