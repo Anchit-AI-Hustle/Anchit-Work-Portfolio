@@ -1,5 +1,5 @@
-import ragEngine from '../api/_rag-engine.js';
-import liveRag from '../api/_live-rag.js';
+import * as ragEngine from './engine.mjs';
+import * as liveRag from './live.mjs';
 import { EMBEDDING_MODEL, sourceOK as brandSourceOK } from './ingestor.mjs';
 
 const { retrieveChunks } = ragEngine;
