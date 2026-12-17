@@ -679,14 +679,14 @@
                 action.addEventListener('click', async () => {
                   action.disabled = true;
                   await fetch('/api/personal-agents/' + encodeURIComponent(agent.id), { method: 'PATCH', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: agent.status === 'active' ? 'paused' : 'active' }) });
-                  agentsBtn.click();
+                  agentsBtn.disabled = false; agentsBtn.click();
                 });
                 const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete'; remove.style.marginLeft = '6px';
                 remove.addEventListener('click', async () => {
                   if (!window.confirm('Delete this agent and its briefing history?')) return;
                   remove.disabled = true;
                   await fetch('/api/personal-agents/' + encodeURIComponent(agent.id), { method: 'DELETE', credentials: 'same-origin' });
-                  agentsBtn.click();
+                  agentsBtn.disabled = false; agentsBtn.click();
                 });
                 card.append(action, remove); panel.append(card);
               });
