@@ -287,7 +287,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url); const path = url.pathname;
     if (path === '/api/assistant' || path === '/et-telecalling/api/assistant') return proxyAssistant(request, url, path);
-    if (path === '/internal/run-due' && request.method === 'POST') {\n      const result = await runDueAgents(env);\n      return json({ ok: true, ...result });\n    }\n    if (path === '/api/personal-agents/health' || path === '/et-telecalling/api/agents/health') return json({ ok: true, storage: Boolean(env.ET_NEWS), persistence: 'd1', freeAgentLimit: FREE_AGENT_LIMIT, scheduling: 'hourly-cron', delivery: 'in_app_inbox' });
+    if (path === '/internal/run-due' && request.method === 'POST') {
+      const result = await runDueAgents(env);
+      return json({ ok: true, ...result });
+    }
+    if (path === '/api/personal-agents/health' || path === '/et-telecalling/api/agents/health') return json({ ok: true, storage: Boolean(env.ET_NEWS), persistence: 'd1', freeAgentLimit: FREE_AGENT_LIMIT, scheduling: 'hourly-cron', delivery: 'in_app_inbox' });
     if (agentsPath(path)) return handleAgents(request, env, url, path);
     return json({ error: 'Not found' }, 404);
   },
