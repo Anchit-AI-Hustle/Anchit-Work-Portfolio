@@ -1,5 +1,5 @@
-import corpus from '../api/_times-rag-corpus.js';
-import liveRag from '../api/_live-rag.js';
+import * as corpus from './corpus.mjs';
+import * as liveRag from './live.mjs';
 
 const { CHUNKS: STATIC_CHUNKS } = corpus;
 const { OFFICIAL_FEEDS, PUBLIC_PAGES, parseRssItems, extractHtmlAndLinks } = liveRag;
