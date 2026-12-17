@@ -1,3 +1,4 @@
+import assistantWidget from './assistant-widget.mjs';
 const ORIGIN = 'https://anchit-tandon.com';
 const COOKIE = '__Host-times-agent';
 const FREE_AGENT_LIMIT = 1;
