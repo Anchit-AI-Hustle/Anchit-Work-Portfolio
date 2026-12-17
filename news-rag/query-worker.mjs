@@ -1,4 +1,5 @@
 import { newsQuery } from './query.mjs';
+import { syncAllBrands } from './ingestor.mjs';
 
 const headers = {
   'Content-Type': 'application/json; charset=utf-8',
@@ -26,5 +27,12 @@ export default {
       }
     }
     return json({ error: 'Not found' }, 404);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(syncAllBrands(env, {
+      maxFeeds: 6,
+      itemsPerFeed: 10,
+      maxEmbeddingChunks: 80,
+    }));
   },
 };
