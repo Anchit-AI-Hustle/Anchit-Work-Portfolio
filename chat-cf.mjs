@@ -5,7 +5,7 @@ import handler from './api/chat.js';
 import etRagHandler from './api/_et-rag.js';
 
 function shimNode(fn) {
-  return async function handle(request) {
+  return async function handle(request, env) {
     const headers = {};
     request.headers.forEach((v, k) => { headers[k.toLowerCase()] = v; });
     headers['x-forwarded-for'] = request.headers.get('cf-connecting-ip') || headers['x-forwarded-for'] || '';
@@ -14,7 +14,7 @@ function shimNode(fn) {
       try { body = await request.json(); } catch { body = {}; }
     }
     const url = new URL(request.url);
-    const req = { method: request.method, headers, body, url: url.pathname + url.search, query: Object.fromEntries(url.searchParams), socket: {} };
+    const req = { method: request.method, headers, body, url: url.pathname + url.search, query: Object.fromEntries(url.searchParams), socket: {}, cfEnv: env || null };
     return new Promise((resolve) => {
       const out = new Headers();
       let code = 200;

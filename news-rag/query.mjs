@@ -104,14 +104,16 @@ function contextualizeQuery(question, history) {
   if (!history.length) return question;
   const qLower = question.toLowerCase();
   const isFollowUp =
-    question.split(/\s+/).length <= 7 ||
-    /\b(it|that|this|they|them|their|those|these|same|above|price|cost|how much|when|where|schedule|batches|compare|more|details)\b/.test(qLower);
+    question.split(/\s+/).length <= 8 ||
+    /\b(it|that|this|they|them|their|those|these|same|above|price|cost|how much|when|where|schedule|batches|compare|more|details|also|next)\b/.test(qLower);
   if (!isFollowUp) return question;
-  const recentTopics = history
-    .slice(-4)
-    .map((m) => tokens(m.content).slice(0, 5).join(' '))
-    .filter(Boolean)
-    .join(' ');
+  const userTurns = history.filter((m) => m.role === 'user').slice(-2);
+  const assistantLast = history.filter((m) => m.role === 'assistant').slice(-1);
+  const userTopics = userTurns.map((m) => tokens(m.content).slice(0, 6).join(' ')).filter(Boolean);
+  const assistantCue = userTopics.length
+    ? []
+    : assistantLast.map((m) => tokens(m.content).slice(0, 4).join(' ')).filter(Boolean);
+  const recentTopics = [...userTopics, ...assistantCue].join(' ');
   return recentTopics ? `${question} ${recentTopics}` : question;
 }
 

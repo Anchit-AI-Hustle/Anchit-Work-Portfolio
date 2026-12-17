@@ -45,6 +45,29 @@ async function verifyBackendApis() {
   });
   check('Orchestration blocks gated action without human approval', gatedRes.status === 403, `status ${gatedRes.status}`);
 
+  for (const wf of ['plan-parity-audit', 'answer-verification', 'shortlist-qa']) {
+    const wfRes = await fetch(`${BASE}/et-telecalling/api/orchestration`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify({ workflow: wf }),
+    });
+    const wfData = await wfRes.json();
+    check(`Orchestration workflow ${wf} verifies live state`, wfRes.ok && wfData.verified === true, JSON.stringify(wfData));
+  }
+
+  // 2b. Floating /api/et-rag endpoint uses Workers AI LLM even with freeOnly:true
+  const ragRes = await fetch(`${BASE}/api/et-rag`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ query: 'Compare ET Prime and TOI+ plans', domain: 'et', mode: 'customer', freeOnly: true, live: false }),
+  });
+  const ragData = await ragRes.json();
+  check(
+    'API /api/et-rag freeOnly uses grounded LLM engine (not rag-extractive)',
+    ragRes.ok && Boolean(ragData.answer) && ragData.engine && ragData.engine !== 'rag-extractive' && ragData.engine !== 'no-evidence',
+    `engine=${ragData.engine} citations=${ragData.citations?.length}`
+  );
+
   // 3. Shortlist KV persistence
   const sRes = await fetch(`${BASE}/et-telecalling/api/shortlists`, {
     method: 'POST',
@@ -173,18 +196,26 @@ async function runBrowserQa(customerRefUrl) {
     await page.click('[data-shop="health"]');
     const healthTxt = await page.textContent('[data-shop-panel="health"]');
     check('Health+ tab shows both Yoga & Diet Plans (₹64/day)', healthTxt.includes('Daily Online Yoga') && healthTxt.includes('Personalised Diet Plan') && healthTxt.includes('₹64'), '');
+    await page.click('[data-batch-filter="morning"]');
+    const batchStatus = await page.textContent('#healthBatchStatus');
+    check('Health+ morning batch selector updates schedule status', batchStatus.includes('5:15 AM') && batchStatus.includes('9:00 AM'), batchStatus);
 
     await page.click('[data-shop="marathon"]');
     const marathonTxt = await page.textContent('[data-shop-panel="marathon"]');
     check('Marathon tab shows Bengaluru Classic & Premium passes', marathonTxt.includes('₹2,118') && marathonTxt.includes('₹6,342'), '');
+    await page.click('[data-race-dist="10K"]');
+    const distStatus = await page.textContent('#marathonDistStatus');
+    check('Marathon 10K distance selector updates cut-off readout', distStatus.includes('90 mins') && distStatus.includes('2,118'), distStatus);
 
     // Shortlist & owned entitlement exclusion
     await page.click('[data-shop="et"]');
-    await page.click('[data-shop-panel="et"] [data-plan="et"]');
+    await page.click('[data-shop-panel="et"] [data-tier-shortlist="et"]');
     await page.click('[data-shop="health"]');
     await page.click('[data-shop-panel="health"] [data-plan="health"]');
     const selectedLabel = await page.textContent('#shopSelected');
-    check('Shortlist updates count to 2 memberships', selectedLabel.includes('2 memberships'), selectedLabel);
+    check('Shortlist updates count to 2 memberships (including per-tier button)', selectedLabel.includes('2 memberships'), selectedLabel);
+    const shortlistCardsTxt = await page.textContent('#cards');
+    check('Shortlist cards show concrete reference prices', shortlistCardsTxt.includes('2,999') && shortlistCardsTxt.includes('64'), shortlistCardsTxt);
 
     await page.click('#bundle-builder summary');
     await page.check('#owned input[value="et"]');

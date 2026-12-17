@@ -114,13 +114,14 @@ export async function collectApprovedRecords(brand, options = {}) {
   for (const c of STATIC_CHUNKS) {
     if (c.domain !== brand) continue;
     if (!sourceOK(c.url, brand)) continue;
+    const staticDate = c.publishedAt || '2026-12-11T00:00:00.000Z';
     records.push({
       url: c.url + '#corpus-' + c.id,
       canonicalUrl: c.url,
       title: c.title,
       section: 'platform-catalogue',
-      published_at: nowIso,
-      updated_at: nowIso,
+      published_at: staticDate,
+      updated_at: staticDate,
       text: `${c.title}. ${c.content} Keywords: ${(c.keywords || []).join(', ')}.`,
     });
   }

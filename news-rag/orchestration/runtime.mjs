@@ -1,5 +1,9 @@
 import unitsConfig from './units.json' with { type: 'json' };
 import { syncAllBrands } from '../ingestor.mjs';
+import { newsQuery } from '../query.mjs';
+import liveRag from '../../api/_live-rag.js';
+
+const { PUBLIC_PAGES, extractHtmlAndLinks } = liveRag;
 
 const GATED_ACTIONS = new Set(unitsConfig.policy.requireHumanApproval || []);
 const ALLOWED_WORKFLOWS = new Set(unitsConfig.runtime?.autogpt?.workflows || []);
@@ -135,16 +139,117 @@ export async function handleOrchestrationRequest(req, env, json) {
     });
   }
 
-  if (targetWorkflow === 'plan-parity-audit' || targetWorkflow === 'answer-verification' || targetWorkflow === 'shortlist-qa') {
-    const status = await getOrchestrationStatus(env);
+  if (targetWorkflow === 'plan-parity-audit') {
+    const targetBrands = ['et', 'toi', 'health', 'marathon'].includes(unitId) ? [unitId] : ['et', 'toi', 'health', 'marathon'];
+    const checks = {};
+    for (const brand of targetBrands) {
+      const page = (PUBLIC_PAGES || []).find((p) => p.domain === brand);
+      let liveReachable = false;
+      let title = '';
+      if (page) {
+        try {
+          const resp = await fetch(page.url, { headers: { 'user-agent': 'TimesRAG-Audit/1.0' }, signal: AbortSignal.timeout(6000) });
+          liveReachable = resp.ok;
+          if (resp.ok) {
+            const html = await resp.text();
+            title = extractHtmlAndLinks(html, page.url).title || '';
+          }
+        } catch {
+          liveReachable = false;
+        }
+      }
+      const status = await getOrchestrationStatus(env);
+      const t = status.telemetry[brand] || {};
+      checks[brand] = {
+        bound: Boolean(t.bound),
+        articles: t.articles || 0,
+        vectors: t.vectors || 0,
+        officialUrl: page?.url || null,
+        liveReachable,
+        officialTitle: title.slice(0, 120),
+      };
+    }
     return json({
       ok: true,
       runtime: 'autogpt-bounded-executor',
       controlPlane: 'paperclip',
       workflow: targetWorkflow,
       unit: unitId,
-      verified: Object.values(status.telemetry).every((t) => t.bound && t.articles > 0),
-      telemetry: status.telemetry,
+      verified: Object.values(checks).every((c) => c.bound && c.articles > 0 && c.liveReachable),
+      checks,
+    });
+  }
+
+  if (targetWorkflow === 'answer-verification') {
+    const probes = {
+      et: 'ET Prime membership plans and benefits',
+      toi: 'TOI+ subscription plan price and ad-free benefits',
+      health: 'Times Health+ yoga live batch timings and diet plans',
+      marathon: 'Times Marathon Bengaluru 2026 run categories and fees',
+    };
+    const targetBrands = ['et', 'toi', 'health', 'marathon'].includes(unitId) ? [unitId] : ['et', 'toi', 'health', 'marathon'];
+    const reqOrigin = new URL(req.url).origin;
+    const results = await Promise.all(
+      targetBrands.map(async (brand) => {
+        try {
+          const probeReq = {
+            method: 'POST',
+            url: req.url,
+            headers: new Headers({ Origin: reqOrigin, 'Content-Type': 'application/json' }),
+            text: async () => JSON.stringify({ brand, question: probes[brand] }),
+          };
+          const res = await newsQuery(probeReq, env, (payload) => payload);
+          const ok = Boolean(
+            res?.answer &&
+              Array.isArray(res.sources) &&
+              res.sources.length > 0 &&
+              Array.isArray(res.infoTiles) &&
+              res.infoTiles.length > 0 &&
+              Array.isArray(res.followUps) &&
+              res.followUps.length > 0
+          );
+          return [brand, { verified: ok, engine: res?.engine || 'unknown', sources: res?.sources?.length || 0, followUps: res?.followUps?.length || 0 }];
+        } catch (err) {
+          return [brand, { verified: false, error: err?.message || 'probe_failed' }];
+        }
+      })
+    );
+    const checks = Object.fromEntries(results);
+    return json({
+      ok: true,
+      runtime: 'autogpt-bounded-executor',
+      controlPlane: 'paperclip',
+      workflow: targetWorkflow,
+      unit: unitId,
+      verified: Object.values(checks).every((c) => c.verified),
+      checks,
+    });
+  }
+
+  if (targetWorkflow === 'shortlist-qa') {
+    let kvOk = false;
+    let roundTrip = false;
+    if (env?.SHORTLISTS) {
+      kvOk = true;
+      try {
+        const probeKey = 'qa:shortlist-probe';
+        const stamp = { checkedAt: new Date().toISOString(), status: 'ok' };
+        await env.SHORTLISTS.put(probeKey, JSON.stringify(stamp), { expirationTtl: 120 });
+        const got = await env.SHORTLISTS.get(probeKey, 'json');
+        roundTrip = got?.status === 'ok';
+        await env.SHORTLISTS.delete(probeKey);
+      } catch {
+        roundTrip = false;
+      }
+    }
+    return json({
+      ok: true,
+      runtime: 'autogpt-bounded-executor',
+      controlPlane: 'paperclip',
+      workflow: targetWorkflow,
+      unit: unitId,
+      verified: kvOk && roundTrip,
+      checks: { shortlistsKvBound: kvOk, roundTripOk: roundTrip },
     });
   }
 

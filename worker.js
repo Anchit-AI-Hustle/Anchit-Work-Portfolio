@@ -66,7 +66,7 @@ export default {
     if (path === '/api/myra-autopilot' || path === '/api/myra-autopilot/') return handleMyra(request, env);
     if (path === '/api/epoch-demo' || path === '/api/epoch-demo/') return handleEpochDemo(request);
     if (path === '/api/chat') return handleChat(request);
-    if (path === '/api/et-rag' || path === '/api/et-rag/') return handleEtRag(request);
+    if (path === '/api/et-rag' || path === '/api/et-rag/') return handleEtRag(request, env);
     // The rest of what the pages call, run here instead of on Vercel: the same
     // api/ handlers behind a small shim (api-cf.mjs). /how-to/api/cascade is
     // the same route, because the /how-to prefix is stripped above. /api/chat
