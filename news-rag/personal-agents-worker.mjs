@@ -182,9 +182,13 @@ async function listAgents(ownerHash, db, brand) {
 }
 async function runAgent(agent, env) {
   const topicList = JSON.parse(agent.topics_json || '[]');
+  const previous = await env.ET_NEWS.prepare('SELECT content_json FROM agent_briefings WHERE agent_id=? AND owner_hash=? ORDER BY generated_at DESC LIMIT 1').bind(agent.agent_id, agent.owner_hash).first();
+  let previousSummary = '';
+  try { previousSummary = JSON.parse(previous?.content_json || '{}').summary || ''; } catch {}
+  const previousContext = previousSummary ? ' Previous briefing to avoid repeating: ' + previousSummary.slice(0, 1200) + '. Only include a story again if there is a material verified change.' : '';
   const question = 'Prepare my ' + agent.frequency.toLowerCase() + ' intelligence briefing about ' + topicList.join(', ') +
     '. Objective: ' + cleanText(agent.objective, 600) +
-    '. Include only relevant, verified developments. Explain what happened, the important details, why it matters when supported by evidence, what has changed, and what to watch next. Do not repeat old stories. If there is no significant new information, say so clearly.';
+    '. Include only relevant, verified developments. Explain what happened, the important details, why it matters when supported by evidence, what has changed, and what to watch next. Do not repeat old stories. If there is no significant new information, say so clearly.' + previousContext;
   const response = await fetch(ORIGIN + '/et-telecalling/api/news/query', {
     method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN },
     body: JSON.stringify({ brand: agent.brand, question, sessionId: ('agent_' + agent.agent_id.replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 70), history: [] }),
@@ -203,6 +207,7 @@ async function runAgent(agent, env) {
   await env.ET_NEWS.prepare('INSERT INTO agent_briefings(briefing_id,agent_id,owner_hash,brand,generated_at,content_json,sources_json,freshness_status) VALUES(?,?,?,?,?,?,?,?)')
     .bind(briefingId, agent.agent_id, agent.owner_hash, agent.brand, generatedAt, JSON.stringify(content), JSON.stringify(sources), data.status === 'grounded' ? 'grounded' : 'reference_only').run();
   await env.ET_NEWS.prepare('UPDATE personal_agents SET last_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=?').bind(generatedAt, generatedAt, agent.agent_id, agent.owner_hash).run();
+  await env.ET_NEWS.prepare('DELETE FROM agent_briefings WHERE agent_id=? AND briefing_id NOT IN (SELECT briefing_id FROM agent_briefings WHERE agent_id=? ORDER BY generated_at DESC LIMIT 90)').bind(agent.agent_id, agent.agent_id).run();
   return { saved: true, briefingId };
 }
 async function handleAgents(request, env, url, path) {
@@ -216,7 +221,7 @@ async function handleAgents(request, env, url, path) {
   if (request.method === 'GET' && !parts.length) {
     const brand = cleanText(url.searchParams.get('brand'), 10).toLowerCase();
     const agents = await listAgents(owner.ownerHash, env.ET_NEWS, brand);
-    return json({ agents, entitlement: { tier: 'free', activeAgentLimit: FREE_AGENT_LIMIT, premiumEntitlementVerified: false }, delivery: 'in_app_inbox', notice: 'Agents and briefings are saved to this browser session. Cross-device account sync and push/email delivery require account and notification integrations.' }, 200, headers);
+    return json({ agents, entitlement: { tier: 'free', activeAgentLimit: FREE_AGENT_LIMIT, premiumEntitlementVerified: false }, delivery: 'in_app_inbox', notice: 'One active free agent is currently available per browser. Prime entitlement checks, cross-device account sync and email/push delivery are not yet connected.' }, 200, headers);
   }
   if (request.method === 'POST' && !parts.length) {
     let body;
@@ -236,9 +241,14 @@ async function handleAgents(request, env, url, path) {
     const now = new Date().toISOString();
     const next = nextScheduledAt(timezone, deliveryTime, frequency, new Date());
     const config = { coverage: cleanText(body.coverage, 80) || 'India and Global', language: cleanText(body.language, 40) || 'English', depth: cleanText(body.depth, 80) || 'Important developments + analysis', significantUpdateCriteria: cleanText(body.significantUpdateCriteria, 240) || 'Material developments and verified changes' };
-    await env.ET_NEWS.prepare('INSERT INTO personal_agents(agent_id,owner_hash,brand,name,objective,topics_json,config_json,frequency,delivery_time,timezone,status,created_at,updated_at,next_run_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .bind(id, owner.ownerHash, brand, name, objective, JSON.stringify(topics), JSON.stringify(config), frequency, deliveryTime, timezone, 'active', now, now, next).run();
-    return json({ ok: true, agent: { id, brand, name, objective, topics, config, frequency, deliveryTime, timezone, status: 'active', nextRunAt: next }, entitlement: { tier: 'free', activeAgentLimit: FREE_AGENT_LIMIT } }, 201, headers);
+    try {
+      await env.ET_NEWS.prepare('INSERT INTO personal_agents(agent_id,owner_hash,brand,name,objective,topics_json,config_json,frequency,delivery_time,timezone,status,created_at,updated_at,next_run_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        .bind(id, owner.ownerHash, brand, name, objective, JSON.stringify(topics), JSON.stringify(config), frequency, deliveryTime, timezone, 'active', now, now, next).run();
+    } catch (error) {
+      if (String(error).includes('UNIQUE constraint failed')) return json({ error: 'free_agent_limit', message: 'Only one active free agent is available per browser. Pause your existing agent or review the premium plan.', limit: FREE_AGENT_LIMIT, upgradeUrl: brand === 'et' ? 'https://buy.indiatimes.com/ET/plans' : 'https://buy.indiatimes.com/TOI/plans' }, 409, headers);
+      return json({ error: 'Agent storage is temporarily unavailable' }, 503, headers);
+    }
+    return json({ ok: true, agent: { id, brand, name, objective, topics, config, frequency, deliveryTime, timezone, status: 'active', nextRunAt: next }, entitlement: { tier: 'free', activeAgentLimit: FREE_AGENT_LIMIT, premiumEntitlementVerified: false } }, 201, headers);
   }
   if (parts.length >= 1) {
     const id = parts[0];
@@ -257,7 +267,12 @@ async function handleAgents(request, env, url, path) {
       const deliveryTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(body.deliveryTime || '') ? body.deliveryTime : existing.delivery_time;
       const timezone = body.timezone ? validTimezone(body.timezone) : existing.timezone;
       const next = status === 'active' ? nextScheduledAt(timezone, deliveryTime, frequency, new Date()) : null;
-      await env.ET_NEWS.prepare('UPDATE personal_agents SET name=?,objective=?,frequency=?,delivery_time=?,timezone=?,status=?,next_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=?').bind(name, objective, frequency, deliveryTime, timezone, status, next, new Date().toISOString(), id, owner.ownerHash).run();
+      try {
+        await env.ET_NEWS.prepare('UPDATE personal_agents SET name=?,objective=?,frequency=?,delivery_time=?,timezone=?,status=?,next_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=?').bind(name, objective, frequency, deliveryTime, timezone, status, next, new Date().toISOString(), id, owner.ownerHash).run();
+      } catch (error) {
+        if (String(error).includes('UNIQUE constraint failed')) return json({ error: 'free_agent_limit', message: 'Another active agent is already using your free allowance. Pause it before resuming this one.', limit: FREE_AGENT_LIMIT, upgradeUrl: existing.brand === 'et' ? 'https://buy.indiatimes.com/ET/plans' : 'https://buy.indiatimes.com/TOI/plans' }, 409, headers);
+        return json({ error: 'Agent update is temporarily unavailable' }, 503, headers);
+      }
       return json({ ok: true, id, status, nextRunAt: next }, 200, headers);
     }
     if (request.method === 'DELETE') {
@@ -278,13 +293,17 @@ async function runDueAgents(env) {
   const now = new Date().toISOString();
   const due = await env.ET_NEWS.prepare("SELECT * FROM personal_agents WHERE status='active' AND next_run_at IS NOT NULL AND next_run_at<=? ORDER BY next_run_at LIMIT ?").bind(now, MAX_DUE_PER_TICK).all();
   let processed = 0;
+  let skipped = 0;
   for (const agent of due.results || []) {
     const next = nextScheduledAt(agent.timezone, agent.delivery_time, agent.frequency, new Date());
     const claim = await env.ET_NEWS.prepare('UPDATE personal_agents SET next_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=? AND next_run_at=? AND status=?').bind(next, now, agent.agent_id, agent.owner_hash, agent.next_run_at, 'active').run();
     if (Number(claim?.meta?.changes || 0) !== 1) continue;
-    try { await runAgent(agent, env); processed += 1; } catch { /* next run remains scheduled */ }
+    try {
+      const result = await runAgent(agent, env);
+      if (result.saved) processed += 1; else skipped += 1;
+    } catch { skipped += 1; /* next run remains scheduled */ }
   }
-  return { processed };
+  return { processed, skipped };
 }
 function agentsPath(path) {
   return path === '/api/personal-agents' || path.startsWith('/api/personal-agents/') || path === '/et-telecalling/api/agents' || path.startsWith('/et-telecalling/api/agents/');
