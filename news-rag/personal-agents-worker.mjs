@@ -300,9 +300,24 @@ async function handleAgents(request, env, url, path) {
       const frequency = body.frequency === 'Weekly' ? 'Weekly' : body.frequency === 'Daily' ? 'Daily' : existing.frequency;
       const deliveryTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(body.deliveryTime || '') ? body.deliveryTime : existing.delivery_time;
       const timezone = body.timezone ? validTimezone(body.timezone) : existing.timezone;
+      let topics = [];
+      let config = {};
+      try { topics = JSON.parse(existing.topics_json || '[]'); } catch { topics = []; }
+      try { config = JSON.parse(existing.config_json || '{}'); } catch { config = {}; }
+      if (Array.isArray(body.topics)) {
+        topics = [...new Set(body.topics.map((x) => cleanText(x, 80)).filter(Boolean))].slice(0, 8);
+        if (!topics.length) return json({ error: 'At least one topic is required' }, 400, headers);
+      }
+      const incomingConfig = body.config && typeof body.config === 'object' && !Array.isArray(body.config) ? body.config : body;
+      for (const key of ['coverage', 'language', 'depth', 'significantUpdateCriteria']) {
+        if (typeof incomingConfig[key] === 'string') {
+          const max = key === 'significantUpdateCriteria' ? 240 : 80;
+          config[key] = cleanText(incomingConfig[key], max) || config[key];
+        }
+      }
       const next = status === 'active' ? nextScheduledAt(timezone, deliveryTime, frequency, new Date()) : null;
       try {
-        await env.ET_NEWS.prepare('UPDATE personal_agents SET name=?,objective=?,frequency=?,delivery_time=?,timezone=?,status=?,next_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=?').bind(name, objective, frequency, deliveryTime, timezone, status, next, new Date().toISOString(), id, owner.ownerHash).run();
+        await env.ET_NEWS.prepare('UPDATE personal_agents SET name=?,objective=?,topics_json=?,config_json=?,frequency=?,delivery_time=?,timezone=?,status=?,next_run_at=?,updated_at=? WHERE agent_id=? AND owner_hash=?').bind(name, objective, JSON.stringify(topics), JSON.stringify(config), frequency, deliveryTime, timezone, status, next, new Date().toISOString(), id, owner.ownerHash).run();
       } catch (error) {
         if (String(error).includes('UNIQUE constraint failed')) return json({ error: 'free_agent_limit', message: 'Another active agent is already using your free allowance. Pause it before resuming this one.', limit: FREE_AGENT_LIMIT, upgradeUrl: existing.brand === 'et' ? 'https://buy.indiatimes.com/ET/plans' : 'https://buy.indiatimes.com/TOI/plans' }, 409, headers);
         return json({ error: 'Agent update is temporarily unavailable' }, 503, headers);
@@ -358,3 +373,5 @@ export default {
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(runDueAgents(env)); },
 };
+
+export { buildEnvelope };
