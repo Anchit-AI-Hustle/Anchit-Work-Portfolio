@@ -61,7 +61,7 @@ function nextScheduledAt(timezone, deliveryTime, frequency, from = new Date()) {
 }
 function classifyIntent(question) {
   const q = String(question || '').toLowerCase();
-  if (/\b(create|set up|setup|build|make)\b.{0,55}\b(agent|assistant|tracker|briefing)\b|\b(track|follow|keep me updated|keep me informed)\b.{0,70}\b(topic|company|industry|market|news|developments)\b/.test(q)) return 'agent_creation';
+  if (/\b(create|set up|setup|build|make)\b.{0,55}\b(agent|assistant|tracker|briefing)\b|\b(track|follow|monitor|watch|keep me updated|keep me informed)\b.{0,90}\b(topic|company|industry|market|news|developments|about|on|ai|technology|stocks)\b/.test(q)) return 'agent_creation';
   if (/\b(compare|versus|vs\.?|difference between)\b/.test(q)) return 'comparison';
   if (/\b(why|cause|reason|what caused|how did .* happen)\b/.test(q)) return 'cause_analysis';
   if (/\b(impact|implications|affect|effect|consequences)\b/.test(q)) return 'impact_analysis';
@@ -78,9 +78,13 @@ function spoken(text) {
 }
 function makeAgentProposal(question, brand) {
   const raw = String(question || '').trim();
-  const cleaned = raw.replace(/^(please\s+)?(create|set up|setup|build|make)\s+(me\s+)?(a\s+)?/i, '')
-    .replace(/\b(personal\s+)?(news\s+)?(intelligence\s+)?(agent|assistant|tracker)\b/ig, '')
-    .replace(/\b(please|for me|every morning|daily|weekly|keep me updated|keep me informed)\b/ig, '').replace(/\s+/g, ' ').trim();
+  const cleaned = raw.replace(/^(please\s+)?(create|set up|setup|build|make)\s+(me\s+)?/i, '')
+    .replace(/^(a|an|my|personal)\s+/i, '')
+    .replace(/^(personal\s+)?(news\s+)?(intelligence\s+)?(agent|assistant|tracker)\s*/i, '')
+    .replace(/^(that\s+)?(to\s+)?(track|tracks|tracking|follow|follows|following|monitor|monitors|watch|watches)\s+/i, '')
+    .replace(/^(about|on)\s+/i, '')
+    .replace(/\b(please|for me|every morning|daily|weekly|keep me updated|keep me informed)\b/ig, '')
+    .replace(/\s+/g, ' ').trim();
   const topic = (cleaned || raw).replace(/[.!?]+$/, '').slice(0, 100);
   const nameTopic = topic.length > 44 ? topic.slice(0, 41).trim() + '...' : topic;
   return {
@@ -117,7 +121,7 @@ function buildEnvelope(question, brand, data) {
     : freshness === 'indexed_reference' ? 'This answer is based on indexed reference material. Time-sensitive details may need a current official check.' : '';
   return {
     schemaVersion: 1, intent, responseType: responseType(intent),
-    businessUnit: brand === 'et' ? 'ask_et' : brand === 'toi' ? 'ask_toi' : brand === 'health' ? 'times_health' : brand === 'marathon' ? 'times_marathon' : 'membership_concierge',
+    businessUnit: brand === 'et' ? 'ask_et' : brand === 'toi' ? 'ask_toi' : brand === 'health' ? 'times_health' : brand === 'marathon' ? 'times_marathon' : brand === 'all' ? 'telesuite_copilot' : 'membership_concierge',
     directAnswer: answer, spokenAnswer: spoken(answer), depth: 'adaptive',
     freshnessStatus: freshness, generatedAt: new Date().toISOString(), sections,
     keyFacts: keyPoints, visualComponents: Array.isArray(data?.envelope?.visualComponents) ? data.envelope.visualComponents : [],
@@ -226,7 +230,7 @@ async function handleAgents(request, env, url, path) {
     const timezone = validTimezone(body.timezone);
     if (!BRANDS.has(brand) || !name || !objective || !topics.length) return json({ error: 'Invalid agent configuration' }, 400, headers);
     const existing = await env.ET_NEWS.prepare("SELECT count(*) AS n FROM personal_agents WHERE owner_hash=? AND status='active'").bind(owner.ownerHash).first();
-    if (Number(existing?.n || 0) >= FREE_AGENT_LIMIT) return json({ error: 'free_agent_limit', message: 'Your free personal-agent allowance is in use. Pause or delete your current agent. Premium limits require verified subscription access.', limit: FREE_AGENT_LIMIT }, 409, headers);
+    if (Number(existing?.n || 0) >= FREE_AGENT_LIMIT) return json({ error: 'free_agent_limit', message: 'Your free personal-agent allowance is in use. Pause or delete your current agent. Premium limits require verified subscription access.', limit: FREE_AGENT_LIMIT, upgradeUrl: brand === 'et' ? 'https://buy.indiatimes.com/ET/plans' : 'https://buy.indiatimes.com/TOI/plans' }, 409, headers);
     const id = 'ag_' + crypto.randomUUID().replace(/-/g, '');
     const now = new Date().toISOString();
     const next = nextScheduledAt(timezone, deliveryTime, frequency, new Date());
