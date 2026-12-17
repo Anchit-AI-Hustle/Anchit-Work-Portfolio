@@ -736,6 +736,9 @@
     const allowedVisuals = env && Array.isArray(env.visualComponents)
       ? env.visualComponents.filter((comp) => comp.type !== 'agent_card' || ['et', 'toi'].includes(options.domain))
       : [];
+    if (env && env.personalAgentProposal && ['et', 'toi'].includes(options.domain) && !allowedVisuals.some((comp) => comp.type === 'agent_card')) {
+      allowedVisuals.push({ type: 'agent_card', title: 'Proposed Personal Intelligence Agent', data: env.personalAgentProposal });
+    }
     if (allowedVisuals.length) {
       const visWrap = document.createElement('div');
       visWrap.innerHTML = allowedVisuals.map(renderVisualComponent).join('');
