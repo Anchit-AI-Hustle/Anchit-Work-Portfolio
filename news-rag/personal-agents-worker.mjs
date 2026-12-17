@@ -108,7 +108,15 @@ function buildEnvelope(question, brand, data) {
   const infoTiles = (Array.isArray(data?.infoTiles) ? data.infoTiles : []).slice(0, 5);
   const sources = safeSources(data);
   const live = sources.some((s) => /live|rss|news/i.test(String(s.section || s.sourceType || '')));
-  const freshness = !sources.length ? 'unavailable' : live ? 'live_and_reference' : 'indexed_reference';
+  const freshness = data?.freshnessStatus || (!sources.length ? 'unavailable' : live ? 'live_and_reference' : 'indexed_reference');
+  const citations = sources.map((s) => ({
+    title: cleanText(s.title, 240),
+    url: cleanText(s.url, 1000),
+    domain: cleanText(s.domain || s.brand || brand.toUpperCase(), 40),
+    sourceType: cleanText(s.sourceType || s.section || 'reference', 60),
+    publishedAt: cleanText(s.published_at || s.publishedAt, 80),
+    snippet: cleanText(s.evidence || s.snippet || s.text, 420),
+  }));
   const sections = [];
   if (answer) sections.push({ type: 'answer', title: 'Answer', content: answer });
   if (intent === 'latest_briefing' && infoTiles.length) sections.push({ type: 'developments', title: 'Relevant developments', items: infoTiles });
@@ -121,10 +129,11 @@ function buildEnvelope(question, brand, data) {
     ? 'I could not verify enough relevant source material to give a complete current answer.'
     : freshness === 'indexed_reference' ? 'This answer is based on indexed reference material. Time-sensitive details may need a current official check.' : '';
   return {
-    schemaVersion: 1, intent, responseType: responseType(intent),
+    schemaVersion: 2, intent, responseType: responseType(intent), answerType: responseType(intent),
     businessUnit: brand === 'et' ? 'ask_et' : brand === 'toi' ? 'ask_toi' : brand === 'health' ? 'times_health' : brand === 'marathon' ? 'times_marathon' : brand === 'all' ? 'telesuite_copilot' : 'membership_concierge',
-    directAnswer: answer, spokenAnswer: cleanText(data?.spokenAnswer || data?.envelope?.spokenAnswer || spoken(answer), 420), depth: 'adaptive',
-    freshnessStatus: freshness, generatedAt: new Date().toISOString(), sections,
+    directAnswer: answer, spokenAnswer: cleanText(data?.spokenAnswer || data?.envelope?.spokenAnswer || spoken(answer), 420),
+    depth: cleanText(data?.responsePreferences?.depth || data?.depth || 'standard', 20),
+    freshnessStatus: freshness, generatedAt: new Date().toISOString(), sections, citations,
     keyFacts: keyPoints,
     detailedExplanation: data?.envelope?.detailedExplanation || data?.detailedExplanation || null,
     implications: data?.envelope?.implications || data?.implications || null,
@@ -169,7 +178,12 @@ async function proxyAssistant(request, url, path) {
     let data; try { data = await upstream.json(); } catch { return json({ error: 'Assistant response could not be read' }, 502); }
     if (!upstream.ok && !data?.answer) return json({ error: 'Assistant service unavailable', upstreamStatus: upstream.status }, 502);
     const envelope = buildEnvelope(question, brand, data);
-    return json({ ...data, envelope, answer: envelope.directAnswer || data.answer || '' }, upstream.status);
+    return json({
+      ...data,
+      citations: envelope.citations,
+      envelope,
+      answer: envelope.directAnswer || data.answer || '',
+    }, upstream.status);
   } catch { return json({ error: 'Assistant service temporarily unavailable. Please try again.' }, 503); }
 }
 async function listAgents(ownerHash, db, brand) {
