@@ -773,7 +773,7 @@
           status.textContent = res.ok
             ? 'Saved to your personal agent inbox. The next briefing is scheduled for ' + new Date(res.data.agent.nextRunAt).toLocaleString() + '.'
             : (res.data && res.data.message) || 'The agent could not be saved. Please try again.';
-          if (!res.ok && res.data && res.data.upgradeUrl) { const link = document.createElement('a'); link.href = res.data.upgradeUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Explore membership plans'; link.style.marginLeft = '6px'; status.append(link); }
+          if (!res.ok && res.data && res.data.upgradeUrl) { const link = document.createElement('a'); link.href = res.data.upgradeUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = options.domain === 'et' ? 'Explore ET Prime' : 'Explore TOI+'; link.style.marginLeft = '6px'; status.append(link); }
         });
       });
       container.append(visWrap);
