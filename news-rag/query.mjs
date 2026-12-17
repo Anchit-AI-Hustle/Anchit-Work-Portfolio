@@ -291,8 +291,25 @@ function isRelevantCandidate(question, candidate, queryTokens) {
   return matched.length >= 1 && (matched.length / queryTokens.length >= 0.33 || (candidate.vecScore || 0) >= 0.38);
 }
 
-function rankCandidates(question, list, queryTokens) {
+const CITY_RE = /\b(delhi|mumbai|bengaluru|bangalore|hyderabad|chennai|kolkata|pune|ahmedabad|chandigarh|lucknow|jaipur|kochi|patna|bhopal|nagpur|surat|indore|noida|gurgaon|gurugram)\b/i;
+
+function inferQueryBrands(question) {
+  const q = String(question || '').toLowerCase();
+  const matched = [];
+  if (/\b(et prime|etprime|economic times|ai edge|economist|stock reports|alpha trades)\b/.test(q)) matched.push('et');
+  if (/\b(toi\+?|times of india|epaper)\b/.test(q)) matched.push('toi');
+  if (/\b(health\+?|yoga|diet|dietitian|wellness|pranayama|meditation)\b/.test(q)) matched.push('health');
+  if (/\b(marathon|race|bib|running|21k|10k|5k|3k)\b/.test(q)) matched.push('marathon');
+  return matched;
+}
+
+function rankCandidates(question, list, queryTokens, brand = 'all') {
   const now = Date.now();
+  const qLower = String(question || '').toLowerCase();
+  const asksCity = /\b(city|cities|local|near me)\b/.test(qLower);
+  const asksBroadNews = /\b(major news|headlines|top stories|latest news|what is happening)\b/.test(qLower);
+  const targetSubBrands = brand === 'membership' ? inferQueryBrands(question) : [];
+
   return list
     .filter((c) => isRelevantCandidate(question, c, queryTokens))
     .map((c) => {
@@ -304,26 +321,44 @@ function rankCandidates(question, list, queryTokens) {
       const ts = timestamp(c);
       const ageDays = ts ? Math.max(0, (now - ts) / 86400000) : 30;
       const recency = ts ? Math.max(0, 1 - ageDays / 30) : 0.1;
+      const isLiveRss = c.section === 'live-rss' || c.sourceType === 'live-article';
+      const isCatalogue = c.section === 'platform-catalogue' || c.sourceType === 'platform-db';
+      const cityBoost = asksCity && CITY_RE.test(hay) ? 0.35 : 0;
+      const newsBoost = asksBroadNews && isLiveRss ? 0.28 : 0;
+      const catalogueBoost = isCatalogue && (brand === 'health' || brand === 'marathon' || brand === 'membership') ? 0.24 : 0;
+      const membershipFocusBoost =
+        targetSubBrands.length > 0 ? (targetSubBrands.includes(c.brand) ? 0.35 : -0.25) : 0;
+
       const hybridScore =
-        (c.vecScore || 0) * 0.48 +
-        (c.ftsScore || 0) * 0.25 +
+        (c.vecScore || 0) * 0.46 +
+        (c.ftsScore || 0) * 0.24 +
         lexOverlap * 0.22 +
         recency * 0.12 +
-        (c.section === 'live-rss' || c.sourceType === 'live-article' ? 0.08 : 0);
+        (isLiveRss ? 0.08 : 0) +
+        cityBoost +
+        newsBoost +
+        catalogueBoost +
+        membershipFocusBoost;
       return { ...c, hybridScore };
     })
     .sort((a, b) => b.hybridScore - a.hybridScore || timestamp(b) - timestamp(a));
 }
 
-function cleanSnippet(raw) {
-  return cleanNoDash(
+function cleanSnippet(raw, title = '') {
+  let s = cleanNoDash(
     String(raw || '')
       .replace(/https?:\/\/\S+/g, '')
       .replace(/\bPublished:\s*[^.]+(?:\.|$)/gi, '')
       .replace(/\bTopic:\s*[^.]+\./gi, '')
+      .replace(/\bKeywords:\s*[^.]+\.?/gi, '')
       .replace(/\(\s*\)/g, '')
       .replace(/\s{2,}/g, ' ')
   );
+  const cleanTitle = cleanNoDash(title).trim();
+  if (cleanTitle && s.toLowerCase().startsWith(cleanTitle.toLowerCase())) {
+    s = s.slice(cleanTitle.length).replace(/^[\s.:-]+/, '').trim();
+  }
+  return s || cleanTitle;
 }
 
 function formatShortDate(raw) {
@@ -369,32 +404,46 @@ function buildFallbackFollowUps(brand, question, sources) {
 }
 
 function buildInfoTiles(brand, sources) {
-  return sources.slice(0, 4).map((s) => ({
-    tag: s.section === 'live-rss' ? 'Latest reporting' : s.section === 'official-page' || s.section === 'live-page' ? 'Official page' : `${brand.toUpperCase()} guide`,
-    title: cleanNoDash(s.title),
-    summary: cleanSnippet(s.evidence).slice(0, 170) + (cleanSnippet(s.evidence).length > 170 ? '...' : ''),
-    date: formatShortDate(s.published_at),
-    url: s.url,
-  }));
+  return sources.slice(0, 4).map((s) => {
+    const clean = cleanSnippet(s.evidence, s.title);
+    return {
+      tag:
+        s.section === 'live-rss'
+          ? 'Latest reporting'
+          : s.section === 'official-page' || s.section === 'live-page'
+          ? 'Official page'
+          : `${brand.toUpperCase()} guide`,
+      title: cleanNoDash(s.title),
+      summary: clean.slice(0, 170) + (clean.length > 170 ? '...' : ''),
+      date: formatShortDate(s.published_at),
+      url: s.url,
+    };
+  });
 }
 
 async function generateGroundedLlm(env, brand, question, sources, history) {
   const evidenceBlock = sources
-    .map((s, i) => `[${i + 1}] ${s.title}${s.published_at ? ` (${s.published_at.slice(0, 10)})` : ''}\nURL: ${s.url}\nExtract: ${cleanSnippet(s.evidence)}`)
+    .map(
+      (s, i) =>
+        `[${i + 1}] ${s.title}${s.published_at ? ` (${s.published_at.slice(0, 10)})` : ''}\nURL: ${s.url}\nExtract: ${cleanSnippet(s.evidence, s.title)}`
+    )
     .join('\n\n');
 
   const brandRole = {
-    et: 'Ask ET, an editorial business and markets companion for The Economic Times and ET Prime',
-    toi: 'Ask TOI, a news companion for The Times of India and TOI+',
-    health: 'Ask Times Health+, a wellness programme guide for daily online yoga and personalised diet plans',
+    et: 'Ask ET, an authoritative editorial business and markets companion for The Economic Times and ET Prime',
+    toi: 'Ask TOI, an incisive news companion for The Times of India and TOI+',
+    health: 'Ask Times Health+, a clear wellness programme guide for daily online yoga and personalised diet plans',
     marathon: 'Ask Times Marathon, an official running event guide for the 4-city Times Internet Marathon series',
-    membership: 'Times Membership Concierge, helping customers compare ET Prime, TOI+, Times Health+ and Times Marathon without duplicate purchases',
+    membership: 'Times Membership Concierge, an impartial subscription advisor for ET Prime, TOI+, Times Health+ and Times Marathon',
   }[brand] || 'Times Assistant';
 
   const system =
     `You are ${brandRole}. Answer strictly from the RETRIEVED EVIDENCE and prior conversation turns. ` +
+    `Write crisp, natural, editorial-grade prose with concrete details: include exact prices (e.g. Rs 2,999, Rs 64/day, Rs 2,118), batch timings, dates, cut-offs, or metrics whenever present in the evidence. ` +
+    `Never write generic filler phrases such as "This matters because", "They matter because", "As per the program structure", "starting from a certain price point", or "provides comprehensive coverage". ` +
+    `If the user asks a broad comparison without naming entities (like "Compare two companies"), briefly contrast the relevant companies in the evidence and invite them to name specific ones next. ` +
     `Return ONLY valid JSON with this exact shape: ` +
-    `{"explanation":"2-4 clear explanatory sentences directly answering the question with inline citations [1], [2] and context on why it matters (no raw URLs)","keyPoints":["2 or 3 concise factual takeaway bullets"],"followUps":["3 specific, natural follow-up questions the user might ask next"]}. ` +
+    `{"explanation":"2-4 clear, informative sentences directly answering the question with inline citations [1], [2] (no raw URLs)","keyPoints":["3 concise, specific factual takeaways"],"followUps":["3 natural, specific follow-up questions ending with ? that directly continue this conversation"]}. ` +
     `Never invent prices, dates, or URLs. Never use em-dash or en-dash characters.`;
 
   const messages = [
@@ -603,7 +652,8 @@ export async function newsQuery(req, env, json) {
     let ranked = rankCandidates(
       question,
       [...byId.values()].filter((c) => c.text && c.text.length > 10),
-      queryTokens
+      queryTokens,
+      brand
     );
 
     // 3. Merge live RSS / official public page + structured corpus when needed or for fresh news
@@ -634,23 +684,26 @@ export async function newsQuery(req, env, json) {
           ftsScore: Math.min(1, (c.score || 0) / 8),
           vecScore: 0,
         }));
-      const extraRanked = rankCandidates(question, extraCandidates, queryTokens);
+      const extraRanked = rankCandidates(question, extraCandidates, queryTokens, brand);
       ranked = [...ranked, ...extraRanked].sort((a, b) => b.hybridScore - a.hybridScore || timestamp(b) - timestamp(a));
     }
 
-    // Deduplicate by canonical URL
+    // Deduplicate by canonical URL AND normalized title so overlapping pages never repeat identical tiles
     const seenUrls = new Set();
+    const seenTitles = new Set();
     const sources = [];
     for (const item of ranked) {
       const u = displayUrl(item.url);
-      if (seenUrls.has(u)) continue;
+      const normTitle = cleanNoDash(item.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      if (seenUrls.has(u) || (normTitle && seenTitles.has(normTitle))) continue;
       seenUrls.add(u);
+      if (normTitle) seenTitles.add(normTitle);
       sources.push({
         title: cleanNoDash(item.title),
         url: u,
         section: item.section || item.sourceType || '',
         published_at: item.publishedAt || '',
-        evidence: cleanSnippet(item.text).slice(0, 420),
+        evidence: cleanSnippet(item.text, item.title).slice(0, 420),
       });
       if (sources.length === 4) break;
     }

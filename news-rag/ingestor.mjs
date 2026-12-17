@@ -67,7 +67,18 @@ export function chunkText(text, maxWords = 180, stepWords = 150, maxChunks = 10)
   return chunks;
 }
 
-function cleanPublicPageText(html, url) {
+const PAGE_TITLE_OVERRIDES = {
+  'et-plans-live': 'ET Prime Official Subscription Plans & Pricing',
+  'toi-plans-live': 'TOI+ Official Subscription Plans & Offers',
+  'health-yoga-live': 'Times Health+ Live Online Yoga Classes',
+  'health-diet-live': 'Times Health+ Personalised Diet Plans & Nutrition',
+  'health-corp-live': 'Times Health+ Corporate Wellness Programmes',
+  'marathon-hub-live': 'Times Marathon 4-City Running Series Hub',
+  'marathon-blr-live': 'Times Marathon Bengaluru 2026 Registration & Passes',
+  'marathon-del-live': 'Times Marathon Delhi Cut-offs, Bib Expo & Prizes',
+};
+
+function cleanPublicPageText(html, url, pageId) {
   const extracted = extractHtmlAndLinks(html, url);
   // Also extract JSON-LD structured data when available (common on Times Health+ & Marathon)
   const ldTexts = [];
@@ -89,7 +100,7 @@ function cleanPublicPageText(html, url) {
   }
   const combined = [...ldTexts, extracted.text].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
   return {
-    title: extracted.title || url,
+    title: PAGE_TITLE_OVERRIDES[pageId] || extracted.title || url,
     text: combined.slice(0, 6000),
   };
 }
@@ -124,7 +135,7 @@ export async function collectApprovedRecords(brand, options = {}) {
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const html = await res.text();
-      const parsed = cleanPublicPageText(html, pg.url);
+      const parsed = cleanPublicPageText(html, pg.url, pg.id);
       if (!parsed.text || parsed.text.length < 40) return null;
       return {
         url: pg.url,
