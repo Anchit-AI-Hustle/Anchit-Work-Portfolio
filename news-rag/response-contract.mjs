@@ -93,4 +93,21 @@ function buildEnvelope(question, brand, data) {
   };
 }
 
-export { classifyIntent, responseType, spoken, makeAgentProposal, safeSources, buildEnvelope };
+export function buildPreviousBriefingContext(rows) {
+  return (Array.isArray(rows) ? rows : []).map((row) => {
+    let content = {};
+    let sources = [];
+    try { content = JSON.parse(row.content_json || '{}'); } catch {}
+    try { sources = JSON.parse(row.sources_json || '[]'); } catch {}
+    return {
+      generatedAt: cleanText(row.generated_at, 40),
+      summary: cleanText(content.summary || content.answer || '', 900),
+      sourceTitles: (Array.isArray(sources) ? sources : [])
+        .map((source) => cleanText(source.title, 120))
+        .filter(Boolean)
+        .slice(0, 6),
+    };
+  }).filter((item) => item.summary || item.sourceTitles.length).slice(0, 3);
+}
+
+export { classifyIntent, responseType, spoken, makeAgentProposal, safeSources, buildEnvelope, buildPreviousBriefingContext };
