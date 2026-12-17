@@ -45,6 +45,17 @@ const OFFICIAL_FEEDS = [
   { id: 'toi-voices', domain: 'toi', topics: ['opinion', 'editorial', 'blog', 'blogs', 'voices', 'column'], url: 'https://timesofindia.indiatimes.com/blogs/feed/defaultrss' },
 ];
 
+const PUBLIC_PAGES = [
+  { id: 'et-plans-live', domain: 'et', section: 'plans', topics: ['plan', 'plans', 'price', 'pricing', 'et prime', 'ai edge', 'economist', 'subscribe'], url: 'https://buy.indiatimes.com/ET/plans' },
+  { id: 'toi-plans-live', domain: 'toi', section: 'plans', topics: ['plan', 'plans', 'price', 'pricing', 'toi+', 'epaper', 'subscribe'], url: 'https://buy.indiatimes.com/TOI/plans' },
+  { id: 'health-yoga-live', domain: 'health', section: 'yoga', topics: ['yoga', 'class', 'schedule', 'batch', 'morning', 'evening', 'instructor', 'plan', 'wellness'], url: 'https://timeshealthplus.com/TH/plans' },
+  { id: 'health-diet-live', domain: 'health', section: 'diet', topics: ['diet', 'nutrition', 'dietitian', 'weight', 'pcos', 'diabetes', 'thyroid', 'emi', '64'], url: 'https://timeshealthplus.com/TH/diet-plans' },
+  { id: 'health-corp-live', domain: 'health', section: 'corporate', topics: ['corporate', 'workforce', 'wellness', 'roi', 'employees'], url: 'https://timeshealthplus.com/TH/corporate-wellness' },
+  { id: 'marathon-hub-live', domain: 'marathon', section: 'events', topics: ['marathon', 'event', 'events', 'race', '3k', '5k', '10k', '21k', 'upcoming', 'cities'], url: 'https://timeshealthplus.com/times-events/marathon' },
+  { id: 'marathon-blr-live', domain: 'marathon', section: 'bengaluru', topics: ['bengaluru', 'bangalore', '2026', 'kanteerava', 'classic', 'premium', 'price', 'bib', 'registration'], url: 'https://timeshealthplus.com/times-events/marathon/bengaluru/2026' },
+  { id: 'marathon-del-live', domain: 'marathon', section: 'delhi', topics: ['delhi', 'cutoff', 'cut-off', 'prize', 'bib', 'expo', 'rules', 'refund'], url: 'https://timeshealthplus.com/times-events/marathon/delhi/2026' },
+];
+
 function isOfficialTimesUrl(rawUrl) {
   try {
     const u = new URL(String(rawUrl || '').trim());
@@ -212,19 +223,50 @@ async function fetchLiveContext(query, domain = 'all') {
   const urlMatches = String(query || '').match(/https?:\/\/[^\s"'<>]+/g) || [];
   const officialUrls = urlMatches.filter(isOfficialTimesUrl).slice(0, 2);
 
+  const qLower = String(query || '').toLowerCase();
+  const pageCandidates = PUBLIC_PAGES.filter((p) => domain === 'all' || p.domain === domain);
+  const matchedPages = pageCandidates
+    .map((p) => ({
+      p,
+      score: p.topics.reduce((s, t) => s + (qLower.includes(t) ? 2 : 0), p.domain === domain ? 1 : 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, domain === 'health' || domain === 'marathon' ? 3 : 1)
+    .map((x) => x.p);
+
   const feedTasks = feeds.map((feed) =>
     fetchWithCache(feed.url, (xml) => parseRssItems(xml, feed)).then((items) => ({ feedUrl: feed.url, items }))
   );
+  const pageTasks = matchedPages.map((pg) =>
+    fetchWithCache(pg.url, (html) => extractHtmlAndLinks(html, pg.url)).then((d) => ({
+      feedUrl: pg.url,
+      items: d.text
+        ? [
+            {
+              id: `live-page-${pg.id}`,
+              domain: pg.domain,
+              title: d.title || pg.url,
+              url: pg.url,
+              keywords: [pg.domain, ...pg.topics.slice(0, 5)],
+              content: d.text.slice(0, 1400),
+              sourceType: 'live-page',
+              publishedAt: new Date().toISOString(),
+            },
+          ]
+        : [],
+    }))
+  );
   const urlTasks = officialUrls.map((u) => fetchLiveUrlWithInterlinks(u));
 
-  const [feedResults, urlResults] = await Promise.all([
+  const [feedResults, pageResults, urlResults] = await Promise.all([
     Promise.allSettled(feedTasks),
+    Promise.allSettled(pageTasks),
     Promise.allSettled(urlTasks),
   ]);
 
   const chunks = [];
   const feedsQueried = [];
-  for (const r of feedResults) {
+  for (const r of [...feedResults, ...pageResults]) {
     if (r.status === 'fulfilled') {
       feedsQueried.push(r.value.feedUrl);
       chunks.push(...r.value.items);
@@ -241,8 +283,10 @@ async function fetchLiveContext(query, domain = 'all') {
 
 module.exports = {
   OFFICIAL_FEEDS,
+  PUBLIC_PAGES,
   isOfficialTimesUrl,
   fetchLiveContext,
   selectFeeds,
   parseRssItems,
+  extractHtmlAndLinks,
 };

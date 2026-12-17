@@ -1,63 +1,517 @@
 import ragEngine from '../api/_rag-engine.js';
 import liveRag from '../api/_live-rag.js';
+import { EMBEDDING_MODEL, sourceOK as brandSourceOK } from './ingestor.mjs';
 
-const { retrieveChunks, buildExtractiveAnswer } = ragEngine;
-const generic=new Set(['situation','days','day','forecast','update','updates','developments','major','recent','information','details']);
-function timestamp(c){const t=Date.parse(c.publishedAt||c.published_at||'');return Number.isFinite(t)&&t<=Date.now()+300000?t:0;}
-function newest(a,b){return timestamp(b)-timestamp(a)||(b.score||0)-(a.score||0);}
-function relevant(question,c){const terms=tokens(question).filter(t=>!generic.has(t));const hay=(c.title+' '+(c.content||c.text||'')).toLowerCase();if(/\bnatural disasters?\b/i.test(question)||/^disasters?[?! ]*$/i.test(question))return /\b(earthquakes?|floods?|cyclones?|landslides?|tsunamis?|wildfires?|hurricanes?|typhoons?|natural disasters?)\b/i.test(hay);if(!terms.length)return c.sourceType==='live-article';return terms.every(t=>hay.split(/[^\p{L}\p{N}]+/u).some(w=>w===t||w===t+'s'||w+'s'===t));}
-function clarify(question,brand){const q=question.trim().toLowerCase().replace(/[?.!]+$/,'');if(/^(weather|weather forecast|forecast|temperature|rain forecast)( today| tomorrow| this week)?$/.test(q))return 'Which city or location would you like the weather forecast for, and for which day?';if(/^(war|war situation|war situation these days|ongoing war|tell me about the ongoing war)$/.test(q))return 'Which conflict do you mean? Please name the country or region so I can find the relevant reporting.';if(brand==='marathon'&&/^(price|registration fee|race date|when is the marathon)$/.test(q))return 'Which city or edition of Times Marathon are you interested in?';return null;}
+const { retrieveChunks } = ragEngine;
 const { fetchLiveContext } = liveRag;
 
-const domains = { et: 'economictimes.indiatimes.com', toi: 'timesofindia.indiatimes.com', health: 'timeshealthplus.com', marathon: 'timeshealthplus.com' };
-const bindings={et:'ET_NEWS',toi:'TOI_NEWS',health:'HEALTH_NEWS',marathon:'MARATHON_NEWS'};
-const allowedHostSuffixes = ['.indiatimes.com', 'timeshealthplus.com'];
-const stop = new Set(
-  'the a an of to in on for is are was were what how why when where which who and or about from with it this that does do did tell me can you article articles say says please hey latest ongoing current today news'.split(
-    ' '
-  )
+const BRANDS = ['et', 'toi', 'health', 'marathon'];
+const DB_BINDINGS = {
+  et: 'ET_NEWS',
+  toi: 'TOI_NEWS',
+  health: 'HEALTH_NEWS',
+  marathon: 'MARATHON_NEWS',
+};
+
+const STOP = new Set(
+  (
+    'a an the is are was were be been being have has had do does did will would shall should may might must can could ' +
+    'of in to for with on at from by about as into like through after over between out against during without before under ' +
+    'around among and but or if because until while what which who whom this that these those i me my we our you your he she it they them ' +
+    'how much many tell give show need want get please hey explain understand find know ' +
+    'latest ongoing current today recent news article articles story stories say says ' +
+    'happening development developments major update updates information details background ' +
+    'available option options upcoming work right compare two more'
+  ).split(' ')
 );
 
+const DISASTER_RE = /\b(earthquakes?|floods?|cyclones?|landslides?|tsunamis?|wildfires?|hurricanes?|typhoons?|natural disasters?)\b/i;
+
 function tokens(s) {
-  return [...new Set((s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter((t) => t.length > 1 && !stop.has(t)))].slice(0, 12);
+  return [...new Set((String(s || '').toLowerCase().match(/[\p{L}\p{N}+]+/gu) || []).filter((t) => t.length > 1 && !STOP.has(t)))].slice(0, 12);
 }
 
-function sourceOK(url, brand) {
+function timestamp(c) {
+  const t = Date.parse(c.publishedAt || c.published_at || '');
+  return Number.isFinite(t) && t <= Date.now() + 300000 ? t : 0;
+}
+
+function cleanNoDash(s) {
+  return String(s || '').replace(/[—–]/g, ' - ').replace(/\s{2,}/g, ' ').trim();
+}
+
+function displayUrl(raw) {
   try {
-    const u = new URL(url);
-    if (u.protocol !== 'https:' || u.username || u.password || u.port) return false;
-    if (brand === 'et') return u.hostname === domains.et || u.hostname.endsWith('.economictimes.indiatimes.com') || (u.hostname === 'buy.indiatimes.com' && u.pathname.startsWith('/ET/'));
-    if (brand === 'toi') return u.hostname === domains.toi || (u.hostname === 'buy.indiatimes.com' && u.pathname.startsWith('/TOI/'));
-    return u.hostname==='timeshealthplus.com' && (brand==='marathon'?u.pathname.startsWith('/times-events/'):brand==='health'&&!u.pathname.startsWith('/times-events/'));
+    const u = new URL(raw);
+    u.hash = '';
+    return u.href;
   } catch {
-    return false;
+    return String(raw || '');
   }
 }
 
-async function liveRagFallback(brand, question) {
-  let live = { chunks: [] };
-  try {
-    live = await fetchLiveContext(question, brand);
-  } catch {
-    live = { chunks: [] };
+function allowedForBrand(url, brand) {
+  if (brand === 'membership') {
+    if (url.startsWith('https://anchit-tandon.com/et-telecalling')) return true;
+    return BRANDS.some((b) => brandSourceOK(url, b));
   }
-  const retrieved = retrieveChunks(question, {
-    domain: brand,
-    topK: 10,
-    extraChunks: live.chunks,
-  });
-  retrieved.chunks=retrieved.chunks.filter(c=>c.domain===brand && sourceOK(c.url,brand) && relevant(question,c)).sort(newest).slice(0,4);
-  const answer = retrieved.chunks.length?buildExtractiveAnswer(question, retrieved, 'customer'):'No verified matching information is available for this business unit.';
-  const sources = retrieved.chunks.slice(0, 4).map((c) => ({
-    title: c.title,
-    url: c.url,
-    published_at: c.publishedAt || '',
-    evidence: c.content.slice(0, 450),
+  return brandSourceOK(url, brand);
+}
+
+function clarify(question, brand) {
+  const q = question.trim().toLowerCase().replace(/[?.!]+$/, '');
+  if (/^(weather|weather forecast|forecast|temperature|rain forecast)( today| tomorrow| this week)?$/.test(q)) {
+    return 'Which city or location would you like the weather forecast for, and for which day?';
+  }
+  if (/^(war|war situation|war situation these days|ongoing war|tell me about the ongoing war)$/.test(q)) {
+    return 'Which conflict do you mean? Please name the country or region so I can find the relevant reporting.';
+  }
+  if (brand === 'marathon' && /^(price|registration fee|race date|when is the marathon)$/.test(q)) {
+    return 'Which city or edition of Times Marathon are you interested in (for example Bengaluru 2026 or Delhi)?';
+  }
+  return null;
+}
+
+function cosineSimilarity(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length || !a.length) return 0;
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i++) {
+    const va = a[i];
+    const vb = b[i];
+    dot += va * vb;
+    na += va * va;
+    nb += vb * vb;
+  }
+  const den = Math.sqrt(na) * Math.sqrt(nb);
+  return den > 0 ? dot / den : 0;
+}
+
+function sanitizeHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+    .slice(-8)
+    .map((m) => ({
+      role: m.role,
+      content: m.content.slice(0, 700).trim(),
+    }))
+    .filter((m) => m.content.length > 0);
+}
+
+function contextualizeQuery(question, history) {
+  if (!history.length) return question;
+  const qLower = question.toLowerCase();
+  const isFollowUp =
+    question.split(/\s+/).length <= 7 ||
+    /\b(it|that|this|they|them|their|those|these|same|above|price|cost|how much|when|where|schedule|batches|compare|more|details)\b/.test(qLower);
+  if (!isFollowUp) return question;
+  const recentTopics = history
+    .slice(-4)
+    .map((m) => tokens(m.content).slice(0, 5).join(' '))
+    .filter(Boolean)
+    .join(' ');
+  return recentTopics ? `${question} ${recentTopics}` : question;
+}
+
+async function loadMemory(env, brand, sessionId, clientHistory) {
+  let stored = [];
+  if (sessionId) {
+    const memDb = env?.[DB_BINDINGS[brand] || 'ET_NEWS'];
+    if (memDb) {
+      try {
+        const row = await memDb
+          .prepare('SELECT messages_json FROM conversations WHERE session_id=? AND brand=?')
+          .bind(sessionId, brand)
+          .first();
+        if (row?.messages_json) {
+          stored = sanitizeHistory(JSON.parse(row.messages_json));
+        }
+      } catch {
+        // ignore D1 read miss
+      }
+    }
+    if (!stored.length && env?.SHORTLISTS) {
+      try {
+        const kvVal = await env.SHORTLISTS.get(`mem:${brand}:${sessionId}`, 'json');
+        if (Array.isArray(kvVal)) stored = sanitizeHistory(kvVal);
+      } catch {
+        // ignore KV read miss
+      }
+    }
+  }
+  const merged = stored.length ? stored : sanitizeHistory(clientHistory);
+  return merged.slice(-8);
+}
+
+async function saveMemory(env, brand, sessionId, history, question, answer) {
+  if (!sessionId) return;
+  const next = sanitizeHistory([
+    ...history,
+    { role: 'user', content: question },
+    { role: 'assistant', content: answer },
+  ]).slice(-8);
+  const payload = JSON.stringify(next);
+  const memDb = env?.[DB_BINDINGS[brand] || 'ET_NEWS'];
+  if (memDb) {
+    try {
+      await memDb
+        .prepare(
+          'INSERT INTO conversations(session_id,brand,messages_json,updated_at) VALUES(?,?,?,?) ON CONFLICT(session_id,brand) DO UPDATE SET messages_json=excluded.messages_json,updated_at=excluded.updated_at'
+        )
+        .bind(sessionId, brand, payload, new Date().toISOString())
+        .run();
+    } catch {
+      // ignore D1 write error
+    }
+  }
+  if (env?.SHORTLISTS) {
+    try {
+      await env.SHORTLISTS.put(`mem:${brand}:${sessionId}`, payload, { expirationTtl: 86400 });
+    } catch {
+      // ignore KV write error
+    }
+  }
+}
+
+async function embedQuery(env, text) {
+  if (env?.AI) {
+    try {
+      const res = await env.AI.run(EMBEDDING_MODEL, { text: [text] });
+      const vec = res?.data?.[0];
+      if (Array.isArray(vec) && vec.length) return vec;
+    } catch {
+      // fall through
+    }
+  }
+  return null;
+}
+
+async function queryBrandDbHybrid(db, brand, retrievalQuery, queryVec) {
+  if (!db) return { candidates: [], ftsMatches: 0, vectorMatches: 0 };
+  const candidates = new Map();
+  let ftsMatches = 0;
+  let vectorMatches = 0;
+
+  // 1. FTS5 BM25 retrieval
+  const qTokens = tokens(retrievalQuery);
+  if (qTokens.length) {
+    const ftsExpr = qTokens.map((t) => '"' + t.replace(/"/g, '') + '"').join(' OR ');
+    try {
+      const ftsRes = await db
+        .prepare(
+          "SELECT c.id AS chunk_id, a.url, a.title, a.section, a.published_at, c.text, bm25(chunk_search) AS rank FROM chunk_search JOIN chunks c ON c.id=chunk_search.chunk_id JOIN articles a ON a.id=c.article_id WHERE chunk_search MATCH ? AND a.access='public' AND a.approved_for_answers=1 ORDER BY a.published_at DESC, bm25(chunk_search) LIMIT 40"
+        )
+        .bind(ftsExpr)
+        .all();
+      const rows = ftsRes.results || [];
+      ftsMatches = rows.length;
+      rows.forEach((r, idx) => {
+        if (!allowedForBrand(r.url, brand)) return;
+        const cleanUrl = displayUrl(r.url);
+        candidates.set(r.chunk_id, {
+          chunkId: r.chunk_id,
+          brand,
+          url: cleanUrl,
+          title: r.title,
+          section: r.section || '',
+          publishedAt: r.published_at || '',
+          text: r.text,
+          ftsScore: 1 / (idx + 1),
+          vecScore: 0,
+        });
+      });
+    } catch {
+      // ignore FTS syntax edge cases
+    }
+  }
+
+  // 2. Semantic Vector Cosine retrieval from D1 chunk_vectors
+  if (queryVec) {
+    try {
+      const vecRows = await db
+        .prepare(
+          "SELECT v.chunk_id, v.vector_json, a.url, a.title, a.section, a.published_at, c.text FROM chunk_vectors v JOIN chunks c ON c.id=v.chunk_id JOIN articles a ON a.id=c.article_id WHERE a.access='public' AND a.approved_for_answers=1 ORDER BY a.published_at DESC LIMIT 220"
+        )
+        .all();
+      const scored = [];
+      for (const row of vecRows.results || []) {
+        if (!allowedForBrand(row.url, brand)) continue;
+        let vec = null;
+        try {
+          vec = JSON.parse(row.vector_json);
+        } catch {
+          continue;
+        }
+        const sim = cosineSimilarity(queryVec, vec);
+        if (sim > 0.28) {
+          scored.push({ row, sim });
+        }
+      }
+      scored.sort((a, b) => b.sim - a.sim);
+      vectorMatches = scored.length;
+      for (const { row, sim } of scored.slice(0, 20)) {
+        const cleanUrl = displayUrl(row.url);
+        const existing = candidates.get(row.chunk_id);
+        if (existing) {
+          existing.vecScore = sim;
+        } else {
+          candidates.set(row.chunk_id, {
+            chunkId: row.chunk_id,
+            brand,
+            url: cleanUrl,
+            title: row.title,
+            section: row.section || '',
+            publishedAt: row.published_at || '',
+            text: row.text,
+            ftsScore: 0,
+            vecScore: sim,
+          });
+        }
+      }
+    } catch {
+      // ignore vector read failure
+    }
+  }
+
+  return { candidates: [...candidates.values()], ftsMatches, vectorMatches };
+}
+
+function isRelevantCandidate(question, candidate, queryTokens) {
+  const hay = `${candidate.title || ''} ${candidate.text || ''}`.toLowerCase();
+  if (/\bnatural disasters?\b/i.test(question) || /^disasters?[?! ]*$/i.test(question)) {
+    return DISASTER_RE.test(hay);
+  }
+  if ((candidate.vecScore || 0) >= 0.44) return true;
+  if (!queryTokens.length) return true;
+  const words = new Set(hay.split(/[^\p{L}\p{N}+]+/u).filter(Boolean));
+  const matched = queryTokens.filter((t) => words.has(t) || words.has(t + 's') || (t.endsWith('s') && words.has(t.slice(0, -1))));
+  if (queryTokens.length <= 2) return matched.length >= 1 || (candidate.vecScore || 0) >= 0.36;
+  return matched.length >= 1 && (matched.length / queryTokens.length >= 0.33 || (candidate.vecScore || 0) >= 0.38);
+}
+
+function rankCandidates(question, list, queryTokens) {
+  const now = Date.now();
+  return list
+    .filter((c) => isRelevantCandidate(question, c, queryTokens))
+    .map((c) => {
+      const hay = `${c.title || ''} ${c.text || ''}`.toLowerCase();
+      const words = new Set(hay.split(/[^\p{L}\p{N}+]+/u).filter(Boolean));
+      const lexOverlap = queryTokens.length
+        ? queryTokens.filter((t) => words.has(t) || words.has(t + 's')).length / queryTokens.length
+        : 0.4;
+      const ts = timestamp(c);
+      const ageDays = ts ? Math.max(0, (now - ts) / 86400000) : 30;
+      const recency = ts ? Math.max(0, 1 - ageDays / 30) : 0.1;
+      const hybridScore =
+        (c.vecScore || 0) * 0.48 +
+        (c.ftsScore || 0) * 0.25 +
+        lexOverlap * 0.22 +
+        recency * 0.12 +
+        (c.section === 'live-rss' || c.sourceType === 'live-article' ? 0.08 : 0);
+      return { ...c, hybridScore };
+    })
+    .sort((a, b) => b.hybridScore - a.hybridScore || timestamp(b) - timestamp(a));
+}
+
+function cleanSnippet(raw) {
+  return cleanNoDash(
+    String(raw || '')
+      .replace(/https?:\/\/\S+/g, '')
+      .replace(/\bPublished:\s*[^.]+(?:\.|$)/gi, '')
+      .replace(/\bTopic:\s*[^.]+\./gi, '')
+      .replace(/\(\s*\)/g, '')
+      .replace(/\s{2,}/g, ' ')
+  );
+}
+
+function formatShortDate(raw) {
+  const t = Date.parse(raw || '');
+  if (!Number.isFinite(t)) return '';
+  return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function buildFallbackFollowUps(brand, question, sources) {
+  const q = String(question || '').toLowerCase();
+  const topTitle = (sources[0]?.title || '').replace(/[^\p{L}\p{N}\s+-]/gu, '').trim().slice(0, 48);
+  if (brand === 'et') {
+    return [
+      topTitle ? `Explain the impact of: ${topTitle}` : 'What are the key market takeaways today?',
+      'Which stocks or sectors are affected most?',
+      'How do ET Prime tools like Stock Reports Plus help track this?',
+    ];
+  }
+  if (brand === 'toi') {
+    return [
+      topTitle ? `Give me the background on: ${topTitle}` : 'Summarise the top India developments today',
+      'What are the key city or state updates?',
+      'What happens next in this story?',
+    ];
+  }
+  if (brand === 'health') {
+    return q.includes('diet')
+      ? ['Compare Diet Plans and Daily Online Yoga', 'Which morning or evening yoga batches are open?', 'What free health calculators are included?']
+      : ['How do personalised Diet Plans (Rs 64/day) work?', 'Which morning and evening IST batches fit a workday?', 'Who are the Times Health+ instructors?'];
+  }
+  if (brand === 'marathon') {
+    return [
+      'Compare Bengaluru 10K Classic vs Premium Pass',
+      'What are the race cut-off times and bib rules?',
+      'Tell me about upcoming 2027 Mumbai and Delhi editions',
+    ];
+  }
+  return [
+    'Which membership avoids duplicate TOI+ or Yoga payments?',
+    'Compare ET Prime annual tiers vs TOI+ offers',
+    'What is included with Times Health+ and Marathon?',
+  ];
+}
+
+function buildInfoTiles(brand, sources) {
+  return sources.slice(0, 4).map((s) => ({
+    tag: s.section === 'live-rss' ? 'Latest reporting' : s.section === 'official-page' || s.section === 'live-page' ? 'Official page' : `${brand.toUpperCase()} guide`,
+    title: cleanNoDash(s.title),
+    summary: cleanSnippet(s.evidence).slice(0, 170) + (cleanSnippet(s.evidence).length > 170 ? '...' : ''),
+    date: formatShortDate(s.published_at),
+    url: s.url,
   }));
+}
+
+async function generateGroundedLlm(env, brand, question, sources, history) {
+  const evidenceBlock = sources
+    .map((s, i) => `[${i + 1}] ${s.title}${s.published_at ? ` (${s.published_at.slice(0, 10)})` : ''}\nURL: ${s.url}\nExtract: ${cleanSnippet(s.evidence)}`)
+    .join('\n\n');
+
+  const brandRole = {
+    et: 'Ask ET, an editorial business and markets companion for The Economic Times and ET Prime',
+    toi: 'Ask TOI, a news companion for The Times of India and TOI+',
+    health: 'Ask Times Health+, a wellness programme guide for daily online yoga and personalised diet plans',
+    marathon: 'Ask Times Marathon, an official running event guide for the 4-city Times Internet Marathon series',
+    membership: 'Times Membership Concierge, helping customers compare ET Prime, TOI+, Times Health+ and Times Marathon without duplicate purchases',
+  }[brand] || 'Times Assistant';
+
+  const system =
+    `You are ${brandRole}. Answer strictly from the RETRIEVED EVIDENCE and prior conversation turns. ` +
+    `Return ONLY valid JSON with this exact shape: ` +
+    `{"explanation":"2-4 clear explanatory sentences directly answering the question with inline citations [1], [2] and context on why it matters (no raw URLs)","keyPoints":["2 or 3 concise factual takeaway bullets"],"followUps":["3 specific, natural follow-up questions the user might ask next"]}. ` +
+    `Never invent prices, dates, or URLs. Never use em-dash or en-dash characters.`;
+
+  const messages = [
+    { role: 'system', content: system },
+    ...history.slice(-4),
+    { role: 'user', content: `RETRIEVED EVIDENCE:\n${evidenceBlock}\n\nQUESTION: ${question}` },
+  ];
+
+  const tryParseStructured = (rawInput) => {
+    if (rawInput && typeof rawInput === 'object') {
+      if (typeof rawInput.explanation === 'string' && rawInput.explanation.trim().length > 10) {
+        return {
+          answer: cleanNoDash(rawInput.explanation),
+          keyPoints: Array.isArray(rawInput.keyPoints)
+            ? rawInput.keyPoints.map((x) => cleanNoDash(x)).filter(Boolean).slice(0, 4)
+            : [],
+          followUps: Array.isArray(rawInput.followUps)
+            ? rawInput.followUps.map((x) => cleanNoDash(x)).filter(Boolean).slice(0, 3)
+            : [],
+        };
+      }
+      rawInput = JSON.stringify(rawInput);
+    }
+    const cleaned = String(rawInput || '').trim();
+    const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      try {
+        const obj = JSON.parse(jsonMatch[0]);
+        if (obj && typeof obj.explanation === 'string' && obj.explanation.trim().length > 10) {
+          return {
+            answer: cleanNoDash(obj.explanation),
+            keyPoints: Array.isArray(obj.keyPoints)
+              ? obj.keyPoints.map((x) => cleanNoDash(x)).filter(Boolean).slice(0, 4)
+              : [],
+            followUps: Array.isArray(obj.followUps)
+              ? obj.followUps.map((x) => cleanNoDash(x)).filter(Boolean).slice(0, 3)
+              : [],
+          };
+        }
+      } catch {
+        // fall back to plain text
+      }
+    }
+    const plain = cleanNoDash(cleaned);
+    if (plain && plain.length > 15 && plain !== '[object Object]') {
+      return { answer: plain, keyPoints: [], followUps: [] };
+    }
+    return null;
+  };
+
+  // 1. Cloudflare Workers AI (primary edge LLM)
+  if (env?.AI) {
+    for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast']) {
+      try {
+        const res = await env.AI.run(model, { messages, max_tokens: 520, temperature: 0.25 });
+        const raw = res?.response ?? res?.choices?.[0]?.message?.content ?? res?.result?.response ?? '';
+        const parsed = tryParseStructured(raw);
+        if (parsed) {
+          return {
+            ...parsed,
+            followUps: parsed.followUps.length ? parsed.followUps : buildFallbackFollowUps(brand, question, sources),
+            engine: `workers-ai:${model.split('/').pop()}`,
+            grounded: true,
+          };
+        }
+      } catch (err) {
+        console.error('Workers AI error:', model, err?.message || err);
+      }
+    }
+  }
+
+  // 2. Gemini free tier if secret is attached
+  const geminiKey = env?.GEMINI_API_KEY || '';
+  if (geminiKey) {
+    try {
+      const r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: 'user', parts: [{ text: `RETRIEVED EVIDENCE:\n${evidenceBlock}\n\nQUESTION: ${question}` }] }],
+            generationConfig: { temperature: 0.25, maxOutputTokens: 520, responseMimeType: 'application/json' },
+          }),
+          signal: AbortSignal.timeout(8000),
+        }
+      );
+      if (r.ok) {
+        const d = await r.json();
+        const raw = (d?.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+        const parsed = tryParseStructured(raw);
+        if (parsed) {
+          return {
+            ...parsed,
+            followUps: parsed.followUps.length ? parsed.followUps : buildFallbackFollowUps(brand, question, sources),
+            engine: 'gemini:gemini-2.5-flash',
+            grounded: true,
+          };
+        }
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  // 3. Deterministic explanatory extractive fallback
+  const lead = sources
+    .slice(0, 2)
+    .map((s, i) => `${cleanNoDash(s.title)} [${i + 1}]: ${cleanSnippet(s.evidence).slice(0, 180)}`)
+    .join(' ');
   return {
-    status: retrieved.chunks.length?'extractive':'insufficient_evidence',
-    answer,
-    sources,
+    answer: lead || 'Here are the closest verified details from official Times sources.',
+    keyPoints: sources.slice(0, 3).map((s, i) => `[${i + 1}] ${cleanNoDash(s.title)}`),
+    followUps: buildFallbackFollowUps(brand, question, sources),
+    engine: 'hybrid-extractive',
+    grounded: false,
   };
 }
 
@@ -65,61 +519,183 @@ export async function newsQuery(req, env, json) {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (req.headers.get('Origin') !== new URL(req.url).origin) return json({ error: 'Invalid origin' }, 403);
   if (!(req.headers.get('Content-Type') || '').startsWith('application/json')) return json({ error: 'Expected JSON' }, 415);
+
   try {
     const raw = await req.text();
-    if (raw.length > 4096) return json({ error: 'Request too large' }, 413);
+    if (raw.length > 8192) return json({ error: 'Request too large' }, 413);
     const v = JSON.parse(raw);
-    if (!v || !Object.hasOwn(domains, v.brand) || typeof v.question !== 'string' || !v.question.trim() || v.question.length > 500) {
+    const validBrands = new Set([...BRANDS, 'membership']);
+    if (!v || !validBrands.has(v.brand) || typeof v.question !== 'string' || !v.question.trim() || v.question.length > 500) {
       return json({ error: 'Invalid question or publication' }, 400);
     }
 
-    const followup=clarify(v.question,v.brand);if(followup)return json({status:'clarify',answer:followup,sources:[]});
-    const db = env && env[bindings[v.brand]];
-    if (db) {
+    const brand = v.brand;
+    const question = v.question.trim();
+    const sessionId = typeof v.sessionId === 'string' && /^[a-zA-Z0-9_-]{8,80}$/.test(v.sessionId) ? v.sessionId : '';
+
+    const followup = clarify(question, brand);
+    if (followup) {
+      return json({ status: 'clarify', answer: followup, sources: [], sessionId });
+    }
+
+    const history = await loadMemory(env, brand, sessionId, v.history);
+    const retrievalQuery = contextualizeQuery(question, history);
+    const queryTokens = tokens(retrievalQuery);
+    const queryVec = await embedQuery(env, retrievalQuery);
+
+    let allCandidates = [];
+    let ftsMatches = 0;
+    let vectorMatches = 0;
+
+    // 1. Query Vectorize index if bound
+    if (env?.VECTORIZE && queryVec) {
       try {
-        const count = await db.prepare("SELECT count(*) AS n FROM articles WHERE access='public' AND approved_for_answers=1").first();
-        if (count && count.n > 0) {
-          const q = tokens(v.question);
-          if (!q.length) return json({ status: 'clarify', answer: 'Which topic or event would you like me to explain?', sources: [] });
-          const expression = q.map((t) => '"' + t + '"').join(' OR ');
-          const result = await db
-            .prepare(
-              "SELECT a.url,a.title,a.published_at,c.text FROM chunk_search JOIN chunks c ON c.id=chunk_search.chunk_id JOIN articles a ON a.id=c.article_id WHERE chunk_search MATCH ? AND a.access='public' AND a.approved_for_answers=1 ORDER BY a.published_at DESC,bm25(chunk_search) LIMIT 100"
-            )
-            .bind(expression)
-            .all();
-          const ranked = (result.results || [])
-            .filter((x) => sourceOK(x.url, v.brand))
-            .map((x) => {
-              const all = new Set((x.title + ' ' + x.text).toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
-              return { ...x, score: q.filter((t) => all.has(t)).length / q.length };
-            })
-            .filter((x) => relevant(v.question,x))
-            .sort(newest);
-          const seen = new Set();
-          const sources = [];
-          for (const x of ranked) {
-            if (seen.has(x.url)) continue;
-            seen.add(x.url);
-            sources.push({ title: x.title, url: x.url, published_at: x.published_at, evidence: x.text.slice(0, 450) });
-            if (sources.length === 3) break;
-          }
-          if (sources.length) {
-            return json({
-              status: 'extractive',
-              answer: 'Here is the latest matching reporting available in the archive, followed by earlier context where available. These are source extracts, not a complete news summary.',
-              sources,
-            });
-          }
+        const vecQueryOpts = { topK: 12, returnMetadata: 'all' };
+        if (brand !== 'membership') vecQueryOpts.filter = { brand };
+        const vRes = await env.VECTORIZE.query(queryVec, vecQueryOpts);
+        for (const m of vRes?.matches || []) {
+          const md = m.metadata || {};
+          if (!md.url || !allowedForBrand(md.url, brand)) continue;
+          allCandidates.push({
+            chunkId: md.chunk_id || m.id,
+            brand: md.brand || brand,
+            url: displayUrl(md.url),
+            title: md.title || md.url,
+            section: 'vectorize',
+            publishedAt: md.published_at || '',
+            text: '',
+            ftsScore: 0,
+            vecScore: m.score || 0,
+          });
         }
       } catch {
-        // Fall through to live RSS + platform RAG
+        // ignore Vectorize runtime hiccup
       }
     }
 
-    const fallback = await liveRagFallback(v.brand, v.question);
-    return json(fallback);
+    // 2. Query isolated brand D1 database(s) (FTS5 BM25 + D1 chunk_vectors)
+    const targetBrands = brand === 'membership' ? BRANDS : [brand];
+    const dbResults = await Promise.all(
+      targetBrands.map((b) => queryBrandDbHybrid(env?.[DB_BINDINGS[b]], b, retrievalQuery, queryVec))
+    );
+    for (const r of dbResults) {
+      ftsMatches += r.ftsMatches;
+      vectorMatches += r.vectorMatches;
+      allCandidates.push(...r.candidates);
+    }
+
+    // Merge text onto any Vectorize-only matches if already retrieved from D1
+    const byId = new Map();
+    for (const c of allCandidates) {
+      const prev = byId.get(c.chunkId);
+      if (!prev) {
+        byId.set(c.chunkId, c);
+      } else {
+        byId.set(c.chunkId, {
+          ...prev,
+          text: prev.text || c.text,
+          ftsScore: Math.max(prev.ftsScore || 0, c.ftsScore || 0),
+          vecScore: Math.max(prev.vecScore || 0, c.vecScore || 0),
+        });
+      }
+    }
+
+    let ranked = rankCandidates(
+      question,
+      [...byId.values()].filter((c) => c.text && c.text.length > 10),
+      queryTokens
+    );
+
+    // 3. Merge live RSS / official public page + structured corpus when needed or for fresh news
+    const wantsFresh = /\b(latest|today|live|recent|news|markets|sensex|nifty|city|upcoming|events)\b/i.test(question);
+    if (ranked.length < 3 || wantsFresh || brand === 'membership') {
+      let live = { chunks: [] };
+      try {
+        live = await fetchLiveContext(retrievalQuery, brand === 'membership' ? 'all' : brand);
+      } catch {
+        live = { chunks: [] };
+      }
+      const fallbackRetrieved = retrieveChunks(retrievalQuery, {
+        domain: brand === 'membership' ? 'all' : brand,
+        topK: 10,
+        extraChunks: live.chunks,
+      });
+      const extraCandidates = fallbackRetrieved.chunks
+        .filter((c) => allowedForBrand(c.url, brand))
+        .map((c) => ({
+          chunkId: c.id,
+          brand: c.domain,
+          url: displayUrl(c.url),
+          title: c.title,
+          section: c.sourceType,
+          sourceType: c.sourceType,
+          publishedAt: c.publishedAt || '',
+          text: c.content,
+          ftsScore: Math.min(1, (c.score || 0) / 8),
+          vecScore: 0,
+        }));
+      const extraRanked = rankCandidates(question, extraCandidates, queryTokens);
+      ranked = [...ranked, ...extraRanked].sort((a, b) => b.hybridScore - a.hybridScore || timestamp(b) - timestamp(a));
+    }
+
+    // Deduplicate by canonical URL
+    const seenUrls = new Set();
+    const sources = [];
+    for (const item of ranked) {
+      const u = displayUrl(item.url);
+      if (seenUrls.has(u)) continue;
+      seenUrls.add(u);
+      sources.push({
+        title: cleanNoDash(item.title),
+        url: u,
+        section: item.section || item.sourceType || '',
+        published_at: item.publishedAt || '',
+        evidence: cleanSnippet(item.text).slice(0, 420),
+      });
+      if (sources.length === 4) break;
+    }
+
+    if (!sources.length) {
+      return json({
+        status: 'insufficient_evidence',
+        engine: 'hybrid-rag',
+        retrievalMode: 'hybrid-fts-vector',
+        vectorMatches,
+        ftsMatches,
+        sessionId,
+        answer: 'I could not find enough verified reporting or plan documentation to answer this reliably. Could you specify the topic, city, or product?',
+        keyPoints: [],
+        infoTiles: [],
+        followUps: buildFallbackFollowUps(brand, question, []),
+        sources: [],
+      });
+    }
+
+    const generated = await generateGroundedLlm(env, brand, question, sources, history);
+    await saveMemory(env, brand, sessionId, history, question, generated.answer);
+
+    return json({
+      status: generated.grounded ? 'grounded' : 'extractive',
+      engine: generated.engine,
+      retrievalMode: 'hybrid-fts-vector',
+      vectorMatches,
+      ftsMatches,
+      memoryTurns: history.length,
+      sessionId,
+      answer: generated.answer,
+      keyPoints: generated.keyPoints || [],
+      infoTiles: buildInfoTiles(brand, sources),
+      followUps: generated.followUps || buildFallbackFollowUps(brand, question, sources),
+      sources,
+    });
   } catch {
-    return json({ status: 'unavailable', answer: 'The news retrieval service is temporarily unavailable. Please try again.', sources: [] }, 503);
+    return json(
+      {
+        status: 'unavailable',
+        answer: 'The retrieval service is temporarily unavailable. Please try again.',
+        sources: [],
+      },
+      503
+    );
   }
 }

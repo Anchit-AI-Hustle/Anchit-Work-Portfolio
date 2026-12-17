@@ -5,8 +5,8 @@
       name: 'ET Prime',
       cat: 'News',
       color: '#a3262b',
-      price: 'Rs 2,699 (6+6M) · Rs 3,899 (1+1Y) · Rs 6,499 (2+2Y)',
-      desc: 'Business and financial journalism with Stock Reports Plus (4,000+ stocks), Alpha Trades, BigBull Portfolio, HBR Exclusives, and ET/TOI ePaper.',
+      price: 'Rs 2,999 (Prime) · Rs 4,999 (AI Edge) · Rs 6,999 (Complete)',
+      desc: 'Business and financial journalism with Stock Reports Plus (4,000+ stocks), Alpha Trades, BigBull Portfolio, AI Edge, The Economist, and ET/TOI ePaper.',
       highlights: ['Includes 1-yr TOI+ & Docubay complimentary', '3 months TimesHealth+ Daily Yoga with 1-yr plan', 'Dedicated academic & leadership editions available'],
       url: 'https://buy.indiatimes.com/ET/plans',
       links: [
@@ -163,7 +163,7 @@
     '<button type="button" data-bundle="et,yoga,marathon">Complete Times ecosystem</button>';
 
   const LOCAL_CORPUS = [
-    { id: 'et-plans', domain: 'et', title: 'ET Prime Subscription Plans & Pricing', url: 'https://buy.indiatimes.com/ET/plans', text: 'ET Prime plans on buy.indiatimes.com/ET/plans: 6+6 Months at Rs 225/mo (Rs 2,699), 1+1 Year at Rs 162/mo (Rs 3,899), 2+2 Years at Rs 135/mo (Rs 6,499). Includes Stock Reports Plus (4,000+ companies), Alpha Trades, BigBull Portfolio, HBR Exclusives, ET & TOI ePaper, complimentary 1-yr TOI+, Docubay, and 3 months TimesHealth+ Daily Yoga. No free trial; non-refundable.' },
+    { id: 'et-plans', domain: 'et', title: 'ET Prime Subscription Plans & Pricing', url: 'https://buy.indiatimes.com/ET/plans', text: 'ET Prime annual plans on buy.indiatimes.com/ET/plans: Essential ET Prime Rs 250/mo (Rs 2,999 billed annually), ET Prime + AI Edge Rs 417/mo (Rs 4,999/yr), ET Prime + AI Edge + The Economist Rs 583/mo (Rs 6,999/yr). Includes Stock Reports Plus (4,000+ companies), Alpha Trades, BigBull Portfolio, ET & TOI ePaper, complimentary TOI+, Docubay, and TimesHealth+ Daily Yoga. Confirm current offers on official ET.' },
     { id: 'toi-plans', domain: 'toi', title: 'TOI+ Plans, Tiers & ePaper', url: 'https://buy.indiatimes.com/TOI/plans', text: 'TOI+ plans on buy.indiatimes.com/TOI/plans: 6+6 Months Rs 2,599 (Rs 217/mo), 1+1 Year Rs 3,899 (Rs 162/mo), 2+2 Years Rs 6,499 (Rs 135/mo). Tiers: TOI+, TOI+ & ePaper, TOI+ ePaper & ETPrime. 300+ exclusives/month, 6 newsletters, 95% fewer ads. Claim complimentary at buy.indiatimes.com/TOI/complimentary.' },
     { id: 'health-yoga', domain: 'health', title: 'Times Health+ Online Daily Yoga', url: 'https://timeshealthplus.com/TH/plans', text: 'Times Health+ Daily Yoga (timeshealthplus.com/TH/plans): 1-hour live online sessions, morning & evening batches with slot switching, WhatsApp reminders & support. Instructors include Apurva & Shynee, The Yoga Institute, Yogacharya Surakshit Goswami, Sneha Rathi. 3 months free with 1-yr ET Prime.' },
     { id: 'health-diet', domain: 'health', title: 'Times Health+ Diet Plans & Free Tools', url: 'https://timeshealthplus.com/TH/diet-plans', text: 'Times Health+ Diet Plans (timeshealthplus.com/TH/diet-plans): From Rs 64/day, up to 50% off, No Cost EMI (3 & 6 months). Weekly 1-on-1 dietitian check-ins (Mon-Sat). Covers weight management, metabolic & gut wellness; 2,500+ Indian meals, 80 regional cuisines, 8 free calculators.' },

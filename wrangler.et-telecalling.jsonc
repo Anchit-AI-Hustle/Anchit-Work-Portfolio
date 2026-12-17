@@ -1,0 +1,60 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "et-telecalling-storefront",
+  "main": "news-rag/storefront-entry.mjs",
+  "compatibility_date": "2026-12-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "anchit-tandon.com/et-telecalling.html", "zone_name": "anchit-tandon.com" },
+    { "pattern": "anchit-tandon.com/et-telecalling", "zone_name": "anchit-tandon.com" },
+    { "pattern": "anchit-tandon.com/et-telecalling/", "zone_name": "anchit-tandon.com" },
+    { "pattern": "anchit-tandon.com/et-telecalling*", "zone_name": "anchit-tandon.com" }
+  ],
+  "observability": { "enabled": true },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": ["**/*.html"],
+      "fallthrough": false
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "ET_NEWS",
+      "database_name": "et-news-knowledge",
+      "database_id": "76339fbb-7714-448f-99f1-6909ba5a7e52"
+    },
+    {
+      "binding": "TOI_NEWS",
+      "database_name": "toi-news-knowledge",
+      "database_id": "c350bb4f-79ff-4ea2-934b-70e945376a98"
+    },
+    {
+      "binding": "HEALTH_NEWS",
+      "database_name": "times-health-knowledge",
+      "database_id": "a839d333-b3da-47b5-bcfe-535230428f90"
+    },
+    {
+      "binding": "MARATHON_NEWS",
+      "database_name": "times-marathon-knowledge",
+      "database_id": "8e026494-cbae-4683-b0e3-07d533779d12"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SHORTLISTS",
+      "id": "849c392096b0484facdbdacb756c6d99"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vectorize": [
+    {
+      "binding": "VECTORIZE",
+      "index_name": "times-rag-vectors"
+    }
+  ]
+}

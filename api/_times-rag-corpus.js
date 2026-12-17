@@ -308,10 +308,11 @@ const CHUNKS = [
     url: 'https://buy.indiatimes.com/ET/plans',
     keywords: ['et prime', 'price', 'pricing', 'cost', 'plan', '6+6', '1+1', '2+2', '2699', '3899', '6499', 'discount', '50%'],
     content:
-      'ET Prime standard plans on buy.indiatimes.com/ET/plans feature 50% savings across three tenures: ' +
-      '6+6 Months at Rs 225/month, billed at Rs 2,699; ' +
-      '1+1 Year at Rs 162/month, billed at Rs 3,899; ' +
-      '2+2 Years at Rs 135/month, billed at Rs 6,499. ' +
+      'ET Prime annual membership tiers on buy.indiatimes.com/ET/plans (reference offers, 50% off): ' +
+      'Essential ET Prime at Rs 250/month (billed Rs 2,999 annually); ' +
+      'Most Popular ET Prime + AI Edge at Rs 417/month (billed Rs 4,999 annually); ' +
+      'Complete Access ET Prime + AI Edge + The Economist at Rs 583/month (billed Rs 6,999 annually). ' +
+      'Multi-year tenure bundles (1-Yr, 3-Yr, 5-Yr) and legacy BOGO tenures (6+6M Rs 2,699, 1+1Y Rs 3,899, 2+2Y Rs 6,499) vary by campaign. ' +
       'Mobile web entry is at https://m.economictimes.com/plans.cms. ' +
       'Academic edition (https://buy.indiatimes.com/ET/student): 1-Yr Rs 2,333, 3-Yr Rs 5,000, 5-Yr Rs 6,666. ' +
       'Leadership edition (https://buy.indiatimes.com/ET/women): 1-Yr Rs 3,199, 2-Yr Rs 4,999, 3-Yr Rs 5,999. ' +

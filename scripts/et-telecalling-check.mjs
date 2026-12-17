@@ -1,0 +1,260 @@
+// End-to-end functional regression & desktop/mobile QA for /et-telecalling.
+// Run locally against built www/:
+//   npm run build && npx serve -l 8099 www &  node scripts/et-telecalling-check.mjs
+// Run against live production (also verifies Cloudflare D1, Vectorize, Workers AI, LLM, Memory & Shortlists):
+//   BASE=https://anchit-tandon.com CHECK_LIVE_API=1 node scripts/et-telecalling-check.mjs
+import assert from 'node:assert/strict';
+import { chromium } from './_playwright.js';
+
+const BASE = (process.env.BASE || 'http://127.0.0.1:8099').replace(/\/$/, '');
+const CHECK_LIVE_API = process.env.CHECK_LIVE_API === '1' || BASE.startsWith('https://');
+const VIEWPORTS = [390, 768, 1440];
+
+const results = [];
+const check = (name, ok, detail = '') => {
+  results.push({ ok: Boolean(ok), name, detail });
+  if (!ok) console.error(`FAIL: ${name} -> ${detail}`);
+};
+
+async function verifyBackendApis() {
+  const origin = new URL(BASE).origin;
+
+  // 1. Health endpoint
+  const hRes = await fetch(`${BASE}/et-telecalling/api/health`);
+  check('API /health HTTP 200', hRes.ok, `status ${hRes.status}`);
+  const health = await hRes.json();
+  check('API /health shortlists KV bound', health.shortlistBinding === true, JSON.stringify(health));
+  check('API /health Workers AI bound', health.workersAiBinding === true, JSON.stringify(health));
+  check('API /health Vectorize bound', health.vectorizeBinding === true, JSON.stringify(health));
+  for (const b of ['et', 'toi', 'health', 'marathon']) {
+    check(`D1 ${b} ingested (>0 articles)`, (health.approvedPublicArticles?.[b] || 0) > 0, String(health.approvedPublicArticles?.[b]));
+    check(`D1 ${b} semantic vectors (>0)`, (health.semanticVectors?.[b] || 0) > 0, String(health.semanticVectors?.[b]));
+  }
+
+  // 2. Paperclip & AutoGPT orchestration endpoint
+  const oRes = await fetch(`${BASE}/et-telecalling/api/orchestration`);
+  check('API /orchestration HTTP 200', oRes.ok, `status ${oRes.status}`);
+  const orch = await oRes.json();
+  check('Orchestration enabled & integrated', orch.enabled === true && orch.runtime?.paperclip?.status === 'integrated' && orch.runtime?.autogpt?.status === 'integrated', JSON.stringify(orch.runtime));
+  check('Orchestration defines 6 business units', Array.isArray(orch.units) && orch.units.length === 6, String(orch.units?.length));
+
+  const gatedRes = await fetch(`${BASE}/et-telecalling/api/orchestration`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ action: 'deploy_production' }),
+  });
+  check('Orchestration blocks gated action without human approval', gatedRes.status === 403, `status ${gatedRes.status}`);
+
+  // 3. Shortlist KV persistence
+  const sRes = await fetch(`${BASE}/et-telecalling/api/shortlists`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ plans: ['et', 'health'] }),
+  });
+  check('API /shortlists HTTP 200', sRes.ok, `status ${sRes.status}`);
+  const sData = await sRes.json();
+  check('API /shortlists returns customer ref URL', typeof sData.url === 'string' && sData.url.includes('view=customer&ref='), JSON.stringify(sData));
+
+  // 4. Hybrid RAG + Grounded LLM + Conversational Memory across all 5 assistants
+  const queries = [
+    ['et', 'What is happening in the markets?'],
+    ['toi', 'What are the major news developments?'],
+    ['health', 'How do diet plans work?'],
+    ['marathon', 'What are the upcoming events?'],
+    ['membership', 'Compare ET Prime and TOI+ plans'],
+  ];
+  for (const [brand, question] of queries) {
+    const sid = `qa_${brand}_${Date.now()}`;
+    const qRes = await fetch(`${BASE}/et-telecalling/api/news/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify({ brand, question, sessionId: sid }),
+    });
+    const qData = await qRes.json();
+    check(
+      `RAG ${brand} answers "${question}"`,
+      qRes.ok && ['grounded', 'extractive'].includes(qData.status) && qData.answer && (qData.sources || []).length > 0,
+      `status=${qData.status} engine=${qData.engine} sources=${qData.sources?.length}`
+    );
+
+    // Follow-up conversational memory turn
+    const followQ = brand === 'health' ? 'What are the morning batch timings?' : brand === 'marathon' ? 'What is the Bengaluru 10K fee?' : 'How much does it cost?';
+    const fRes = await fetch(`${BASE}/et-telecalling/api/news/query`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origin },
+      body: JSON.stringify({ brand, question: followQ, sessionId: sid }),
+    });
+    const fData = await fRes.json();
+    check(
+      `Memory ${brand} recalls context (memoryTurns>=2)`,
+      fRes.ok && fData.memoryTurns >= 2 && Boolean(fData.answer),
+      `turns=${fData.memoryTurns} status=${fData.status}`
+    );
+  }
+
+  // 5. Ambiguous query clarification & unrelated rejection
+  const clarRes = await fetch(`${BASE}/et-telecalling/api/news/query`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
+    body: JSON.stringify({ brand: 'toi', question: 'weather forecast' }),
+  });
+  const clarData = await clarRes.json();
+  check('Ambiguous query requests clarification', clarData.status === 'clarify', JSON.stringify(clarData));
+
+  return sData.url;
+}
+
+async function runBrowserQa(customerRefUrl) {
+  const browser = await chromium.launch();
+  try {
+    for (const width of VIEWPORTS) {
+      const ctx = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await ctx.newPage();
+      const errors = [];
+      const failed = [];
+      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('response', (r) => {
+        if (r.status() >= 400 && !r.url().includes('/api/')) failed.push(`${r.status()} ${r.url()}`);
+      });
+
+      await page.goto(`${BASE}/et-telecalling`, { waitUntil: 'networkidle' });
+
+      // Overview launch grid has all 5 assistants
+      const launchCount = await page.$$eval('.agentlaunchgrid article', (els) => els.length);
+      check(`[${width}] Overview shows 5 assistant launch cards`, launchCount === 5, `got ${launchCount}`);
+
+      // Check every tab for zero horizontal overflow & no em dashes
+      const tabIds = await page.$$eval('[role="tab"]', (bs) => bs.map((b) => b.id));
+      for (const tabId of tabIds) {
+        await page.click(`#${tabId}`);
+        await page.waitForTimeout(80);
+        if (tabId === 'tab-membership') {
+          for (const brand of ['et', 'toi', 'health', 'marathon']) {
+            await page.click(`[data-shop="${brand}"]`);
+            await page.waitForTimeout(500);
+            const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            check(`[${width}] membership:${brand} no horizontal scroll`, over <= 0, `overflow ${over}px`);
+
+            if (width === 1440) {
+              const imgs = await page.evaluate((b) => {
+                const panel = document.querySelector(`[data-shop-panel="${b}"]`);
+                return [...panel.querySelectorAll('img')].map((i) => ({
+                  src: i.src,
+                  complete: i.complete,
+                  nw: i.naturalWidth,
+                }));
+              }, brand);
+              const broken = imgs.filter((i) => !i.complete || i.nw === 0);
+              check(`[${width}] membership:${brand} all images load (${imgs.length})`, imgs.length > 0 && broken.length === 0, JSON.stringify(broken));
+            }
+          }
+        } else {
+          const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          check(`[${width}] ${tabId} no horizontal scroll`, over <= 0, `overflow ${over}px`);
+        }
+      }
+
+      // Check no em-dashes in rendered body text
+      const dashCount = await page.evaluate(() => (document.body.innerText.match(/—/g) || []).length);
+      check(`[${width}] zero em-dash characters`, dashCount === 0, `found ${dashCount}`);
+      check(`[${width}] zero console/page errors`, errors.length === 0, errors.join(' | '));
+      check(`[${width}] zero failed static asset requests`, failed.length === 0, failed.join(' | '));
+
+      await ctx.close();
+    }
+
+    // Functional UI flow check on desktop
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/et-telecalling?tab=membership`, { waitUntil: 'networkidle' });
+
+    // Check brand-specific content in plan tabs
+    await page.click('[data-shop="health"]');
+    const healthTxt = await page.textContent('[data-shop-panel="health"]');
+    check('Health+ tab shows both Yoga & Diet Plans (₹64/day)', healthTxt.includes('Daily Online Yoga') && healthTxt.includes('Personalised Diet Plan') && healthTxt.includes('₹64'), '');
+
+    await page.click('[data-shop="marathon"]');
+    const marathonTxt = await page.textContent('[data-shop-panel="marathon"]');
+    check('Marathon tab shows Bengaluru Classic & Premium passes', marathonTxt.includes('₹2,118') && marathonTxt.includes('₹6,342'), '');
+
+    // Shortlist & owned entitlement exclusion
+    await page.click('[data-shop="et"]');
+    await page.click('[data-shop-panel="et"] [data-plan="et"]');
+    await page.click('[data-shop="health"]');
+    await page.click('[data-shop-panel="health"] [data-plan="health"]');
+    const selectedLabel = await page.textContent('#shopSelected');
+    check('Shortlist updates count to 2 memberships', selectedLabel.includes('2 memberships'), selectedLabel);
+
+    await page.click('#bundle-builder summary');
+    await page.check('#owned input[value="et"]');
+    const afterOwned = await page.textContent('#shopSelected');
+    check('Owned entitlement excludes ET from shortlist', afterOwned.includes('1 membership'), afterOwned);
+
+    // Telecaller workspace permission gate
+    await page.click('#tab-salesdesk');
+    const copyDisabledBefore = await page.isDisabled('#sdCopy');
+    await page.check('#sdPermission');
+    await page.click('#sdOptions [data-sd="toi"]');
+    const copyDisabledAfter = await page.isDisabled('#sdCopy');
+    check('Telecaller workspace gates handoff on customer permission', copyDisabledBefore && !copyDisabledAfter, `${copyDisabledBefore} -> ${copyDisabledAfter}`);
+
+    // Revenue model calculator
+    await page.click('#tab-economics');
+    const beforeProfit = await page.textContent('#eProfit');
+    await page.fill('#ev', '200000');
+    const afterProfit = await page.textContent('#eProfit');
+    check('Revenue model recalculates contribution dynamically', beforeProfit !== afterProfit && afterProfit.includes('₹'), `${beforeProfit} -> ${afterProfit}`);
+
+    // Live UI assistant interaction if checking live host
+    if (CHECK_LIVE_API) {
+      await page.click('#tab-et-assistant');
+      await page.click('[data-news="et-assistant"][data-question="What is happening in the markets?"]');
+      await page.click('#et-assistant-ask');
+      await page.waitForFunction(() => {
+        const log = document.getElementById('et-assistant-log');
+        return log && log.querySelectorAll('.info-tile').length > 0 && log.querySelectorAll('.followup-chip').length > 0;
+      }, null, { timeout: 20000 });
+      const topScrollOk = await page.evaluate(() => {
+        const log = document.getElementById('et-assistant-log');
+        const card = log.querySelector('.assistant-answer-card:last-of-type');
+        if (!card) return false;
+        const logRect = log.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        return cardRect.top >= logRect.top - 16 && cardRect.top <= logRect.bottom;
+      });
+      check('Ask ET UI loads answer from top + renders info tiles & follow-up chips', topScrollOk, `topScrollOk=${topScrollOk}`);
+
+      // Click suggestive follow-up topic chip to test conversation continuation
+      await page.click('#et-assistant-log .followup-chip');
+      await page.waitForFunction(() => {
+        const log = document.getElementById('et-assistant-log');
+        return log && log.querySelectorAll('.assistant-answer-card').length >= 2;
+      }, null, { timeout: 20000 });
+      check('Clicking suggestive topic chip continues conversation in Ask ET', true, '');
+
+      if (customerRefUrl) {
+        await page.goto(`${BASE}${customerRefUrl}`, { waitUntil: 'networkidle' });
+        const custTitle = await page.textContent('#plans');
+        const custCards = await page.$$eval('#cards .card', (cs) => cs.length);
+        check('Customer persisted shortlist ref URL renders saved plans', custTitle.includes('Your personalised plan shortlist') && custCards === 2, `${custTitle} cards=${custCards}`);
+      }
+    }
+
+    await ctx.close();
+  } finally {
+    await browser.close();
+  }
+}
+
+(async () => {
+  let customerRefUrl = '';
+  if (CHECK_LIVE_API) {
+    customerRefUrl = await verifyBackendApis();
+  }
+  await runBrowserQa(customerRefUrl);
+
+  const failed = results.filter((r) => !r.ok);
+  console.log(`\n[et-telecalling-check] ${results.length - failed.length}/${results.length} passed (${BASE})`);
+  assert.equal(failed.length, 0, `${failed.length} check(s) failed`);
+})();

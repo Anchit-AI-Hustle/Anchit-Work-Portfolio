@@ -118,6 +118,7 @@ jobs:
           npm run test:amarujala
           npm run test:timesstudies
           npm run test:timeslayout
+          npm run test:telecalling
 
       - name: Layout suites
         run: |

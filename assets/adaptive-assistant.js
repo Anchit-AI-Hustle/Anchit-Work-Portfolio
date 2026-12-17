@@ -659,20 +659,42 @@
         });
       });
       container.append(visWrap);
+    } else if (citations.length) {
+      const fallbackCards = {
+        type: 'briefing_cards',
+        title: 'Related sources & context',
+        cards: citations.slice(0, 4).map((c) => ({
+          title: c.title || c.url,
+          domain: String(c.domain || 'TIMES').toUpperCase(),
+          sourceType: c.sourceType || 'platform-db',
+          publishedAt: c.publishedAt || '',
+          summary: String(c.snippet || '').slice(0, 170),
+          url: c.url,
+        })),
+      };
+      const visWrap = document.createElement('div');
+      visWrap.innerHTML = renderVisualComponent(fallbackCards);
+      container.append(visWrap);
     }
 
-    if (env && Array.isArray(env.followUpSuggestions) && env.followUpSuggestions.length && typeof options.onFollowUp === 'function') {
+    const followUps = (env && Array.isArray(env.followUpSuggestions) && env.followUpSuggestions.length)
+      ? env.followUpSuggestions
+      : ['Explain why this matters', 'Compare available options', 'Create a daily intelligence agent for this topic'];
+    if (followUps.length && typeof options.onFollowUp === 'function') {
+      const followTitle = document.createElement('div');
+      followTitle.style.cssText = 'font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#ffd27d;margin:10px 0 4px;';
+      followTitle.textContent = 'Continue exploring';
       const followWrap = document.createElement('div');
-      followWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;';
-      env.followUpSuggestions.forEach((q) => {
+      followWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;';
+      followUps.forEach((q) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.textContent = q;
-        chip.style.cssText = 'min-height:30px;padding:5px 10px;font-size:11.5px;border-radius:99px;border:1px solid rgba(255,190,73,.28);background:rgba(255,255,255,.06);color:#efe7dc;cursor:pointer;';
+        chip.style.cssText = 'min-height:32px;padding:5px 11px;font-size:11.5px;border-radius:99px;border:1px solid rgba(255,190,73,.34);background:rgba(255,255,255,.07);color:#efe7dc;cursor:pointer;text-align:left;';
         chip.addEventListener('click', () => options.onFollowUp(q));
         followWrap.append(chip);
       });
-      container.append(followWrap);
+      container.append(followTitle, followWrap);
     }
 
     const status = document.createElement('small');
@@ -923,7 +945,7 @@
           lastQuery: q,
           onFollowUp: (nextQ, nextDepth) => askQuestion(nextQ || q, nextDepth),
         });
-        thread.scrollTop = thread.scrollHeight;
+        thread.scrollTop = Math.max(0, botRow.offsetTop - thread.offsetTop - 8);
 
         const spoken = (data.envelope && data.envelope.spokenAnswer) || data.answer || '';
         if ((currentMode === 'voice' || callActive) && spoken) {

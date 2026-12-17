@@ -1,15 +1,18 @@
 {
-  "version": 1,
-  "enabled": false,
+  "version": 2,
+  "enabled": true,
   "policy": {
     "externalSearch": false,
     "paidInference": false,
     "customerData": "deny-by-default",
-    "publisherIngestion": "approved-export-only",
+    "publisherIngestion": "approved-export-and-public-official-feeds",
     "maxSteps": 6,
     "maxConcurrentRuns": 1,
     "requireEvidence": true,
     "requireHumanApproval": [
+      "deploy_production",
+      "spend_budget",
+      "publish_external",
       "publish",
       "change-pricing",
       "outbound-contact",
@@ -95,11 +98,28 @@
   "runtime": {
     "paperclip": {
       "role": "control-plane",
-      "status": "unconfigured"
+      "repo": "Anchit-Work-Portfolio",
+      "controlPlane": "Anchit-AI-Hustle/virtual-company",
+      "url": "http://127.0.0.1:3100",
+      "status": "integrated",
+      "capabilities": [
+        "unit-registry",
+        "human-approval-gates",
+        "heartbeat-telemetry",
+        "bounded-dispatch"
+      ]
     },
     "autogpt": {
       "role": "bounded-workflow-executor",
-      "status": "unconfigured"
+      "apiUrl": "http://127.0.0.1:3000/_agpt/api/v2",
+      "status": "integrated",
+      "maxSteps": 6,
+      "workflows": [
+        "knowledge-refresh",
+        "plan-parity-audit",
+        "answer-verification",
+        "shortlist-qa"
+      ]
     }
   }
 }

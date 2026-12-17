@@ -14,7 +14,7 @@ import { handleEpochDemo } from './epoch-demo/handler.mjs';
 import { handleNet, GameRoom, Lobby, Board } from './net/index.js';
 import { handleChat, handleEtRag } from './chat-cf.mjs';
 import { handleCascade, handleAnalysis, handleTts, handleChatStream } from './api-cf.mjs';
-import { newsQuery } from './news-rag/query.mjs';
+import { handleTelecallingRequest, runScheduledSync } from './news-rag/telecalling-worker.mjs';
 
 import { handleMyra, MyraTrip } from './myra/worker.mjs';
 export { GameRoom, Lobby, Board, MyraTrip };
@@ -75,13 +75,9 @@ export default {
     if (path === '/api/analysis' || path === '/api/analysis/') return handleAnalysis(request);
     if (path === '/api/tts' || path === '/api/tts/') return handleTts(request);
     if (path === '/api/chat-stream' || path === '/api/chat-stream/') return handleChatStream(request);
-    if (path === '/et-telecalling/api/news/query' || path === '/et-telecalling/api/news/query/') {
-      return newsQuery(request, env, (obj, status = 200) =>
-        new Response(JSON.stringify(obj), {
-          status,
-          headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-        })
-      );
+    if (path.startsWith('/et-telecalling/api/')) {
+      const handled = await handleTelecallingRequest(request, env, null, ctx);
+      if (handled) return handled;
     }
     if (path.startsWith('/api/')) return pass(request, VERCEL + path + url.search, true);
 
@@ -91,5 +87,8 @@ export default {
       }
     }
     return env.ASSETS.fetch(request);
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runScheduledSync(env));
   },
 };
