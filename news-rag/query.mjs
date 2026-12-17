@@ -763,7 +763,8 @@ export async function newsQuery(req, env, json) {
       });
     }
 
-    const responsePreferences = normalizeResponsePreferences(v.responsePreferences);\n    const generated = await generateGroundedLlm(env, brand, question, sources, history, responsePreferences);
+    const responsePreferences = normalizeResponsePreferences(v.responsePreferences);
+    const generated = await generateGroundedLlm(env, brand, question, sources, history, responsePreferences);
     await saveMemory(env, brand, sessionId, history, question, generated.answer);
 
     return json({
