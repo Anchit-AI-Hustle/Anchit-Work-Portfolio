@@ -123,7 +123,7 @@ function buildEnvelope(question, brand, data) {
   return {
     schemaVersion: 1, intent, responseType: responseType(intent),
     businessUnit: brand === 'et' ? 'ask_et' : brand === 'toi' ? 'ask_toi' : brand === 'health' ? 'times_health' : brand === 'marathon' ? 'times_marathon' : brand === 'all' ? 'telesuite_copilot' : 'membership_concierge',
-    directAnswer: answer, spokenAnswer: spoken(answer), depth: 'adaptive',
+    directAnswer: answer, spokenAnswer: cleanText(data?.spokenAnswer || data?.envelope?.spokenAnswer || spoken(answer), 420), depth: 'adaptive',
     freshnessStatus: freshness, generatedAt: new Date().toISOString(), sections,
     keyFacts: keyPoints,
     detailedExplanation: data?.envelope?.detailedExplanation || data?.detailedExplanation || null,
