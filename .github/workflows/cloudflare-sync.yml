@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Only the newest main commit may publish the shared static Worker. Older runs
+# are cancelled so they cannot finish later and overwrite a newer deployment.
+concurrency:
+  group: cloudflare-sync-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   sync:
     runs-on: ubuntu-latest
