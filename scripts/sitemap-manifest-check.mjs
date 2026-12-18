@@ -27,4 +27,17 @@ if (missing.length || unexpected.length || duplicates.length) {
   process.exit(1);
 }
 
-console.log(`Sitemap manifest OK: ${actual.length} unique URLs`);
+
+const vercel = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'));
+const redirectSources = new Set((vercel.redirects || []).map((entry) => {
+  try { return new URL(entry.source, config.domain || 'https://anchit-tandon.com').href; }
+  catch { return null; }
+}).filter(Boolean));
+const redirected = actual.filter((url) => redirectSources.has(url));
+if (redirected.length) {
+  console.error('Sitemap contains redirect source URLs; publish their final canonical destinations instead.');
+  for (const url of redirected) console.error(`Redirect source: ${url}`);
+  process.exit(1);
+}
+
+console.log(`Sitemap manifest OK: ${actual.length} unique canonical URLs`);
