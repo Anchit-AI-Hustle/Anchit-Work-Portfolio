@@ -229,3 +229,38 @@ No KDP metadata, pricing, cover, interior, territory, publication state or marke
 4. Track Amazon.com payment-method friction as a reader-marketplace risk; do not claim UPI availability.
 
 No KDP title, metadata, price, cover, interior, territory, publication state or marketing post was changed. No new sales, payments, uploads or deployments are claimed.
+
+
+## Run update — 18 December 2026, 21:16 IST
+
+### Fresh public research (searched this run)
+- Official KDP guidance confirms Amazon.in Kindle purchases end after 26 Feb 2027; Indian customers can purchase on Amazon.com from 1 Dec 2026. India-only titles should retain India and add US only when US distribution rights are held. https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's 1 Dec 2026 announcement confirms the India marketplace transition and that purchased eBooks remain in customer libraries. https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's 3 Dec 2026 kids drawing report estimates 5,906 October searches / 523 purchases against 28,307 competing products; sampled median price $9.99 and median length 110 pages. Third-party estimates, not author sales. https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop's 2 Dec drawing-book report estimates 5,127 searches / 774 purchases for "drawing books for kids 9–12" against 4,513 products. Use age positioning only if the actual interior supports it. https://kdptop.com/research/keywords/drawing-book/
+- Reuters reported 1 Dec 2026 that Indian Amazon.com eBook purchases may require internationally enabled cards or Amazon.com gift cards, rather than UPI/local methods. Treat as reader-conversion risk, not a seller-setting change. https://www.reuters.com/business/media-telecom/amazon-shut-india-kindle-store-move-e-book-sales-us-site-2026-12-01/
+
+### New authenticated KDP email evidence — publication notices
+Connected Gmail search found KDP-originated publication notices not previously captured. These establish format publication on the notice dates, not current live availability or complete inventory:
+- 21 Nov 2026: paperback *How to Draw Cute Ocean Animals*, Amazon listing ID B0HSHCRBDF: https://www.amazon.com/dp/B0HSHCRBDF
+- 21 Nov 2026: hardcover *How to Draw Cute Ocean Animals*, Amazon listing ID B0HSHF263B: https://www.amazon.com/dp/B0HSHF263B
+- 21 Nov 2026: paperback *How to Draw Cute Bugs and Garden Friends*, Amazon listing ID B0HSHQ4KSK: https://www.amazon.com/dp/B0HSHQ4KSK
+- 21 Nov 2026: hardcover *How to Draw Cute Bugs and Garden Friends*, Amazon listing ID B0HSH86LCV: https://www.amazon.com/dp/B0HSH86LCV
+- Additional KDP notices confirm paperback and hardcover publication of *How to Draw Winter and Snow Friends* (10–12 Nov 2026) and *How to Draw 239 Cute Things* (9 Nov 2026). Exact listing IDs must be taken from Bookshelf or the original notice links before entering the canonical catalogue.
+- Count intellectual titles separately from paperback/hardcover/eBook formats. These notices do not imply six additional intellectual titles beyond the 16-title royalty view.
+
+### Repository and workflow check
+- Re-read this queue from main; existing operating rules and supplied 1–18 Dec royalty baseline remain intact.
+- Workflow runs for commit 0c1206f63620ed68c5d457e8c1825e8f8b7a431f: CI run 50319178229 failed; Cloudflare Sync run 50319178477 failed.
+- CI passed setup, dependencies, assistant/Mirchi checks, portfolio navigation, interview-book checks, HTML smoke, shared app checks, portfolio build and Movies static checks. Sitemap manifest validation failed; browser, structural, layout, games and route suites were skipped.
+- Cloudflare Sync passed setup, dependencies, static build and Chromium setup; local Telecalling QA failed. TOI/ET QA and deployment were skipped. These are not publishing-content failures, but repository-wide CI and latest deployment are not green/verified.
+- Gmail surfaced a 1 Dec KDP transition notice and a 20 Nov royalty-payment notification. The latter concerns an earlier US-store reporting period; it is not evidence of payments for 1–18 Dec and must not be combined with the supplied royalty estimate.
+- No authenticated KDP Bookshelf/Orders/Royalties/KENP/Payments report was retrieved.
+
+### Next action
+1. P0: owner-authenticated KDP Bookshelf → All titles, including archived entries and Series. Reconcile intellectual titles separately from formats; capture exact ASIN/ISBN, listing URL, status, price, territory and rights basis.
+2. P1: verify US distribution rights and India/US territory settings title by title before 26 Feb 2027; no changes without rights evidence.
+3. P2: inspect actual *Cute Animals* interior/listing; then *Cute Food* and *Things That Go* sequentially.
+4. Reconcile the newly surfaced print-format notices against Bookshelf. Do not assume format notices add intellectual titles.
+
+No KDP title, metadata, price, cover, interior, territory, publication state or marketing post was changed. No new sales, payments, uploads or deployments are claimed.
