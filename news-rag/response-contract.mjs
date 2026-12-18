@@ -6,7 +6,7 @@ function classifyIntent(question) {
   if (/\b(create|set up|setup|build|make)\b.{0,55}\b(agent|assistant|tracker|briefing)\b|\b(track|follow|monitor|watch|keep me updated|keep me informed)\b.{0,90}\b(topic|company|industry|market|news|developments|about|on|ai|technology|stocks)\b/.test(q)) return 'agent_creation';
   if (/\b(historical|history of|timeline of|over the years|in \d{4}|before \d{4})\b/.test(q)) return /\b(timeline|chronology)\b/.test(q) ? 'timeline' : 'historical_research';
   if (/\b(timeline|chronology|sequence of events)\b/.test(q)) return 'timeline';
-  if (/\b(membership|subscription|renew|renewal|plan|price|pricing|benefit|entitlement|checkout)\b/.test(q)) return 'membership_guidance';
+  if (/\b(membership|subscription|renew|renewal|plan|price|pricing|benefit|entitlement|checkout|cost|fee|billed)\b/.test(q) && !/\b(marathon|race|run|running|bib|event)\b/.test(q)) return 'membership_guidance';
   if (/\b(compare|versus|vs\.?|difference between)\b/.test(q)) return 'comparison';
   if (/\b(calculate|how many|how much|percentage|growth rate|trend|numbers|metrics|data analysis|chart|graph)\b/.test(q)) return 'numerical_analysis';
   if (/\b(why|cause|reason|what caused|how did .* happen)\b/.test(q)) return 'cause_analysis';
