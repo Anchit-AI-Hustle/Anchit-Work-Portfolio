@@ -4,16 +4,31 @@ function cleanText(value, max = 500) { return typeof value === 'string' ? value.
 function classifyIntent(question) {
   const q = String(question || '').toLowerCase();
   if (/\b(create|set up|setup|build|make)\b.{0,55}\b(agent|assistant|tracker|briefing)\b|\b(track|follow|monitor|watch|keep me updated|keep me informed)\b.{0,90}\b(topic|company|industry|market|news|developments|about|on|ai|technology|stocks)\b/.test(q)) return 'agent_creation';
+  if (/\b(historical|history of|timeline of|over the years|in \d{4}|before \d{4})\b/.test(q)) return /\b(timeline|chronology)\b/.test(q) ? 'timeline' : 'historical_research';
+  if (/\b(timeline|chronology|sequence of events)\b/.test(q)) return 'timeline';
   if (/\b(compare|versus|vs\.?|difference between)\b/.test(q)) return 'comparison';
+  if (/\b(calculate|how many|how much|percentage|growth rate|trend|numbers|metrics|data analysis|chart|graph)\b/.test(q)) return 'numerical_analysis';
   if (/\b(why|cause|reason|what caused|how did .* happen)\b/.test(q)) return 'cause_analysis';
   if (/\b(impact|implications|affect|effect|consequences)\b/.test(q)) return 'impact_analysis';
-  if (/\b(latest|today|this week|recent|breaking|what happened|what's happening|what is happening|catch me up|briefing)\b/.test(q)) return 'latest_briefing';
-  if (/\b(how to|how should i|prepare|plan|steps|routine)\b/.test(q)) return 'action_plan';
+  if (/\b(latest|today|this week|recent|breaking|what happened|what's happening|what is happening|catch me up|briefing|updates)\b/.test(q)) return 'latest_briefing';
+  if (/\b(choose|should i|which .* (best|right)|recommend|worth it|decision|decide)\b/.test(q)) return 'decision_support';
+  if (/\b(yoga|wellness|nutrition|meditation|diet|programme|program|class|instructor|routine)\b/.test(q)) return 'programme_discovery';
+  if (/\b(marathon|race|run|running|bib|registration|event|race day|cut.off)\b/.test(q)) return 'event_discovery';
+  if (/\b(membership|subscription|renew|renewal|plan|price|pricing|benefit|entitlement|checkout)\b/.test(q)) return 'membership_guidance';
+  if (/\b(remind|complete|submit|book|register|save|share|schedule)\b/.test(q)) return 'task_completion';
+  if (/\b(how to|how should i|prepare|training plan|steps|routine|checklist)\b/.test(q)) return 'action_plan';
   if (/\b(explain|what is|what are|meaning of|how does)\b/.test(q)) return 'explanation';
   return 'direct_answer';
 }
 function responseType(intent) {
-  return ({ agent_creation: 'personal_agent_setup', comparison: 'comparison', cause_analysis: 'cause_and_effect', impact_analysis: 'impact_analysis', latest_briefing: 'latest_developments', action_plan: 'step_by_step_guidance', explanation: 'concept_explanation', direct_answer: 'direct_answer' })[intent] || 'direct_answer';
+  return ({
+    agent_creation: 'personal_agent_setup', comparison: 'comparison', cause_analysis: 'cause_and_effect',
+    impact_analysis: 'impact_analysis', latest_briefing: 'latest_developments', action_plan: 'step_by_step_guidance',
+    explanation: 'concept_explanation', historical_research: 'historical_research', timeline: 'timeline',
+    numerical_analysis: 'numerical_analysis', decision_support: 'decision_support',
+    programme_discovery: 'programme_discovery', event_discovery: 'event_discovery',
+    membership_guidance: 'membership_guidance', task_completion: 'task_completion', direct_answer: 'direct_answer'
+  })[intent] || 'direct_answer';
 }
 function spoken(text) {
   return String(text || '').replace(/\[\d+\]/g, '').replace(/https?:\/\/\S+/g, '').replace(/[*_#>|]/g, ' ').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 3).join(' ').slice(0, 420);
@@ -67,7 +82,10 @@ function buildEnvelope(question, brand, data) {
   const sections = [];
   if (answer) sections.push({ type: 'answer', title: 'Answer', content: answer });
   if (intent === 'latest_briefing' && infoTiles.length) sections.push({ type: 'developments', title: 'Relevant developments', items: infoTiles });
-  if (keyPoints.length) sections.push({ type: 'key_points', title: intent === 'comparison' ? 'Key differences' : intent === 'action_plan' ? 'What to do' : 'Key details', items: keyPoints });
+  if (keyPoints.length) sections.push({ type: intent === 'action_plan' ? 'checklist' : 'key_points', title: intent === 'comparison' ? 'Key differences' : intent === 'action_plan' ? 'What to do' : 'Key details', items: keyPoints });
+  if (data?.detailedExplanation) sections.push({ type: 'detailed_explanation', title: 'More detail', content: cleanText(data.detailedExplanation, 5000) });
+  if (data?.implications) sections.push({ type: 'implications', title: 'Why it matters', content: cleanText(data.implications, 3000) });
+  if (data?.background) sections.push({ type: 'background', title: 'Background', content: cleanText(data.background, 3000) });
   if (infoTiles.length && intent !== 'latest_briefing') sections.push({ type: 'evidence', title: 'Supporting information', items: infoTiles });
   if (sources.length) sections.push({ type: 'sources', title: 'Sources', items: sources });
   const proposal = intent === 'agent_creation' ? makeAgentProposal(question, brand) : null;
@@ -86,7 +104,13 @@ function buildEnvelope(question, brand, data) {
     implications: data?.envelope?.implications || data?.implications || null,
     background: data?.envelope?.background || data?.background || null,
     comparisons: data?.envelope?.comparisons || data?.comparisons || null,
-    visualComponents: Array.isArray(data?.envelope?.visualComponents) ? data.envelope.visualComponents : [],
+    visualComponents: (() => {
+      const supplied = Array.isArray(data?.envelope?.visualComponents) ? data.envelope.visualComponents : Array.isArray(data?.visualComponents) ? data.visualComponents : [];
+      const safe = supplied.filter((item) => item && ['checklist','timeline','comparison_table','bar_chart'].includes(item.type)).slice(0, 3);
+      if (!safe.length && intent === 'action_plan' && keyPoints.length) return [{ type: 'checklist', title: 'Action checklist', items: keyPoints.slice(0, 8) }];
+      if (!safe.length && intent === 'latest_briefing' && infoTiles.length) return [{ type: 'briefing_cards', title: 'Relevant developments', items: infoTiles.slice(0, 4) }];
+      return safe;
+    })(),
     followUpSuggestions: followUps,
     recommendedActions: proposal ? [{ id: 'create_agent', label: 'Create this agent', type: 'agent' }] : (['et','toi'].includes(brand) ? [{ id: 'track_topic', label: 'Track this topic', type: 'agent' }] : []),
     personalAgentProposal: proposal, uncertainty,
