@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15",
+  "updated": "2026-12-18",
   "films": [
     {
       "id": "ek-hi-gaadi-hai",
@@ -247,17 +247,16 @@
       "id": "ek-hi-gaadi-hai",
       "title": "EK HI GAADI HAI",
       "tagline": "Ek beta, ek jhooth, ek hi gaadi.",
-      "synopsis": "A Hinglish comedy-drama. Arjun has told his girlfriend's rich family that his father runs a transport business. His father, Ram Prasad, drives one auto-rickshaw, and her family is coming over at seven. I am making it with photoreal AI-generated actors (no real person is cloned), generated shot by shot on my own laptop with free, open tools, then cut to a coded edit with voices, score and subtitles.",
+      "synopsis": "The original animated 12-minute film is released and playable above. A separate photoreal live-action adaptation was explored, but it is paused. The repository currently verifies only a 29-second Scene 1 first-look clip for that adaptation; no complete live-action master is published.",
       "language": "Hinglish, with subtitles",
       "style": "Photoreal AI live action (every face generated)",
-      "status": "in production",
+      "status": "adaptation paused",
       "poster": "/movies/ek-hi-gaadi-hai/poster-1600.webp",
       "poster_card": "/movies/ek-hi-gaadi-hai/poster-960.webp",
       "plan": [
-        "Story and full script: done (11 scenes, 169 lines)",
-        "Animated version: released (watch it above)",
-        "Photoreal version: all 72 stills and 32 action shots done; 169 lip-synced lines and 22 reaction shots now rendering on a laptop",
-        "Each finished scene is posted here as a daily, then the full photoreal film goes live here"
+        "Original animated feature: released and playable above.",
+        "Separate photoreal adaptation: paused. The repository contains a 29-second Scene 1 first-look clip, but no complete live-action master is verified.",
+        "Resume only when a consistent, complete, locally renderable production pipeline is available without paid credits or disrupting the user's computer."
       ],
       "dailies": [
         {
@@ -274,16 +273,16 @@
       "id": "meter-down",
       "title": "METER DOWN",
       "tagline": "Gurgaon ka ek auto. Meter rupaye nahi, saal ginta hai.",
-      "synopsis": "The full 22-minute film: after the teaser's two jumps, the hunt for Rs 137.50 in exact change runs through 1983, 2019 and 2099, a drone that wants the auto for a museum, a laminated folder torn up in the rain, and an interview at 9:28 AM, 2026, one minute before they left.",
+      "synopsis": "The planned full 22-minute film expands the released teaser across six eras before returning to the 2026 interview. The repository currently contains the 2:55 teaser, a 4-second look test and no verified complete full-film master.",
       "language": "Hinglish, with English subtitles",
       "style": "Photoreal AI live action (every face generated, one cameo by Anchit)",
       "status": "in production",
       "poster": "/movies/meter-down/poster-1600.webp",
       "poster_card": "/movies/meter-down/poster-960.webp",
       "plan": [
-        "Teaser: released (watch it above)",
-        "Full film: 6 eras (2026, 1997, 2047, 1983, 2019, 2099 and back), about 22 minutes, in production now",
-        "Each act is posted here as it renders"
+        "Teaser: released and playable above (2:55).",
+        "Full film: incomplete. The current repository contains the teaser and a 4-second look test; no complete act sequence or full-film master is verified.",
+        "Produce one bounded scene or act at a time, publish only verified dailies, and release the feature only after the complete master, subtitles, chapters and playback checks pass."
       ],
       "dailies": [
         {
