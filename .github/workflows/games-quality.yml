@@ -1,0 +1,71 @@
+name: Games Quality
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'games/**'
+      - 'net/config.js'
+      - 'scripts/games-check.js'
+      - 'scripts/games-catalog-check.js'
+      - 'scripts/perf-budget.js'
+      - 'scripts/games-posters.js'
+      - 'scripts/no-em-dash.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/games-quality.yml'
+  pull_request:
+    paths:
+      - 'games/**'
+      - 'net/config.js'
+      - 'scripts/games-check.js'
+      - 'scripts/games-catalog-check.js'
+      - 'scripts/perf-budget.js'
+      - 'scripts/games-posters.js'
+      - 'scripts/no-em-dash.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/games-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: games-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install portfolio dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build the site
+        run: npm run build
+      - name: Verify all 24 games and synchronized catalog order
+        run: npm run test:games:catalog
+      - name: Verify performance budgets and copy constraints
+        run: |
+          npm run test:perf
+          npm run test:nodash
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Serve the built site
+        run: |
+          npx --yes serve -l 8099 www > /tmp/games-serve.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8099/games && break
+            sleep 1
+          done
+          curl -sf -o /dev/null http://127.0.0.1:8099/games || { cat /tmp/games-serve.log; exit 1; }
+      - name: Exercise every game on desktop, tablet and phone
+        run: npm run test:games
+      - name: Verify the 2D fallback on phone
+        run: RENDERER=2d VP=phone npm run test:games
