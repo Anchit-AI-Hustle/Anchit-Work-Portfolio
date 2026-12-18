@@ -284,6 +284,11 @@
   function create(opts) {
     opts = opts || {};
     const slug = opts.slug || 'game';
+    // Canonical public names shared by the portal, game chrome and panels.
+    const PUBLIC_GAME_NAMES = {"super-over":"Six Shot Showdown","rangoli-drop":"Rangoli Rush","sultan-bay":"City Hustle","last-ridge":"Ridgefront Strike Ops","midnight-apex":"Midnight Drift","ghat-riders":"Ghatline Moto","turf-kings":"Goal Rush Arena","tiffin-dash":"Lunch Rush Run","akash-raiders":"Starfighter Akash","laddoo-dash":"Laddoo Maze","paint-ops":"Paintball Rivals","kart-mela":"Kart Mela Grand Prix","nitro-goal":"Rocket Goal League","court-lights":"Hoops After Dark","gully-champs":"Street Cricket Rivals","chhat-hopper":"Rooftop Run","mela-pinball":"Mela Pinball Mania","diya-breaker":"Diya Smash","board-strike":"Carrom Clash","sky-thread":"Kite Clash","fare-run":"Auto Rickshaw Rush","rally-cage":"Rooftop Rally","yard-catch":"Backyard Catch","ring-rajas":"Ring Rumble India"};
+    const sourceTitle = opts.title || 'Game';
+    const publicTitle = PUBLIC_GAME_NAMES[slug] || sourceTitle;
+    opts.title = publicTitle;
     const sysReduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const reducedMotion = prefs.motion === 'reduced' || (prefs.motion !== 'full' && sysReduced);
 
@@ -558,6 +563,7 @@
     };
     arc.panel = (p) => {
       p = p || {};
+      if (p.title && p.title === sourceTitle) p.title = publicTitle;
       if (!p.isSettings) lastPanel = p;
       card.innerHTML =
         (p.eyebrow ? '<div class="eyebrow">' + esc(p.eyebrow) + '</div>' : '') +
