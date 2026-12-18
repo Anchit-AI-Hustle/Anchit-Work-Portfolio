@@ -29,10 +29,12 @@ ul,ol{margin:0 0 1em;padding-left:1.2em}
 /* concept bar + header */
 .concept-bar{background:var(--green);color:#eef4e6;font-size:12px;text-align:center;padding:7px 14px;line-height:1.4}
 .site-head{position:sticky;top:0;z-index:30;background:rgba(251,248,240,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.head-in{display:flex;align-items:center;gap:14px;min-height:62px}
+.head-in{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap}
+nav.primary{order:3;width:100%;padding-bottom:6px}
 .wordmark{font-weight:850;letter-spacing:-.06em;font-size:24px}
 .wordmark span{color:var(--green);opacity:.55}
-nav.primary{display:none;gap:18px;font-size:14px;font-weight:600}
+nav.primary{display:flex;gap:14px;font-size:13px;font-weight:600;overflow-x:auto;white-space:nowrap;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav.primary::-webkit-scrollbar{display:none}
 nav.primary a[aria-current="page"]{text-decoration:underline;text-underline-offset:6px}
 .head-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
 .icon-btn{background:none;border:1px solid transparent;border-radius:10px;padding:8px;display:inline-flex;align-items:center;gap:4px;color:var(--ink);cursor:pointer}
@@ -139,6 +141,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visi
 .pdp-info h1{margin-bottom:6px}
 .price-block{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0}
 .tax{font-size:12px;color:var(--muted);width:100%}
+.tax-note{font-size:12px;color:var(--muted)}
 .fit-callout{background:#eef2e6;border-radius:12px;padding:14px;margin:14px 0}
 .fit-callout h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
 .measure-list{margin:8px 0;padding-left:18px;font-size:14px}

@@ -64,7 +64,9 @@ export const products = deckCatalogue.map((p) => {
     collectionSlug: slugify(p.collection),
     status: p.status,
     price: p.price,
-    mrp: Math.round((p.price * 1.3) / 10) * 10,
+    /* No MRP: the concept work never set one for any SKU, and a struck-through
+       price that was never charged would be a fabricated discount. */
+    mrp: null,
     problem: p.problem,
     problemTag: p.problemTag,
     problemSlug: slugify(p.problemTag),

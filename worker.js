@@ -62,6 +62,12 @@ export default {
 
     // NOOKMORPH business workspace: authenticated, served only from here, and
     // deliberately absent from www/ so no business figure is a public asset.
+    // The old public concept deck is retired. Its URLs are shared, so they
+    // redirect to the storefront rather than 404ing.
+    if (path === '/d2c-idea' || path.startsWith('/d2c-idea/')) {
+      return Response.redirect('https://anchit-tandon.com/d2c-storefront/', 301);
+    }
+
     if (path === '/d2c-business-deck' || path.startsWith('/d2c-business-deck/')) {
       return handleBusinessDeck(request, env);
     }

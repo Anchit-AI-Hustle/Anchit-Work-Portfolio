@@ -143,7 +143,7 @@ function searchPanel() {
 
 /* ---------- product card ---------- */
 export function card(p, opts = {}) {
-  const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  const off = p.mrp ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
   return `<article class="card" data-product="${p.sku}">
   <a class="card-media" href="${site.base}/p/${p.sku}/" aria-label="${esc(p.name)}">
     ${tile(p)}
@@ -155,8 +155,7 @@ export function card(p, opts = {}) {
     <p class="card-problem">${esc(p.problem)}</p>
     <div class="price-row">
       <span class="price">${money(p.price)}</span>
-      <s class="mrp">${money(p.mrp)}</s>
-      <span class="off">${off}% off</span>
+      ${p.mrp ? `<s class="mrp">${money(p.mrp)}</s><span class="off">${off}% off</span>` : '<span class="tax-note">target retail</span>'}
     </div>
     <div class="card-actions">
       <button class="btn primary" data-add="${p.sku}">Add to bag</button>
@@ -347,7 +346,7 @@ export function shopPage({ collectionSlug, problemSlug, status } = {}) {
 export function productPage(p) {
   const related = products.filter((x) => x.collection === p.collection && x.sku !== p.sku).slice(0, 3);
   const alsoLike = products.filter((x) => x.problemSlug === p.problemSlug && x.sku !== p.sku).slice(0, 2);
-  const off = Math.round(((p.mrp - p.price) / p.mrp) * 100);
+  const off = p.mrp ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
   const bundleWith = products.filter((x) => x.collection === p.collection && x.sku !== p.sku).slice(0, 2);
   const bundlePrice = p.price + bundleWith.reduce((s, x) => s + x.price, 0);
 
@@ -375,9 +374,8 @@ export function productPage(p) {
 
       <div class="price-block">
         <span class="price big">${money(p.price)}</span>
-        <s class="mrp">${money(p.mrp)}</s>
-        <span class="off">${off}% off MRP</span>
-        <span class="tax">Inclusive of 18% GST</span>
+        ${p.mrp ? `<s class="mrp">${money(p.mrp)}</s><span class="off">${off}% off MRP</span>` : ''}
+        <span class="tax">Target retail price, inclusive of 18% GST. No discount is claimed: no MRP has been set for this design.</span>
       </div>
 
       <div class="fit-callout">
