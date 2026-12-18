@@ -62,6 +62,11 @@
       "binding": "PERSONAL_AGENTS",
       "service": "times-personal-assistants",
       "environment": "production"
+    },
+    {
+      "binding": "NEWS_QUERY",
+      "service": "times-news-query",
+      "environment": "production"
     }
   ]
 }
