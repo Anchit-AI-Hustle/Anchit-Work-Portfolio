@@ -247,7 +247,7 @@
       "id": "ek-hi-gaadi-hai",
       "title": "EK HI GAADI HAI",
       "tagline": "Ek beta, ek jhooth, ek hi gaadi.",
-      "synopsis": "The original animated 12-minute film is released and playable above. A separate photoreal live-action adaptation was explored, but it is paused. The repository currently verifies only a 29-second Scene 1 first-look clip for that adaptation; no complete live-action master is published.",
+      "synopsis": "The original animated 12-minute film is released and playable above. A separate photoreal live-action adaptation was explored, but it is paused. This archive currently verifies only a 29-second Scene 1 first-look clip for that adaptation; no complete live-action master is published.",
       "language": "Hinglish, with subtitles",
       "style": "Photoreal AI live action (every face generated)",
       "status": "adaptation paused",
@@ -255,7 +255,7 @@
       "poster_card": "/movies/ek-hi-gaadi-hai/poster-960.webp",
       "plan": [
         "Original animated feature: released and playable above.",
-        "Separate photoreal adaptation: paused. The repository contains a 29-second Scene 1 first-look clip, but no complete live-action master is verified.",
+        "Separate photoreal adaptation: paused. This archive contains a 29-second Scene 1 first-look clip, but no complete live-action master is verified.",
         "Resume only when a consistent, complete, locally renderable production pipeline is available without paid credits or disrupting the user's computer."
       ],
       "dailies": [
@@ -273,7 +273,7 @@
       "id": "meter-down",
       "title": "METER DOWN",
       "tagline": "Gurgaon ka ek auto. Meter rupaye nahi, saal ginta hai.",
-      "synopsis": "The planned full 22-minute film expands the released teaser across six eras before returning to the 2026 interview. The repository currently contains the 2:55 teaser, a 4-second look test and no verified complete full-film master.",
+      "synopsis": "The planned full 22-minute film expands the released teaser across six eras before returning to the 2026 interview. This archive currently contains the 2:55 teaser, a 4-second look test and no verified complete full-film master.",
       "language": "Hinglish, with English subtitles",
       "style": "Code-drawn sci-fi sitcom animation (full feature in production; teaser released)",
       "status": "in production",
@@ -281,7 +281,7 @@
       "poster_card": "/movies/meter-down/poster-960.webp",
       "plan": [
         "Teaser: released and playable above (2:55).",
-        "Full film: incomplete. The repository contains the teaser and a 4-second look test; no complete act sequence or full-film master is verified.",
+        "Full film: incomplete. This archive contains the teaser and a 4-second look test; no complete act sequence or full-film master is verified.",
         "Production direction: code-drawn animation; the photoreal approach was retired because consistent characters could not be achieved within the free-generation constraint.",
         "Release gate: complete the six-era story and scene renders, assemble one full-length master, finalize English subtitles and chapters, then pass end-to-end playback checks."
       ],
