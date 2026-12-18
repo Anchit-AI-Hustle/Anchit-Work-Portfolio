@@ -167,7 +167,29 @@ if (!wranglerConfig.includes('"directory": "./www"') || !wranglerConfig.includes
 } else pass('Cloudflare /movies route configuration');
 if (!page.includes('id="prodList"') || !page.includes('href="#production"')) fail('production section is not linked from page navigation');
 else pass('production section is linked from page navigation');
+
+const mediaCache = vercelConfig.headers.find((r) => r.source === '/movies/:path*')?.headers?.find((h) => h.key === 'Cache-Control')?.value;
+const catalogueCache = vercelConfig.headers.find((r) => r.source === '/movies/movies.json')?.headers?.find((h) => h.key === 'Cache-Control')?.value;
+const pageCache = vercelConfig.headers.find((r) => r.source === '/movies')?.headers?.find((h) => h.key === 'Cache-Control')?.value;
+if (mediaCache !== 'public, max-age=604800, stale-while-revalidate=86400') fail('Movies media cache policy is missing or too short');
+else pass('Movies media cache policy');
+if (catalogueCache !== 'public, max-age=60, stale-while-revalidate=300') fail('Movies catalogue cache policy is incorrect');
+else pass('Movies catalogue short cache policy');
+if (pageCache !== 'public, max-age=0, must-revalidate') fail('Movies HTML route must revalidate');
+else pass('Movies HTML route revalidation policy');
+
 if (process.argv.includes('--built')) {
+  const headersPath = path.join(ROOT, 'www', '_headers');
+  if (!existsSync(headersPath)) fail('built Cloudflare headers file is missing');
+  else {
+    const builtHeaders = readFileSync(headersPath, 'utf8');
+    if (!builtHeaders.includes('/movies/*') || !builtHeaders.includes('Cache-Control: public, max-age=604800, stale-while-revalidate=86400')) {
+      fail('built Cloudflare headers do not cache Movies media');
+    } else pass('built Cloudflare headers cache Movies media');
+    if (!builtHeaders.includes('/movies/movies.json') || !builtHeaders.includes('Cache-Control: public, max-age=60, stale-while-revalidate=300')) {
+      fail('built Cloudflare headers do not short-cache the Movies catalogue');
+    } else pass('built Cloudflare headers short-cache the Movies catalogue');
+  }
   for (const rel of ['index.html', 'movies.json', 'vendor/hls.light.min.js']) {
     const target = path.join(ROOT, 'www', 'movies', rel);
     if (!existsSync(target) || !statSync(target).isFile() || statSync(target).size === 0) fail('built /movies route is missing ' + rel);
