@@ -280,10 +280,11 @@
       "poster": "/movies/meter-down/poster-1600.webp",
       "poster_card": "/movies/meter-down/poster-960.webp",
       "plan": [
-        "Teaser: released and playable above (2:55).",
-        "Full film: incomplete. This archive contains the teaser and a 4-second look test; no complete act sequence or full-film master is verified.",
-        "Production direction: code-drawn animation; the photoreal approach was retired because consistent characters could not be achieved within the free-generation constraint.",
-        "Release gate: complete the six-era story and scene renders, assemble one full-length master, finalize English subtitles and chapters, then pass end-to-end playback checks."
+        "Feature screenplay production draft and six-era shot manifest committed; timing remains a target, not a locked edit.",
+        "No feature animation, voice recording, rendering, assembly or full-film master is verified.",
+        "Next: create character/prop references and verify a reproducible zero-cost code-drawn renderer before a small first-scene batch.",
+        "Keep the photoreal approach retired; do not render on the user's computer unless enforceable resource caps and safe idle conditions are confirmed.",
+        "Release only after complete master, poster, English subtitles, chapters, MP4/HLS package and end-to-end playback QA pass."
       ],
       "dailies": [
         {
@@ -294,7 +295,10 @@
           "poster": "/movies/meter-down/poster-960.webp",
           "duration_s": 4
         }
-      ]
+      ],
+      "runtime_s": 1320,
+      "script": "/movies/meter-down/screenplay.md",
+      "production": "/movies/meter-down/production.json"
     },
     {
       "id": "ek-shaadi-sau-pange",
