@@ -451,6 +451,22 @@ function classifyEvidenceFreshness(sourceType, publishedAt, now = Date.now()) {
   return 'dated_reference';
 }
 
+function validatedEventDates(items, sources) {
+  if (!Array.isArray(items)) return [];
+  const allowedKinds = new Set(['event', 'effective', 'deadline', 'registration', 'race_day']);
+  return items.map((item) => {
+    if (!item || typeof item !== 'object') return null;
+    const date = cleanNoDash(item.date || '').slice(0, 80);
+    const context = cleanNoDash(item.context || '').slice(0, 180);
+    const sourceIndex = Number(item.source);
+    const source = Number.isInteger(sourceIndex) && sourceIndex >= 1 ? sources[sourceIndex - 1] : null;
+    const evidence = String(source?.evidence || source?.title || '').toLowerCase();
+    if (!source || !date || !context || !evidence.includes(date.toLowerCase())) return null;
+    const kind = allowedKinds.has(item.kind) ? item.kind : 'event';
+    return { date, kind, context, sourceIndex };
+  }).filter(Boolean).slice(0, 6);
+}
+
 async function generateGroundedLlm(env, brand, question, sources, history, preferences = {}) {
   const evidenceBlock = sources
     .map(
@@ -505,7 +521,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     `Never write generic filler. If evidence is insufficient, say exactly what is missing rather than guessing. ` +
     `If the user asks a broad comparison without naming entities, compare only what the evidence supports and invite them to name specific ones next. ` +
     `Return ONLY valid JSON with this exact shape: ` +
-    `{"explanation":"Direct answer with inline citations [1], [2] and no raw URLs","keyPoints":["specific factual takeaways or ordered steps"],"detailedExplanation":"additional explanation when useful, otherwise empty string","implications":"evidence-supported implications when relevant, otherwise empty string","background":"brief context when useful, otherwise empty string","spokenAnswer":"a concise natural spoken version of the direct answer","followUps":["specific follow-up questions ending with ?"]}. ` +
+    `{"explanation":"Direct answer with inline citations [1], [2] and no raw URLs","keyPoints":["specific factual takeaways or ordered steps"],"detailedExplanation":"additional explanation when useful, otherwise empty string","implications":"evidence-supported implications when relevant, otherwise empty string","background":"brief context when useful, otherwise empty string","spokenAnswer":"a concise natural spoken version of the direct answer","followUps":["specific follow-up questions ending with ?"],"eventDates":[{"date":"exact date wording copied from the cited evidence","kind":"event|effective|deadline|registration|race_day","context":"what the date refers to","source":1}]}. ` +
     `Every factual paragraph must cite one or more supplied evidence items using only [1] through [${sources.length}]. Never cite an item that is not in the evidence block. Never invent prices, dates, facts or URLs. Never use em-dash or en-dash characters.`;
 
   const messages = [
@@ -529,6 +545,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
           implications: cleanNoDash(rawInput.implications || ''),
           background: cleanNoDash(rawInput.background || ''),
           spokenAnswer: cleanNoDash(rawInput.spokenAnswer || rawInput.explanation).slice(0, 420),
+          eventDates: validatedEventDates(rawInput.eventDates, sources),
         };
       }
       rawInput = JSON.stringify(rawInput);
@@ -551,6 +568,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
             implications: cleanNoDash(obj.implications || ''),
             background: cleanNoDash(obj.background || ''),
             spokenAnswer: cleanNoDash(obj.spokenAnswer || obj.explanation).slice(0, 420),
+            eventDates: validatedEventDates(obj.eventDates, sources),
           };
         }
       } catch {
@@ -559,7 +577,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     }
     const plain = cleanNoDash(cleaned);
     if (plain && plain.length > 15 && plain !== '[object Object]' && citationsAreGrounded(plain, sources)) {
-      return { answer: plain, keyPoints: [], detailedExplanation: '', implications: '', background: '', spokenAnswer: plain.slice(0, 420), followUps: [] };
+      return { answer: plain, keyPoints: [], detailedExplanation: '', implications: '', background: '', spokenAnswer: plain.slice(0, 420), followUps: [], eventDates: [] };
     }
     return null;
   };
