@@ -446,7 +446,7 @@ function classifyEvidenceFreshness(sourceType, publishedAt, now = Date.now()) {
   const ageHours = Math.max(0, (now - published) / 3600000);
   const live = /live-rss|live-article|live-page|vectorize/i.test(String(sourceType || ''));
   if (live && ageHours <= 24) return 'live_recent';
-  if (live && ageHours <= 168) return 'live_older';
+  if (live && ageHours <= 720) return 'live_older';
   if (ageHours <= 168) return 'recent_reference';
   return 'dated_reference';
 }
