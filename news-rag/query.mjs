@@ -388,14 +388,14 @@ function buildFallbackFollowUps(brand, question, sources) {
   }
   if (brand === 'health') {
     return q.includes('diet')
-      ? ['Compare Diet Plans and Daily Online Yoga', 'Which morning or evening yoga batches are open?', 'What free health calculators are included?']
-      : ['How do personalised Diet Plans (Rs 64/day) work?', 'Which morning and evening IST batches fit a workday?', 'Who are the Times Health+ instructors?'];
+      ? ['Compare current nutrition programmes with Daily Online Yoga', 'What is included in the current dietitian support?', 'Which wellness programme fits my goal?']
+      : ['What programmes are available on Times Health+?', 'How do I check the current class timetable?', 'Who teaches the current programmes?'];
   }
   if (brand === 'marathon') {
     return [
-      'Compare Bengaluru 10K Classic vs Premium Pass',
-      'What are the race cut-off times and bib rules?',
-      'Tell me about upcoming 2027 Mumbai and Delhi editions',
+      'Which event editions are currently open for registration?',
+      'Compare the distances available in my selected city',
+      'What are the current bib collection and race-day instructions?',
     ];
   }
   return [
@@ -425,7 +425,7 @@ function buildInfoTiles(brand, sources) {
 
 function normalizeResponsePreferences(value) {
   const input = value && typeof value === 'object' ? value : {};
-  const intents = new Set(['latest_briefing','concept_explanation','comparison','cause_analysis','impact_analysis','action_plan','direct_answer']);
+  const intents = new Set(['latest_briefing','concept_explanation','comparison','cause_analysis','impact_analysis','action_plan','direct_answer','historical_research','timeline','numerical_analysis','decision_support','programme_discovery','event_discovery','membership_guidance','task_completion']);
   const depths = new Set(['quick','standard','detailed','deep']);
   const languages = new Set(['English','Hindi','Hinglish']);
   const intent = intents.has(input.intent) ? input.intent : 'direct_answer';
@@ -463,7 +463,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     et: 'Ask ET, an authoritative editorial business and markets companion for The Economic Times and ET Prime',
     toi: 'Ask TOI, an incisive news companion for The Times of India and TOI+',
     health: 'Ask Times Health+, a clear wellness programme guide for daily online yoga and personalised diet plans',
-    marathon: 'Ask Times Marathon, an official running event guide for the 4-city Times Internet Marathon series',
+    marathon: 'Ask Times Marathon, an official guide to current Times Internet Marathon event editions, race preparation and registration',
     membership: 'Times Membership Concierge, an impartial subscription advisor for ET Prime, TOI+, Times Health+ and Times Marathon',
   }[brand] || 'Times Assistant';
 
@@ -474,8 +474,23 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     cause_analysis: 'Separate confirmed causes, reported explanations and plausible contributing factors. Do not claim causation from correlation.',
     impact_analysis: 'Explain who or what is affected, the direction and scale of the impact when evidence supports it, and what remains uncertain.',
     action_plan: 'Give practical, ordered next steps. Include relevant eligibility, timing and safety constraints. Do not invent capabilities or availability.',
+    historical_research: 'Respect the requested historical period. Build a concise chronology and distinguish event dates from publication dates.',
+    timeline: 'Present a dated sequence only when the evidence explicitly supports the dates. Never treat publication dates as event dates.',
+    numerical_analysis: 'Explain the metric, period, units and comparison basis. Show calculations only when inputs are present and distinguish reported numbers from derived values.',
+    decision_support: 'Identify the decision criteria, trade-offs, eligibility and uncertainties. Recommend the option that best matches the stated need, including no purchase where appropriate.',
+    programme_discovery: 'Explain the actual programme formats, instructors, schedules and access terms. Do not make medical claims or imply clinical treatment.',
+    event_discovery: 'Verify the city, event edition, registration window, distance, eligibility, fees and race-day rules. If any are missing, say so explicitly.',
+    membership_guidance: 'Compare the live billed amount, billing period, included benefits, renewal terms and existing entitlements. Avoid duplicate purchases and sales pressure.',
+    task_completion: 'Explain the next authorised action and whether it is informational or requires confirmation. Never claim an external task is completed unless the service confirms it.',
     direct_answer: 'Answer the exact question immediately. Add only the context needed to make the answer useful.'
   }[preferences.intent] || 'Answer the exact question immediately.';
+  const brandGuidance = {
+    et: 'For business and markets, distinguish verified company disclosures, reported analysis, analyst opinion and inference. Do not give personalised buy/sell instructions. Explain financial metrics with period and units.',
+    toi: 'For news, lead with verified facts, separate reported claims from confirmed developments, explain context and impact, and state what remains unknown.',
+    health: 'For wellness, provide general educational and programme guidance only. Do not diagnose, prescribe, claim treatment outcomes or replace qualified clinical care. Encourage professional care for symptoms or medical concerns.',
+    marathon: 'For running events, never assume an edition, date, fee, cut-off or eligibility. For training guidance, progress conservatively and include rest, injury caution and the need to adapt to individual fitness.',
+    membership: 'Act as an impartial membership concierge. Verify live prices, billing duration, renewal terms, benefits and existing entitlements. Recommend no additional purchase when existing access already covers the need.'
+  }[brand] || 'Be accurate, direct and explicit about uncertainty.';
   const depthGuidance = {
     quick: 'Keep the answer to 1-2 sentences and no more than 2 key points.',
     standard: 'Use 2-4 clear sentences and 3 specific key points.',
@@ -485,7 +500,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
   const system =
     `You are ${brandRole}. Answer strictly from the RETRIEVED EVIDENCE and prior conversation turns. ` +
     `The user's preferred language is ${preferences.language}; answer in that language. Geographic coverage: ${preferences.coverage}. ` +
-    `${intentGuidance} ${depthGuidance} ` +
+    `${intentGuidance} ${brandGuidance} ${depthGuidance} ` +
     `Write crisp, natural, editorial-grade prose with concrete details: include exact prices, batch timings, dates, cut-offs, or metrics whenever present in the evidence. ` +
     `Never write generic filler. If evidence is insufficient, say exactly what is missing rather than guessing. ` +
     `If the user asks a broad comparison without naming entities, compare only what the evidence supports and invite them to name specific ones next. ` +
