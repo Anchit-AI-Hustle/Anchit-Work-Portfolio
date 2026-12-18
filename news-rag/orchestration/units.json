@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "enabled": true,
+  "enabled": false,
   "policy": {
     "externalSearch": false,
     "paidInference": false,
@@ -101,7 +101,7 @@
       "repo": "Anchit-Work-Portfolio",
       "controlPlane": "Anchit-AI-Hustle/virtual-company",
       "url": "http://127.0.0.1:3100",
-      "status": "integrated",
+      "status": "configured-not-connected",
       "capabilities": [
         "unit-registry",
         "human-approval-gates",
@@ -112,7 +112,7 @@
     "autogpt": {
       "role": "bounded-workflow-executor",
       "apiUrl": "http://127.0.0.1:3000/_agpt/api/v2",
-      "status": "integrated",
+      "status": "configured-not-connected",
       "maxSteps": 6,
       "workflows": [
         "knowledge-refresh",
