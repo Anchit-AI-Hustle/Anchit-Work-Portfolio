@@ -226,11 +226,11 @@ async function runBrowserQa(customerRefUrl) {
 
     // Customer journeys: each property has its own branded journey, official CTA and guardrails.
     await page.click('#tab-growth-lab');
-    const copilotHeading = await page.textContent('#growth-lab .panel h3');
+    const copilotHeading = await page.textContent('#growth-lab > .layout > .panel h3');
     check('Customer journeys uses a dedicated agent guidance workspace', copilotHeading.includes('AI-assisted agent guidance'), copilotHeading);
     const discoveryPrompt = await page.textContent('#context');
     check('Customer journey starts with a relevant discovery question', discoveryPrompt.includes('Start by asking:'), discoveryPrompt);
-    const journeyOptions = await page.$eval('#surface option', (els) => els.map((el) => el.value));
+    const journeyOptions = await page.locator('#surface option').evaluateAll((els) => els.map((el) => el.value));
     check('Customer journey lab includes ET, TOI, Health+ and Marathon scenarios', ['article','toi','health','marathon'].every((x) => journeyOptions.includes(x)), journeyOptions.join(','));
     await page.selectOption('#surface', 'toi');
     check('TOI journey preview uses TOI branding and plans URL', (await page.textContent('#previewBrand')).includes('THE TIMES OF INDIA') && (await page.getAttribute('#previewCta','href')).includes('/TOI/plans'), '');
