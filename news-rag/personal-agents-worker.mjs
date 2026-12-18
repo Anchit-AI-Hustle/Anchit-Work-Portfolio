@@ -80,14 +80,14 @@ async function proxyAssistant(request, url, path) {
     return json({ ...data, envelope: buildEnvelope(question, brand, data), agentProposal: proposal });
   }
   const membership = legacy && brand === 'membership';
-  const target = legacy && !membership ? ORIGIN + '/et-telecalling/api/news/query' : ORIGIN + '/api/et-rag';
+  const target = legacy ? ORIGIN + '/et-telecalling/api/news/query' : ORIGIN + '/api/et-rag';
   const depth = body.depth || (/\b(short|brief|quick|tl;dr|in two lines)\b/i.test(question) ? 'quick' : /\b(deep|detailed|comprehensive|in depth|everything important)\b/i.test(question) ? 'deep' : 'standard');
   const language = body.language || (/[\u0900-\u097F]/.test(question) ? 'Hindi' : /\b(kya|kaise|kyun|hai|hain|batao|samjhao|mujhe)\b/i.test(question) ? 'Hinglish' : 'English');
   const coverage = body.coverage || (/\b(delhi|ncr|mumbai|bengaluru|bangalore|chennai|hyderabad|india)\b/i.test(question) ? 'India' : 'India and Global');
   const responsePreferences = { intent: intent === 'explanation' ? 'concept_explanation' : intent, depth, language, coverage };
-  const payload = legacy && !membership
+  const payload = legacy
     ? { brand, question, sessionId: cleanText(body.sessionId, 80), history: Array.isArray(body.history) ? body.history.slice(-8) : [], responsePreferences }
-    : { domain: membership ? 'all' : brand, query: question, sessionId: cleanText(body.sessionId, 80), mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 8, live: true, depth, language, coverage };
+    : { domain: brand, query: question, sessionId: cleanText(body.sessionId, 80), mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 8, live: true, depth, language, coverage };
   try {
     const upstream = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
     let data; try { data = await upstream.json(); } catch { return json({ error: 'Assistant response could not be read' }, 502); }
