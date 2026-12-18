@@ -275,24 +275,17 @@
       "tagline": "Gurgaon ka ek auto. Meter rupaye nahi, saal ginta hai.",
       "synopsis": "The planned full 22-minute film expands the released teaser across six eras before returning to the 2026 interview. The repository currently contains the 2:55 teaser, a 4-second look test and no verified complete full-film master.",
       "language": "Hinglish, with English subtitles",
-      "style": "Photoreal AI live action (every face generated, one cameo by Anchit)",
+      "style": "Code-drawn sci-fi sitcom animation (full feature in production; teaser released)",
       "status": "in production",
       "poster": "/movies/meter-down/poster-1600.webp",
       "poster_card": "/movies/meter-down/poster-960.webp",
       "plan": [
         "Teaser: released and playable above (2:55).",
-        "Full film: incomplete. The current repository contains the teaser and a 4-second look test; no complete act sequence or full-film master is verified.",
-        "Produce one bounded scene or act at a time, publish only verified dailies, and release the feature only after the complete master, subtitles, chapters and playback checks pass."
+        "Full film: incomplete. The repository contains the teaser and a 4-second look test; no complete act sequence or full-film master is verified.",
+        "Production direction: code-drawn animation; the photoreal approach was retired because consistent characters could not be achieved within the free-generation constraint.",
+        "Release gate: complete the six-era story and scene renders, assemble one full-length master, finalize English subtitles and chapters, then pass end-to-end playback checks."
       ],
       "dailies": [
-        {
-          "date": "2026-11-09",
-          "title": "Teaser released, fully coded (2:55)",
-          "note": "The photoreal route was retired: generated faces could not be made consistent for free in a sane number of days. The film is now drawn in code, start to finish.",
-          "src": "/movies/meter-down/teaser.mp4",
-          "poster": "/movies/meter-down/teaser-poster-960.webp",
-          "duration_s": 175
-        },
         {
           "date": "2026-11-02",
           "title": "Look test: Bablu at the wheel (4 s)",
