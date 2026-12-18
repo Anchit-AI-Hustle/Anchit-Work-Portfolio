@@ -87,7 +87,7 @@ async function proxyAssistant(request, url, path) {
   const responsePreferences = { intent: intent === 'explanation' ? 'concept_explanation' : intent, depth, language, coverage };
   const payload = legacy && !membership
     ? { brand, question, sessionId: cleanText(body.sessionId, 80), history: Array.isArray(body.history) ? body.history.slice(-8) : [], responsePreferences }
-    : { domain: membership ? 'all' : brand, query: question, mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 8, live: true, depth, language, coverage };
+    : { domain: membership ? 'all' : brand, query: question, sessionId: cleanText(body.sessionId, 80), mode: body.mode === 'agent' ? 'agent' : 'customer', history: Array.isArray(body.history) ? body.history.slice(-8) : [], topK: 8, live: true, depth, language, coverage };
   try {
     const upstream = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body: JSON.stringify(payload), signal: AbortSignal.timeout(25000) });
     let data; try { data = await upstream.json(); } catch { return json({ error: 'Assistant response could not be read' }, 502); }
