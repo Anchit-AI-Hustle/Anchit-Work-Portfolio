@@ -382,3 +382,12 @@ No KDP title, metadata, price, cover, interior, territory, publication state or 
 3. Once actual Cute Animals interior and Bookshelf metadata are available, perform the full title-level content, cover, preview, description, keywords, categories, price, territories and series audit; then Cute Food and Things That Go.
 4. Verify US distribution rights title by title before 26 Feb 2027; do not change territories from generic policy guidance alone.
 5. The sitemap check is now passing. The next unrelated CI blocker is the two em dashes in d2c-idea/index.html; leave it to a scoped fix that preserves typography/content and does not touch book assets.
+
+
+## 2026-12-19 02:16 IST run
+- Fresh public KDP policy check: Amazon's official page confirms India Kindle purchases move to Amazon.com on 27 Feb 2027; Amazon.in remains available through 26 Feb 2027. India-only eBooks need US distribution rights before adding US; existing US territory needs no change. No account settings changed.
+- Fresh market signal: KDPTop's 3 Dec kids drawing report (data through 2 Dec) estimates 5,906 monthly searches, 523 purchases and 28,307 competing products; 63% of sampled titles use a step-by-step promise. Treat as third-party estimates, not catalogue sales.
+- Gmail search for new KDP messages after 18 Dec returned no matching threads; no newer financial evidence recovered.
+- GitHub workflow run 2036: Cloudflare Sync passed (#291); CI failed only at structural `test:nodash`. Sitemap validation and all preceding browser/build checks passed. Failure was two em dashes in `d2c-idea/index.html` lines 19 and 49.
+- Safe fix committed: replaced the two typography characters with ASCII hyphens, preserving wording and semantics. Commit: f5937760779ead2a4ff897c33e2b567959071c55.
+- Next: verify CI on this fix; then resume Bookshelf reconciliation and Cute Animals audit. KDP Bookshelf/report access remains owner-session dependent.
