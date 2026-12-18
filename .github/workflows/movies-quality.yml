@@ -1,0 +1,34 @@
+name: Movies Quality
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'movies/**'
+      - 'scripts/movies-check.mjs'
+      - '.github/workflows/movies-quality.yml'
+  pull_request:
+    paths:
+      - 'movies/**'
+      - 'scripts/movies-check.mjs'
+      - '.github/workflows/movies-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: movies-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  movies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Validate catalogue, media assets, HLS playlists, subtitles and chapters
+        run: node scripts/movies-check.mjs
