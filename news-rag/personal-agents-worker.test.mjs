@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEnvelope, makeAgentProposal, buildPreviousBriefingContext } from './response-contract.mjs';
+import { buildEnvelope, makeAgentProposal, buildPreviousBriefingContext, classifyIntent, responseType } from './response-contract.mjs';
 
 test('assistant envelope exposes citations consumed by the UI', () => {
   const envelope = buildEnvelope('What changed today?', 'toi', {
@@ -50,4 +50,25 @@ test('personal agents receive compact history from prior briefings', () => {
   assert.equal(context.length, 2);
   assert.match(context[0].summary, /central bank held rates/);
   assert.deepEqual(context[0].sourceTitles, ['Policy statement']);
+});
+
+test('classifies distinct research, decision and product intents', () => {
+  assert.equal(classifyIntent('Build a timeline of the policy changes'), 'timeline');
+  assert.equal(classifyIntent('Compare the latest company revenue and margins'), 'comparison');
+  assert.equal(classifyIntent('What is the current Health+ yoga timetable?'), 'programme_discovery');
+  assert.equal(classifyIntent('Find marathon events open for registration'), 'event_discovery');
+  assert.equal(classifyIntent('How much does ET Prime cost and how does renewal work?'), 'membership_guidance');
+  assert.equal(classifyIntent('Create a personal agent to monitor AI companies'), 'agent_creation');
+  assert.equal(responseType('numerical_analysis'), 'numerical_analysis');
+});
+
+test('response envelope keeps event dates separate from publication dates', () => {
+  const envelope = buildEnvelope('When is the event?', 'marathon', {
+    answer: 'The event is scheduled for 20 Dec 2026 [1].',
+    sources: [{ title: 'Official event guide', url: 'https://timeshealthplus.com/times-events/marathon', published_at: '2026-12-17T08:00:00Z', section: 'official' }],
+    eventDates: [{ date: '20 Dec 2026', kind: 'event', context: 'Race day for the selected edition', sourceIndex: 1 }],
+  });
+  assert.equal(envelope.citations[0].publishedAt, '2026-12-17T08:00:00Z');
+  assert.equal(envelope.eventDates[0].date, '20 Dec 2026');
+  assert.equal(envelope.temporalContext.publicationDates[0].publishedAt, '2026-12-17T08:00:00Z');
 });
