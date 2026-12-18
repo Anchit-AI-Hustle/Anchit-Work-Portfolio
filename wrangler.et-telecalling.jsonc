@@ -56,5 +56,12 @@
       "binding": "VECTORIZE",
       "index_name": "times-rag-vectors"
     }
+  ],
+  "services": [
+    {
+      "binding": "PERSONAL_AGENTS",
+      "service": "times-personal-assistants",
+      "environment": "production"
+    }
   ]
 }
