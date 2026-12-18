@@ -229,7 +229,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   function objection(){
     const c=activeJourney(),key=g('objection').value;
     g('response').textContent=(objections[key]||objections.value)(c);
-    g('addRecommended').disabled=key==='no-contact';
     updateRecommendation();
   }
   function updateRecommendation(){
@@ -268,7 +267,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if(!existing){g('leadStatus').textContent='Confirm the customer’s existing membership status before adding a recommendation.';return;}
     if(g('objection').value==='no-contact'){g('leadStatus').textContent='The customer declined contact. No recommendation was added.';return;}
     if(['payment','time'].includes(g('objection').value)){g('leadStatus').textContent='Resolve the current concern before presenting another offer.';return;}
-    if(existing===c.product||owned().has(c.product)){g('leadStatus').textContent='Existing access may already cover this product. Do not add a duplicate.';return;}
+    if(existing===c.product||owned().has(c.product)){g('leadStatus').textContent='Existing access may already cover this product. Do not recommend a duplicate purchase.';return;}
     selected.add(c.product);render();g('leadStatus').textContent='Added to the shortlist. Verify live eligibility, total billed amount and renewal terms before sharing.';
     g('selection').scrollIntoView({behavior:'smooth',block:'center'});
   });
