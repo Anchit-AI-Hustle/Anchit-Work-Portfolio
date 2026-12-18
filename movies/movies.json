@@ -295,6 +295,24 @@
           "duration_s": 4
         }
       ]
+    },
+    {
+      "id": "ek-shaadi-sau-pange",
+      "title": "EK SHAADI, SAU PANGE",
+      "tagline": "Ek shaadi bachani thi. Puri Delhi ki izzat daav par lag gayi.",
+      "synopsis": "At a Delhi farmhouse wedding, a missing heirloom necklace triggers escalating misunderstandings. Chintu, a principled delivery rider, and Bittu, his overconfident best friend, trace the mystery through a runaway baraat, a fake prop necklace and a DJ-stage rescue. The family discovers the necklace was safely tucked inside a photo album all along.",
+      "runtime_s": 1200,
+      "language": "Hinglish, with English subtitles",
+      "style": "Original Bollywood ensemble slapstick comedy; screenplay and production bible complete; code-first production package.",
+      "status": "scripted — render not yet verified",
+      "script": "/movies/ek-shaadi-sau-pange/screenplay.md",
+      "production": "/movies/ek-shaadi-sau-pange/production.json",
+      "plan": [
+        "Complete screenplay and character bible committed.",
+        "Ten scenes timed to 20:00 with shot plans and continuity controls.",
+        "Next: storyboard/animatic, character reference assets, dialogue, scene renders, edit and playback QC.",
+        "Do not label or publish as a completed film until a verified 20-minute master exists."
+      ]
     }
   ]
 }
