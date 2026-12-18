@@ -197,3 +197,35 @@ P0 remains blocked on owner-authenticated KDP Bookshelf **All titles**, includin
 7. P6: prepare useful original samples/printables and permitted zero-cost marketing assets after catalogue verification.
 
 No KDP metadata, pricing, cover, interior, territory, publication state or marketing publication was changed. No new sales or payments are claimed.
+
+
+
+## Run update — 18 December 2026, 20:16 IST
+
+### Live portfolio check
+- Inspected https://anchit-tandon.com/#project-ebooks. The public Playbook Library explicitly describes 9 interactive web playbooks and says the Amazon KDP title catalogue is tracked separately. Its dedicated reader section repeats “9 Interactive Web Editions · Amazon KDP catalogue tracked separately.” This resolves the apparent 9-versus-16 ambiguity: the web reader is a separate product surface. The project card's “16 Published Books” remains consistent with the supplied 16-title royalty view, but Bookshelf is still required to establish completeness.
+- The public section does not expose title-by-title ASINs, formats, archived records or listing URLs. P0 remains blocked on authenticated Bookshelf All titles and Series.
+
+### Fresh policy and market evidence
+- Official KDP guidance rechecked 18 Dec 2026: India customers can purchase Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle eBook purchases end after 26 Feb 2027. India-only titles should retain India and add US only when US distribution rights are held. https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement dated 1 Dec 2026 confirms Amazon.com becomes the only Kindle eBook purchase destination for India from 27 Feb 2027; existing Amazon credentials remain usable and previous purchases remain in libraries. https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- Reuters reported 1 Dec 2026 that Amazon.com purchases may require an internationally enabled card or Amazon.com gift card, with UPI/local payment methods not accepted. Treat this as a reader-conversion risk to monitor, not a KDP seller setting. https://www.reuters.com/business/media-telecom/amazon-shut-india-kindle-store-move-e-book-sales-us-site-2026-12-01/
+- KDPTop's 3 Dec 2026 report (October estimates) reports 5,906 searches, 523 estimated purchases and 28,307 competing products for “kids drawing book”; sampled median price $9.99 and median length 110 pages. Its related “drawing books for kids 9–12” term estimates 5,127 searches, 774 purchases and 4,513 products; “step by step drawing book for kids” estimates 3,623 searches, 556 purchases and 3,849 products. These are third-party estimates, not this catalogue's sales. Use age/step-by-step positioning only if the actual interior supports it. https://kdptop.com/research/keywords/kids-drawing-book/ https://kdptop.com/research/keywords/drawing-book/
+
+### Repository and workflow evidence
+- Repository remains public/writable; queue exists on main. Latest commit before this queue update: e1163d3974e1811065af0984ea8c3b8d3a0b729a. The résumé source correction in scripts/build-resume.js is present; stale “9 Amazon books” wording is absent.
+- Push CI run 50308300735 (#2023) for e1163d3 completed with failure at “Verify sitemap manifest”. Dependency install, assistant/Mirchi checks, navigation, interview-book checks, HTML smoke, shared app checks, portfolio/How-To build and Movies static checks passed; browser, structural, layout and games suites were skipped.
+- Cloudflare Sync run 50308300790 (#278) failed at “Run local Telecalling QA”; static build and Chromium setup passed, but TOI/ET browser QA and Cloudflare deployment were skipped. No latest-main production deployment is established.
+- No publishing-specific test or successful production deployment was established.
+
+### Connected account check
+- Searched connected Gmail for KDP/Kindle/Bookshelf/royalty/payment messages from the last three days. Results contained GitHub notifications and unrelated messages; no KDP statement, Bookshelf export or Orders/Payments report was found.
+- Retain the supplied 1–18 Dec estimated royalties of ₹250.30 as the last royalty evidence. Keep the earlier 26 processed orders / 722 KENP observation separate.
+
+### Next action
+1. P0: owner-authenticated KDP Bookshelf → All titles, including archived titles and Series; capture every format, ASIN/ISBN, listing URL, price, status, territory and rights basis.
+2. P1: verify US rights and India/US territory settings title-by-title before 26 Feb 2027; make no changes without evidence.
+3. P2: inspect the actual Cute Animals interior and listing before its conversion audit; then Cute Food and Things That Go sequentially.
+4. Track Amazon.com payment-method friction as a reader-marketplace risk; do not claim UPI availability.
+
+No KDP title, metadata, price, cover, interior, territory, publication state or marketing post was changed. No new sales, payments, uploads or deployments are claimed.
