@@ -126,6 +126,12 @@ async function runBrowserQa(customerRefUrl) {
         [...document.styleSheets].some((sheet) => sheet.href && sheet.href.includes('et-telecalling-experience.css'))
       );
       check(`[${width}] professional workspace stylesheet loaded`, experienceStylesheetLoaded, 'et-telecalling-experience.css');
+      const tabTargets = await page.$eval('[role="tab"]', (buttons) => buttons.map((button) => ({
+        controls: button.getAttribute('aria-controls'),
+        jump: button.dataset.jump,
+        targetExists: Boolean(button.getAttribute('aria-controls') && document.getElementById(button.getAttribute('aria-controls')))
+      })));
+      check(`[${width}] every independent tab points to its own panel`, tabTargets.every((tab) => tab.controls === tab.jump && tab.targetExists), JSON.stringify(tabTargets.filter((tab) => tab.controls !== tab.jump || !tab.targetExists)));
 
       // Overview launch grid has all 5 assistants
       const launchCount = await page.$$eval('.agentlaunchgrid article', (els) => els.length);
