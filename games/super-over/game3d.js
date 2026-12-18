@@ -3030,8 +3030,8 @@ function buildEnv() {
       // Settings > Graphics: 'smooth' and 'sharp' pin a quality level, 'auto' hands it back to the frame-rate auto-scaler.
       graphics(level) { if (level === 'auto') { R3.lock = false; return; } R3.lock = true; R3.q = level === 'sharp' ? 3 : 1; applyQuality(); },
       slug: 'super-over', title: 'Super Over', genre: 'Stadium cricket', three: true,
-      hint: 'Arrows pick the shot  |  click or Space swings  |  R to run',
-      touchHint: 'Stick picks the shot, Bat pad swings, Run pad for the extra',
+      hint: 'PICK SHOT: LEFT / RIGHT  •  LOFT: UP  •  DEFEND: DOWN  •  SWING: SPACE / CLICK  •  RUN: R',
+      touchHint: 'MOVE STICK TO PICK SHOT  •  TAP BAT WHEN BALL REACHES YOU  •  TAP RUN FOR A QUICK SINGLE',
       keys: [
         ['Left / Right / A D', 'Leg side / off side'],
         ['Up / W', 'Loft it'],
@@ -3042,7 +3042,7 @@ function buildEnv() {
       mouse: { cursor: 'pointer', keys: [['Click', 'Swing']] },
       gestures: {
         drag: false,
-        hint: 'Swipe to play the shot  |  tap to drive',
+        hint: 'SWIPE LEFT / RIGHT TO AIM  •  SWIPE UP TO LOFT  •  SWIPE DOWN TO DEFEND  •  TAP WHEN THE BALL REACHES THE BAT',
         keys: [
           ['Swipe up', 'Lofted straight'],
           ['Swipe up-left / up-right', 'Lofted to leg / off'],

@@ -369,12 +369,42 @@
   }
 
   /* ---------------------------------------------------------------- shell */
-  const PUBLIC_GAME_NAMES = {"super-over":"Six Shot Showdown","rangoli-drop":"Rangoli Rush","sultan-bay":"City Hustle","last-ridge":"Ridgefront Strike Ops","midnight-apex":"Midnight Drift","ghat-riders":"Ghatline Moto","turf-kings":"Goal Rush Arena","tiffin-dash":"Lunch Rush Run","akash-raiders":"Starfighter Akash","laddoo-dash":"Laddoo Maze","paint-ops":"Paintball Rivals","kart-mela":"Kart Mela Grand Prix","nitro-goal":"Rocket Goal League","court-lights":"Hoops After Dark","gully-champs":"Street Cricket Rivals","chhat-hopper":"Rooftop Run","mela-pinball":"Mela Pinball Mania","diya-breaker":"Diya Smash","board-strike":"Carrom Clash","sky-thread":"Kite Clash","fare-run":"Auto Rickshaw Rush","rally-cage":"Rooftop Rally","yard-catch":"Backyard Catch","ring-rajas":"Ring Rumble India"};
+  const GAME_DISPLAY_NAMES = {
+    "super-over":"Six Shot Showdown",
+    "rangoli-drop":"Rangoli Rush",
+    "sultan-bay":"City Hustle",
+    "last-ridge":"Ridgefront Strike Ops",
+    "midnight-apex":"Midnight Drift",
+    "ghat-riders":"Ghatline Moto",
+    "turf-kings":"Goal Rush Arena",
+    "tiffin-dash":"Lunch Rush Run",
+    "akash-raiders":"Starfighter Akash",
+    "laddoo-dash":"Laddoo Maze",
+    "paint-ops":"Paintball Rivals",
+    "kart-mela":"Kart Mela Grand Prix",
+    "nitro-goal":"Rocket Goal League",
+    "court-lights":"Hoops After Dark",
+    "gully-champs":"Street Cricket Rivals",
+    "chhat-hopper":"Rooftop Run",
+    "mela-pinball":"Mela Pinball Mania",
+    "diya-breaker":"Diya Smash",
+    "board-strike":"Carrom Clash",
+    "sky-thread":"Kite Clash",
+    "fare-run":"Auto Rickshaw Rush",
+    "rally-cage":"Rooftop Rally",
+    "yard-catch":"Backyard Catch",
+    "ring-rajas":"Ring Rumble India",
+    "prism-stack":"Prism Stack",
+    "pulse-breaker":"Pulse Breaker",
+    "volt-maze":"Volt Maze",
+    "hyper-pinball":"Hyper Pinball",
+    "star-raiders":"Star Raiders"
+  };
 
   function create(opts) {
     opts = opts || {};
     const slug = opts.slug || 'game';
-    opts.title = PUBLIC_GAME_NAMES[slug] || opts.title || 'Game';
+    opts.title = GAME_DISPLAY_NAMES[slug] || opts.title || 'Game';
     const sysReduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const reducedMotion = prefs.motion === 'reduced' || (prefs.motion !== 'full' && sysReduced);
 
@@ -824,6 +854,7 @@
         showKeys: true,
         collapseKeys: false,
       }, opts.menu || {}, p || {});
+      m.title = esc(opts.title);
       if (opts.gestures && arc.touchMode) {
         const ch = [{ v: 'gesture', label: 'Tap & swipe' }];
         if (opts.gestures.tilt) ch.push({ v: 'tilt', label: 'Tilt to steer' });

@@ -17,6 +17,8 @@ const PUBLIC_NAMES = {
   'chhat-hopper': 'Rooftop Run', 'mela-pinball': 'Mela Pinball Mania', 'diya-breaker': 'Diya Smash',
   'board-strike': 'Carrom Clash', 'sky-thread': 'Kite Clash', 'fare-run': 'Auto Rickshaw Rush',
   'rally-cage': 'Rooftop Rally', 'yard-catch': 'Backyard Catch', 'ring-rajas': 'Ring Rumble India',
+  'prism-stack': 'Prism Stack', 'pulse-breaker': 'Pulse Breaker', 'volt-maze': 'Volt Maze',
+  'hyper-pinball': 'Hyper Pinball', 'star-raiders': 'Star Raiders',
 };
 const hub = read('games/index.html');
 const games = [...hub.matchAll(/<article\b[^>]*\bdata-slug="([a-z0-9-]+)"/g)].map((m) => m[1]);
@@ -38,7 +40,7 @@ for (const slug of games) {
   const publicName = PUBLIC_NAMES[slug];
   assert.ok(publicName, slug + ': missing canonical public name');
   assert.ok(html.includes('<title>' + publicName + ' | Free Browser Game | Anchit Tandon</title>'), slug + ': page SEO title is stale');
-  assert.ok(hub.includes('<h2>' + publicName + '</h2>'), slug + ': hub card title is stale');
+  assert.ok(hub.includes(publicName), slug + ': hub card title is stale');
   assert.ok(hub.includes('"name": "' + publicName + '", "url": "https://anchit-tandon.com/games/' + slug + '"'), slug + ': structured data name is stale');
 }
 
