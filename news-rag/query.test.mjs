@@ -30,17 +30,19 @@ test('classifies recent live reporting separately from older reference material'
 
 test('keeps only visual components whose factual rows map to retrieved evidence', () => {
   const evidence = [
-    { url: 'https://economictimes.indiatimes.com/a', evidence: 'Company A reported revenue growth of 12.5% for FY2026.' },
+    { url: 'https://economictimes.indiatimes.com/a', evidence: 'Company A reported revenue growth of 12.5% for FY2026. Its series was 10.1% in FY2024, 11.4% in FY2025 and 12.5% in FY2026.' },
     { url: 'https://economictimes.indiatimes.com/b', evidence: 'Company B reported revenue growth of 8.2% for FY2026.' },
   ];
   const visuals = validateVisualComponents([
     { type: 'comparison_table', title: 'Revenue growth', columns: ['Company', 'Growth'], rows: [['Company A', '12.5% [1]'], ['Company B', '8.2% [2]']] },
     { type: 'bar_chart', title: 'Reported growth', items: [{ label: 'Company A', value: 12.5, unit: '%', source: 1 }, { label: 'Company B', value: 8.2, unit: '%', source: 2 }] },
+    { type: 'line_chart', title: 'Company A trend', items: [{ label: 'FY2024', value: 10.1, unit: '%', source: 1 }, { label: 'FY2025', value: 11.4, unit: '%', source: 1 }, { label: 'FY2026', value: 12.5, unit: '%', source: 1 }] },
     { type: 'comparison_table', title: 'Unsupported', columns: ['A', 'B'], rows: [['Made up', 'Not sourced']] },
   ], evidence);
-  assert.equal(visuals.length, 2);
+  assert.equal(visuals.length, 3);
   assert.equal(visuals[0].type, 'comparison_table');
   assert.equal(visuals[1].type, 'bar_chart');
+  assert.equal(visuals[2].type, 'line_chart');
 });
 
 test('rejects a timeline whose event date is not present in its cited evidence', () => {
