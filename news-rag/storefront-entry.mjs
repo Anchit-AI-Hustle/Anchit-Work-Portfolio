@@ -1,10 +1,14 @@
 import html from '../et-telecalling.html';
+import experienceCss from '../assets/et-telecalling-experience.css';
 import { handleTelecallingRequest, runScheduledSync } from './telecalling-worker.mjs';
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === '/et-telecalling/assets/experience.css') {
+      return new Response(experienceCss, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' } });
+    }
     if (path === '/et-telecalling/api/assistant' ||
         path === '/et-telecalling/api/agents' ||
         path.startsWith('/et-telecalling/api/agents/')) {
