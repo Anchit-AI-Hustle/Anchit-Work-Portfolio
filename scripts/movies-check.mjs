@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+/**
+ * Focused, zero-dependency QA for the Movies catalogue.
+ * Validates every local asset referenced by movies.json and every media URI
+ * inside its HLS VOD playlists. Safe for CI: reads files only, never renders.
+ */
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CATALOG_PATH = path.join(ROOT, 'movies', 'movies.json');
+const PAGE_PATH = path.join(ROOT, 'movies', 'index.html');
+const catalog = JSON.parse(readFileSync(CATALOG_PATH, 'utf8'));
+const page = readFileSync(PAGE_PATH, 'utf8');
+const failures = [];
+const checks = [];
+const fail = (message) => failures.push(message);
+const pass = (message) => checks.push(message);
+
+function localFile(urlPath, context) {
+  if (typeof urlPath !== 'string' || !urlPath.startsWith('/movies/')) {
+    fail(context + ': expected a root-relative /movies/ asset path, got ' + String(urlPath));
+    return null;
+  }
+  if (urlPath.includes('..') || urlPath.includes('\\\\')) {
+    fail(context + ': unsafe asset path ' + urlPath);
+    return null;
+  }
+  const file = path.resolve(ROOT, '.' + urlPath);
+  if (!file.startsWith(path.join(ROOT, 'movies') + path.sep)) {
+    fail(context + ': asset escapes movies directory: ' + urlPath);
+    return null;
+  }
+  if (!existsSync(file) || !statSync(file).isFile() || statSync(file).size === 0) {
+    fail(context + ': missing or empty asset ' + urlPath);
+    return null;
+  }
+  pass(context + ': ' + urlPath);
+  return file;
+}
+
+function seconds(stamp) {
+  const m = /^(?:(\\d{2,}):)?([0-5]\\d):([0-5]\\d)\\.(\\d{3})$/.exec(stamp);
+  if (!m) return NaN;
+  return (Number(m[1] || 0) * 3600) + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
+}
+
+function validateVtt(urlPath, runtime, context) {
+  const file = localFile(urlPath, context);
+  if (!file) return;
+  const text = readFileSync(file, 'utf8').replace(/^\\uFEFF/, '');
+  if (!/^WEBVTT(?:\\s|$)/.test(text)) { fail(context + ': missing WEBVTT header'); return; }
+  const cues = [...text.matchAll(/^(\\S+)\\s+-->\\s+(\\S+)(?:\\s+.*)?$/gm)];
+  if (!cues.length) { fail(context + ': no subtitle cues found'); return; }
+  for (let i = 0; i < cues.length; i++) {
+    const start = seconds(cues[i][1]), end = seconds(cues[i][2]);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
+      fail(context + ': invalid cue timing at cue ' + (i + 1));
+    }
+    if (runtime && end > runtime + 2) fail(context + ': cue ' + (i + 1) + ' ends after declared runtime');
+  }
+  pass(context + ': ' + cues.length + ' timed cues');
+}
+
+function validateHls(urlPath, runtime, context) {
+  const file = localFile(urlPath, context + ' playlist');
+  if (!file) return;
+  const text = readFileSync(file, 'utf8');
+  if (!text.startsWith('#EXTM3U')) { fail(context + ': invalid HLS playlist header'); return; }
+  if (!text.includes('#EXT-X-ENDLIST')) fail(context + ': VOD playlist has no ENDLIST');
+  const base = path.posix.dirname(urlPath);
+  const uris = [];
+  const map = [...text.matchAll(/#EXT-X-MAP:.*?URI="([^"]+)"/g)];
+  for (const m of map) uris.push(m[1]);
+  const durations = [...text.matchAll(/^#EXTINF:([0-9.]+)/gm)].map((m) => Number(m[1]));
+  const segments = text.split(/\\r?\\n/).map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  for (const uri of [...uris, ...segments]) {
+    const resolved = path.posix.normalize(path.posix.join(base, uri));
+    if (!resolved.startsWith('/movies/')) fail(context + ': playlist URI escapes /movies/: ' + uri);
+    else localFile(resolved, context + ' media URI');
+  }
+  if (durations.length !== segments.length) fail(context + ': EXTINF count does not match media segment count');
+  if (durations.some((n) => !Number.isFinite(n) || n <= 0)) fail(context + ': invalid EXTINF duration');
+  const total = durations.reduce((a, b) => a + b, 0);
+  if (runtime && Math.abs(total - runtime) > 2) {
+    fail(context + ': playlist duration ' + total.toFixed(3) + 's differs from runtime ' + runtime + 's');
+  }
+  pass(context + ': ' + segments.length + ' media segments, ' + total.toFixed(3) + 's');
+}
+
+function validateEntry(entry, context, requirePlayable) {
+  assert.ok(entry && typeof entry === 'object', context + ': entry must be an object');
+  if (!entry.id || !entry.title) fail(context + ': id and title are required');
+  if (entry.poster) localFile(entry.poster, context + ' poster');
+  if (entry.poster_card) localFile(entry.poster_card, context + ' card poster');
+  if (requirePlayable) {
+    if (!entry.sources || (!entry.sources.hls && !entry.sources.mp4)) {
+      fail(context + ': released entry has no playable source');
+    }
+    if (!entry.poster) fail(context + ': released entry has no poster');
+  }
+  if (entry.sources?.hls) validateHls(entry.sources.hls, entry.runtime_s, context);
+  if (entry.sources?.mp4) localFile(entry.sources.mp4, context + ' MP4');
+  if (entry.download) localFile(entry.download, context + ' download');
+  for (const subtitle of entry.subtitles || []) {
+    if (!subtitle.lang || !subtitle.label) fail(context + ': subtitle language and label are required');
+    validateVtt(subtitle.src, entry.runtime_s, context + ' subtitles');
+  }
+  for (let i = 0; i < (entry.chapters || []).length; i++) {
+    const chapter = entry.chapters[i];
+    if (!Number.isFinite(chapter.t) || chapter.t < 0 || (entry.runtime_s && chapter.t >= entry.runtime_s)) {
+      fail(context + ': chapter ' + (i + 1) + ' has an invalid timestamp');
+    }
+    if (i && chapter.t <= entry.chapters[i - 1].t) fail(context + ': chapter timestamps must increase');
+  }
+}
+
+assert.ok(Array.isArray(catalog.films), 'movies.json must contain films[]');
+assert.ok(Array.isArray(catalog.in_production), 'movies.json must contain in_production[]');
+const releasedIds = new Set();
+for (const film of catalog.films) {
+  if (releasedIds.has(film.id)) fail('duplicate released film id: ' + film.id);
+  releasedIds.add(film.id);
+  validateEntry(film, 'released/' + film.id, true);
+}
+for (const production of catalog.in_production) {
+  validateEntry(production, 'production/' + production.id, false);
+  if (!production.poster) fail('production/' + production.id + ': poster is required');
+  for (const [i, daily] of (production.dailies || []).entries()) {
+    const context = 'production/' + production.id + '/daily-' + (i + 1);
+    if (!daily.src || !daily.duration_s) fail(context + ': source and duration are required');
+    localFile(daily.src, context + ' video');
+    if (daily.poster) localFile(daily.poster, context + ' poster');
+    if (daily.duration_s && production.runtime_s && daily.duration_s > production.runtime_s) {
+      fail(context + ': daily duration exceeds production runtime');
+    }
+  }
+}
+
+// Catch orphaned references and regressions in the player shell's essential UX.
+for (const [label, pattern] of [
+  ['mobile viewport', /name="viewport"[^>]*width=device-width/],
+  ['canonical URL', /rel="canonical"[^>]*https:\\/\\/anchit-tandon\\.com\\/movies/],
+  ['accessible play overlay', /id="overlay"[^>]*aria-label="Play"/],
+  ['video player', /<video\\b[^>]*playsinline/],
+  ['reduced-motion support', /prefers-reduced-motion:\\s*reduce/],
+  ['JSON catalogue loader', /fetch\\(['"]\\/movies\\/movies\\.json['"]/],
+]) {
+  if (!pattern.test(page)) fail('movies/index.html: missing ' + label);
+  else pass('movies/index.html: ' + label);
+}
+
+if (failures.length) {
+  console.error('MOVIES QA FAILED (' + failures.length + ' issues)');
+  for (const item of failures) console.error('  FAIL ' + item);
+  process.exitCode = 1;
+} else {
+  console.log('MOVIES QA PASSED (' + checks.length + ' checks)');
+}
