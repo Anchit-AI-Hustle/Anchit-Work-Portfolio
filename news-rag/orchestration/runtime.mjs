@@ -187,8 +187,8 @@ export async function handleOrchestrationRequest(req, env, json) {
     const probes = {
       et: 'ET Prime membership plans and benefits',
       toi: 'TOI+ subscription plan price and ad-free benefits',
-      health: 'Times Health+ yoga live batch timings and diet plans',
-      marathon: 'Times Marathon Bengaluru 2026 run categories and fees',
+      health: 'What Times Health+ programmes are available and how do I verify the current timetable?',
+      marathon: 'Which Times Marathon editions are currently open for registration and what event-specific requirements apply?',
     };
     const targetBrands = ['et', 'toi', 'health', 'marathon'].includes(unitId) ? [unitId] : ['et', 'toi', 'health', 'marathon'];
     const reqOrigin = new URL(req.url).origin;
