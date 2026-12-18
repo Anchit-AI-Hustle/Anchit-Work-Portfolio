@@ -138,3 +138,31 @@ P0 is still blocked on the owner-authenticated KDP Bookshelf **All titles** inve
 
 ### Next action
 P0 remains blocked on owner-authenticated KDP Bookshelf **All titles**, including archived entries and Series titles, plus title-level format, ASIN/ISBN, price, status, territories and distribution-rights evidence. The public-copy discrepancy is now explicitly queued for source-level correction after locating the exact component. No metadata or territory edits should be made before catalogue and rights reconciliation.
+
+
+## Run update — 18 December 2026, 18:16 IST
+
+### Safe source correction completed
+- Located a stale, contradictory résumé source string in `scripts/build-resume.js`: “AI workflow behind my 9 Amazon books, as web editions.”
+- Replaced it with the catalogue-neutral description already used in `scripts/resume/content.json`: “AI workflow supporting the publishing catalogue and its interactive web editions.”
+- This is a résumé-source accuracy correction only; it does not alter any book, reader, title, cover, interior, ASIN, metadata or KDP listing.
+- Commit: dc29d6ddfc451e0a8f0298ec07adfa6b49e544e0. File: `scripts/build-resume.js`.
+
+### Repository discovery: public-copy discrepancy traced to résumé build source
+- GitHub code search found the stale string in `scripts/build-resume.js`; the structured résumé source `scripts/resume/content.json` already contains the corrected wording.
+- `data/projects.json` identifies The Playbook Library as a “Published Books · 3D Web Reader” and does not provide a title-level KDP inventory. It is intentionally not shipped to visitors.
+- The project card's 16-book count is not an authoritative Bookshelf export. Preserve the distinction between the supplied 16-title KDP royalty view and the nine-volume interactive web reader.
+
+### Current public evidence refresh — 18 December 2026
+- Official KDP guidance remains: Indian customers can purchase Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle eBook purchases end after 26 Feb 2027. India-only eBooks should retain India and add US only where US distribution rights exist. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- KDPTop's 3 Dec report estimates 5,906 monthly searches / 523 purchases for “kids drawing book” (Oct 2026) against 28,307 competing products. It reports $9.99 median price and 110-page median length for the sampled selling titles. These are third-party estimates, not this author's actual sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- The related drawing-book report estimates 5,127 searches / 774 purchases for “drawing books for kids 9–12” against 4,513 products. Use only if the specific interior supports that age range. Source: https://kdptop.com/research/keywords/drawing-book/
+- Christmas kids coloring niche report (updated 12 Dec 2026; window 12 Nov–11 Dec) estimates 309 daily sales across a 556-book sampled niche. This is seasonal category context, not evidence of sales for How to Draw Christmas. Source: https://kdptop.com/research/niches/christmas-kids-coloring-kdp/
+
+### Connected account evidence
+- Gmail search for KDP/Kindle/Bookshelf/royalties/payment terms over the last three days returned GitHub notifications and promotions, but no new KDP statement or Bookshelf export.
+- No authenticated KDP Bookshelf, Orders, Royalties, KENP or Payments report was retrieved. The supplied 1–18 Dec royalty estimate of ₹250.30 remains the baseline; the separate 26 processed orders / 722 KENP screenshot remains a different observation.
+
+### Next action
+- P0 remains blocked on owner-authenticated KDP Bookshelf **All titles** (including archived and Series records) and per-title formats, ASIN/ISBNs, listing URLs, prices, territories and rights evidence.
+- Continue with Cute Animals only after the inventory and actual interior are available. No title metadata or territory changes are justified by the third-party market estimates alone.
