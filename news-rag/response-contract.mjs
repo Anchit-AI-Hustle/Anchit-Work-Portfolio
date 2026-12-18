@@ -106,7 +106,7 @@ function buildEnvelope(question, brand, data) {
     comparisons: data?.envelope?.comparisons || data?.comparisons || null,
     visualComponents: (() => {
       const supplied = Array.isArray(data?.envelope?.visualComponents) ? data.envelope.visualComponents : Array.isArray(data?.visualComponents) ? data.visualComponents : [];
-      const safe = supplied.filter((item) => item && ['checklist','timeline','comparison_table','bar_chart'].includes(item.type)).slice(0, 3);
+      const safe = supplied.filter((item) => item && ['checklist','timeline','comparison_table','bar_chart','line_chart'].includes(item.type)).slice(0, 3);
       if (!safe.length && intent === 'action_plan' && keyPoints.length) return [{ type: 'checklist', title: 'Action checklist', items: keyPoints.slice(0, 8) }];
       return safe;
     })(),
