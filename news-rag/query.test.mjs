@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { citationsAreGrounded, classifyEvidenceFreshness } from './query.mjs';
+import { citationsAreGrounded, classifyEvidenceFreshness, validateVisualComponents } from './query.mjs';
 
 const sources = [{ url: 'https://economictimes.indiatimes.com/a' }, { url: 'https://timesofindia.indiatimes.com/b' }];
 
@@ -26,4 +26,28 @@ test('classifies recent live reporting separately from older reference material'
   assert.equal(classifyEvidenceFreshness('live-rss', '2026-12-10T00:00:00.000Z', now), 'live_older');
   assert.equal(classifyEvidenceFreshness('platform-catalogue', '2026-12-01T00:00:00.000Z', now), 'dated_reference');
   assert.equal(classifyEvidenceFreshness('live-rss', '', now), 'undated_reference');
+});
+
+test('keeps only visual components whose factual rows map to retrieved evidence', () => {
+  const evidence = [
+    { url: 'https://economictimes.indiatimes.com/a', evidence: 'Company A reported revenue growth of 12.5% for FY2026.' },
+    { url: 'https://economictimes.indiatimes.com/b', evidence: 'Company B reported revenue growth of 8.2% for FY2026.' },
+  ];
+  const visuals = validateVisualComponents([
+    { type: 'comparison_table', title: 'Revenue growth', columns: ['Company', 'Growth'], rows: [['Company A', '12.5% [1]'], ['Company B', '8.2% [2]']] },
+    { type: 'bar_chart', title: 'Reported growth', items: [{ label: 'Company A', value: 12.5, unit: '%', source: 1 }, { label: 'Company B', value: 8.2, unit: '%', source: 2 }] },
+    { type: 'comparison_table', title: 'Unsupported', columns: ['A', 'B'], rows: [['Made up', 'Not sourced']] },
+  ], evidence);
+  assert.equal(visuals.length, 2);
+  assert.equal(visuals[0].type, 'comparison_table');
+  assert.equal(visuals[1].type, 'bar_chart');
+});
+
+test('rejects a timeline whose event date is not present in its cited evidence', () => {
+  const evidence = [{ url: 'https://timesofindia.indiatimes.com/a', evidence: 'The event was announced on 17 December 2026.' }];
+  const visuals = validateVisualComponents([{
+    type: 'timeline',
+    items: [{ date: '18 December 2026', kind: 'event', title: 'Event', summary: 'Event takes place', source: 1 }],
+  }], evidence);
+  assert.deepEqual(visuals, []);
 });
