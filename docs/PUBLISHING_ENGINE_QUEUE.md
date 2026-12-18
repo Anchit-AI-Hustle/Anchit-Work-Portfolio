@@ -293,3 +293,33 @@ No KDP title, metadata, price, cover, interior, territory, publication state or 
 1. P0 remains KDP Bookshelf All titles reconciliation, including archived titles, every format, Series entries, ASIN/ISBN, status, listing URL, price, territory and rights basis. Gmail now provides a stronger cross-check for all 11 drawing intellectual titles and at least 15 print formats; it does not replace Bookshelf.
 2. Once Bookshelf and source interiors are available, audit Cute Animals first, then Cute Food, then Things That Go. Do not alter metadata based only on third-party keyword estimates.
 3. Verify US rights/territories for each Kindle eBook ahead of 26 Feb 2027; no account settings changed in this run.
+
+
+### Scheduled run — 18 December 2026, 23:16 IST
+
+#### Fresh public research
+- Rechecked official KDP India transition guidance on 18 Dec 2026. Amazon.com becomes the sole Kindle eBook purchase destination for India from 27 Feb 2027; Amazon.in Kindle purchases and India KU/Prime Reading end after 26 Feb 2027. India-only titles require US distribution rights before US is added; existing US/worldwide rights need no territory change. No account settings were changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Refreshed KDPTop's 3 Dec 2026 kids drawing report: October estimates are 5,906 searches, 523 purchases and 28,307 competing products; median sampled price $9.99 and 110 pages. Its sample says 63% of top 200 titles use a step-by-step promise. This is market research, not evidence of our books' content or sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop's 2 Dec drawing-book report estimates 5,127 searches / 774 purchases for drawing books for kids 9–12 against 4,513 products. Treat as a promising niche hypothesis only; do not add age/step-by-step claims unless verified against each interior. Source: https://kdptop.com/research/keywords/drawing-book/
+
+#### Connected account and sales check
+- Searched connected Gmail for KDP, Kindle, Bookshelf, royalty, payment and sales-report subjects over the latest two days. The targeted search returned only GitHub PR/CI notifications; no newer KDP publication confirmation, Bookshelf export, Orders, Royalties, KENP or Payments report was found. Broad search results included newsletters/promotions and were not treated as publishing evidence.
+- Therefore the supplied 1–18 Dec royalty baseline remains ₹250.30 for 16 visible titles. The earlier 26 processed orders / 722 KENP pages remains a separate dashboard observation. Gross sales, paid units, refunds, actual payments and current marketing conversions remain unverified.
+
+#### Repository inspection and actionable CI diagnosis
+- Re-fetched current `package.json`, `scripts/sitemap-manifest-check.mjs`, `seo.config.json`, `sitemap.xml`, and this queue from the default branch. The sitemap test compares every `<loc>` in `sitemap.xml` with `seo.config.json`'s configured sitemap XML plus `sitemapExtraUrls`, then rejects redirects and duplicates.
+- Independently compared the current committed files: expected 53 URLs; actual sitemap has 58; no expected URLs are missing and no duplicates were found. Five extra sitemap entries are:
+  - https://anchit-tandon.com/games/prism-stack
+  - https://anchit-tandon.com/games/pulse-breaker
+  - https://anchit-tandon.com/games/volt-maze
+  - https://anchit-tandon.com/games/hyper-pinball
+  - https://anchit-tandon.com/games/star-raiders
+- This precisely explains the sitemap-manifest test failure: the five live sitemap entries are not represented in the SEO manifest. Safe fix is to establish whether these five game routes are intended indexable pages, then add them to `seo.config.json` or remove them from `sitemap.xml` accordingly. This run did not change SEO files because page canonical/indexability intent was not yet verified.
+- Current queue file SHA before this update was read from the live default branch. The commit's combined GitHub status for the previously recorded queue commit `4079960b9f92fe5bc7a0076a30e39b3d3acd18c3` reports Vercel failure. This is not proof of a new Cloudflare failure or a KDP publishing deployment.
+- No KDP catalogue files, book interiors, covers, metadata or listings were changed.
+
+#### Queue advancement
+1. P0 remains authenticated KDP Bookshelf All titles reconciliation, including archived titles, formats, Series, ASIN/ISBN, listing state, price and title-level rights.
+2. Existing Gmail evidence still cross-checks 11 drawing intellectual titles and at least 15 print-format publication notices; it is not a complete Bookshelf inventory.
+3. After P0 and source-file access, audit Cute Animals first, then Cute Food, then Things That Go.
+4. Separately resolve the five sitemap extras by verifying intended canonical/indexable status; do not silently modify sitemap membership.
