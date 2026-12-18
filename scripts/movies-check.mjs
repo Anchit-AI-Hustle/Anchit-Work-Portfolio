@@ -192,6 +192,20 @@ if (!existsSync(meterManifestPath)) {
   if (!manifest.asset_register || manifest.asset_register.feature_scene_renders?.length !== 0 || manifest.asset_register.feature_master !== null) {
     fail('METER DOWN production asset register must accurately reflect the unrendered feature');
   } else pass('METER DOWN production state accurately distinguishes screenplay from rendered media');
+  // The manifest also publishes a handoff inventory outside movies.json.
+  // Validate every declared teaser/look-test asset so these links cannot silently rot.
+  for (const asset of manifest.asset_register?.existing_teaser_assets || []) {
+    localFile(asset, 'METER DOWN existing teaser asset');
+  }
+  if (manifest.asset_register?.existing_look_test) {
+    localFile(manifest.asset_register.existing_look_test, 'METER DOWN existing look-test asset');
+  }
+  if (!Array.isArray(manifest.asset_register?.feature_scene_renders)) {
+    fail('METER DOWN feature scene render register must be an explicit array');
+  }
+  if (manifest.asset_register?.feature_master !== null || manifest.asset_register?.feature_hls !== null || manifest.asset_register?.feature_subtitles !== null || manifest.asset_register?.feature_chapters !== null) {
+    fail('METER DOWN feature deliverables must remain null until verified outputs exist');
+  }
 }
  
 // Catch orphaned references and regressions in the player shell's essential UX.
