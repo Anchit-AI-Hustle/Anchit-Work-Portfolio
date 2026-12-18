@@ -24,7 +24,7 @@ function localFile(urlPath, context) {
     fail(context + ': expected a root-relative /movies/ asset path, got ' + String(urlPath));
     return null;
   }
-  if (urlPath.includes('..') || urlPath.includes('\\\\')) {
+  if (urlPath.includes('..') || urlPath.includes('\\')) {
     fail(context + ': unsafe asset path ' + urlPath);
     return null;
   }
@@ -42,7 +42,7 @@ function localFile(urlPath, context) {
 }
 
 function seconds(stamp) {
-  const m = /^(?:(\\d{2,}):)?([0-5]\\d):([0-5]\\d)\\.(\\d{3})$/.exec(stamp);
+  const m = /^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})$/.exec(stamp);
   if (!m) return NaN;
   return (Number(m[1] || 0) * 3600) + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
 }
@@ -50,9 +50,9 @@ function seconds(stamp) {
 function validateVtt(urlPath, runtime, context) {
   const file = localFile(urlPath, context);
   if (!file) return;
-  const text = readFileSync(file, 'utf8').replace(/^\\uFEFF/, '');
-  if (!/^WEBVTT(?:\\s|$)/.test(text)) { fail(context + ': missing WEBVTT header'); return; }
-  const cues = [...text.matchAll(/^(\\S+)\\s+-->\\s+(\\S+)(?:\\s+.*)?$/gm)];
+  const text = readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  if (!/^WEBVTT(?:\s|$)/.test(text)) { fail(context + ': missing WEBVTT header'); return; }
+  const cues = [...text.matchAll(/^(\S+)\s+-->\s+(\S+)(?:\s+.*)?$/gm)];
   if (!cues.length) { fail(context + ': no subtitle cues found'); return; }
   for (let i = 0; i < cues.length; i++) {
     const start = seconds(cues[i][1]), end = seconds(cues[i][2]);
@@ -75,7 +75,7 @@ function validateHls(urlPath, runtime, context) {
   const map = [...text.matchAll(/#EXT-X-MAP:.*?URI="([^"]+)"/g)];
   for (const m of map) uris.push(m[1]);
   const durations = [...text.matchAll(/^#EXTINF:([0-9.]+)/gm)].map((m) => Number(m[1]));
-  const segments = text.split(/\\r?\\n/).map((line) => line.trim())
+  const segments = text.split(/\r?\n/).map((line) => line.trim())
     .filter((line) => line && !line.startsWith('#'));
   for (const uri of [...uris, ...segments]) {
     const resolved = path.posix.normalize(path.posix.join(base, uri));
@@ -143,11 +143,11 @@ for (const production of catalog.in_production) {
 // Catch orphaned references and regressions in the player shell's essential UX.
 for (const [label, pattern] of [
   ['mobile viewport', /name="viewport"[^>]*width=device-width/],
-  ['canonical URL', /rel="canonical"[^>]*https:\\/\\/anchit-tandon\\.com\\/movies/],
+  ['canonical URL', /rel="canonical"[^>]*https:\/\/anchit-tandon\.com\/movies/],
   ['accessible play overlay', /id="overlay"[^>]*aria-label="Play"/],
-  ['video player', /<video\\b[^>]*playsinline/],
-  ['reduced-motion support', /prefers-reduced-motion:\\s*reduce/],
-  ['JSON catalogue loader', /fetch\\(['"]\\/movies\\/movies\\.json['"]/],
+  ['video player', /<video\b[^>]*playsinline/],
+  ['reduced-motion support', /prefers-reduced-motion:\s*reduce/],
+  ['JSON catalogue loader', /fetch\(['"]\/movies\/movies\.json['"]/],
 ]) {
   if (!pattern.test(page)) fail('movies/index.html: missing ' + label);
   else pass('movies/index.html: ' + label);
