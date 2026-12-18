@@ -4,14 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Films | Anchit Tandon</title>
-  <meta name="description" content="Films made entirely in code: A Boat Made of Paper, a 24-minute watercolour voyage and its 62-second short, and METER DOWN, a Hinglish comedy in production.">
+  <meta name="description" content="Watch four released films and shorts, explore the A Boat Made of Paper watercolour voyage, and follow two clearly labelled feature films in production.">
   <link rel="canonical" href="https://anchit-tandon.com/movies">
   <meta name="theme-color" content="#0f0d0b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Films | Anchit Tandon">
-  <meta property="og:description" content="Films made entirely in code. Watch A Boat Made of Paper, and follow METER DOWN as it is made.">
+  <meta property="og:description" content="Watch released films and shorts, plus verified progress updates for two feature films in production.">
   <meta property="og:url" content="https://anchit-tandon.com/movies">
   <meta property="og:image" content="https://anchit-tandon.com/movies/paper-boat-voyage/poster.jpg">
+  <meta property="og:image:alt" content="A Boat Made of Paper — the watercolour feature film poster">
+  <meta name="twitter:image" content="https://anchit-tandon.com/movies/paper-boat-voyage/poster.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -213,13 +215,13 @@
     <section class="hero wrap">
       <div class="mono">Cinema, written and rendered in code</div>
       <h1>Films you can <em>watch</em>, not just read about.</h1>
-      <p>Every frame here was drawn, voiced, scored and cut by code. No stock footage, no cloned actors. Press play, or scroll down to see what is being made next.</p>
+      <p>The released films are playable below. Two feature projects are still in production; their progress clips are labelled as dailies and are not presented as finished films.</p>
     </section>
 
     <section class="wrap" aria-label="Player">
       <div class="player" id="player">
         <div class="screen">
-          <video id="video" playsinline preload="metadata" crossorigin="anonymous"></video>
+          <video id="video" playsinline preload="metadata" crossorigin="anonymous" aria-label="Film player"></video>
           <button class="overlay" id="overlay" type="button" aria-label="Play">
             <div>
               <div class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
@@ -227,7 +229,7 @@
               <div class="meta" id="ovMeta"></div>
             </div>
           </button>
-          <div class="notice" id="notice" hidden></div>
+          <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
         </div>
         <div class="now">
           <div>
