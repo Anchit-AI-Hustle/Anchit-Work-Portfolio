@@ -126,7 +126,7 @@ async function runBrowserQa(customerRefUrl) {
         [...document.styleSheets].some((sheet) => sheet.href && sheet.href.includes('et-telecalling-experience.css'))
       );
       check(`[${width}] professional workspace stylesheet loaded`, experienceStylesheetLoaded, 'et-telecalling-experience.css');
-      const tabTargets = await page.$eval('[role="tab"]', (buttons) => buttons.map((button) => ({
+      const tabTargets = await page.evaluate(() => [...document.querySelectorAll('[role="tab"]')].map((button) => ({
         controls: button.getAttribute('aria-controls'),
         jump: button.dataset.jump,
         targetExists: Boolean(button.getAttribute('aria-controls') && document.getElementById(button.getAttribute('aria-controls')))
