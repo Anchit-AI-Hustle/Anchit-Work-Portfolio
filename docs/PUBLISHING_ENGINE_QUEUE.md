@@ -166,3 +166,34 @@ P0 remains blocked on owner-authenticated KDP Bookshelf **All titles**, includin
 ### Next action
 - P0 remains blocked on owner-authenticated KDP Bookshelf **All titles** (including archived and Series records) and per-title formats, ASIN/ISBNs, listing URLs, prices, territories and rights evidence.
 - Continue with Cute Animals only after the inventory and actual interior are available. No title metadata or territory changes are justified by the third-party market estimates alone.
+
+
+## Run update — 18 December 2026, 19:16 IST
+
+### Fresh public evidence
+- Official KDP India transition guidance was rechecked on 18 Dec 2026. Amazon.in Kindle purchases end after 26 Feb 2027; Indian customers can purchase on Amazon.com from 1 Dec 2026. For India-only titles, add US only where US distribution rights are held. No account settings were changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's public announcement, dated 1 Dec 2026, confirms Amazon.com becomes the only Kindle eBook purchase destination for India from 27 Feb 2027. It also says KU/Prime Reading availability ends after 26 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's report published 3 Dec 2026 estimates 5,906 monthly searches and 523 purchases for "kids drawing book" in October 2026, with 28,307 competing products. Its sample had a $9.99 median price and 110-page median length; these are third-party estimates, not this catalogue's sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop's 2 Dec report estimates 5,127 searches and 774 purchases for "drawing books for kids 9–12" against 4,513 competing products. Use this only if the actual interior supports the age promise. Source: https://kdptop.com/research/keywords/drawing-book/
+
+### Repository and CI evidence
+- Re-read this queue from main; prior inventory/rights blockers and 18:16 source correction remain recorded.
+- Latest queue commit is fbefd7dbb0dc24578774513c9fdf6e99225aa8f3. Latest source correction commit is dc29d6ddfc451e0a8f0298ec07adfa6b49e544e0.
+- CI run 50298374792 (run #2022), triggered by the queue/source update, completed with failure. Setup, dependency installation, adaptive assistant checks, Mirchi checks, portfolio navigation, interview-book checks, HTML smoke, shared app checks, portfolio build and Movies static checks passed. "Verify sitemap manifest" failed; Chromium/browser, structural and layout suites were skipped. This is not evidence of a publishing-content failure, but the overall repository CI is not green.
+- The CodeQL push workflow for the résumé source commit completed successfully; it is not a substitute for the main CI suite.
+- No new publishing-specific test or production deployment was established for this run. Do not claim deployment.
+
+### Connected account evidence
+- Searched connected Gmail again for recent Amazon/KDP/Kindle/royalty/Bookshelf/payment messages. The returned matching messages were GitHub notifications and unrelated promotions; no KDP statement, Bookshelf export or sales report was found.
+- No authenticated KDP Bookshelf, Orders, Royalties, KENP or Payments data was retrieved. Retain the supplied 1–18 Dec estimate of ₹250.30 as the last royalty evidence; keep the earlier 26 processed orders / 722 KENP observation separate.
+
+### Queue remains
+1. P0: owner-authenticated KDP Bookshelf → All titles, including archived entries; reconcile title, format, ASIN/ISBN, series, listing URL, status, price, territories and rights with the website.
+2. P1: verify India and US distribution rights title by title before 26 Feb 2027.
+3. P2: audit Cute Animals against its actual interior and complete KDP listing.
+4. P3: audit Cute Food.
+5. P4: audit Things That Go.
+6. P5: reconcile remaining drawing titles and five thrillers before declaring inventory complete.
+7. P6: prepare useful original samples/printables and permitted zero-cost marketing assets after catalogue verification.
+
+No KDP metadata, pricing, cover, interior, territory, publication state or marketing publication was changed. No new sales or payments are claimed.
