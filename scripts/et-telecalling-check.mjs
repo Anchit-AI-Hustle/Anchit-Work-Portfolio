@@ -247,6 +247,8 @@ async function runBrowserQa(customerRefUrl) {
     await page.click('#tab-memberconcierge');
     const conciergeText = await page.textContent('#memberconcierge');
     check('Membership Concierge exposes entitlement, comparison and support journeys', conciergeText.includes('Compare the real offer') && conciergeText.includes('Check what I already own') && conciergeText.includes('Resolve a purchase issue'), '');
+    check('Membership Concierge has explicit two-way voice controls', await page.locator('#mcCallStart').count() === 1 && await page.locator('#mcCallEnd').count() === 1, '');
+    check('Membership Concierge voice starts in a safe inactive state', await page.isDisabled('#mcCallEnd'), 'End call must be disabled until the user starts voice mode');
 
     // TeleSuite tab exposes a distinct operational execution path.
     await page.click('#tab-telesuite');
