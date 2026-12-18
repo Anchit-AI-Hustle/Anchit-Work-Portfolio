@@ -353,3 +353,32 @@ No KDP title, metadata, price, cover, interior, territory, publication state or 
 3. Once the actual Cute Animals interior and listing metadata are available, perform its full title-level audit; then Cute Food, then Things That Go. Do not edit metadata from market estimates alone.
 4. Verify US distribution rights title by title ahead of 26 Feb 2027. Do not make territory changes without the rights evidence.
 5. After the SEO correction commit, inspect its own CI and Cloudflare workflow results. Do not report green CI or deployment until the run for that exact commit is complete.
+
+
+
+## Scheduled run — 19 December 2026, 01:16 IST
+
+### Fresh public research
+- Rechecked official KDP India transition guidance on 19 Dec 2026. Indian customers can buy Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle eBook purchases and India KU/Prime Reading end after 26 Feb 2027. KDP says India-only eBooks need US distribution rights before US is added; already-US/worldwide titles need no territory change. The KDP email in connected Gmail explicitly says no action is required where titles remain available through Amazon.com under existing distribution rights. No settings were changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Refreshed KDPTop's 3 Dec 2026 kids drawing report: October estimate 5,906 searches, 523 purchases, 28,307 competing products; sample median price $9.99 and median length 110 pages. It reports 63% of sampled titles use a step-by-step promise; that is a market pattern, not a reason to add the claim unless the interior supports it. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- Refreshed the 2 Dec 2026 drawing-book report: “drawing books for kids 9–12” estimates 5,127 searches, 774 purchases and 4,513 competing products, while broad “drawing book” estimates 41,052 searches, 1,260 purchases and 89,198 competing products. Directional third-party estimates only; no metadata changes justified. Source: https://kdptop.com/research/keywords/drawing-book/
+- KDPTop's 7 Dec niche report estimates 6,175 daily sales across its 1,809-book “how to draw” sample. This is a niche-level third-party estimate, not sales of this catalogue. Source: https://kdptop.com/research/niches/how-to-draw-kdp/
+- Amazon's 1 Dec 2026 announcement reiterates the India Kindle purchase transition and confirms previously purchased books remain in readers' libraries: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+
+### Connected account check
+- Re-searched authenticated Gmail for KDP publication notices from kdp-no-reply@amazon.com. The latest matching messages remain the 21 Nov 2026 Cute Ocean Animals paperback and Cute Bugs hardcover publication notices, plus the 1 Dec transition notice. No newer KDP publication, Bookshelf export, sales statement or payment report was found.
+- A targeted December search for Amazon Accounts Payable/KDP royalty, payment, statement, orders and report messages returned only the 1 Dec transition email. The 20 Nov US-store royalty payment notification is an earlier-period payment and is not December 1–18 payment evidence.
+- Therefore the supplied 1–18 Dec estimated royalties baseline remains ₹250.30 for 16 visible titles. The earlier 26 processed orders / 722 KENP pages remains a separate dashboard observation. Current gross sales, paid units, refunds, actual payments and current-window KENP remain unverified.
+
+### Repository and CI evidence
+- Re-fetched the existing publishing queue and SEO manifest from the default branch. The queue still preserves P0 authenticated KDP Bookshelf All titles reconciliation before title-level metadata edits. The live public portfolio still distinguishes the “16 Published Books” project label from the nine interactive web playbooks and explicitly says the Amazon KDP catalogue is tracked separately: https://anchit-tandon.com/#project-ebooks
+- For the previously recorded SEO correction commit 8632a3c04c866cccc136c2321965a8a596078783, the later workflow batch associated with queue commit abc2f00fc54c0181429b695f6d69fb3060692138 shows Cloudflare Sync run 50364400091 (#290) completed successfully. This is successful Cloudflare workflow evidence for that commit's workflow batch, not a claim that any KDP listing changed.
+- CI run 50364400285 (#2035) passed the portfolio/How-To build, sitemap manifest validation, Movies browser playback, Mirchi browser checks, case-study navigation, TOI/ET journeys and interview-book/mobile checks. It then failed in the structural suites at npm run test:nodash: two em dashes remain in d2c-idea/index.html lines 19 and 49. Layout, Games and subsequent route/link suites were skipped. This is a repository-wide CI failure unrelated to book content; the sitemap correction itself now passes.
+- No book files, cover/interior assets, KDP metadata or account settings were modified. No latest Vercel production deployment is established.
+
+### Next execution sequence
+1. P0 remains owner-authenticated KDP Bookshelf All titles reconciliation, including archived records and Series, every format, ASIN/ISBN, current listing status, price, territories and rights.
+2. Locate and reconcile the five Indian conspiracy thriller titles and their format notices against the 16-title royalty view.
+3. Once actual Cute Animals interior and Bookshelf metadata are available, perform the full title-level content, cover, preview, description, keywords, categories, price, territories and series audit; then Cute Food and Things That Go.
+4. Verify US distribution rights title by title before 26 Feb 2027; do not change territories from generic policy guidance alone.
+5. The sitemap check is now passing. The next unrelated CI blocker is the two em dashes in d2c-idea/index.html; leave it to a scoped fix that preserves typography/content and does not touch book assets.
