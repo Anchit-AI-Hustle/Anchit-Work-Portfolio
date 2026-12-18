@@ -862,3 +862,5 @@ export async function newsQuery(req, env, json) {
     );
   }
 }
+
+export { citationsAreGrounded, classifyEvidenceFreshness, validatedEventDates, normalizeResponsePreferences };
