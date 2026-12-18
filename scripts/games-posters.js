@@ -18,7 +18,7 @@ const { chromium } = require('./_playwright.js');
 
 const BASE = (process.env.BASE || 'http://127.0.0.1:8099').replace(/\/$/, '');
 const ROOT = path.join(__dirname, '..');
-const GAMES = ['super-over', 'court-lights', 'gully-champs', 'turf-kings', 'nitro-goal', 'ring-rajas', 'midnight-apex', 'kart-mela', 'ghat-riders', 'rally-cage', 'fare-run', 'sultan-bay', 'chhat-hopper', 'tiffin-dash', 'laddoo-dash', 'paint-ops', 'akash-raiders', 'last-ridge', 'rangoli-drop', 'mela-pinball', 'diya-breaker', 'board-strike', 'sky-thread', 'yard-catch'];
+const GAMES = ['super-over', 'gully-champs', 'turf-kings', 'sultan-bay', 'tiffin-dash', 'sky-thread', 'board-strike', 'fare-run', 'midnight-apex', 'ghat-riders', 'kart-mela', 'rally-cage', 'yard-catch', 'chhat-hopper', 'paint-ops', 'last-ridge', 'nitro-goal', 'court-lights', 'prism-stack', 'pulse-breaker', 'volt-maze', 'hyper-pinball', 'star-raiders', 'mela-pinball', 'laddoo-dash', 'rangoli-drop', 'akash-raiders', 'diya-breaker', 'ring-rajas'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // How long to play before the photo, and what to hold. Tuned per game so the
@@ -45,10 +45,15 @@ const PLAY = {
   'paint-ops': { ms: 2200, keys: ['ArrowRight'], taps: [], setup: () => window.__arcade.dev && window.__arcade.dev.skipIntro(), hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'nitro-goal': { ms: 5000, keys: ['ArrowUp'], taps: ['Space'], tapAt: 300, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'mela-pinball': { ms: 4500, keys: [], taps: ['Space'], tapAt: 400, setup: () => window.__arcade.dev && window.__arcade.dev.multiball(), hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
+  'hyper-pinball': { ms: 4500, keys: [], taps: ['Space'], tapAt: 400, setup: () => window.__arcade.dev && window.__arcade.dev.multiball(), hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'laddoo-dash': { ms: 2500, keys: [], taps: [], query: '?q=3', setup: () => { const d = window.__arcade.dev; d.bot(true); d.skip(); d.warp(9); d.power(); }, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
+  'volt-maze': { ms: 2500, keys: [], taps: [], query: '?q=3', setup: () => { const d = window.__arcade.dev; d.bot(true); d.skip(); d.warp(9); d.power(); }, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'rangoli-drop': { ms: 7000, keys: [], taps: [], setup: () => window.__arcade.dev && window.__arcade.dev.showcase(true), hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
+  'prism-stack': { ms: 7000, keys: [], taps: [], setup: () => window.__arcade.dev && window.__arcade.dev.showcase(true), hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'akash-raiders': { ms: 2500, keys: [], taps: [], query: '?hq=1', setup: () => { const d = window.__arcade.dev; if (d) { d.skip(); d.level(2); d.ff(13.5, true); d.bot(true); } }, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
+  'star-raiders': { ms: 2500, keys: [], taps: [], query: '?hq=1', setup: () => { const d = window.__arcade.dev; if (d) { d.skip(); d.level(2); d.ff(13.5, true); d.bot(true); } }, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'diya-breaker': { ms: 11000, keys: [], taps: [], setup: () => { const d = window.__arcade.dev; if (!d) return; d.level(29); d.skip(); d.auto(true); setTimeout(() => d.power('multi'), 2500); }, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
+  'pulse-breaker': { ms: 11000, keys: [], taps: [], setup: () => { const d = window.__arcade.dev; if (!d) return; d.level(29); d.skip(); d.auto(true); setTimeout(() => d.power('multi'), 2500); }, hiq: () => window.__arcade.dev && window.__arcade.dev.quality(3) },
   'fare-run': { ms: 2800, keys: ['ArrowRight'], taps: [], hiq: () => window.__arcade.dev && window.__arcade.dev.setQuality(3) },
 };
 

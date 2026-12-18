@@ -40,7 +40,7 @@ const ROOT = path.join(__dirname, '..');
 // WWW=<dir> measures another built tree, e.g. a copy of the previous build.
 const WWW = process.env.WWW ? path.resolve(process.env.WWW) : path.join(ROOT, 'www');
 const BUDGET = { hub: +(process.env.HUB_LCP || 2500), home: +(process.env.HOME_LCP || 3500), menu: +(process.env.MENU || 6500), ready: +(process.env.READY || 10000) };
-const ALL_GAMES = ['super-over', 'court-lights', 'gully-champs', 'turf-kings', 'nitro-goal', 'ring-rajas', 'midnight-apex', 'kart-mela', 'ghat-riders', 'rally-cage', 'fare-run', 'sultan-bay', 'chhat-hopper', 'tiffin-dash', 'laddoo-dash', 'paint-ops', 'akash-raiders', 'last-ridge', 'rangoli-drop', 'mela-pinball', 'diya-breaker', 'board-strike', 'sky-thread', 'yard-catch'];
+const ALL_GAMES = ['super-over', 'gully-champs', 'turf-kings', 'sultan-bay', 'tiffin-dash', 'sky-thread', 'board-strike', 'fare-run', 'midnight-apex', 'ghat-riders', 'kart-mela', 'rally-cage', 'yard-catch', 'chhat-hopper', 'paint-ops', 'last-ridge', 'nitro-goal', 'court-lights', 'prism-stack', 'pulse-breaker', 'volt-maze', 'hyper-pinball', 'star-raiders', 'mela-pinball', 'laddoo-dash', 'rangoli-drop', 'akash-raiders', 'diya-breaker', 'ring-rajas'];
 const GAMES = (process.env.GAMES || ALL_GAMES.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
 const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 

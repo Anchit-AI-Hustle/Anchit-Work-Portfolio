@@ -20,10 +20,10 @@ const PUBLIC_NAMES = {
 };
 const hub = read('games/index.html');
 const games = [...hub.matchAll(/<article\b[^>]*\bdata-slug="([a-z0-9-]+)"/g)].map((m) => m[1]);
-assert.equal(games.length, 24, 'The hub must list all 24 playable games');
+assert.equal(games.length, 29, 'The hub must list all 29 playable games');
 assert.equal(new Set(games).size, games.length, 'Game slugs must be unique');
-assert.match(hub, /Play 24 free online browser games:/, 'The SEO description must report the correct number of games and current discovery categories');
-assert.match(hub, /Twenty-four games I built/, 'The introductory copy must report the correct number of games');
+assert.match(hub, /Twenty-nine original browser games:/, 'The metadata must report the correct number of games');
+assert.match(hub, /Twenty-nine games I built/, 'The introductory copy must report the correct number of games');
 
 for (const slug of games) {
   const base = path.join('games', slug);
