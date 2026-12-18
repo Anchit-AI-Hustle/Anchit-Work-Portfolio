@@ -10,7 +10,8 @@
     { "pattern": "anchit-tandon.com/et-telecalling.html", "zone_name": "anchit-tandon.com" },
     { "pattern": "anchit-tandon.com/et-telecalling", "zone_name": "anchit-tandon.com" },
     { "pattern": "anchit-tandon.com/et-telecalling/", "zone_name": "anchit-tandon.com" },
-    { "pattern": "anchit-tandon.com/et-telecalling*", "zone_name": "anchit-tandon.com" }
+    { "pattern": "anchit-tandon.com/et-telecalling*", "zone_name": "anchit-tandon.com" },
+    { "pattern": "anchit-tandon.com/assets/et-telecalling-experience.css", "zone_name": "anchit-tandon.com" }
   ],
   "observability": { "enabled": true },
   "rules": [
