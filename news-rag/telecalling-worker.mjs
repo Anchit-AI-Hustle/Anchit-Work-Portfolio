@@ -79,9 +79,11 @@ async function handleHealth(env) {
       generation: env?.AI ? 'workers-ai-grounded-llm' : 'extractive-fallback',
       conversationalMemory: true,
       orchestration: {
-        paperclip: 'integrated',
-        autogpt: 'integrated',
+        status: 'disabled',
+        paperclip: 'configuration-only',
+        autogpt: 'configuration-only',
         endpoint: '/et-telecalling/api/orchestration',
+        note: 'Runtime execution is not enabled; no agent work is represented as active.',
       },
       approvedPublicArticles: Object.fromEntries(ALLOWED_PLANS.map((k, i) => [k, stats[i].articles])),
       indexedChunks: Object.fromEntries(ALLOWED_PLANS.map((k, i) => [k, stats[i].chunks])),
