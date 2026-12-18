@@ -64,14 +64,19 @@ function validateVtt(urlPath, runtime, context) {
   if (!/^WEBVTT(?:\s|$)/.test(text)) { fail(context + ': missing WEBVTT header'); return; }
   const cues = [...text.matchAll(/^(\S+)\s+-->\s+(\S+)(?:\s+.*)?$/gm)];
   if (!cues.length) { fail(context + ': no subtitle cues found'); return; }
+  let previousEnd = -1;
   for (let i = 0; i < cues.length; i++) {
     const start = seconds(cues[i][1]), end = seconds(cues[i][2]);
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
       fail(context + ': invalid cue timing at cue ' + (i + 1));
     }
+    if (i && Number.isFinite(start) && start < previousEnd) {
+      fail(context + ': cue ' + (i + 1) + ' overlaps or is out of chronological order');
+    }
     if (runtime && end > runtime + 2) fail(context + ': cue ' + (i + 1) + ' ends after declared runtime');
+    if (Number.isFinite(end)) previousEnd = end;
   }
-  pass(context + ': ' + cues.length + ' timed cues');
+  pass(context + ': ' + cues.length + ' chronological, non-overlapping timed cues');
 }
 
 function validateHls(urlPath, runtime, context) {
