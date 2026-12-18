@@ -210,7 +210,7 @@ function eatCheck(G) {
     for (let k = 0; k < 4; k++) { const s = G.sp[k]; if (s.st === 'house' && !s.released) { s.dots++; break; } }
     if (G.deathDots >= 0) G.deathDots++;
     if (p === 1) { addScore(G, 10); h.stopT = 1 / 60; sndEat(G); }
-    else { addScore(G, 50); h.stopT = 3 / 60; power(G); }
+    else { addScore(G, 50); power(G); }
     FXD.x = cx; FXD.y = cy; FXD.i = i; FXD.kind = p; fx('eat', FXD);
     if (G.eaten === G.fruitAt[0] || G.eaten === G.fruitAt[1]) { G.fruit.on = true; G.fruit.kind = bonusFor(G.level); G.fruit.t = 9.5; FXD.x = M.bonus.x; FXD.y = M.bonus.y; FXD.kind = G.fruit.kind; fx('fruitShow', FXD); }
     if (G.left <= 0) { G.phase = 'clear'; G.pt = 0; G.cleared++; sirenOff(); if (!G.cfg.attract) haptic('success', 0.9); fx('clear', FXD); if (G.cfg.mode === 'rush') G.timeLeft += 15; }
@@ -839,7 +839,7 @@ function injectCss() { if (cssDone) return; cssDone = true; const s = document.c
 function menuProps() {
   return {
     eyebrow: 'Maze chase', title: 'Laddoo <em>Dash</em>',
-    html: '<p>Gobble every laddoo in the glowing maze before the four mischief spirits catch you. A golden jalebi turns them blue for a moment: chase them down for 200, 400, 800 and 1600.</p>' +
+    html: '<p>Goal: collect every laddoo in the maze and avoid the four mischief spirits. The large golden power laddoo turns the spirits blue briefly, so chase and tag them for a combo score. A bonus jalebi appears during the level for extra points. Reach the exit after clearing the maze.</p>' +
       '<div class="ld-cast">' + SPIRITS.map((s) => '<span><i style="background:' + s.col + '"></i><b>' + s.name + '</b> ' + s.role + '</span>').join('') + '</div>',
     options: [
       { id: 'mode', label: 'Mode', value: 'classic', choices: [{ v: 'classic', label: 'Classic' }, { v: 'rush', label: 'Rush, 2:30' }], note: 'Classic: three lives, an extra one at 10,000. Rush: race the clock, a catch costs 5 seconds, a clear maze adds 15.' },
@@ -856,7 +856,7 @@ function debugState() {
     state: a.state, phase: G.cfg.attract ? 'attract' : G.phase, mode: G.cfg.mode, diff: G.cfg.diff, renderer: VIEW ? VIEW.name : 'none',
     level: G.level, maze: G.M.id, score: G.score, lives: G.lives, left: G.left, eaten: G.eatenAll, alive: G.phase !== 'over',
     x: +h.x.toFixed(2), y: +h.y.toFixed(2), dir: h.dir, want: h.want, moving: h.moving,
-    fright: +G.fright.toFixed(2), combo: G.combo, spiritsEaten: G.spiritsEaten, fruit: G.fruit.on ? BONUS[G.fruit.kind].id : null, timeLeft: +G.timeLeft.toFixed(1),
+    fright: +G.fright.toFixed(2), heroStop: +G.hero.stopT.toFixed(3), combo: G.combo, spiritsEaten: G.spiritsEaten, fruit: G.fruit.on ? BONUS[G.fruit.kind].id : null, timeLeft: +G.timeLeft.toFixed(1),
     chase: G.chase, spirits: G.sp.map((s) => ({ name: SPIRITS[s.i].name, st: s.st, fright: s.fright, x: +s.x.toFixed(2), y: +s.y.toFixed(2) })),
     input: { swipes: STATS.swipes, taps: STATS.taps, turns: STATS.turns, keys: STATS.keys, pad: STATS.pad },
     time: +G.time.toFixed(2), bot: !!G.bot,
@@ -870,15 +870,15 @@ export function boot(view) {
     three: !!view.three,
     slug: 'laddoo-dash', title: 'Laddoo Dash', genre: 'Maze chase',
     graphics(level) { if (view.graphics) view.graphics(level); },
-    hint: 'Arrows or WASD to turn, early is fine: the turn waits for the next corner.',
-    touchHint: 'Push the stick to turn. The turn waits for the next corner.',
+    hint: 'COLLECT EVERY LADDOO  •  POWER LADDOO TURNS SPIRITS BLUE  •  REACH THE EXIT  |  ARROWS / WASD TO TURN',
+    touchHint: 'SWIPE OR MOVE THE STICK TO TURN EARLY. COLLECT ALL LADDOOS, USE POWER LADDOOS TO CHASE SPIRITS, THEN REACH THE EXIT.',
     keys: [['Arrows / WASD', 'Turn (press early, it waits for the corner)'], ['Click and drag', 'Turn with the mouse'], ['Space', 'Skip an intermission']],
     gamepad: { buttons: ['Space'] },
     touch: { stick: true, pads: [] },
     touchKeys: [['Stick', 'Turn up, down, left or right'], ['Tap the screen', 'Skip an intermission']],
     gestures: {
       drag: false, tilt: false,
-      hint: 'Swipe anywhere to turn. Swipe early: the turn waits for the corner.',
+      hint: 'COLLECT ALL LADDOOS  •  POWER LADDOO TURNS SPIRITS BLUE  •  REACH THE EXIT  |  SWIPE EARLY TO QUEUE A TURN',
       keys: [['Swipe', 'Turn that way (it waits for the next corner)'], ['Keep dragging', 'Chain turns in one stroke'], ['Tap beside the hero', 'Turn toward the tap'], ['Tap', 'Skip an intermission']]
     },
     formatScore: (v) => String(Math.round(v)),
@@ -897,7 +897,7 @@ export function boot(view) {
         skip: () => { if (MG && MG.phase === 'ready') MG.pt = 99; if (MG && MG.phase === 'cut') endCut(MG); if (view.skipCine) view.skipCine(); },
         // run the rules ahead by some seconds at once (the bot drives), so a slow renderer can still show a game in full swing
         warp: (sec) => { const G = MG; if (!G) return; const was = G.bot; G.bot = true; const n = Math.round((sec || 5) / STEP); for (let i = 0; i < n && MG === G && G.phase !== 'over'; i++) { snap(G); stepGame(G, STEP, ARC); } snap(G); G.bot = was; updatePose(G); },
-        power: () => { if (MG && MG.phase === 'play') power(MG); },
+        power: () => { if (MG && !MG.cfg.attract && MG.phase !== 'over') power(MG); },
         level: (n) => { if (!MG) return; MG.level = Math.max(1, n | 0); MG.fade = 1; loadLevel(MG, false); },
         clear: () => { if (MG && MG.phase === 'play') { MG.pel.fill(0); MG.left = 0; MG.phase = 'clear'; MG.pt = 0; sirenOff(); fx('clear', FXD); } },
         cut: () => { if (MG) startCut(MG); },

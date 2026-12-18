@@ -21,7 +21,7 @@ const sharp = require('sharp');
 const BASE = (process.env.BASE || 'http://127.0.0.1:8099').replace(/\/$/, '');
 const MUT = process.env.MUT || '';
 const RENDERER = process.env.RENDERER || 'auto';
-const ALL_GAMES = ['super-over', 'court-lights', 'gully-champs', 'turf-kings', 'nitro-goal', 'ring-rajas', 'midnight-apex', 'kart-mela', 'ghat-riders', 'rally-cage', 'fare-run', 'sultan-bay', 'chhat-hopper', 'tiffin-dash', 'laddoo-dash', 'paint-ops', 'akash-raiders', 'last-ridge', 'rangoli-drop', 'mela-pinball', 'diya-breaker', 'board-strike', 'sky-thread', 'yard-catch'];
+const ALL_GAMES = ['super-over', 'gully-champs', 'turf-kings', 'sultan-bay', 'tiffin-dash', 'sky-thread', 'board-strike', 'fare-run', 'midnight-apex', 'ghat-riders', 'kart-mela', 'rally-cage', 'yard-catch', 'chhat-hopper', 'paint-ops', 'last-ridge', 'nitro-goal', 'court-lights', 'prism-stack', 'pulse-breaker', 'volt-maze', 'hyper-pinball', 'star-raiders', 'mela-pinball', 'laddoo-dash', 'rangoli-drop', 'akash-raiders', 'diya-breaker', 'ring-rajas'];
 const GAMES = (process.env.GAMES || ALL_GAMES.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
 const ALL_VIEWPORTS = [
   { name: 'phone 390', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 },
@@ -212,6 +212,23 @@ async function game(browser, vp, slug) {
   await sleep(300);
   const before = await page.evaluate(() => ({ state: window.__arcade.state, frame: window.__arcade.frame, time: window.__arcade.time, dbg: window.__arcade.debug ? window.__arcade.debug() : null }));
   check(`${tag} Play starts the game`, before.state === 'play', before.state);
+  const hint = await page.evaluate(() => {
+    const el = document.querySelector('.arc-hint');
+    return el ? { text: el.textContent.trim(), visible: getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0 } : null;
+  });
+  check(`${tag} clear live instructions are visible`, !!hint && hint.visible && hint.text.length >= 18, hint && hint.text);
+  if (slug === 'laddoo-dash') {
+    await page.waitForFunction(() => window.__arcade.debug && window.__arcade.debug().phase === 'play', null, { timeout: 6000 });
+    const power = await page.evaluate(() => {
+      const a = window.__arcade; const before = a.debug();
+      if (a.dev && a.dev.power) a.dev.power();
+      return { after: a.debug(), frame: a.frame, time: a.time, before };
+    });
+    await sleep(350);
+    const flowing = await page.evaluate((f) => ({ frame: window.__arcade.frame, time: window.__arcade.time, dbg: window.__arcade.debug() }), power.frame);
+    check(`${tag} power-up activates without a movement freeze`, power.after.fright > 0 && power.after.heroStop === 0, JSON.stringify(power.after).slice(0, 160));
+    check(`${tag} power-up leaves the render loop flowing`, flowing.frame - power.frame > 8 && flowing.time > power.time, `${flowing.frame - power.frame} frames`);
+  }
 
   const touchShown = await page.evaluate(() => { const t = document.querySelector('.arc-touch'); return !!t && getComputedStyle(t).display !== 'none'; });
   check(`${tag} touch controls ${vp.hasTouch ? 'shown' : 'hidden'}`, touchShown === vp.hasTouch);

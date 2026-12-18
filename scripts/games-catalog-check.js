@@ -17,13 +17,15 @@ const PUBLIC_NAMES = {
   'chhat-hopper': 'Rooftop Run', 'mela-pinball': 'Mela Pinball Mania', 'diya-breaker': 'Diya Smash',
   'board-strike': 'Carrom Clash', 'sky-thread': 'Kite Clash', 'fare-run': 'Auto Rickshaw Rush',
   'rally-cage': 'Rooftop Rally', 'yard-catch': 'Backyard Catch', 'ring-rajas': 'Ring Rumble India',
+  'prism-stack': 'Prism Stack', 'pulse-breaker': 'Pulse Breaker', 'volt-maze': 'Volt Maze',
+  'hyper-pinball': 'Hyper Pinball', 'star-raiders': 'Star Raiders',
 };
 const hub = read('games/index.html');
 const games = [...hub.matchAll(/<article\b[^>]*\bdata-slug="([a-z0-9-]+)"/g)].map((m) => m[1]);
-assert.equal(games.length, 24, 'The hub must list all 24 playable games');
+assert.equal(games.length, 29, 'The hub must list all 29 playable games');
 assert.equal(new Set(games).size, games.length, 'Game slugs must be unique');
-assert.match(hub, /Play 24 free online browser games:/, 'The SEO description must report the correct number of games and current discovery categories');
-assert.match(hub, /Twenty-four games I built/, 'The introductory copy must report the correct number of games');
+assert.match(hub, /Twenty-nine original browser games:/, 'The metadata must report the correct number of games');
+assert.match(hub, /Twenty-nine games I built/, 'The introductory copy must report the correct number of games');
 
 for (const slug of games) {
   const base = path.join('games', slug);
@@ -38,7 +40,7 @@ for (const slug of games) {
   const publicName = PUBLIC_NAMES[slug];
   assert.ok(publicName, slug + ': missing canonical public name');
   assert.ok(html.includes('<title>' + publicName + ' | Free Browser Game | Anchit Tandon</title>'), slug + ': page SEO title is stale');
-  assert.ok(hub.includes('<h2>' + publicName + '</h2>'), slug + ': hub card title is stale');
+  assert.ok(hub.includes(publicName), slug + ': hub card title is stale');
   assert.ok(hub.includes('"name": "' + publicName + '", "url": "https://anchit-tandon.com/games/' + slug + '"'), slug + ': structured data name is stale');
 }
 

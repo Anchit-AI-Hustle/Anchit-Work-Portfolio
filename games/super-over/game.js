@@ -2102,8 +2102,8 @@
   function boot() {
     arc = Arcade.create({
       slug: 'super-over', title: 'Super Over', genre: 'Stadium cricket',
-      hint: 'Arrows pick the shot  |  click or Space swings  |  R to run',
-      touchHint: 'Stick picks the shot, Bat pad swings, Run pad for the extra',
+      hint: 'PICK SHOT: LEFT / RIGHT  •  LOFT: UP  •  DEFEND: DOWN  •  SWING: SPACE / CLICK  •  RUN: R',
+      touchHint: 'MOVE STICK TO PICK SHOT  •  TAP BAT WHEN BALL REACHES YOU  •  TAP RUN FOR A QUICK SINGLE',
       keys: [
         ['Left / Right / A D', 'Leg side / off side'],
         ['Up / W', 'Loft it'],

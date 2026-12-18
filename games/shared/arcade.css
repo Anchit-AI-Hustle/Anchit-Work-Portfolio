@@ -189,11 +189,14 @@ html[data-consent-open="1"] body.arcade .arc-app {
 .arc-pad.hot { background: rgba(255,105,64,.42); border-color: rgba(255,105,64,.8); }
 .arc-pad.on { background: rgba(251,245,236,.32); }
 .arc-hint {
-  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; pointer-events: none;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(251,245,236,.55);
-  white-space: nowrap;
+  position: absolute; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; pointer-events: none;
+  max-width: min(92%, 760px); padding: 9px 14px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px;
+  background: rgba(10,12,18,.82); box-shadow: 0 8px 28px rgba(0,0,0,.28); backdrop-filter: blur(10px);
+  color: #fff; font-family: var(--font-ui, Inter, system-ui, sans-serif); font-size: 12px; font-weight: 650;
+  line-height: 1.45; letter-spacing: .015em; text-transform: none; text-align: center; white-space: normal;
 }
-.arc-app.touch .arc-hint { display: none; }
+.arc-app.touch .arc-hint { display: block; bottom: max(12px, env(safe-area-inset-bottom)); max-width: min(90%, 420px); font-size: 11px; }
+.arc-app.touch .arc-hint:empty { display: none; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
