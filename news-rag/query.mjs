@@ -507,7 +507,6 @@ function validateVisualComponents(items, sources) {
         unit: cleanNoDash(row.unit || '').slice(0, 20),
       })).filter((row) => row.label);
       if (rows.length >= 2) output.push({ type: 'bar_chart', title: cleanNoDash(item.title || 'Reported figures').slice(0, 100), items: rows });
-    }
     } else if (item.type === 'line_chart' && Array.isArray(item.items)) {
       const rows = item.items.slice(0, 12).filter((row) => {
         const index = Number(row?.source);
