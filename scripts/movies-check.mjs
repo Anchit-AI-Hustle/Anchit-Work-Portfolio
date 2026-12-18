@@ -140,6 +140,45 @@ for (const production of catalog.in_production) {
   }
 }
 
+// Validate METER DOWN's executable production handoff separately from released media.
+const meterManifestPath = path.join(ROOT, 'movies', 'meter-down', 'production.json');
+const meterScreenplayPath = path.join(ROOT, 'movies', 'meter-down', 'screenplay.md');
+if (!existsSync(meterManifestPath)) {
+  fail('METER DOWN production manifest is missing');
+} else {
+  const manifest = JSON.parse(readFileSync(meterManifestPath, 'utf8'));
+  if (manifest.id !== 'meter-down') fail('METER DOWN manifest id is incorrect');
+  if (manifest.runtime_target_s !== 1320 || manifest.runtime_target !== '22:00') fail('METER DOWN target runtime must remain 22:00 / 1320 seconds');
+  if (manifest.render_status !== 'not-started' || manifest.release_status !== 'not-released') fail('METER DOWN must not be marked rendered or released before media gates pass');
+  if (!existsSync(meterScreenplayPath) || !manifest.source_screenplay?.endsWith('/movies/meter-down/screenplay.md')) fail('METER DOWN source screenplay is missing or incorrectly linked');
+  if (!Array.isArray(manifest.scenes) || manifest.scenes.length !== 6) fail('METER DOWN must define exactly six eras/scenes');
+  else {
+    const shotIds = new Set();
+    let expectedStart = 0;
+    for (const [sceneIndex, scene] of manifest.scenes.entries()) {
+      const context = 'METER DOWN scene ' + (sceneIndex + 1);
+      if (scene.start_s !== expectedStart || scene.end_s - scene.start_s !== scene.duration_s) fail(context + ': scene boundaries or duration are inconsistent');
+      if (!Array.isArray(scene.shots) || scene.shots.length === 0) fail(context + ': at least one shot is required');
+      else {
+        let shotStart = scene.start_s;
+        for (const shot of scene.shots) {
+          if (shotIds.has(shot.id)) fail('METER DOWN duplicate shot id: ' + shot.id);
+          shotIds.add(shot.id);
+          if (shot.start_s !== shotStart || shot.end_s <= shot.start_s || shot.end_s > scene.end_s) fail(context + ': shot timing has a gap, overlap or invalid boundary at ' + shot.id);
+          shotStart = shot.end_s;
+        }
+        if (shotStart !== scene.end_s) fail(context + ': shots do not cover the complete scene duration');
+      }
+      expectedStart = scene.end_s;
+    }
+    if (expectedStart !== manifest.runtime_target_s) fail('METER DOWN scene durations do not cover the target runtime');
+    pass('METER DOWN production manifest: six scenes, ' + shotIds.size + ' uniquely timed shots');
+  }
+  if (!manifest.asset_register || manifest.asset_register.feature_scene_renders?.length !== 0 || manifest.asset_register.feature_master !== null) {
+    fail('METER DOWN production asset register must accurately reflect the unrendered feature');
+  } else pass('METER DOWN production state accurately distinguishes screenplay from rendered media');
+}
+ 
 // Catch orphaned references and regressions in the player shell's essential UX.
 for (const [label, pattern] of [
   ['mobile viewport', /name="viewport"[^>]*width=device-width/],
