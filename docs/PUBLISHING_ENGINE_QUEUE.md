@@ -264,3 +264,32 @@ Connected Gmail search found KDP-originated publication notices not previously c
 4. Reconcile the newly surfaced print-format notices against Bookshelf. Do not assume format notices add intellectual titles.
 
 No KDP title, metadata, price, cover, interior, territory, publication state or marketing post was changed. No new sales, payments, uploads or deployments are claimed.
+
+
+## Run update — 18 December 2026, 22:16 IST
+
+### Fresh public market and policy check
+- Official KDP guidance was rechecked on 18 Dec 2026: Indian customers can purchase Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases and India KU/Prime Reading end after 26 Feb 2027. KDP says India-only eBooks should retain India and add US only when US distribution rights exist; titles already available in the US need no change. No territory changes were made. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- KDPTop's 3 Dec 2026 kids drawing report (October 2026 demand window) estimates 5,906 searches / 523 purchases and 28,307 competing products for "kids drawing book"; median sampled price $9.99 and median length 110 pages. Its report says 63% of sampled titles use a step-by-step promise. These are third-party estimates, not this author's sales or proof of interior quality. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop's 7 Dec 2026 broader "How to draw" niche report samples 1,809 books across Best Sellers/New Releases lists and estimates 6,175 daily sales across that niche. It reports 12,548 searches / 432 purchases for "how to draw books", versus 5,906 / 523 for "kids drawing book". Treat niche-wide sales estimates as directional only; they are not sales attributable to this catalogue. Source: https://kdptop.com/research/niches/how-to-draw-kdp/
+
+### Connected Gmail — KDP publication confirmations
+- Searched connected Gmail again and retrieved original KDP no-reply publication notices, dated 9–21 Nov 2026. The notices confirm paperback publication for these drawing titles: How to Draw 239 Cute Things (9 Nov); How to Draw Winter and Snow Friends (10 Nov); How to Draw Cute Animals, How to Draw Things That Go, How to Draw Christmas, How to Draw Dinosaurs, How to Draw Cute Food, How to Draw Magical Creatures, and How to Draw Space and Robots (12 Nov); How to Draw Cute Ocean Animals and How to Draw Cute Bugs and Garden Friends (21 Nov).
+- Hardcover notices were retrieved for How to Draw 239 Cute Things (9 Nov), How to Draw Winter and Snow Friends (10 Nov), How to Draw Cute Ocean Animals and How to Draw Cute Bugs and Garden Friends (21 Nov). This confirms publication notices for the 11 drawing-title intellectual works and at least 15 print-format records (11 paperback + 4 hardcover) in Gmail. It does not establish that these are the complete KDP Bookshelf inventory or verify present-day listing availability.
+- Exact listing identifiers confirmed from the retrieved KDP emails: Cute Ocean Animals paperback B0HSHCRBDF / hardcover B0HSHF263B; Cute Bugs and Garden Friends paperback B0HSHQ4KSK / hardcover B0HSH86LCV; 239 Cute Things paperback B0HQYPAHX21 / hardcover B0HQYJBQ22; Winter and Snow Friends hardcover B0HR5TY3RV. Do not infer missing format IDs or count these formats as separate intellectual titles.
+- KDP's 1 Dec 2026 transition email explicitly says "No action is required from you" for the marketplace transition where the titles remain available on Amazon.com under existing distribution rights. Still verify each title's actual rights/territories in Bookshelf; do not assume global rights.
+
+### Repository and current workflow evidence
+- Repository remains Anchit-AI-Hustle/Anchit-Work-Portfolio, default branch main. Latest observed main commit at this run: f3253ad501768d98d79fac3346a90cdc8cbb95c5 (18 Dec 2026 16:39:34Z), an unrelated business-workspace sign-in redirect fix.
+- For that commit, Cloudflare Sync run 50340477175 (run #284) completed successfully: static build, local Telecalling QA, TOI/ET browser QA and "Deploy Cloudflare Workers & Sync Knowledge" all passed. This is positive repository deployment evidence, but does not by itself prove the KDP publishing engine or book catalogue was deployed/changed.
+- CI run 50340477288 (run #2029) failed at "Verify sitemap manifest". Dependency installation, assistant/Mirchi checks, portfolio navigation, interview-book checks, HTML smoke, shared-app checks, portfolio + How-To Engine build and Movies static checks passed. Chromium/browser, structural and layout suites were skipped after sitemap failure. No repository-wide green CI claim.
+- Live portfolio was opened on 18 Dec 2026. The Playbook Library card explicitly says it is a 9-volume interactive web reader and that the Amazon KDP title catalogue is tracked separately. The reader header likewise says "9 Interactive Web Editions · Amazon KDP catalogue tracked separately". This resolves the apparent nine-vs-sixteen wording ambiguity; do not alter the public copy on that basis. Source: https://anchit-tandon.com/#project-ebooks
+
+### Sales evidence and limitations
+- Gmail search did not locate a newer KDP royalty statement, Orders report, Payments report or Bookshelf export. The supplied 1–18 Dec 2026 royalty baseline remains ₹250.30 for 16 visible titles. The earlier 26 processed orders / 722 KENP pages remains a separate dashboard observation.
+- No current gross sales, paid units, refunds, actual payments, KENP window, web conversion, newsletter opt-ins, repeat purchases, read-through, referrals or loyalty redemptions were verified. Do not calculate order volume without current prices and proceeds.
+
+### Queue advancement
+1. P0 remains KDP Bookshelf All titles reconciliation, including archived titles, every format, Series entries, ASIN/ISBN, status, listing URL, price, territory and rights basis. Gmail now provides a stronger cross-check for all 11 drawing intellectual titles and at least 15 print formats; it does not replace Bookshelf.
+2. Once Bookshelf and source interiors are available, audit Cute Animals first, then Cute Food, then Things That Go. Do not alter metadata based only on third-party keyword estimates.
+3. Verify US rights/territories for each Kindle eBook ahead of 26 Feb 2027; no account settings changed in this run.
