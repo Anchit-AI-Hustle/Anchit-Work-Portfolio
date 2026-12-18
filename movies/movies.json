@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-15",
+  "updated": "2026-12-18",
   "films": [
     {
       "id": "ek-hi-gaadi-hai",
@@ -247,17 +247,17 @@
       "id": "ek-hi-gaadi-hai",
       "title": "EK HI GAADI HAI",
       "tagline": "Ek beta, ek jhooth, ek hi gaadi.",
-      "synopsis": "A Hinglish comedy-drama. Arjun has told his girlfriend's rich family that his father runs a transport business. His father, Ram Prasad, drives one auto-rickshaw, and her family is coming over at seven. I am making it with photoreal AI-generated actors (no real person is cloned), generated shot by shot on my own laptop with free, open tools, then cut to a coded edit with voices, score and subtitles.",
+      "synopsis": "A Hinglish comedy-drama. Arjun has told his girlfriend Meher's rich family that his father runs a transport business. His father, Ram Prasad, drives one auto-rickshaw, and her family is coming over at seven. The separate photoreal remake is still in production; only the 29-second first-look clip is currently published.",
       "language": "Hinglish, with subtitles",
-      "style": "Photoreal AI live action (every face generated)",
+      "style": "Photoreal AI live action remake (in production; no complete feature master published)",
       "status": "in production",
       "poster": "/movies/ek-hi-gaadi-hai/poster-1600.webp",
       "poster_card": "/movies/ek-hi-gaadi-hai/poster-960.webp",
       "plan": [
-        "Story and full script: done (11 scenes, 169 lines)",
-        "Animated version: released (watch it above)",
-        "Photoreal version: all 72 stills and 32 action shots done; 169 lip-synced lines and 22 reaction shots now rendering on a laptop",
-        "Each finished scene is posted here as a daily, then the full photoreal film goes live here"
+        "Story and full script: complete (11 scenes, 169 lines).",
+        "Animated edition: released and playable in the Films section above.",
+        "Photoreal remake: incomplete. The only published footage is the 29-second Scene 1 first look; no complete feature master is present in this repository.",
+        "Release gate: finish and QC every scene, assemble one continuous full-length master, add final subtitles and chapters, then pass end-to-end playback checks."
       ],
       "dailies": [
         {
@@ -274,26 +274,19 @@
       "id": "meter-down",
       "title": "METER DOWN",
       "tagline": "Gurgaon ka ek auto. Meter rupaye nahi, saal ginta hai.",
-      "synopsis": "The full 22-minute film: after the teaser's two jumps, the hunt for Rs 137.50 in exact change runs through 1983, 2019 and 2099, a drone that wants the auto for a museum, a laminated folder torn up in the rain, and an interview at 9:28 AM, 2026, one minute before they left.",
+      "synopsis": "The planned 22-minute feature follows Bablu's auto and its impossible meter through 1983, 2019 and 2099, as the hunt for Rs 137.50 in exact change collides with a drone, a torn folder and an interview that began one minute too late. The 2:55 teaser is released; the full feature is not yet complete.",
       "language": "Hinglish, with English subtitles",
-      "style": "Photoreal AI live action (every face generated, one cameo by Anchit)",
+      "style": "Code-drawn sci-fi sitcom animation (full feature in production; teaser released)",
       "status": "in production",
       "poster": "/movies/meter-down/poster-1600.webp",
       "poster_card": "/movies/meter-down/poster-960.webp",
       "plan": [
-        "Teaser: released (watch it above)",
-        "Full film: 6 eras (2026, 1997, 2047, 1983, 2019, 2099 and back), about 22 minutes, in production now",
-        "Each act is posted here as it renders"
+        "Teaser: released (2:55) and playable in the Films section above.",
+        "Full feature: in development. The repository currently contains the teaser and a 4-second look test, not a complete feature master.",
+        "Production direction: code-drawn animation. The photoreal approach was retired because character consistency could not be achieved within the free-generation constraint.",
+        "Release gate: complete the six-era story and scene renders, assemble the full-length master, finalize English subtitles and chapters, then pass end-to-end playback checks."
       ],
       "dailies": [
-        {
-          "date": "2026-11-09",
-          "title": "Teaser released, fully coded (2:55)",
-          "note": "The photoreal route was retired: generated faces could not be made consistent for free in a sane number of days. The film is now drawn in code, start to finish.",
-          "src": "/movies/meter-down/teaser.mp4",
-          "poster": "/movies/meter-down/teaser-poster-960.webp",
-          "duration_s": 175
-        },
         {
           "date": "2026-11-02",
           "title": "Look test: Bablu at the wheel (4 s)",
