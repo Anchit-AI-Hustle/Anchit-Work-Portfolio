@@ -1278,20 +1278,21 @@
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.ellipse(fx + sc * 0.12, fy + sc * 0.01, sc * 0.4, sc * 0.1, 0, 0, TAU); ctx.fill();
     const hipY = 0.95 + bob;
-    // legs
+    const limb = window.Arcade.drawLimb;
+    // sculpted legs (thigh + calf + pads + shoes)
     for (let i = 0; i < 2; i++) {
       const lx = i ? 0.09 : -0.09, s = Math.sin(ph + (i ? Math.PI : 0));
       const fxm = lx * 1.3 + s * (o.stride || 0.0), fym = Math.max(0, s) * (o.lift || 0);
-      ctx.strokeStyle = pants; ctx.lineWidth = 0.13 * sc;
-      ln(ctx, X(lx), Y(hipY), X(fxm), Y(fym + 0.05));
+      const kmx = lerp(lx, fxm, 0.5), kmy = lerp(hipY, fym + 0.05, 0.48);
+      limb(ctx, X(lx), Y(hipY), X(kmx), Y(kmy), 0.08 * sc, 0.065 * sc, pants, 'rgba(0,0,0,0.12)');
+      limb(ctx, X(kmx), Y(kmy), X(fxm), Y(fym + 0.05), 0.065 * sc, 0.052 * sc, pants, 'rgba(0,0,0,0.1)');
       if (o.pads) {
-        ctx.strokeStyle = '#f6f6f1'; ctx.lineWidth = 0.17 * sc;
-        ln(ctx, X(lx + (fxm - lx) * 0.5), Y(hipY * 0.52 + fym * 0.5), X(fxm), Y(fym + 0.06));
-        ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 0.02 * sc;
-        ln(ctx, X(lx + (fxm - lx) * 0.5), Y(hipY * 0.5 + fym * 0.5), X(fxm), Y(fym + 0.06));
+        limb(ctx, X(kmx), Y(kmy), X(fxm), Y(fym + 0.06), 0.095 * sc, 0.082 * sc, '#f6f6f1', 'rgba(0,0,0,0.1)');
+        ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = Math.max(1, 0.015 * sc);
+        ln(ctx, X(kmx - 0.05), Y(kmy - 0.08), X(kmx + 0.05), Y(kmy - 0.08));
       }
       ctx.fillStyle = o.shoe || '#f1f1ec';
-      ctx.beginPath(); ctx.ellipse(X(fxm), Y(fym + 0.03), 0.09 * sc, 0.045 * sc, 0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(X(fxm), Y(fym + 0.03), 0.095 * sc, 0.048 * sc, 0, 0, TAU); ctx.fill();
     }
     // torso
     const sh = 1.5 + bob, lo = lean * 0.14;
@@ -1305,34 +1306,26 @@
     }
     ctx.fillStyle = 'rgba(0,0,0,0.14)';
     ctx.beginPath(); ctx.moveTo(X(0.05), Y(hipY)); ctx.lineTo(X(0.17), Y(hipY)); ctx.lineTo(X(0.25 + lo), Y(sh)); ctx.lineTo(X(0.08 + lo), Y(sh)); ctx.closePath(); ctx.fill();
-    // arms
+    // sculpted arms (upper sleeve + forearm + hand/glove)
     const shL = [-0.25 + lo, sh - 0.05], shR = [0.25 + lo, sh - 0.05];
     const arm = (s, a, hand) => {
       let hx, hy;
       if (hand) { hx = hand[0]; hy = hand[1]; } else { hx = s[0] + Math.sin(a) * 0.6; hy = s[1] - Math.cos(a) * 0.6; }
-      const mx = lerp(s[0], hx, 0.55), my = lerp(s[1], hy, 0.55);
-      ctx.strokeStyle = shirt; ctx.lineWidth = 0.105 * sc; ln(ctx, X(s[0]), Y(s[1]), X(mx), Y(my));
-      ctx.strokeStyle = skin; ctx.lineWidth = 0.085 * sc; ln(ctx, X(mx), Y(my), X(hx), Y(hy));
-      ctx.fillStyle = o.glove || skin; ctx.beginPath(); ctx.arc(X(hx), Y(hy), 0.055 * sc, 0, TAU); ctx.fill();
+      const mx = lerp(s[0], hx, 0.52), my = lerp(s[1], hy, 0.52);
+      limb(ctx, X(s[0]), Y(s[1]), X(mx), Y(my), 0.062 * sc, 0.052 * sc, shirt, 'rgba(0,0,0,0.14)');
+      limb(ctx, X(mx), Y(my), X(hx), Y(hy), 0.048 * sc, 0.038 * sc, skin, 'rgba(0,0,0,0.12)');
+      ctx.fillStyle = o.glove || skin; ctx.beginPath(); ctx.arc(X(hx), Y(hy), 0.056 * sc, 0, TAU); ctx.fill();
     };
     arm(shL, o.aL == null ? -0.12 : o.aL, o.handL);
     arm(shR, o.aR == null ? 0.12 : o.aR, o.handR);
-    // head
-    const hx = lean * 0.1, hy = 1.68 + bob, hr = 0.115;
-    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(X(hx), Y(hy), hr * sc, 0, TAU); ctx.fill();
-    if (o.back) {
-      ctx.fillStyle = '#1d1712'; ctx.beginPath(); ctx.arc(X(hx), Y(hy + 0.01), hr * sc * 1.02, Math.PI * 0.95, TAU * 1.02); ctx.fill();
-    } else if (sc > 34) {
-      ctx.fillStyle = '#1a120c'; ctx.beginPath(); ctx.arc(X(hx - 0.04), Y(hy + 0.01), 0.011 * sc, 0, TAU); ctx.arc(X(hx + 0.04), Y(hy + 0.01), 0.011 * sc, 0, TAU); ctx.fill();
-    }
+    // sculpted head
+    const hx = lean * 0.1, hy = 1.68 + bob, hr = 0.12;
+    window.Arcade.drawHead(ctx, X(hx), Y(hy), hr * sc, { skin, hair: '#1d1712', back: !!o.back, cap: o.helmet || o.hat ? null : o.cap });
     if (o.helmet) {
       ctx.fillStyle = o.helmet; ctx.beginPath(); ctx.arc(X(hx), Y(hy + 0.02), hr * sc * 1.2, Math.PI, TAU); ctx.lineTo(X(hx + hr * 1.2), Y(hy - 0.02)); ctx.lineTo(X(hx - hr * 1.2), Y(hy - 0.02)); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = Math.max(1, 0.012 * sc);
       ctx.beginPath(); ctx.arc(X(hx), Y(hy + 0.02), hr * sc * 1.2, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke();
       if (!o.back) { ctx.strokeStyle = 'rgba(210,210,210,0.8)'; ctx.lineWidth = Math.max(1, 0.012 * sc); for (let i = -1; i <= 1; i++) ln(ctx, X(hx + i * 0.05), Y(hy - 0.02), X(hx + i * 0.06), Y(hy - 0.1)); }
-    } else if (o.cap) {
-      ctx.fillStyle = o.cap; ctx.beginPath(); ctx.arc(X(hx), Y(hy + 0.02), hr * sc * 1.1, Math.PI, TAU); ctx.closePath(); ctx.fill();
-      if (!o.back) ctx.fillRect(X(hx - 0.1), Y(hy + 0.03), 0.2 * sc, 0.03 * sc);
     } else if (o.hat) {
       ctx.fillStyle = o.hat; ctx.beginPath(); ctx.ellipse(X(hx), Y(hy + 0.06), 0.2 * sc, 0.045 * sc, 0, 0, TAU); ctx.fill();
       ctx.beginPath(); ctx.arc(X(hx), Y(hy + 0.07), hr * sc * 1.0, Math.PI, TAU); ctx.fill();

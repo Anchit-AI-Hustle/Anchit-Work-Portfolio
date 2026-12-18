@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 /*
- * Kart Mela, a cartoon kart racing festival.
+ * Kart Rush, a cartoon kart racing festival.
  *
  * Eight original racers, three laps, three circuits: a fairground at night,
  * a monsoon hill station and a spice market rooftop run at sunset. Drift for
@@ -1633,7 +1633,7 @@ function menuProps() {
   const cups = SAVE.cups || {};
   const cupLine = Object.keys(DIFF).filter((k) => cups[k]).map((k) => DIFF[k].cc + ' ' + ordinal(cups[k])).join(' · ') || 'No cups yet';
   return {
-    eyebrow: 'Cartoon kart racing', title: 'Kart <em>Mela</em>', noBest: false,
+    eyebrow: 'Cartoon kart racing', title: 'Kart <em>Rush</em>', noBest: false,
     html: '<div class="km-prev"><canvas class="km-cv" width="300" height="220"></canvas><div class="km-stat"></div></div>' +
       '<p>Eight racers, three laps, three circuits. Drift through the bends to charge a mini-turbo, smash item boxes for mango peels, paper rockets and power cuts, and race the Grand Prix for a place on the podium.</p>' +
       '<div class="km-tracks">' + tracks + '</div>' +
@@ -1746,13 +1746,13 @@ const dev = {
 };
 
 function showNo3D(a) {
-  a.panel({ eyebrow: 'Kart Mela', title: 'Graphics <em>unavailable</em>', html: '<p>This browser could not start its graphics. Try another browser or turn on hardware acceleration.</p>', actions: [{ label: 'All games', href: '/games', primary: true }] });
+  a.panel({ eyebrow: 'Kart Rush', title: 'Graphics <em>unavailable</em>', html: '<p>This browser could not start its graphics. Try another browser or turn on hardware acceleration.</p>', actions: [{ label: 'All games', href: '/games', primary: true }] });
 }
 let NOVIEW = false;
 const RT = { last: 0, dt: 0.016, view: 0, hud: 0, sim: 0 };
 Arcade.create({
   three: !!VIEW.three,
-  slug: 'kart-mela', title: 'Kart Mela', genre: 'Cartoon kart racing',
+  slug: 'kart-mela', title: 'Kart Rush', genre: 'Cartoon kart racing',
   graphics(level) { if (VIEW.graphics) VIEW.graphics(level); },
   hint: 'Arrows or WASD to drive. Space or Shift to hop and drift, X or E to use your item, C to look behind.',
   touchHint: 'Stick steers. Drift, Item and Brake on the buttons. The throttle is always on.',

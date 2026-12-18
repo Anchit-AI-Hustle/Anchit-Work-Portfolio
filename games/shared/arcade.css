@@ -309,3 +309,49 @@ html.arc-playing[data-consent-open="1"] body.arcade .arc-app { bottom: 0; height
 .arc-lb-row input:focus-visible, .arc-lb-per button:focus-visible, .arc-lb-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .arc-lb-row .arc-btn { min-height: 44px; padding: 0 16px; font-size: 14px; }
 .arc-lb-msg { margin-top: 6px; font-size: 12px; color: var(--ink-mute); }
+
+/* Portal readiness: challenge badge and collapsible controls */
+.arc-challenge {
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
+  background: var(--primary-soft); border: 1px solid rgba(255,105,64,.45);
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; color: var(--accent-warm);
+}
+.arc-challenge b { color: var(--ink); font-weight: 600; }
+.arc-challenge.won { background: rgba(52,211,153,.14); border-color: rgba(52,211,153,.45); color: #6ee7b7; }
+.arc-keys-wrap { margin: 4px 0 12px; }
+.arc-keys-wrap summary {
+  cursor: pointer; list-style: none; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--ink-dim); padding: 4px 0;
+}
+.arc-keys-wrap summary::-webkit-details-marker { display: none; }
+.arc-keys-wrap summary::before { content: '+ '; color: var(--accent); }
+.arc-keys-wrap[open] summary::before { content: '- '; }
+.arc-panel.fx-over { transition: opacity .16s ease; }
+.arc-panel.fx-over .arc-card { transition: transform .2s cubic-bezier(.2,.85,.25,1), opacity .18s ease; }
+
+/* Clear How to Play and Controls panels */
+.arc-section-label {
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--accent); margin: 0 0 6px; font-weight: 600;
+}
+.arc-howto {
+  margin: 0 0 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(251,245,236,.04); border: 1px solid var(--rule);
+  font-size: 13.5px; line-height: 1.5; color: var(--ink-dim);
+}
+.arc-howto p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.5; color: var(--ink-dim); }
+.arc-howto p:last-child { margin-bottom: 0; }
+.arc-howto-compact { padding: 8px 10px; margin-bottom: 10px; }
+.arc-controls-box {
+  margin: 8px 0 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(251,245,236,.035); border: 1px solid var(--rule-strong);
+}
+.arc-controls-box .arc-keys { margin: 4px 0 0; }
+.arc-tagline { margin: 0 0 10px; font-size: 15px; line-height: 1.45; color: var(--ink-dim); }
+.arc-quick-controls {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  margin: 2px 0 12px; padding: 5px 10px; border-radius: 8px;
+  background: rgba(251,245,236,.06); border: 1px solid var(--rule-strong);
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-dim);
+}

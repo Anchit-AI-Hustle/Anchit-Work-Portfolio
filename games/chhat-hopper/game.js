@@ -2,7 +2,7 @@
   'use strict';
 
 /*
- * Chhat Hopper, a side-scrolling platformer across old city rooftops, a
+ * Skyline Hopper, a side-scrolling platformer across old city rooftops, a
  * monsoon forest and a night bazaar.
  *
  * This file is two things. It is the whole game (levels, physics, enemies,
@@ -1622,7 +1622,7 @@ function menuProps(a) {
   if (a.touchMode) opts.push({ id: 'layout', label: 'Tap & swipe layout', value: 'thumbs', choices: [{ v: 'thumbs', label: 'Two thumbs' }, { v: 'one', label: 'One finger' }], note: 'Two thumbs: drag on the left, Jump and Dash on the right. One finger: drag to move, tap or flick up to jump.' });
   opts.push({ id: 'music', label: 'Music', value: 'on', choices: [{ v: 'on', label: 'On' }, { v: 'off', label: 'Off' }] });
   return {
-    eyebrow: 'Rooftop platformer', title: 'Chhat <em>Hopper</em>',
+    eyebrow: 'Rooftop platformer', title: 'Skyline <em>Hopper</em>',
     html: '<p>Hop across old city rooftops, a monsoon forest and a night bazaar. Bop coconuts, grumpy pigeons and wind-up rickshaws, bump blocks for jalebis, and glide on your kite. A mango makes you big, a chilli gives a fire dash, a glowing diya makes you shine.</p>' +
       '<div class="ch-prog">' + prog + '</div>',
     options: opts
@@ -1668,7 +1668,7 @@ function run(R) {
   let lastGlide = false;
   Arcade.create({
     three: !!R.three,
-    slug: 'chhat-hopper', title: 'Chhat Hopper', genre: 'Rooftop platformer',
+    slug: 'chhat-hopper', title: 'Skyline Hopper', genre: 'Rooftop platformer',
     hint: 'Arrows or WASD to move. Space, Up or Z to jump, hold it to glide. Shift to run, X to dash. Down to enter chimneys.',
     touchHint: 'Stick to move, Jump (hold to glide), Dash and Run buttons.',
     keys: [['Left Right / A D', 'Move'], ['Space / Up / Z', 'Jump, hold to glide'], ['Shift', 'Run'], ['X / K', 'Dash (fire dash with a chilli)'], ['Down / S', 'Enter a chimney'], ['G', 'Glide']],
@@ -1881,12 +1881,25 @@ function draw2DWorld(ctx, a, Gm, R, dt) {
     ctx.save(); ctx.translate(px, py);
     if (Gm.phase === 'dead') ctx.rotate(Gm.pt * 6);
     if (P.star > 0) { ctx.shadowColor = '#ffe27a'; ctx.shadowBlur = 18; }
-    const leg = Math.sin(P.walk * 3.2) * (P.onGround ? 0.35 : 0.1);
-    ctx.fillStyle = '#3a3d5c'; ctx.fillRect(-ww * 0.3, -hh * 0.32, ww * 0.22, hh * 0.32); ctx.fillRect(ww * 0.08, -hh * 0.32 + leg * 4, ww * 0.22, hh * 0.32);
-    ctx.fillStyle = P.power === 'chilli' ? '#f4f0e6' : '#2a86e0'; rr(ctx, -ww * 0.5, -hh * 0.75, ww, hh * 0.48, 5); ctx.fill();
-    ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(0, -hh * 0.84, ww * 0.42, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#e8402a'; ctx.beginPath(); ctx.arc(0, -hh * 0.9, ww * 0.44, Math.PI, 0); ctx.fill(); ctx.fillRect(P.face * ww * 0.1, -hh * 0.92, P.face * ww * 0.55, 4);
-    ctx.fillStyle = '#1a1010'; ctx.fillRect(P.face * ww * 0.15 - 2, -hh * 0.85, 3, 4);
+    const leg = Math.sin(P.walk * 3.2) * (P.onGround ? 0.42 : 0.14);
+    const limb = window.Arcade.drawLimb;
+    const jacket = P.power === 'chilli' ? '#f4f0e6' : '#2a86e0';
+    // back arm & back leg
+    limb(ctx, -P.face * ww * 0.1, -hh * 0.62, -P.face * ww * 0.32 - leg * ww * 0.35, -hh * 0.38, ww * 0.13, ww * 0.1, '#1e62a8', 'rgba(0,0,0,0.16)');
+    limb(ctx, -ww * 0.08, -hh * 0.34, -ww * 0.12 - leg * ww * 0.45, -hh * 0.05, ww * 0.15, ww * 0.11, '#2b2e48', 'rgba(0,0,0,0.18)');
+    ctx.fillStyle = '#181822'; ctx.beginPath(); ctx.ellipse(-ww * 0.1 - leg * ww * 0.45 + P.face * ww * 0.08, -hh * 0.03, ww * 0.18, hh * 0.045, 0, 0, TAU); ctx.fill();
+    // contoured torso jacket + gold trim
+    ctx.fillStyle = jacket;
+    rr(ctx, -ww * 0.36, -hh * 0.72, ww * 0.72, hh * 0.42, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,210,122,0.85)'; ctx.fillRect(-ww * 0.32, -hh * 0.37, ww * 0.64, Math.max(2, hh * 0.04));
+    // front leg + sneaker
+    limb(ctx, ww * 0.08, -hh * 0.34, ww * 0.1 + leg * ww * 0.48, -hh * 0.05, ww * 0.16, ww * 0.115, '#3a3d5c', 'rgba(0,0,0,0.14)');
+    ctx.fillStyle = '#222230'; ctx.beginPath(); ctx.ellipse(ww * 0.12 + leg * ww * 0.48 + P.face * ww * 0.09, -hh * 0.03, ww * 0.19, hh * 0.048, 0, 0, TAU); ctx.fill();
+    // front arm
+    limb(ctx, P.face * ww * 0.08, -hh * 0.62, P.face * ww * 0.28 + leg * ww * 0.35, -hh * 0.38, ww * 0.135, ww * 0.1, jacket, 'rgba(0,0,0,0.14)');
+    ctx.fillStyle = '#e8b48a'; ctx.beginPath(); ctx.arc(P.face * ww * 0.28 + leg * ww * 0.35, -hh * 0.38, ww * 0.1, 0, TAU); ctx.fill();
+    // sculpted head with cap & face
+    window.Arcade.drawHead(ctx, 0, -hh * 0.85, ww * 0.38, { skin: '#e8b48a', hair: '#1d1410', faceDir: P.face, cap: '#e8402a' });
     if (P.kite) { ctx.save(); if (P.gliding) { ctx.translate(0, -hh * 1.4); ctx.rotate(P.face * 0.2); kiteIcon(ctx, 0, 0, s * 0.9); } else { ctx.translate(-P.face * ww * 0.45, -hh * 0.6); ctx.rotate(-P.face * 0.5); kiteIcon(ctx, 0, 0, s * 0.42); } ctx.restore(); }
     ctx.restore();
   }

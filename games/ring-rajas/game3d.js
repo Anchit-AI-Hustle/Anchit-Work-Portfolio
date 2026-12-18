@@ -7,7 +7,7 @@ const RESS = createResScale({ min: 0.62 });
 import { boot, RH, ROPE, POST, APRON, FLOOR, STAGE_Z, STAGE_Y, RAMP_END, PHf, PI, HALF, TAU, clamp, lerp, smooth01, PROMO, REF, ROSTER } from '/games/ring-rajas/core.js';
 
 /*
- * Ring Rajas in 3D. The match itself lives in core.js; this file builds the
+ * Ring Titans in 3D. The match itself lives in core.js; this file builds the
  * arena (a dark hall, a lit ring with ropes that give when someone hits them,
  * a stage with a titantron and pyro, a crowd on four sides), dresses the
  * wrestlers and the referee as human.js people, poses them through every move
@@ -203,7 +203,7 @@ function apronTexture() {
     speckle(g, w, h, 3000, 0.05, 5, 2);
     g.fillStyle = '#ff7a1a'; g.fillRect(0, 10, w, 5);
     g.font = '700 58px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#7d766c'; g.fillText('RING RAJAS', w / 2, h * 0.5);
+    g.fillStyle = '#7d766c'; g.fillText('RING TITANS', w / 2, h * 0.5);
     g.font = '700 22px Arial, sans-serif'; g.fillStyle = '#ffb15c'; g.fillText(PROMO.show.toUpperCase() + '  /  ' + PROMO.short, w / 2, h * 0.84);
   }, { clamp: true });
 }
@@ -214,7 +214,7 @@ function ledTexture() {
   return canvasTex(1024, 48, (g, w, h) => {
     g.fillStyle = '#0a0608'; g.fillRect(0, 0, w, h);
     g.font = '700 30px Arial, sans-serif'; g.textBaseline = 'middle';
-    const words = ['RING RAJAS', PROMO.show.toUpperCase(), PROMO.ppv.toUpperCase(), 'RAJA BELT'];
+    const words = ['RING TITANS', PROMO.show.toUpperCase(), PROMO.ppv.toUpperCase(), 'RAJA BELT'];
     let x = 10; for (let i = 0; i < 8; i++) { const t = words[i % words.length]; g.fillStyle = i % 2 ? '#ffb15c' : '#f2ebe0'; g.fillText(t, x, h / 2); x += g.measureText(t).width + 50; }
   }, { repeat: [3, 1] });
 }
@@ -382,7 +382,7 @@ function buildStage() {
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(11.2, 6.3), tronM); screen.position.set(0, 7.4, STAGE_Z - 5.1); R.scene.add(screen);
   const side = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 6.3), tronM);
   for (const sx of [-9.4, 9.4]) { const s = side.clone(); s.position.set(sx, 7.4, STAGE_Z - 5.0); R.scene.add(s); }
-  paintScreen(tron, 'RING RAJAS', PROMO.show + '  LIVE', '#ff7a1a', '#1a0c06');
+  paintScreen(tron, 'RING TITANS', PROMO.show + '  LIVE', '#ff7a1a', '#1a0c06');
   // truss arch with lamps
   const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.7, 2.1) });
   S.lamps = lampM;
@@ -522,7 +522,7 @@ function setMatch(G) {
   S.recT = 0; S.recRef = S.ref.rec = S.ref.rec || newRec(); S.ref.rec.n = 0;
   G0 = G;
   R.camInit = false;
-  paintScreen(S.tron, 'RING RAJAS', G.cfg.attract ? PROMO.show + '  LIVE' : matchTitle(G), '#ff7a1a', '#1a0c06');
+  paintScreen(S.tron, 'RING TITANS', G.cfg.attract ? PROMO.show + '  LIVE' : matchTitle(G), '#ff7a1a', '#1a0c06');
 }
 function matchTitle(G) { return ({ single: 'One on one', tag: 'Tag team', triple: 'Triple threat', elim: 'Elimination' }[G.cfg.match] || 'Training') + '  LIVE'; }
 
@@ -903,9 +903,9 @@ function event(type, d, G) {
       if (!w.def.heel) setTimeout(() => { if (VFX && G0 && G0.phase === 'entrance') { V1.set(0, 10, STAGE_Z + 2); VFX.fireworks(V1, { burst: 'mixed', color: w.def.col, color2: '#ffffff', size: 1.1 }); } }, 400);
     }
     if (FX && !rm) FX.flash(0.15, w.def.light);
-  } else if (type === 'bell') { paintScreen(S.tron, 'RING RAJAS', matchTitle(G), '#ff7a1a', '#1a0c06'); }
+  } else if (type === 'bell') { paintScreen(S.tron, 'RING TITANS', matchTitle(G), '#ff7a1a', '#1a0c06'); }
   else if (type === 'replay') { paintScreen(S.tron, 'REPLAY', 'The big moment, again', '#ffd36a', '#1a1206'); startReplayView(d); }
-  else if (type === 'replayEnd') { paintScreen(S.tron, 'RING RAJAS', matchTitle(G), '#ff7a1a', '#1a0c06'); if (FX) { FX.letterbox(0); FX.handheld(false); } R.replay = null; }
+  else if (type === 'replayEnd') { paintScreen(S.tron, 'RING TITANS', matchTitle(G), '#ff7a1a', '#1a0c06'); if (FX) { FX.letterbox(0); FX.handheld(false); } R.replay = null; }
   else if (type === 'elim') { if (VFX) { V1.set(d.d.x, RH + 1, d.d.z); VFX.ring(V1, '#ff8a6a', { size: 2.2, kind: 'shock' }); } }
   else if (type === 'win') {
     const w = d.w;

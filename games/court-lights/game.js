@@ -65,17 +65,28 @@
     }
     function drawPlayer(c, p) {
       const T = TEAMS[p.side === 0 ? M.teams[0] : p.side === 1 ? M.teams[1] : p.info.team];
-      const home = p.side === 0, r = max(5, V.s * 0.36);
+      const home = p.side === 0, r = max(6, V.s * 0.38);
       const light = /^#[0-9a-f]{6}$/i.test(T.c2) && (parseInt(T.c2.slice(1, 3), 16) * 0.3 + parseInt(T.c2.slice(3, 5), 16) * 0.59 + parseInt(T.c2.slice(5, 7), 16) * 0.11) > 128 ? T.c2 : '#f1ece2';
       const x = sx(p.x, p.z), y = sy(p.x, p.z);
-      c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x, y + r * 0.3, r, r * 0.6, 0, 0, TAU); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x, y + r * 0.32, r * 1.05, r * 0.58, 0, 0, TAU); c.fill();
       const yy = sy(p.x, p.z, p.y);
-      c.fillStyle = home ? light : T.c1; c.beginPath(); c.arc(x, yy, r, 0, TAU); c.fill();
-      c.lineWidth = 2; c.strokeStyle = home ? T.c1 : light; c.stroke();
-      // the way he faces
-      c.strokeStyle = home ? T.c1 : light; c.beginPath(); c.moveTo(x, yy); c.lineTo(sx(p.x + sin(p.yaw) * 0.5, p.z + cos(p.yaw) * 0.5), sy(p.x + sin(p.yaw) * 0.5, p.z + cos(p.yaw) * 0.5, p.y)); c.stroke();
-      c.fillStyle = home ? T.c1 : light; c.font = '700 ' + Math.round(r * 0.95) + 'px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(String(p.info.num), x, yy + 1);
+      const jersey = home ? light : T.c1, trim = home ? T.c1 : light;
+      const fx = sin(p.yaw), fz = cos(p.yaw);
+      c.save(); c.translate(x, yy);
+      // Shoulders + jersey torso (top-down athletic silhouette)
+      c.fillStyle = '#c58c62';
+      c.beginPath(); c.arc(-fz * r * 0.95 + fx * r * 0.35, -fx * r * 0.35 + fz * r * 0.25, r * 0.32, 0, TAU); c.fill();
+      c.beginPath(); c.arc(fz * r * 0.95 + fx * r * 0.35, fx * r * 0.35 + fz * r * 0.25, r * 0.32, 0, TAU); c.fill();
+      c.fillStyle = jersey;
+      c.beginPath(); c.ellipse(0, 0, r * 1.08, r * 0.82, Math.atan2(fz, fx) + PI * 0.5, 0, TAU); c.fill();
+      c.lineWidth = 1.8; c.strokeStyle = trim; c.stroke();
+      // Head + hair
+      c.fillStyle = '#c58c62'; c.beginPath(); c.arc(fx * r * 0.15, -r * 0.18, r * 0.54, 0, TAU); c.fill();
+      c.fillStyle = '#1b1410'; c.beginPath(); c.arc(fx * r * 0.08, -r * 0.25, r * 0.52, PI, TAU); c.fill();
+      // Jersey number
+      c.fillStyle = trim; c.font = '700 ' + Math.round(r * 0.78) + 'px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(String(p.info.num), -fx * r * 0.12, r * 0.24);
+      c.restore();
       if (p === M.ctrl && M.user >= 0) { c.strokeStyle = M.poss === p.side ? WARM : '#7fd1ff'; c.lineWidth = 2.5; c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.stroke(); }
     }
     function drawBall(c) {
@@ -128,7 +139,17 @@
       c.strokeStyle = 'rgba(201,169,110,.75)'; c.lineWidth = 1;
       for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; c.beginPath(); for (let k = 0; k < 6; k++) { const u = k / 5, q = proj(SR.x + cos(a) * SR.r * (1 - u * 0.72), SR.y - u * 0.42, SR.z + sin(a) * SR.r * (1 - u * 0.72)); k ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); } c.stroke(); }
       const p = proj(SH.aimX * 0.18, 0, 0.2), hd = proj(SH.aimX * 0.18, 1.8, 0.2), s = max(0.7, (p.y - hd.y) / 62);
-      c.save(); c.translate(p.x, p.y); c.scale(s, s); c.fillStyle = '#1a1814'; c.fillRect(-10, -52, 20, 36); c.fillStyle = PRIM; c.fillRect(-10, -28, 20, 8); c.fillStyle = '#3a2a22'; c.beginPath(); c.arc(0, -60, 8, 0, TAU); c.fill(); c.fillStyle = '#1a1814'; c.fillRect(-12, -16, 8, 16); c.fillRect(4, -16, 8, 16); c.restore();
+      c.save(); c.translate(p.x, p.y); c.scale(s, s);
+      const limb = window.Arcade.drawLimb;
+      limb(c, -6, -18, -8, -2, 4.5, 3.6, '#1a1814', 'rgba(0,0,0,0.2)');
+      limb(c, 6, -18, 8, -2, 4.5, 3.6, '#1a1814', 'rgba(0,0,0,0.2)');
+      c.fillStyle = '#e8e4dc'; c.beginPath(); c.ellipse(-8, -1, 5.5, 2.8, 0, 0, TAU); c.ellipse(8, -1, 5.5, 2.8, 0, 0, TAU); c.fill();
+      c.fillStyle = '#1c202a'; c.beginPath(); c.moveTo(-11, -18); c.lineTo(11, -18); c.lineTo(14, -50); c.lineTo(-14, -50); c.closePath(); c.fill();
+      c.fillStyle = PRIM; c.fillRect(-12, -34, 24, 7);
+      limb(c, -13, -46, -17, -28, 4, 3.2, '#b97e56', 'rgba(0,0,0,0.14)');
+      limb(c, 13, -46, 17, -28, 4, 3.2, '#b97e56', 'rgba(0,0,0,0.14)');
+      window.Arcade.drawHead(c, 0, -60, 8.5, { skin: '#b97e56', hair: '#18120e', back: true });
+      c.restore();
       const b = SH.ball;
       if (b && (b.air || SH.phase !== 'aim')) { const q = proj(b.x, b.y, b.z), br = max(5, 0.12 * q.s); c.fillStyle = '#c45a20'; c.beginPath(); c.arc(q.x, q.y, br, 0, TAU); c.fill(); }
       if (arc.state === 'play') {

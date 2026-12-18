@@ -12,7 +12,7 @@ let VFX = null, VFXK = 1;
 const VP = new THREE.Vector3(), VN = new THREE.Vector3(0, 1, 0);
 const VCONF = ['#ff8a1c', '#ffb31a', '#ff6a10', '#ffd040', '#e8442a', '#fff3c4'];
 /*
- * Yard Catch 3D: spice sacks tumble from a warehouse loft into a market yard
+ * Cargo Catch 3D: spice sacks tumble from a warehouse loft into a market yard
  * at dusk, and a porter wheels his crate under them. Same rules, modes,
  * scoring and controls as the 2D game.js (which stays the fallback); the yard,
  * sacks, crate and porter are real-time 3D on the Arcade shell. Mouse, arrows,
@@ -1323,7 +1323,7 @@ function dbg() {
 
 function boot() {
   arc = window.Arcade.create({
-    slug: 'yard-catch', title: 'Yard Catch', genre: 'Arcade catch', three: true,
+    slug: 'yard-catch', title: 'Cargo Catch', genre: 'Arcade catch', three: true,
     hint: 'Mouse or arrows move the crate   skip the green spoiled sacks',
     touchHint: 'Stick slides the crate, catch the brown sacks, skip the green',
     keys: [['Left / Right / A D', 'Slide the crate'], ['Mouse', 'The crate follows the pointer']],
@@ -1340,7 +1340,7 @@ function boot() {
     formatScore: (v) => Math.round(v) + ' pts',
     menu: {
       eyebrow: 'Arcade catch',
-      title: 'Yard <em>Catch</em>',
+      title: 'Cargo <em>Catch</em>',
       html: '<p>Spice sacks drop from the warehouse loft as the yard lights come on. Wheel the crate under them, catch the good ones, and let the spoiled green sacks hit the cobbles. A miss or a spoiled catch costs a life.</p>',
       options: [
         { id: 'mode', label: 'Mode', value: 'load', choices: [{ v: 'load', label: 'Three lives' }, { v: 'shift', label: '75 seconds' }, { v: 'clean', label: 'Clean catch' }] },
@@ -1361,7 +1361,7 @@ function boot() {
       if (HY.on) { HY.porter.stop(); HY.reacting = 0; HY.folk.forEach((f) => { if (!f.sit) f.h.stop(); }); }
       R3.accT = 0; R3.accN = 0; R3.settle = 1;
       const label = G.mode === 'shift' ? '75 seconds' : G.mode === 'clean' ? 'One life, skip the green' : 'Three lives';
-      arc.toast(label, 'Yard Catch', 1400);
+      arc.toast(label, 'Cargo Catch', 1400);
     },
     update, idle, render,
   });

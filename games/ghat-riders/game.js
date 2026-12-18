@@ -2,7 +2,7 @@
   'use strict';
 
 /*
- * Ghat Riders, the 2D edition of a 3D motorbike road race with shoulder barging.
+ * Apex Riders, the 2D edition of a 3D motorbike road race with shoulder barging.
  *
  * Point-to-point runs down winding mountain highways: a cliff wall on one side,
  * the valley drop and its painted guard stones on the other, hairpins, chai
@@ -937,9 +937,29 @@ function drawRiderSprite(ctx, p, R, a) {
   ctx.fillStyle = '#f2c230'; ctx.fillRect(-w * 0.09, -w * 0.64, w * 0.18, w * 0.08);
   if (!crash) {
     const sh = R.shoveT > 0 ? Math.sin(clamp((0.42 - R.shoveT) / 0.42, 0, 1) * Math.PI) * R.shoveSide : 0;
-    ctx.fillStyle = R.jacket; rr(ctx, -w * 0.24 + sh * w * 0.2, -w * 1.58, w * 0.48, w * 0.62, w * 0.18); ctx.fill();
-    if (sh) { ctx.fillRect(sh > 0 ? w * 0.2 : -w * 0.62, -w * 1.42, w * 0.42, w * 0.12); }
-    ctx.fillStyle = R.helmet; ctx.beginPath(); ctx.arc(sh * w * 0.2, -w * 1.72, w * 0.19, 0, TAU); ctx.fill();
+    const limb = window.Arcade.drawLimb;
+    // Rider legs on pegs + boots
+    limb(ctx, -w * 0.16, -w * 0.96, -w * 0.28, -w * 0.56, w * 0.085, w * 0.068, '#1e2028', 'rgba(0,0,0,0.18)');
+    limb(ctx, w * 0.16, -w * 0.96, w * 0.28, -w * 0.56, w * 0.085, w * 0.068, '#1e2028', 'rgba(0,0,0,0.18)');
+    // Sculpted riding jacket with shoulder pads and racing stripe
+    ctx.fillStyle = R.jacket;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.21 + sh * w * 0.18, -w * 0.96);
+    ctx.lineTo(w * 0.21 + sh * w * 0.18, -w * 0.96);
+    ctx.lineTo(w * 0.3 + sh * w * 0.22, -w * 1.56);
+    ctx.lineTo(-w * 0.3 + sh * w * 0.22, -w * 1.56);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(-w * 0.04 + sh * w * 0.2, -w * 1.54, w * 0.08, w * 0.56);
+    // Articulated arms (gripping bars or throwing punch)
+    const armL = sh < 0 ? [-w * 0.64, -w * 1.44] : [-w * 0.34, -w * 1.12];
+    const armR = sh > 0 ? [w * 0.64, -w * 1.44] : [w * 0.34, -w * 1.12];
+    limb(ctx, -w * 0.26 + sh * w * 0.2, -w * 1.48, armL[0], armL[1], w * 0.075, w * 0.058, R.jacket, 'rgba(0,0,0,0.16)');
+    limb(ctx, w * 0.26 + sh * w * 0.2, -w * 1.48, armR[0], armR[1], w * 0.075, w * 0.058, R.jacket, 'rgba(0,0,0,0.16)');
+    // Full-face racing helmet with tinted visor highlight
+    ctx.fillStyle = R.helmet; ctx.beginPath(); ctx.ellipse(sh * w * 0.2, -w * 1.74, w * 0.2, w * 0.22, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.beginPath(); ctx.ellipse(sh * w * 0.2 - w * 0.06, -w * 1.82, w * 0.08, w * 0.04, -0.3, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#181c24'; ctx.fillRect(sh * w * 0.2 - w * 0.14, -w * 1.72, w * 0.28, w * 0.055);
   }
   ctx.restore();
   if (crash) { ctx.fillStyle = R.jacket; ctx.beginPath(); ctx.arc(p.x + (R.crashDir || 1) * w * 1.2, base - w * 0.3, w * 0.25, 0, TAU); ctx.fill(); ctx.fillStyle = R.helmet; ctx.beginPath(); ctx.arc(p.x + (R.crashDir || 1) * w * 1.45, base - w * 0.45, w * 0.17, 0, TAU); ctx.fill(); }
@@ -1069,7 +1089,7 @@ function drawHUD2D(ctx, a, W) {
 
 function menuProps2D() {
   return {
-    eyebrow: 'Mountain road racing', title: 'Ghat <em>Riders</em>', noBest: true,
+    eyebrow: 'Mountain road racing', title: 'Apex <em>Riders</em>', noBest: true,
     html: '<p>Race seven rivals down winding mountain highways. Barge riders alongside with a shoulder shove, weave through trucks and buses, and brake for the hairpins. This browser has no 3D support, so this is the lighter 2D edition of the same race.</p><p style="font-family:var(--font-mono);font-size:12px;color:var(--ink-dim)">Wallet ' + money(SAVE.cash) + ' · ' + SAVE.unlocked + ' of 3 courses unlocked</p>',
     options: [
       { id: 'mode', label: 'Mode', value: 'career', choices: [{ v: 'career', label: 'Career' }, { v: 'quick', label: 'Quick race' }, { v: 'time', label: 'Time trial' }] },
@@ -1093,7 +1113,7 @@ function debugState2D() {
 }
 
 Arcade.create({
-  slug: 'ghat-riders', title: 'Ghat Riders', genre: 'Mountain road racing',
+  slug: 'ghat-riders', title: 'Apex Riders', genre: 'Mountain road racing',
   hint: 'Arrows or WASD to ride. Z / X to shove left or right, Space shoves the nearest rider. Shift or N for nitro.',
   touchHint: 'Stick steers. Shove L and Shove R barge, Nitro boosts, Brake slows.',
   keys: [['Left Right / A D', 'Steer'], ['Up / W', 'Throttle'], ['Down / S', 'Brake'], ['Z or J', 'Shove left'], ['X or K', 'Shove right'], ['Space', 'Shove the nearest rider'], ['Shift / N', 'Nitro']],

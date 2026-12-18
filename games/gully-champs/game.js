@@ -1,5 +1,5 @@
 /*
- * Gully Champs: street cricket in a narrow lane, side-on.
+ * Street Cricket: street cricket in a narrow lane, side-on.
  * An original game. No external assets, no libraries. Everything is drawn in
  * code on the shared Arcade shell (games/shared/arcade.js).
  */
@@ -1632,12 +1632,12 @@
     const ca = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
     const a1 = base + Math.acos(ca) * (bend || -1);
     const ex = sx + cos(a1) * L1, ey = sy + sin(a1) * L1;
-    c.lineCap = 'round';
-    c.strokeStyle = tee; c.lineWidth = 0.1 * u;
-    c.beginPath(); c.moveTo(sx * u, -sy * u); c.lineTo((sx + (ex - sx) * 0.8) * u, -(sy + (ey - sy) * 0.8) * u); c.stroke();
-    c.strokeStyle = skin; c.lineWidth = 0.075 * u;
-    c.beginPath(); c.moveTo((sx + (ex - sx) * 0.8) * u, -(sy + (ey - sy) * 0.8) * u); c.lineTo(ex * u, -ey * u); c.lineTo(tx * u, -ty * u); c.stroke();
-    c.fillStyle = skin; c.beginPath(); c.arc(tx * u, -ty * u, 0.05 * u, 0, TAU); c.fill();
+    const limb = window.Arcade.drawLimb;
+    const mx = sx + (ex - sx) * 0.8, my = sy + (ey - sy) * 0.8;
+    limb(c, sx * u, -sy * u, mx * u, -my * u, 0.056 * u, 0.048 * u, tee, 'rgba(0,0,0,0.14)');
+    limb(c, mx * u, -my * u, ex * u, -ey * u, 0.044 * u, 0.04 * u, skin, 'rgba(0,0,0,0.12)');
+    limb(c, ex * u, -ey * u, tx * u, -ty * u, 0.04 * u, 0.032 * u, skin, 'rgba(0,0,0,0.12)');
+    c.fillStyle = skin; c.beginPath(); c.arc(tx * u, -ty * u, 0.048 * u, 0, TAU); c.fill();
   }
   let HANDX = 0, HANDY = 0;
 
@@ -1656,15 +1656,13 @@
     }
     const drop0 = L1 * cos(ang[0]) + L2 * cos(ang[1]), drop1 = L1 * cos(ang[2]) + L2 * cos(ang[3]);
     const hipH = max(drop0, drop1) + (o.bob || 0);
+    const limb = window.Arcade.drawLimb;
     for (let i = 1; i >= 0; i--) {
       const a = ang[i * 2], b = ang[i * 2 + 1];
       const kx = sin(a) * L1, ky = hipH - cos(a) * L1;
       const ax = kx + sin(b) * L2, ay = ky - cos(b) * L2;
-      c.lineCap = 'round';
-      c.strokeStyle = i ? shade(st.shorts, -0.25) : st.shorts; c.lineWidth = 0.14 * u;
-      c.beginPath(); c.moveTo(0, -hipH * u); c.lineTo(kx * u, -ky * u); c.stroke();
-      c.strokeStyle = i ? shade(st.skin, -0.18) : st.skin; c.lineWidth = 0.085 * u;
-      c.beginPath(); c.moveTo(kx * u, -ky * u); c.lineTo(ax * u, -ay * u); c.stroke();
+      limb(c, 0, -hipH * u, kx * u, -ky * u, 0.076 * u, 0.062 * u, i ? shade(st.shorts, -0.25) : st.shorts, 'rgba(0,0,0,0.14)');
+      limb(c, kx * u, -ky * u, ax * u, -ay * u, 0.048 * u, 0.036 * u, i ? shade(st.skin, -0.18) : st.skin, 'rgba(0,0,0,0.12)');
       c.fillStyle = i ? '#2a2420' : '#3a2f28'; c.beginPath(); c.ellipse((ax + 0.05) * u, -(ay - 0.015) * u, 0.1 * u, 0.05 * u, 0, 0, TAU); c.fill();
       c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect((ax - 0.02) * u, -(ay - 0.03) * u, 0.14 * u, 0.018 * u);
     }
@@ -1792,7 +1790,7 @@
       c.fillStyle = 'rgba(250,246,236,.92)'; c.textAlign = 'left'; c.textBaseline = 'middle';
       const lines = [];
       const ovs = floor(G.balls / 6) + '.' + (G.balls % 6);
-      if (G.phase === 'attract' || G.phase === 'over' && !G.balls) { lines.push('GULLY CHAMPS'); lines.push('RUNS 0  OUT 0'); }
+      if (G.phase === 'attract' || G.phase === 'over' && !G.balls) { lines.push('STREET CRICKET'); lines.push('RUNS 0  OUT 0'); }
       else {
         lines.push('RUNS ' + G.runs + '  OUT ' + G.outs + '/' + G.maxOuts);
         lines.push('BALLS ' + G.balls + '  OV ' + ovs);
@@ -2359,7 +2357,7 @@
   function menuShow(a) {
     a.menu({
       eyebrow: 'Gully cricket',
-      title: 'Gully <em>Champs</em>',
+      title: 'Street <em>Cricket</em>',
       html:
         '<p>A summer afternoon, a narrow lane, and a taped tennis ball. The bowler runs in from the right. Press <b>Bat</b> as the ball reaches you, hold <b>Up</b> to loft it or <b>Down</b> to keep it on the ground, and tap <b>Run</b> to dash between the crate and the chalk line.</p>' +
         '<div class="eyebrow" style="margin:2px 0 8px">House rules</div>' + rulesHtml() +
@@ -2386,7 +2384,7 @@
 
   A.create({
     slug: 'gully-champs',
-    title: 'Gully Champs',
+    title: 'Street Cricket',
     genre: 'Gully cricket',
     hint: 'Click or Space to bat    Up loft    Down ground    R run',
     touchHint: 'Bat pad as the ball arrives, stick for loft and placement, Run pad',

@@ -72,6 +72,7 @@
     sound: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
     mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
     gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+    help: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.2-2.6 3.8"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none"/></svg>',
     full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
 
@@ -139,11 +140,98 @@
         stop() { if (dead) return; dead = true; try { g.gain.setTargetAtTime(0, c.currentTime, 0.05); osc.stop(c.currentTime + 0.3); } catch (e) { /* already stopped */ } },
       };
     };
+    const suspend = () => { if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {}); };
+    const resume = () => { if (ctx && !muted && ctx.state === 'suspended') ctx.resume().catch(() => {}); };
     return {
-      unlock, tone, noise, hum,
+      unlock, tone, noise, hum, suspend, resume,
       get muted() { return muted; },
-      setMuted(m) { muted = !!m; store.set('arcade.muted', muted); if (master) master.gain.value = muted ? 0 : 0.6; },
+      setMuted(m) { muted = !!m; store.set('arcade.muted', muted); if (master) master.gain.value = muted ? 0 : 0.6; if (muted) suspend(); else resume(); },
     };
+  }
+
+  /* ------------------------------------------------- CrazyGames SDK v3 stubs */
+  // Clean, zero-dependency hook layer for portal integration (CrazyGames / Poki).
+  // Forwards to window.CrazyGames.SDK when present; safe no-op offline.
+  function createCrazyGamesHooks(sfx, arcRef) {
+    const getSdk = () => (window.CrazyGames && window.CrazyGames.SDK) || null;
+    let playing = false;
+    let adOpen = false;
+    const callGame = (fn) => {
+      const sdk = getSdk();
+      if (sdk && sdk.game && typeof sdk.game[fn] === 'function') {
+        try { sdk.game[fn](); } catch (e) { /* safe stub */ }
+      }
+    };
+    const hooks = {
+      isPortal: () => !!getSdk(),
+      init() {
+        const sdk = getSdk();
+        if (sdk && typeof sdk.init === 'function') {
+          try { return Promise.resolve(sdk.init()); } catch (e) { return Promise.resolve(false); }
+        }
+        return Promise.resolve(false);
+      },
+      gameplayStart() {
+        if (playing) return;
+        playing = true;
+        callGame('gameplayStart');
+      },
+      gameplayStop() {
+        if (!playing) return;
+        playing = false;
+        callGame('gameplayStop');
+      },
+      happytime() {
+        callGame('happytime');
+      },
+      requestMidgameAd(cb) {
+        cb = cb || {};
+        const sdk = getSdk();
+        if (!sdk || !sdk.ad || typeof sdk.ad.requestAd !== 'function' || adOpen) {
+          if (cb.adFinished) cb.adFinished();
+          return;
+        }
+        adOpen = true;
+        const prevMuted = sfx.muted;
+        sfx.suspend();
+        try {
+          sdk.ad.requestAd('midgame', {
+            adStarted() { if (cb.adStarted) cb.adStarted(); },
+            adFinished() { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adFinished) cb.adFinished(); },
+            adError(err) { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adError) cb.adError(err); if (cb.adFinished) cb.adFinished(); },
+          });
+        } catch (e) {
+          adOpen = false;
+          if (!prevMuted) sfx.resume();
+          if (cb.adFinished) cb.adFinished();
+        }
+      },
+      requestRewardedAd(cb) {
+        cb = cb || {};
+        const sdk = getSdk();
+        if (!sdk || !sdk.ad || typeof sdk.ad.requestAd !== 'function' || adOpen) {
+          if (cb.adError) cb.adError('unavailable');
+          return;
+        }
+        adOpen = true;
+        const prevMuted = sfx.muted;
+        sfx.suspend();
+        try {
+          sdk.ad.requestAd('rewarded', {
+            adStarted() { if (cb.adStarted) cb.adStarted(); },
+            adFinished() { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adFinished) cb.adFinished(); },
+            adError(err) { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adError) cb.adError(err); },
+          });
+        } catch (e) {
+          adOpen = false;
+          if (!prevMuted) sfx.resume();
+          if (cb.adError) cb.adError(e);
+        }
+      },
+      get state() { return { playing, adOpen, portal: !!getSdk(), slug: arcRef ? arcRef.slug : '' }; },
+    };
+    window.CrazyGamesHooks = hooks;
+    return hooks;
   }
 
   /* ---------------------------------------------------------------- input */
@@ -281,14 +369,12 @@
   }
 
   /* ---------------------------------------------------------------- shell */
+  const PUBLIC_GAME_NAMES = {"super-over":"Six Shot Showdown","rangoli-drop":"Rangoli Rush","sultan-bay":"City Hustle","last-ridge":"Ridgefront Strike Ops","midnight-apex":"Midnight Drift","ghat-riders":"Ghatline Moto","turf-kings":"Goal Rush Arena","tiffin-dash":"Lunch Rush Run","akash-raiders":"Starfighter Akash","laddoo-dash":"Laddoo Maze","paint-ops":"Paintball Rivals","kart-mela":"Kart Mela Grand Prix","nitro-goal":"Rocket Goal League","court-lights":"Hoops After Dark","gully-champs":"Street Cricket Rivals","chhat-hopper":"Rooftop Run","mela-pinball":"Mela Pinball Mania","diya-breaker":"Diya Smash","board-strike":"Carrom Clash","sky-thread":"Kite Clash","fare-run":"Auto Rickshaw Rush","rally-cage":"Rooftop Rally","yard-catch":"Backyard Catch","ring-rajas":"Ring Rumble India"};
+
   function create(opts) {
     opts = opts || {};
     const slug = opts.slug || 'game';
-    // Canonical public names shared by the portal, game chrome and panels.
-    const PUBLIC_GAME_NAMES = {"super-over":"Six Shot Showdown","rangoli-drop":"Rangoli Rush","sultan-bay":"City Hustle","last-ridge":"Ridgefront Strike Ops","midnight-apex":"Midnight Drift","ghat-riders":"Ghatline Moto","turf-kings":"Goal Rush Arena","tiffin-dash":"Lunch Rush Run","akash-raiders":"Starfighter Akash","laddoo-dash":"Laddoo Maze","paint-ops":"Paintball Rivals","kart-mela":"Kart Mela Grand Prix","nitro-goal":"Rocket Goal League","court-lights":"Hoops After Dark","gully-champs":"Street Cricket Rivals","chhat-hopper":"Rooftop Run","mela-pinball":"Mela Pinball Mania","diya-breaker":"Diya Smash","board-strike":"Carrom Clash","sky-thread":"Kite Clash","fare-run":"Auto Rickshaw Rush","rally-cage":"Rooftop Rally","yard-catch":"Backyard Catch","ring-rajas":"Ring Rumble India"};
-    const sourceTitle = opts.title || 'Game';
-    const publicTitle = PUBLIC_GAME_NAMES[slug] || sourceTitle;
-    opts.title = publicTitle;
+    opts.title = PUBLIC_GAME_NAMES[slug] || opts.title || 'Game';
     const sysReduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const reducedMotion = prefs.motion === 'reduced' || (prefs.motion !== 'full' && sysReduced);
 
@@ -301,6 +387,7 @@
         '<a class="arc-back" href="/games" aria-label="All games">' + ICON.back + '<span>Games</span></a>' +
         '<div class="arc-title"><b>' + esc(opts.title || 'Game') + '</b>' + (opts.genre ? '<span>' + esc(opts.genre) + '</span>' : '') + '</div>' +
         '<div class="arc-tools">' +
+          '<button class="arc-tool" type="button" data-arc="help" aria-label="How to play and controls">' + ICON.help + '</button>' +
           '<button class="arc-tool" type="button" data-arc="pause" aria-label="Pause">' + ICON.pause + '</button>' +
           '<button class="arc-tool" type="button" data-arc="sound" aria-label="Sound"></button>' +
           '<button class="arc-tool" type="button" data-arc="settings" aria-label="Settings">' + ICON.gear + '</button>' +
@@ -332,6 +419,7 @@
     const veilEl = app.querySelector('.arc-veil');
     const hintEl = app.querySelector('.arc-hint');
     const touchEl = app.querySelector('.arc-touch');
+    const btnHelp = app.querySelector('[data-arc="help"]');
     const btnPause = app.querySelector('[data-arc="pause"]');
     const btnSound = app.querySelector('[data-arc="sound"]');
     const btnFull = app.querySelector('[data-arc="full"]');
@@ -343,14 +431,46 @@
       canvas.style.cursor = mouseOpts.cursor || 'crosshair';
     }
     const sfx = Sfx();
+    const challengeRaw = (() => { try { return new URLSearchParams(window.location.search).get('challenge'); } catch (e) { return null; } })();
+    const challengeNum = challengeRaw != null && challengeRaw !== '' && Number.isFinite(Number(challengeRaw)) ? Number(challengeRaw) : null;
+
+    // Shared lightweight particle pool (hard-capped to prevent GC/frame spikes).
+    const particles = [];
+    const MAX_PARTICLES = 64;
+    const burst = (x, y, color, count, o) => {
+      if (reducedMotion && !(o && o.force)) return;
+      o = o || {};
+      const room = MAX_PARTICLES - particles.length;
+      if (room <= 0) return;
+      const n = Math.min(room, Math.min(48, count || 14));
+      const colors = Array.isArray(color) ? color : [color || '#FFB736', '#FF6940', '#FBF5EC'];
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = (o.speed || 180) * (0.35 + Math.random() * 0.9);
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp - (o.lift || 60),
+          r: (o.size || 3.5) * (0.6 + Math.random() * 0.8),
+          c: colors[i % colors.length],
+          life: (o.life || 0.55) * (0.7 + Math.random() * 0.6),
+          age: 0,
+          g: o.gravity == null ? 360 : o.gravity,
+        });
+      }
+    };
 
     const arc = {
       slug, opts, canvas, ctx, input, sfx, stage, app,
       hud, three: !!opts.three,
       state: 'menu', w: 0, h: 0, dpr: 1, time: 0, frame: 0, reducedMotion,
       choices: {}, debug: null, prefs, inputMode: 'keyboard', device: 'desktop', gamepad: false,
-      clamp, lerp, rng, store, esc,
+      challengeScore: challengeNum,
+      burst, clamp, lerp, rng, store, esc,
     };
+    const sdk = createCrazyGamesHooks(sfx, arc);
+    arc.sdk = sdk;
+    sdk.init();
     // Shared safe zone so in-game HUD never sits under the stick and pads.
     arc.hudPad = () => {
       const touch = !!arc.touchMode;
@@ -359,21 +479,33 @@
     };
 
     /* sizing */
+    let dprCeiling = 1.5;
+    let avgDt = 1 / 60, slowFrames = 0, dprDropped = false;
     const fit = () => {
       const r = stage.getBoundingClientRect();
       const area = Math.max(1, r.width * r.height);
-      // 2x on a tablet (820×1180) is a 1640×2360 canvas. Heavy games then drop
-      // under 15fps. Cap at 1.5x, then keep the backing store under ~1.6M
-      // pixels so Gully Champs does not blit two ~3k-wide wall caches onto 3.4M px.
       const MAX_PX = 1.6e6;
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      let dpr = Math.min(window.devicePixelRatio || 1, dprCeiling);
       if (area * dpr * dpr > MAX_PX) dpr = Math.max(1, Math.sqrt(MAX_PX / area));
-      arc.w = Math.max(1, Math.round(r.width)); arc.h = Math.max(1, Math.round(r.height)); arc.dpr = dpr;
-      if (hud) { hud.width = Math.round(arc.w * dpr); hud.height = Math.round(arc.h * dpr); }
-      else { canvas.width = Math.round(arc.w * dpr); canvas.height = Math.round(arc.h * dpr); }
+      const nw = Math.max(1, Math.round(r.width)), nh = Math.max(1, Math.round(r.height));
+      const target = hud || canvas;
+      const bw = Math.round(nw * dpr), bh = Math.round(nh * dpr);
+      const changed = arc.w !== nw || arc.h !== nh || arc.dpr !== dpr || target.width !== bw || target.height !== bh;
+      arc.w = nw; arc.h = nh; arc.dpr = dpr;
+      if (!changed) return;
+      if (target.width !== bw) target.width = bw;
+      if (target.height !== bh) target.height = bh;
       if (opts.resize) opts.resize(arc);
     };
+    if (opts.three) {
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        if (arc.state === 'play') arc.pause();
+        arc.toast('Graphics paused, tap Resume', 'Display reset', 2600);
+      });
+    }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(stage); else window.addEventListener('resize', fit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
     fit();
 
     /* touch */
@@ -382,9 +514,13 @@
     const shortSide = Math.min(screen.width || 9999, screen.height || 9999);
     arc.device = isCoarse ? (shortSide < 600 ? 'phone' : 'tablet') : 'desktop';
     app.classList.add('dev-' + arc.device);
+    const autoHint = () => {
+      const k = (opts.keys || []).slice(0, 3);
+      return k.map((r) => r[0] + ': ' + r[1]).join('   |   ');
+    };
     const paintHint = () => {
       const g = arc.touchMode && opts.gestures && arc.touchStyle !== 'pads' && arc.state === 'play';
-      const h = g ? (opts.gestures.hint || '') : arc.touchMode ? (opts.touchHint || 'Stick to move, pads to act') : (opts.hint || '');
+      const h = g ? (opts.gestures.hint || '') : arc.touchMode ? (opts.touchHint || 'Stick to move, pads to act') : (opts.hint || autoHint());
       hintEl.textContent = h;
     };
     const setTouch = (on) => {
@@ -454,13 +590,22 @@
         if (primary && document.activeElement && document.activeElement.tagName !== 'BUTTON') { primary.click(); e.preventDefault(); }
         return;
       }
+      if (arc.state === 'over' && (e.code === 'KeyR' || e.code === 'Space')) {
+        arc.restart();
+        e.preventDefault();
+        return;
+      }
       if (arc.state !== 'play') return;
       if (GAME_KEYS.has(e.code) || /^Key[A-Z]$/.test(e.code) || /^Shift/.test(e.code)) e.preventDefault();
       if (!e.repeat) input.press(e.code);
     });
     window.addEventListener('keyup', (e) => input.release(e.code));
-    window.addEventListener('blur', () => { input.clear(); if (arc.state === 'play') arc.pause(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden && arc.state === 'play') arc.pause(); });
+    window.addEventListener('blur', () => { input.clear(); sfx.suspend(); if (arc.state === 'play') arc.pause(); });
+    window.addEventListener('focus', () => { if (!sfx.muted && arc.state === 'play') sfx.resume(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { sfx.suspend(); if (arc.state === 'play') arc.pause(); }
+      else if (!sfx.muted && arc.state === 'play') sfx.resume();
+    });
 
     /* tools */
     const paintSound = () => {
@@ -470,6 +615,7 @@
     };
     paintSound();
     btnSound.addEventListener('click', () => { sfx.unlock(); sfx.setMuted(!sfx.muted); paintSound(); if (opts.onMute) opts.onMute(sfx.muted); });
+    btnHelp.addEventListener('click', () => { sfx.unlock(); arc.help(); });
     btnPause.addEventListener('click', () => { if (arc.state === 'play') arc.pause(); else if (arc.state === 'pause') arc.resume(); });
     btnSettings.addEventListener('click', () => { sfx.unlock(); arc.settings(); });
     const fsTarget = app;
@@ -563,12 +709,16 @@
     };
     arc.panel = (p) => {
       p = p || {};
-      if (p.title && p.title === sourceTitle) p.title = publicTitle;
       if (!p.isSettings) lastPanel = p;
+      const keysMarkup = p.showKeys
+        ? (p.collapseKeys
+            ? '<details class="arc-keys-wrap" open><summary>Controls</summary>' + keysHtml() + '</details>'
+            : '<div class="arc-controls-box"><div class="arc-section-label">Controls' + (arc.gamepad && !arc.touchMode ? ' (Controller)' : arc.touchMode ? ' (Touch)' : ' (Keyboard & Mouse)') + '</div>' + keysHtml() + '</div>')
+        : '';
       card.innerHTML =
         (p.eyebrow ? '<div class="eyebrow">' + esc(p.eyebrow) + '</div>' : '') +
         (p.title ? '<h2>' + p.title + '</h2>' : '') +
-        (p.html || '') + optionsHtml(p.options) + (p.showKeys ? keysHtml() : '') +
+        (p.html || '') + optionsHtml(p.options) + keysMarkup +
         '<div class="arc-actions"></div>';
       const actions = card.querySelector('.arc-actions');
       (p.actions || []).forEach((a) => {
@@ -600,11 +750,12 @@
       const first = card.querySelector('.arc-btn.primary') || card.querySelector('.arc-btn');
       if (first && !arc.touchMode) setTimeout(() => { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, 30);
     };
-    arc.hidePanel = () => {
+    arc.hidePanel = (instant) => {
       app.classList.remove('panel-open');
       clearTimeout(leaveTimer);
-      if (panel.hidden) { card.innerHTML = ''; }
-      else {
+      if (panel.hidden || instant) {
+        panel.hidden = true; panel.classList.remove('fx-over', 'fx-leave', 'fx-enter'); card.innerHTML = '';
+      } else {
         // Fade and lift the card away; the stage takes input at once.
         panel.classList.remove('fx-over'); panel.classList.add('fx-leave');
         leaveTimer = setTimeout(() => { panel.hidden = true; panel.classList.remove('fx-leave'); card.innerHTML = ''; }, arc.reducedMotion ? 150 : 240);
@@ -645,43 +796,84 @@
         } else if (!on && wake && wake !== 'pending') { wake.release().catch(() => {}); wake = null; }
       } catch (e) { wake = null; }
     };
-    arc.start = () => {
-      arc.fade();
-      arc.hidePanel(); input.clear(); arc.time = 0; arc.state = 'play'; paintPause(); sfx.unlock(); keepAwake(true);
+    arc.start = (startOpts) => {
+      const instant = !!(startOpts && startOpts.instant);
+      if (!instant) arc.fade(); else { clearTimeout(veilTimer); veilEl.classList.remove('on'); }
+      arc.hidePanel(instant); input.clear(); arc.time = 0; arc.state = 'play'; paintPause(); sfx.unlock(); sfx.resume(); keepAwake(true);
       applyTouchStyle();
       store.set('arcade.played.' + slug, (store.get('arcade.played.' + slug, 0) || 0) + 1);
       boardRunStart();
+      sdk.gameplayStart();
       if (opts.start) opts.start(arc, arc.choices);
+    };
+    arc.restart = () => arc.start({ instant: true });
+    let savedHowHtml = '';
+    const buildHowHtml = (rawHtml) => {
+      if (typeof rawHtml === 'string' && rawHtml.trim()) return rawHtml.trim();
+      if (opts.how) return '<p>' + esc(opts.how) + '</p>';
+      const md = document.querySelector('meta[name="description"]');
+      return md && md.content ? '<p>' + esc(md.content.trim()) + '</p>' : '';
     };
     arc.menu = (p) => {
       // Never carry held steering/actions into a new run via the menu.
-      input.clear(); arc.state = 'menu'; paintPause(); keepAwake(false);
-      const m = Object.assign({ actions: [{ label: 'Play', primary: true, on: arc.start }, { label: 'All games', href: '/games' }], showKeys: true }, opts.menu || {}, p || {});
+      input.clear(); arc.state = 'menu'; paintPause(); keepAwake(false); sdk.gameplayStop();
+      const f = opts.formatScore || ((v) => v);
+      const chHtml = arc.challengeScore != null ? '<div class="arc-challenge">Challenge: beat <b>' + esc(f(arc.challengeScore)) + '</b></div>' : '';
+      const m = Object.assign({
+        actions: [{ label: 'Play', primary: true, on: () => arc.start({ instant: true }) }],
+        showKeys: true,
+        collapseKeys: false,
+      }, opts.menu || {}, p || {});
       if (opts.gestures && arc.touchMode) {
         const ch = [{ v: 'gesture', label: 'Tap & swipe' }];
         if (opts.gestures.tilt) ch.push({ v: 'tilt', label: 'Tilt to steer' });
         ch.push({ v: 'pads', label: 'Stick & buttons' });
         m.options = [{ id: 'touchStyle', label: 'Touch controls', choices: ch, value: 'gesture' }].concat(m.options || []);
       }
-      // the classic a game draws on, named on its own page (body data-inspired), on the start menu only
-      const insp = document.body && document.body.getAttribute('data-inspired');
-      if (insp) m.html = (m.html || '') + '<p class="arc-inspired">Inspired by ' + esc(insp) + '. An original game, not affiliated with its makers.</p>';
+      const howContent = buildHowHtml(m.html);
+      if (howContent) savedHowHtml = howContent;
+      let menuHtml = chHtml;
+      if (howContent) {
+        menuHtml += '<div class="arc-howto"><div class="arc-section-label">How to play</div>' + howContent + '</div>';
+      }
       const best = arc.best();
-      if (best != null && m.html != null && !m.noBest) m.html += '<div class="stat"><div>Your best<b>' + esc(opts.formatScore ? opts.formatScore(best) : best) + '</b></div></div>';
+      if (best != null && !m.noBest) menuHtml += '<div class="stat"><div>Your best<b>' + esc(f(best)) + '</b></div></div>';
+      m.html = menuHtml;
+      if (!m.actions || !m.actions.length) m.actions = [{ label: 'Play', primary: true, on: () => arc.start({ instant: true }) }];
+      m.collapseKeys = false;
       arc.panel(m);
       boardAttach(null);
       if (opts.onMenu) opts.onMenu(arc);
     };
-    arc.pause = () => {
-      if (arc.state !== 'play') return;
-      arc.state = 'pause'; paintPause(); input.clear(); keepAwake(false);
-      if (opts.onPause) opts.onPause(arc);
+    arc.help = () => {
+      const wasPlaying = arc.state === 'play';
+      if (wasPlaying) arc.pause();
+      const how = savedHowHtml || buildHowHtml(opts.menu && opts.menu.html);
+      const back = () => { if (lastPanel) arc.panel(lastPanel); else arc.menu(); };
       arc.panel({
-        eyebrow: 'Paused', title: esc(opts.title || 'Paused'), html: opts.pauseHtml ? opts.pauseHtml(arc) : '', showKeys: true,
-        actions: [{ label: 'Resume', primary: true, on: arc.resume }, { label: 'Restart', on: arc.start }, { label: 'Quit to menu', on: () => arc.menu() }],
+        isSettings: true,
+        eyebrow: 'How to play',
+        title: esc(opts.title || 'Controls'),
+        html: (how ? '<div class="arc-howto">' + how + '</div>' : ''),
+        showKeys: true,
+        collapseKeys: false,
+        actions: [{ label: arc.state === 'pause' ? 'Resume game' : 'Back', primary: true, on: arc.state === 'pause' ? arc.resume : back }],
       });
     };
-    arc.resume = () => { if (arc.state !== 'pause') return; arc.hidePanel(); input.clear(); arc.state = 'play'; paintPause(); applyTouchStyle(); keepAwake(true); if (opts.onResume) opts.onResume(arc); };
+    arc.pause = () => {
+      if (arc.state !== 'play') return;
+      arc.state = 'pause'; paintPause(); input.clear(); keepAwake(false); sdk.gameplayStop();
+      if (opts.onPause) opts.onPause(arc);
+      const extra = opts.pauseHtml ? opts.pauseHtml(arc) : '';
+      const how = savedHowHtml || buildHowHtml(opts.menu && opts.menu.html);
+      arc.panel({
+        eyebrow: 'Paused', title: esc(opts.title || 'Paused'),
+        html: extra + (how ? '<div class="arc-howto arc-howto-compact"><div class="arc-section-label">How to play</div>' + how + '</div>' : ''),
+        showKeys: true, collapseKeys: false,
+        actions: [{ label: 'Resume', primary: true, on: arc.resume }, { label: 'Restart', on: arc.restart }, { label: 'Quit to menu', on: () => arc.menu() }],
+      });
+    };
+    arc.resume = () => { if (arc.state !== 'pause') return; arc.hidePanel(true); input.clear(); arc.state = 'play'; paintPause(); applyTouchStyle(); sfx.resume(); keepAwake(true); sdk.gameplayStart(); if (opts.onResume) opts.onResume(arc); };
 
     /* settings: one panel for every game, kept per player */
     arc.settings = () => {
@@ -811,22 +1003,60 @@
       if (better) store.set(bestKey, { score, at: Date.now() });
       return { best: better ? score : prev, isNew: better && prev != null, first: prev == null };
     };
+    arc.shareChallenge = (score) => {
+      const url = new URL(window.location.href);
+      if (typeof score === 'number' && Number.isFinite(score)) url.searchParams.set('challenge', String(Math.round(score * 100) / 100));
+      const f = opts.formatScore || ((v) => v);
+      const text = typeof score === 'number' && Number.isFinite(score)
+        ? 'Can you beat ' + f(score) + ' in ' + (opts.title || slug) + '?'
+        : 'Play ' + (opts.title || slug);
+      const shareUrl = url.toString();
+      if (navigator.share) {
+        navigator.share({ title: opts.title || slug, text, url: shareUrl }).catch(() => {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => arc.toast('Challenge link copied!', null, 1800)).catch(() => arc.toast(shareUrl, 'Copy link', 2400));
+      } else {
+        arc.toast(shareUrl, 'Copy link', 2400);
+      }
+    };
     arc.over = (o) => {
       o = o || {};
-      arc.state = 'over'; paintPause(); input.clear(); keepAwake(false);
+      arc.state = 'over'; paintPause(); input.clear(); keepAwake(false); sdk.gameplayStop();
       if (opts.onOver) opts.onOver(arc);
       let stats = '';
+      let challengeHtml = '';
       const posted = typeof o.score === 'number' && isFinite(o.score) ? o.score : null;
       if (posted !== null) {
         const r = arc.record(posted, o.lowerIsBetter);
         const f = opts.formatScore || ((v) => v);
+        if (r.isNew) {
+          sdk.happytime();
+          arc.shake = Math.max(arc.shake, 7);
+          burst(arc.w * 0.5, arc.h * 0.42, ['#FFB736', '#FF6940', '#FBF5EC'], 28, { speed: 240, lift: 140 });
+        }
+        if (arc.challengeScore != null) {
+          const won = o.lowerIsBetter ? posted < arc.challengeScore : posted > arc.challengeScore;
+          if (won) {
+            sdk.happytime();
+            burst(arc.w * 0.5, arc.h * 0.35, ['#34D399', '#FFB736', '#FBF5EC'], 24, { speed: 220, lift: 120 });
+            challengeHtml = '<div class="arc-challenge won">Challenge beaten: ' + esc(f(arc.challengeScore)) + '</div>';
+          } else {
+            challengeHtml = '<div class="arc-challenge">Target was ' + esc(f(arc.challengeScore)) + '. Try again.</div>';
+          }
+        }
         stats = '<div class="stat"><div>' + esc(o.scoreLabel || 'Score') + '<b>' + esc(f(o.score)) + '</b></div><div>Best<b>' + esc(f(r.best)) + '</b></div>' +
           (r.isNew ? '<div class="new">New best<b class="new">&#9733;</b></div>' : '') + '</div>';
       }
+      const restartHint = !arc.touchMode ? '<div class="arc-quick-controls">Press R or Space to restart instantly</div>' : '';
+      const actions = [{ label: o.again || 'Play again', primary: true, on: arc.restart }];
+      if (posted !== null) actions.push({ label: 'Challenge a friend', on: () => arc.shareChallenge(posted) });
+      actions.push({ label: 'All games', href: '/games' });
       arc.panel({
         kind: 'over',
-        eyebrow: o.eyebrow || 'Game over', title: o.title || 'Game over', html: (o.html || '') + stats,
-        actions: [{ label: o.again || 'Play again', primary: true, on: arc.start }, { label: 'Change settings', on: () => arc.menu() }, { label: 'All games', href: '/games' }],
+        eyebrow: o.eyebrow || 'Game over', title: o.title || 'Game over', html: challengeHtml + (o.html || '') + stats + restartHint,
+        actions,
       });
       boardAttach({ score: posted, noSubmit: !!o.noSubmit });
     };
@@ -1050,7 +1280,17 @@
       // after it. Nothing a game draws is lost: it draws from frame two on.
       const boot = arc.frame === 0;
       try {
-        if (arc.state === 'play') { arc.time += dt; if (opts.update) opts.update(dt, arc); }
+        if (arc.state === 'play') {
+          arc.time += dt;
+          if (!dprDropped && arc.frame > 30) {
+            avgDt = avgDt * 0.92 + dt * 0.08;
+            if (avgDt > 0.036) {
+              slowFrames++;
+              if (slowFrames > 45 && dprCeiling > 1) { dprCeiling = 1; dprDropped = true; fit(); }
+            } else if (slowFrames > 0) { slowFrames--; }
+          }
+          if (opts.update) opts.update(dt, arc);
+        }
         else if (!boot && arc.state !== 'pause' && opts.idle) opts.idle(dt, arc);
         if (hud) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, hud.width, hud.height); }
         ctx.setTransform(arc.dpr, 0, 0, arc.dpr, 0, 0);
@@ -1069,6 +1309,22 @@
         }
         shakeSeen = Math.max(0, shake0 - dt * 48);
         if (opts.render && !boot) opts.render(ctx, arc);
+        if (particles.length) {
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.age += dt;
+            if (p.age >= p.life) { particles.splice(i, 1); continue; }
+            p.vy += p.g * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            ctx.globalAlpha = Math.max(0, 1 - p.age / p.life);
+            ctx.fillStyle = p.c;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
       } catch (err) {
         console.error(err);
       }
@@ -1094,5 +1350,106 @@
     return arc;
   }
 
-  window.Arcade = { create, clamp, lerp, rng };
+  /* ------------------------------------------------ anatomical 2D characters */
+  // Sculpted tapered limbs and expressive faces so 2D renderers never draw stick figures.
+  function drawLimb(ctx, x1, y1, x2, y2, r1, r2, fill, shadeCol) {
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+    if (len < 0.5) {
+      ctx.fillStyle = fill;
+      ctx.beginPath(); ctx.arc(x1, y1, Math.max(1, r1), 0, Math.PI * 2); ctx.fill();
+      return;
+    }
+    const nx = -dy / len, ny = dx / len;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(x1 + nx * r1, y1 + ny * r1);
+    ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
+    ctx.arc(x2, y2, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.lineTo(x1 - nx * r1, y1 - ny * r1);
+    ctx.arc(x1, y1, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.closePath();
+    ctx.fill();
+    if (shadeCol) {
+      ctx.fillStyle = shadeCol;
+      ctx.beginPath();
+      ctx.moveTo(x1 + nx * r1 * 0.25, y1 + ny * r1 * 0.25);
+      ctx.lineTo(x2 + nx * r2 * 0.25, y2 + ny * r2 * 0.25);
+      ctx.lineTo(x2 + nx * r2, y2 + ny * r2);
+      ctx.lineTo(x1 + nx * r1, y1 + ny * r1);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+  function drawHead(ctx, x, y, r, o) {
+    o = o || {};
+    const skin = o.skin || '#c98f66', hair = o.hair || '#1c1511', faceDir = o.faceDir || 0;
+    // Neck shadow
+    if (o.neck !== false) {
+      ctx.fillStyle = skin;
+      ctx.fillRect(x - r * 0.32, y + r * 0.65, r * 0.64, r * 0.55);
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      ctx.fillRect(x - r * 0.32, y + r * 0.65, r * 0.64, r * 0.24);
+    }
+    // Ears
+    ctx.fillStyle = skin;
+    if (faceDir === 0) {
+      ctx.beginPath(); ctx.ellipse(x - r * 0.96, y + r * 0.05, r * 0.2, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x + r * 0.96, y + r * 0.05, r * 0.2, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.ellipse(x - faceDir * r * 0.35, y + r * 0.08, r * 0.2, r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    // Cranium + jaw
+    ctx.fillStyle = o.mask || skin;
+    ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 1.08, 0, 0, Math.PI * 2); ctx.fill();
+    // Subtle cheek highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.beginPath(); ctx.ellipse(x - r * 0.22, y - r * 0.22, r * 0.38, r * 0.28, -0.3, 0, Math.PI * 2); ctx.fill();
+    // Hair
+    if (!o.mask && !o.bald) {
+      ctx.fillStyle = hair;
+      ctx.beginPath();
+      ctx.ellipse(x - faceDir * r * 0.1, y - r * 0.28, r * 1.0, r * 0.82, 0, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Face features (when not facing away)
+    if (!o.back && r >= 4) {
+      const ex = faceDir ? x + faceDir * r * 0.36 : x;
+      const spread = faceDir ? r * 0.22 : r * 0.34;
+      ctx.fillStyle = '#fff';
+      if (faceDir) {
+        ctx.beginPath(); ctx.ellipse(ex, y - r * 0.02, r * 0.16, r * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#18120e';
+        ctx.beginPath(); ctx.arc(ex + faceDir * r * 0.05, y - r * 0.02, r * 0.085, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(x - spread, y - r * 0.02, r * 0.15, r * 0.12, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + spread, y - r * 0.02, r * 0.15, r * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#18120e';
+        ctx.beginPath();
+        ctx.arc(x - spread, y - r * 0.02, r * 0.08, 0, Math.PI * 2);
+        ctx.arc(x + spread, y - r * 0.02, r * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Brows
+      ctx.strokeStyle = hair; ctx.lineWidth = Math.max(1, r * 0.12); ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (faceDir) { ctx.moveTo(ex - r * 0.16, y - r * 0.24); ctx.lineTo(ex + r * 0.16, y - r * 0.22); }
+      else { ctx.moveTo(x - spread - r * 0.14, y - r * 0.24); ctx.lineTo(x - spread + r * 0.14, y - r * 0.22); ctx.moveTo(x + spread - r * 0.14, y - r * 0.22); ctx.lineTo(x + spread + r * 0.14, y - r * 0.24); }
+      ctx.stroke();
+      // Mouth
+      ctx.strokeStyle = 'rgba(70,28,18,0.65)'; ctx.lineWidth = Math.max(1, r * 0.09);
+      ctx.beginPath();
+      ctx.arc(faceDir ? x + faceDir * r * 0.28 : x, y + r * 0.34, r * 0.22, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+    if (o.cap) {
+      ctx.fillStyle = o.cap;
+      ctx.beginPath(); ctx.arc(x, y - r * 0.15, r * 1.06, Math.PI, Math.PI * 2); ctx.closePath(); ctx.fill();
+      ctx.fillRect(x + (faceDir < 0 ? -r * 1.35 : faceDir > 0 ? r * 0.1 : -r * 0.85), y - r * 0.22, faceDir ? r * 1.25 : r * 1.7, Math.max(2, r * 0.24));
+    }
+  }
+
+  window.Arcade = { create, clamp, lerp, rng, drawLimb, drawHead };
 })();
