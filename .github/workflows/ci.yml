@@ -88,6 +88,11 @@ jobs:
           done
           curl -sf -o /dev/null http://localhost:8099/ || { echo "static server never came up"; cat /tmp/serve.log; exit 1; }
 
+      - name: Exercise Movies route and HLS playback in Chromium
+        env:
+          PORTFOLIO_TEST_ORIGIN: http://127.0.0.1:8099
+        run: npm run test:movies:browser
+
       - name: Exercise Radio Mirchi and Gaana models in Chromium
         run: npm run test:mirchi:browser
 
