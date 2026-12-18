@@ -108,10 +108,14 @@ function buildEnvelope(question, brand, data) {
       const supplied = Array.isArray(data?.envelope?.visualComponents) ? data.envelope.visualComponents : Array.isArray(data?.visualComponents) ? data.visualComponents : [];
       const safe = supplied.filter((item) => item && ['checklist','timeline','comparison_table','bar_chart'].includes(item.type)).slice(0, 3);
       if (!safe.length && intent === 'action_plan' && keyPoints.length) return [{ type: 'checklist', title: 'Action checklist', items: keyPoints.slice(0, 8) }];
-      if (!safe.length && intent === 'latest_briefing' && infoTiles.length) return [{ type: 'briefing_cards', title: 'Relevant developments', items: infoTiles.slice(0, 4) }];
       return safe;
     })(),
     followUpSuggestions: followUps,
+    eventDates: (Array.isArray(data?.eventDates) ? data.eventDates : []).filter((item) => item && typeof item.date === 'string' && typeof item.context === 'string' && Number.isInteger(item.sourceIndex) && item.sourceIndex >= 1 && item.sourceIndex <= citations.length).slice(0, 6),
+    temporalContext: {
+      generatedAt: new Date().toISOString(),
+      publicationDates: citations.filter((item) => item.publishedAt).map((item) => ({ title: item.title, publishedAt: item.publishedAt, url: item.url })).slice(0, 6),
+    },
     recommendedActions: proposal ? [{ id: 'create_agent', label: 'Create this agent', type: 'agent' }] : (['et','toi'].includes(brand) ? [{ id: 'track_topic', label: 'Track this topic', type: 'agent' }] : []),
     personalAgentProposal: proposal, uncertainty,
   };
