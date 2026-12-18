@@ -845,6 +845,7 @@ export async function newsQuery(req, env, json) {
       implications: generated.implications || null,
       background: generated.background || null,
       spokenAnswer: generated.spokenAnswer || generated.answer,
+      eventDates: Array.isArray(generated.eventDates) ? generated.eventDates : [],
       responsePreferences,
       infoTiles: buildInfoTiles(brand, sources),
       followUps: generated.followUps || buildFallbackFollowUps(brand, question, sources),
