@@ -467,6 +467,52 @@ function validatedEventDates(items, sources) {
   }).filter(Boolean).slice(0, 6);
 }
 
+function validateVisualComponents(items, sources) {
+  if (!Array.isArray(items) || !Array.isArray(sources)) return [];
+  const output = [];
+  for (const item of items.slice(0, 3)) {
+    if (!item || typeof item !== 'object') continue;
+    if (item.type === 'checklist' && Array.isArray(item.items)) {
+      const steps = item.items.filter((x) => typeof x === 'string' && x.trim()).slice(0, 10);
+      if (steps.length && steps.every((step) => citationsAreGrounded(step, sources))) {
+        output.push({ type: 'checklist', title: cleanNoDash(item.title || 'Action checklist').slice(0, 100), items: steps.map(cleanNoDash) });
+      }
+    } else if (item.type === 'timeline' && Array.isArray(item.items)) {
+      const dates = validatedEventDates(item.items.map((x) => ({
+        date: x?.date, kind: x?.kind, context: x?.summary || x?.title || '', source: x?.source,
+      })), sources);
+      if (dates.length) {
+        output.push({ type: 'timeline', title: cleanNoDash(item.title || 'Verified timeline').slice(0, 100), items: dates.map((x, index) => ({
+          date: x.date, title: cleanNoDash(item.items[index]?.title || x.context).slice(0, 180),
+          summary: cleanNoDash(item.items[index]?.summary || x.context).slice(0, 280), sourceIndex: x.sourceIndex,
+        })) });
+      }
+    } else if (item.type === 'comparison_table' && Array.isArray(item.columns) && Array.isArray(item.rows)) {
+      const columns = item.columns.filter((x) => typeof x === 'string' && x.trim()).slice(0, 5).map((x) => cleanNoDash(x).slice(0, 80));
+      const rows = item.rows.filter((row) => Array.isArray(row) && row.length === columns.length)
+        .slice(0, 8).map((row) => row.map((cell) => cleanNoDash(cell).slice(0, 220)));
+      if (columns.length >= 2 && rows.length && rows.every((row) => citationsAreGrounded(row.join(' '), sources))) {
+        output.push({ type: 'comparison_table', title: cleanNoDash(item.title || 'Evidence-based comparison').slice(0, 100), columns, rows });
+      }
+    } else if (item.type === 'bar_chart' && Array.isArray(item.items)) {
+      const rows = item.items.slice(0, 8).filter((row) => {
+        const index = Number(row?.source);
+        const value = Number(row?.value);
+        if (!Number.isInteger(index) || index < 1 || index > sources.length || !Number.isFinite(value)) return false;
+        const evidence = String(sources[index - 1]?.evidence || '').replace(/,/g, '');
+        return String(value).replace(/,/g, '') && evidence.includes(String(value).replace(/,/g, ''));
+      }).map((row) => ({
+        label: cleanNoDash(row.label || '').slice(0, 80),
+        value: Number(row.value),
+        unit: cleanNoDash(row.unit || '').slice(0, 20),
+      })).filter((row) => row.label);
+      if (rows.length >= 2) output.push({ type: 'bar_chart', title: cleanNoDash(item.title || 'Reported figures').slice(0, 100), items: rows });
+    }
+    if (output.length === 3) break;
+  }
+  return output;
+}
+
 async function generateGroundedLlm(env, brand, question, sources, history, preferences = {}) {
   const evidenceBlock = sources
     .map(
@@ -521,7 +567,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
     `Never write generic filler. If evidence is insufficient, say exactly what is missing rather than guessing. ` +
     `If the user asks a broad comparison without naming entities, compare only what the evidence supports and invite them to name specific ones next. ` +
     `Return ONLY valid JSON with this exact shape: ` +
-    `{"explanation":"Direct answer with inline citations [1], [2] and no raw URLs","keyPoints":["specific factual takeaways or ordered steps"],"detailedExplanation":"additional explanation when useful, otherwise empty string","implications":"evidence-supported implications when relevant, otherwise empty string","background":"brief context when useful, otherwise empty string","spokenAnswer":"a concise natural spoken version of the direct answer","followUps":["specific follow-up questions ending with ?"],"eventDates":[{"date":"exact date wording copied from the cited evidence","kind":"event|effective|deadline|registration|race_day","context":"what the date refers to","source":1}]}. ` +
+    `{"explanation":"Direct answer with inline citations [1], [2] and no raw URLs","keyPoints":["specific factual takeaways or ordered steps"],"detailedExplanation":"additional explanation when useful, otherwise empty string","implications":"evidence-supported implications when relevant, otherwise empty string","background":"brief context when useful, otherwise empty string","spokenAnswer":"a concise natural spoken version of the direct answer","followUps":["specific follow-up questions ending with ?"],"eventDates":[{"date":"exact date wording copied from the cited evidence","kind":"event|effective|deadline|registration|race_day","context":"what the date refers to","source":1}],"visualComponents":[{"type":"comparison_table","title":"...","columns":["...","..."],"rows":[["... [1]","... [2]"]]},{"type":"timeline","title":"...","items":[{"date":"exact date in evidence","kind":"event","title":"...","summary":"...","source":1}]},{"type":"checklist","title":"...","items":["evidence-grounded step [1]"]},{"type":"bar_chart","title":"...","items":[{"label":"...","value":12.5,"unit":"%","source":1}]}]}. ` +
     `Every factual paragraph must cite one or more supplied evidence items using only [1] through [${sources.length}]. Never cite an item that is not in the evidence block. Never invent prices, dates, facts or URLs. Never use em-dash or en-dash characters.`;
 
   const messages = [
@@ -546,6 +592,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
           background: cleanNoDash(rawInput.background || ''),
           spokenAnswer: cleanNoDash(rawInput.spokenAnswer || rawInput.explanation).slice(0, 420),
           eventDates: validatedEventDates(rawInput.eventDates, sources),
+          visualComponents: validateVisualComponents(rawInput.visualComponents, sources),
         };
       }
       rawInput = JSON.stringify(rawInput);
@@ -569,6 +616,7 @@ async function generateGroundedLlm(env, brand, question, sources, history, prefe
             background: cleanNoDash(obj.background || ''),
             spokenAnswer: cleanNoDash(obj.spokenAnswer || obj.explanation).slice(0, 420),
             eventDates: validatedEventDates(obj.eventDates, sources),
+            visualComponents: validateVisualComponents(obj.visualComponents, sources),
           };
         }
       } catch {
@@ -846,6 +894,7 @@ export async function newsQuery(req, env, json) {
       background: generated.background || null,
       spokenAnswer: generated.spokenAnswer || generated.answer,
       eventDates: Array.isArray(generated.eventDates) ? generated.eventDates : [],
+      visualComponents: Array.isArray(generated.visualComponents) ? generated.visualComponents : [],
       responsePreferences,
       infoTiles: buildInfoTiles(brand, sources),
       followUps: generated.followUps || buildFallbackFollowUps(brand, question, sources),
@@ -863,4 +912,4 @@ export async function newsQuery(req, env, json) {
   }
 }
 
-export { citationsAreGrounded, classifyEvidenceFreshness, validatedEventDates, normalizeResponsePreferences };
+export { citationsAreGrounded, classifyEvidenceFreshness, validatedEventDates, validateVisualComponents, normalizeResponsePreferences };
