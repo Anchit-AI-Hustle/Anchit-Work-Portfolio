@@ -79,6 +79,9 @@ export async function handleOrchestrationRequest(req, env, json) {
   if (req.method !== 'POST') {
     return json({ error: 'Method not allowed' }, 405);
   }
+  if (!unitsConfig.enabled) {
+    return json({ ok: false, status: 'runtime_not_connected', message: 'Orchestration is configured but not connected to Paperclip or AutoGPT. No workflow was started.' }, 503);
+  }
 
   let body = {};
   try {
