@@ -87,3 +87,24 @@ Compare verified gross sales with the ₹5,000–₹6,000/day objective. Do not 
 - Latest inspected GitHub main commit: f3885500d365de714fd57a2c3a29046c8c6491d7.
 - Latest Vercel production deployment inspected: READY, but built from older commit 91023d2217d7466127b1d7ff9032bb7650794ce5; do not infer the latest main commit is deployed.
 - Latest GitHub CI run inspected: 50245469966, failed in structural suites. Latest Cloudflare sync run 50245469833 failed the TeleSuite mobile QA at 768px due to 8px horizontal overflow in the TOI membership view; deployment step was skipped. These are unrelated to KDP book content but mean repository-wide green CI / latest Cloudflare sync is not established.
+
+
+## Run update — 18 December 2026, 15:16 IST
+
+### Repository state refresh
+- PR #466 (this queue) was merged at 2026-12-18T08:56:49Z; merge commit: e6753e7429a009ca526dceb50be90ac68dd18ed4.
+- The merged queue is now on the default branch. This does not imply a KDP catalogue export or title audit has been completed.
+- Latest observed main-head workflow batch is for commit 1bc614534be4617dc9d1cff4915df80fec1c7c36. At inspection, CI run 50269100074 and Cloudflare Sync run 50269100082 were queued/pending; Push on main and Code Quality runs 50269099120 and 50269098648 were also queued. No pass or deployment result is claimed while these are pending.
+- Cloudflare's earlier PR preview comments for queue commit 5457f10 reported failed builds and no deployment URL. The queue is documentation and should not be treated as a production runtime change.
+
+### Current public evidence refresh
+- Official KDP India transition guidance was rechecked on 18 Dec 2026. Amazon.in Kindle purchases end after 26 Feb 2027; Indian customers can purchase Kindle eBooks on Amazon.com from 1 Dec 2026. For India-only titles, KDP instructs publishers to retain India and add US only when they hold US distribution rights. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- KDPTop's 3 Dec 2026 report still estimates 5,906 monthly searches and 523 purchases for “kids drawing book” in October 2026, against 28,307 competing products. These are third-party rank/search estimates, not KDP sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- Its related “drawing books for kids 9–12” segment estimates 5,127 searches and 774 purchases against 4,513 products. This is a positioning hypothesis only; use age/step-by-step language only where the existing interior substantively supports it. Source: https://kdptop.com/research/keywords/drawing-book/
+
+### Connected account check
+- Gmail search for recent KDP/Kindle/Bookshelf/royalty/payment messages returned no new KDP statement or Bookshelf export. The matching recent messages were repository/CI notifications and unrelated promotions.
+- No authenticated KDP Bookshelf, Orders, Royalties, KENP or Payments report was retrieved in this run. The 1–18 Dec ₹250.30 estimate remains the last supplied royalty evidence; the earlier 26 processed orders / 722 KENP observation remains separate.
+
+### Next action remains
+P0 is still blocked on the owner-authenticated KDP Bookshelf **All titles** inventory and per-title territory/rights evidence. Do not edit title metadata or territories until the 16 visible titles, archived titles, editions, ASINs, formats and listing states have been reconciled.
