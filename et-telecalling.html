@@ -432,7 +432,7 @@ function renderAssistantResponse(wrapper,data,brand,urlAllowed,question){
  heading.textContent=labels[env.responseType||env.answerType]||'Answer';
  wrapper.append(heading);
  const lead=document.createElement('div');lead.className='assistant-lead';
- String(answer).split(/\n\s*\n|\n{2,}).map(part=>part.trim()).filter(Boolean).slice(0,8).forEach(part=>{const p=document.createElement('p');p.textContent=part.slice(0,2400);lead.append(p);});
+ String(answer).split(/\n\s*\n|\n{2,}/).map(part=>part.trim()).filter(Boolean).slice(0,8).forEach(part=>{const p=document.createElement('p');p.textContent=part.slice(0,2400);lead.append(p);});
  if(!lead.childElementCount){const p=document.createElement('p');p.textContent=answer;lead.append(p);}
  wrapper.append(lead);
  const freshnessLabels={live_recent:'Recent verified reporting',recent_reference:'Recent reference material',live_older:'Older live reporting',dated_reference:'Dated reference material',undated_reference:'Publication date unavailable',live_and_reference:'Live and indexed sources',indexed_reference:'Indexed reference material',unavailable:'Freshness unavailable'};
