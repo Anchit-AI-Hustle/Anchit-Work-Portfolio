@@ -9,6 +9,9 @@ export default {
     if (path === '/et-telecalling/assets/experience.css') {
       return new Response(experienceCss, { headers: { 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' } });
     }
+    if ((path === '/et-telecalling/api/news/query' || path === '/et-telecalling/api/news/query/') && env.NEWS_QUERY) {
+      return env.NEWS_QUERY.fetch(request);
+    }
     if (path === '/et-telecalling/api/assistant' ||
         path === '/et-telecalling/api/agents' ||
         path.startsWith('/et-telecalling/api/agents/')) {
