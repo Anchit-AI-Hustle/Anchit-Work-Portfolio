@@ -135,8 +135,19 @@ async function runBrowserQa(customerRefUrl) {
           for (const brand of ['et', 'toi', 'health', 'marathon']) {
             await page.click(`[data-shop="${brand}"]`);
             await page.waitForTimeout(500);
-            const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-            check(`[${width}] membership:${brand} no horizontal scroll`, over <= 0, `overflow ${over}px`);
+            const geometry = await page.evaluate(() => ({
+              overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              offenders: [...document.querySelectorAll('body *')].filter((el) => {
+                const r = el.getBoundingClientRect();
+                return r.width > 0 && r.right > innerWidth + 2 && !el.closest('.workspace-sidebar');
+              }).slice(0, 8).map((el) => ({
+                tag: el.tagName, id: el.id,
+                className: typeof el.className === 'string' ? el.className : '',
+                right: Math.round(el.getBoundingClientRect().right),
+                width: Math.round(el.getBoundingClientRect().width)
+              }))
+            }));
+            check(`[${width}] membership:${brand} no horizontal scroll`, geometry.overflow <= 0, `overflow ${geometry.overflow}px; offenders=${JSON.stringify(geometry.offenders)}`);
 
             if (width === 1440) {
               const imgs = await page.evaluate((b) => {
