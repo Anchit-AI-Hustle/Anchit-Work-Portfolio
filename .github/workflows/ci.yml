@@ -62,6 +62,9 @@ jobs:
       - name: Build portfolio and How-To Engine
         run: npm run build
 
+      - name: Verify the built Movies route and static player assets
+        run: node scripts/movies-check.mjs --built
+
       - name: Verify sitemap manifest
         run: npm run test:sitemap
 
