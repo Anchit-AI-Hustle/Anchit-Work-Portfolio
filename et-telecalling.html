@@ -217,11 +217,24 @@ function stop(){running=false;generation++;if(pending){pending.abort();pending=n
         card.append(b);
       }else card.append(node('p','agent-meta','Your first briefing will appear here when verified information is available.'));
       const actions=node('div','agent-actions');
+      const edit=node('button','', 'Edit settings');edit.type='button';edit.onclick=()=>{
+        if(card.querySelector('.agent-edit-form'))return;
+        const form=node('form','agent-edit-form');form.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0;padding:12px;border:1px solid #ddd;border-radius:10px';
+        const field=(label,type,value,wide=false)=>{const wrap=node('label','',label);wrap.style.cssText=wide?'grid-column:1/-1;display:grid;gap:4px':'display:grid;gap:4px';const input=node(type==='textarea'?'textarea':'input','');if(type!=='textarea')input.type=type;input.value=value||'';input.style.cssText='width:100%;min-width:0;padding:8px;border:1px solid #cfd3d8;border-radius:7px';wrap.append(input);form.append(wrap);return input;};
+        const name=field('Agent name','text',a.name);const topics=field('Topics (comma separated)','text',(a.topics||[]).join(', '));
+        const objective=field('Objective','textarea',a.objective,true);objective.rows=3;
+        const frequencyWrap=node('label','','Frequency');frequencyWrap.style.cssText='display:grid;gap:4px';const frequency=node('select','');['Daily','Weekly'].forEach(v=>{const option=node('option','',v);option.value=v;frequency.append(option);});frequency.value=a.frequency||'Daily';frequencyWrap.append(frequency);form.append(frequencyWrap);
+        const delivery=field('Delivery time','time',a.deliveryTime||'08:00');
+        const languageWrap=node('label','','Language');languageWrap.style.cssText='display:grid;gap:4px';const language=node('select','');['English','Hindi','Hinglish'].forEach(v=>{const option=node('option','',v);option.value=v;language.append(option);});language.value=a.config?.language||'English';languageWrap.append(language);form.append(languageWrap);
+        const coverage=field('Geographic coverage','text',a.config?.coverage||'India and Global');const depth=field('Briefing depth','text',a.config?.depth||'Important developments + analysis');
+        const status=node('p','agent-form-status','Changes apply to future briefings.');status.style.cssText='grid-column:1/-1;font-size:12px;margin:0';
+        const save=node('button','agent-save','Save changes');save.type='submit';const cancel=node('button','','Cancel');cancel.type='button';cancel.onclick=()=>form.remove();form.append(save,cancel,status);card.insertBefore(form,actions);
+        form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)return;const topicList=topics.value.split(',').map(x=>x.trim()).filter(Boolean);if(!topicList.length){status.textContent='Add at least one topic.';return;}save.disabled=true;save.textContent='Saving…';const result=await api('/'+encodeURIComponent(a.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.value.trim(),topics:topicList,objective:objective.value.trim(),frequency:frequency.value,deliveryTime:delivery.value||'08:00',timezone:a.timezone||'Asia/Kolkata',config:{language:language.value,coverage:coverage.value,depth:depth.value}})});if(!result.ok){save.disabled=false;save.textContent='Save changes';status.textContent=result.data.message||'Settings could not be saved. Try again.';return;}await refresh(brand);});
+      };
       const run=node('button','', 'Run now');run.type='button';run.onclick=async()=>{run.disabled=true;const x=await api('/'+encodeURIComponent(a.id)+'/run',{method:'POST'});run.disabled=false;await refresh(brand);if(!x.ok)alert(x.data.message||'A briefing could not be generated from the available evidence yet.');};
-      const toggle=node('button','',a.status==='active'?'Pause':'Resume');toggle.type='button';toggle.onclick=async()=>{toggle.disabled=true;await api('/'+encodeURIComponent(a.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:a.status==='active'?'paused':'active'})});await refresh(brand);};
-      const del=node('button','', 'Delete');del.type='button';del.onclick=async()=>{if(!confirm('Delete this personal news agent and its briefing history?'))return;await api('/'+encodeURIComponent(a.id),{method:'DELETE'});await refresh(brand);};
-      actions.append(run,toggle,del);card.append(actions);grid.append(card);
-    }
+      const toggle=node('button','',a.status==='active'?'Pause':'Resume');toggle.type='button';toggle.onclick=async()=>{toggle.disabled=true;const result=await api('/'+encodeURIComponent(a.id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:a.status==='active'?'paused':'active'})});if(!result.ok)alert(result.data.message||'The agent status could not be changed.');await refresh(brand);};
+      const del=node('button','', 'Delete');del.type='button';del.onclick=async()=>{if(!confirm('Delete this personal news agent and its briefing history?'))return;del.disabled=true;const result=await api('/'+encodeURIComponent(a.id),{method:'DELETE'});if(!result.ok)alert(result.data.message||'The agent could not be deleted.');await refresh(brand);};
+            actions.append(edit,run,toggle,del);card.append(actions);grid.append(card);}
     if(agents.length)box.append(grid);
     if(result.data.notice)box.append(node('p','agent-notice',result.data.notice));
     else box.append(node('p','agent-notice','Free allowance: one active personal agent per browser. Premium limits require verified subscription access.'));
