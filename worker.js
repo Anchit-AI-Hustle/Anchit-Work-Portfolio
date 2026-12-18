@@ -17,6 +17,7 @@ import { handleCascade, handleAnalysis, handleTts, handleChatStream } from './ap
 import { handleTelecallingRequest, runScheduledSync } from './news-rag/telecalling-worker.mjs';
 
 import { handleMyra, MyraTrip } from './myra/worker.mjs';
+import { handleBusinessDeck } from './d2c-business-deck/handler.mjs';
 export { GameRoom, Lobby, Board, MyraTrip };
 
 const VERCEL = 'https://anchit-work-portfolio-anchit-ai-hustle.vercel.app';
@@ -58,6 +59,12 @@ export default {
     let path = url.pathname;
 
     if (path.startsWith('/net/')) return handleNet(request, env, ctx);
+
+    // NOOKMORPH business workspace: authenticated, served only from here, and
+    // deliberately absent from www/ so no business figure is a public asset.
+    if (path === '/d2c-business-deck' || path.startsWith('/d2c-business-deck/')) {
+      return handleBusinessDeck(request, env);
+    }
 
     if (path === '/teleprompter' || path === '/teleprompter/') {
       return Response.redirect('https://teleprompter.anchit-tandon.com/', 308);
