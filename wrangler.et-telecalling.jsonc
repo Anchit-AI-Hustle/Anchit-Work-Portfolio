@@ -11,13 +11,15 @@
     { "pattern": "anchit-tandon.com/et-telecalling", "zone_name": "anchit-tandon.com" },
     { "pattern": "anchit-tandon.com/et-telecalling/", "zone_name": "anchit-tandon.com" },
     { "pattern": "anchit-tandon.com/et-telecalling*", "zone_name": "anchit-tandon.com" },
-    { "pattern": "anchit-tandon.com/assets/et-telecalling-experience.css", "zone_name": "anchit-tandon.com" }
+    { "pattern": "anchit-tandon.com/assets/et-telecalling-experience.css", "zone_name": "anchit-tandon.com" },
+    { "pattern": "anchit-tandon.com/assets/adaptive-assistant.js", "zone_name": "anchit-tandon.com" },
+    { "pattern": "anchit-tandon.com/api/personal-agents*", "zone_name": "anchit-tandon.com" }
   ],
   "observability": { "enabled": true },
   "rules": [
     {
       "type": "Text",
-      "globs": ["**/*.html", "**/*.css"],
+      "globs": ["**/*.html", "**/*.css", "**/adaptive-assistant.js"],
       "fallthrough": false
     }
   ],
