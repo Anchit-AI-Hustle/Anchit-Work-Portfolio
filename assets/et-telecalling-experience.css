@@ -177,3 +177,8 @@ label{font-size:13px}
  .assistant-answer-card{padding:13px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+.assistant-line-chart{display:block;width:100%;height:auto;min-height:170px;overflow:visible}
+.assistant-line-path{fill:none;stroke:var(--assistant-chart-line,#a3262b);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.assistant-line-point{fill:#fff;stroke:var(--assistant-chart-line,#a3262b);stroke-width:3}
+.assistant-line-label{fill:#68717a;font:11px system-ui,sans-serif}
