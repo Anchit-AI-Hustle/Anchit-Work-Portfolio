@@ -1,0 +1,164 @@
+{
+  "id": "meter-down",
+  "title": "METER DOWN",
+  "status": "screenplay-draft",
+  "runtime_target_s": 1320,
+  "runtime_target": "22:00",
+  "fps": 24,
+  "resolution": "1920x1080",
+  "aspect_ratio": "16:9",
+  "render_status": "not-started",
+  "release_status": "not-released",
+  "source_screenplay": "/movies/meter-down/screenplay.md",
+  "production_method": "code-drawn 2D animation; no photoreal generation",
+  "continuity": {
+    "bablu_auto": "Same green-and-yellow Gurgaon auto silhouette, proportions and meter in every era.",
+    "meter": "Fare remains ₹137.50 until the exact-change payoff; era display may temporarily replace the fare.",
+    "priya": "Same interview folder and recognisable clothing silhouette in all eras.",
+    "dev": "Same cracked phone and recognisable clothing silhouette in all eras.",
+    "tommy": "Same street-dog markings, proportions and age-neutral design in every era; no dialogue.",
+    "location": "Same neem tree and Sharma Chai Hub location, with era-specific construction and signage."
+  },
+  "characters": [
+    { "id": "bablu", "name": "Bablu", "reference_status": "not-created", "voice_status": "not-recorded" },
+    { "id": "priya", "name": "Priya", "reference_status": "not-created", "voice_status": "not-recorded" },
+    { "id": "dev", "name": "Dev", "reference_status": "not-created", "voice_status": "not-recorded" },
+    { "id": "tommy", "name": "Tommy", "reference_status": "not-created", "voice_status": "not-applicable" },
+    { "id": "meter-voice", "name": "Meter Voice", "reference_status": "not-created", "voice_status": "not-recorded" }
+  ],
+  "scenes": [
+    {
+      "n": 1, "era":  "1977", "title": "The fare that will not move",
+      "start_s": 0, "end_s": 180, "duration_s": 180,
+      "palette": ["#b8793e", "#e4bd79", "#34251b"],
+      "location": "Gurgaon road and neem tree",
+      "beats": ["Bablu and Tommy establish the auto and the ₹137.50 fare", "Meter lever changes display to 1977", "Coin spins and triggers the title transition"],
+      "shots": [
+        { "id": "S01-001", "start_s": 0, "end_s": 32, "type": "wide", "action": "Dusty milestone and neem tree; auto enters frame" },
+        { "id": "S01-002", "start_s": 32, "end_s": 68, "type": "medium", "action": "Bablu drives; Tommy sleeps on rear bench" },
+        { "id": "S01-003", "start_s": 68, "end_s": 105, "type": "insert", "action": "Meter shows ₹137.50, lever trembles and display changes to 1977" },
+        { "id": "S01-004", "start_s": 105, "end_s": 145, "type": "wide", "action": "Period bicycle and hand-painted bus pass the same corner" },
+        { "id": "S01-005", "start_s": 145, "end_s": 180, "type": "close-up-transition", "action": "Coin spins upright; circular wipe into title" }
+      ],
+      "audio": { "dialogue": "pending", "foley": "pending", "score": "pending" },
+      "render_status": "not-started"
+    },
+    {
+      "n": 2, "era": "1997", "title": "Same corner, different century",
+      "start_s": 180, "end_s": 390, "duration_s": 210,
+      "palette": ["#176f78", "#c84d9c", "#171a29"],
+      "location": "Sharma Chai Hub wooden stall",
+      "beats": ["Priya and Dev board with interview deadline", "The meter triggers a 1997 jump", "Tommy remains unchanged across eras"],
+      "shots": [
+        { "id": "S02-001", "start_s": 180, "end_s": 218, "type": "establishing", "action": "Wooden tea stall, CRT glow and peeling poster" },
+        { "id": "S02-002", "start_s": 218, "end_s": 260, "type": "two-shot", "action": "Priya boards with folder; Dev follows with chunky phone" },
+        { "id": "S02-003", "start_s": 260, "end_s": 305, "type": "medium", "action": "Interview banter and watch check at 9:12" },
+        { "id": "S02-004", "start_s": 305, "end_s": 350, "type": "transition", "action": "Wheels stay still while background redraws to 1997" },
+        { "id": "S02-005", "start_s": 350, "end_s": 390, "type": "reaction", "action": "Priya recognises Tommy; scooter splash wipes to next era" }
+      ],
+      "audio": { "dialogue": "pending", "foley": "pending", "score": "pending" },
+      "render_status": "not-started"
+    },
+    {
+      "n": 3, "era": "2007", "title": "The first shortcut",
+      "start_s": 390, "end_s": 600, "duration_s": 210,
+      "palette": ["#b5dc45", "#2585bd", "#26323b"],
+      "location": "Flyover construction and repeating lane",
+      "beats": ["GPS shortcut fails in construction traffic", "Road loops repeatedly around the tea stall", "Passengers walk the auto together and stop the loop"],
+      "shots": [
+        { "id": "S03-001", "start_s": 390, "end_s": 430, "type": "wide", "action": "Half-built flyover and early mobile-era shops" },
+        { "id": "S03-002", "start_s": 430, "end_s": 470, "type": "two-shot", "action": "Dev shows chunky phone GPS; Bablu rejects shortcut" },
+        { "id": "S03-003", "start_s": 470, "end_s": 515, "type": "montage", "action": "Meter counts years; lane loops back to tin-roof stall" },
+        { "id": "S03-004", "start_s": 515, "end_s": 555, "type": "insert", "action": "Chalk arrow reads AAGE SE NAHI, SAATH SE" },
+        { "id": "S03-005", "start_s": 555, "end_s": 600, "type": "wide", "action": "Passengers walk auto together; Tommy leads; meter freezes" }
+      ],
+      "audio": { "dialogue": "pending", "foley": "pending", "score": "pending" },
+      "render_status": "not-started"
+    },
+    {
+      "n": 4, "era": "2026", "title": "The interview",
+      "start_s": 600, "end_s": 810, "duration_s": 210,
+      "palette": ["#252a31", "#d27b36", "#111820"],
+      "location": "Rainy Gurgaon office district",
+      "beats": ["Priya has two minutes to reach interview", "Bablu refuses to abandon passengers", "Meter rejects fare and rain freezes"],
+      "shots": [
+        { "id": "S04-001", "start_s": 600, "end_s": 642, "type": "establishing", "action": "Rainy contemporary skyline and blocked road" },
+        { "id": "S04-002", "start_s": 642, "end_s": 684, "type": "close-up", "action": "Priya watch reads 9:28; folder held tight" },
+        { "id": "S04-003", "start_s": 684, "end_s": 726, "type": "medium", "action": "Bablu promises to take both passengers to the gate" },
+        { "id": "S04-004", "start_s": 726, "end_s": 768, "type": "insert", "action": "Notes and coins rejected; washer and token searched" },
+        { "id": "S04-005", "start_s": 768, "end_s": 810, "type": "transition", "action": "Tommy paws folder; thunder becomes future vehicle hum" }
+      ],
+      "audio": { "dialogue": "pending", "foley": "pending", "score": "pending" },
+      "render_status": "not-started"
+    },
+    {
+      "n": 5, "era": "2047", "title": "The perfect city",
+      "start_s": 810, "end_s": 1080, "duration_s": 270,
+      "palette": ["#55d9dc", "#a5e8df", "#153747"],
+      "location": "Solar Gurgaon and delivery kiosk",
+      "beats": ["Automation offers absurd route optimisation", "Six possible future interview campuses appear", "Passengers collaborate to operate the old meter"],
+      "shots": [
+        { "id": "S05-001", "start_s": 810, "end_s": 860, "type": "wide", "action": "Solar glass city; unchanged auto contrasts with electric pods" },
+        { "id": "S05-002", "start_s": 860, "end_s": 915, "type": "screen-insert", "action": "Route avatar says fastest route is to stop being here" },
+        { "id": "S05-003", "start_s": 915, "end_s": 970, "type": "medium", "action": "Priya refuses automated one-line résumé" },
+        { "id": "S05-004", "start_s": 970, "end_s": 1025, "type": "wide", "action": "Projected arrows return to neem tree; Tommy ignores projections" },
+        { "id": "S05-005", "start_s": 1025, "end_s": 1080, "type": "group", "action": "Priya, Dev and Bablu operate lever together; display advances to 2087" }
+      ],
+      "audio": { "dialogue": "pending", "foley": "pending", "score": "pending" },
+      "render_status": "not-started"
+    },
+    {
+      "n": 6, "era": "2087", "title": "Exact change",
+      "start_s": 1080, "end_s": 1320, "duration_s": 240,
+      "palette": ["#22263e", "#e0b878", "#476d57"],
+      "location": "Neem tree community stop",
+      "beats": ["Passengers combine tokens and personal items", "Meter recognises shared responsibility as exact change", "Return to 2026 at 9:29 and Tommy's permanent-passenger receipt"],
+      "shots": [
+        { "id": "S06-001", "start_s": 1080, "end_s": 1128, "type": "wide", "action": "Quiet indigo city, reclaimed greenery and mature neem tree" },
+        { "id": "S06-002", "start_s": 1128, "end_s": 1176, "type": "insert", "action": "Meter displays ₹137.50; passengers gather coins, token and washer" },
+        { "id": "S06-003", "start_s": 1176, "end_s": 1224, "type": "close-up", "action": "Priya notices the tiny symbol beside the fare" },
+        { "id": "S06-004", "start_s": 1224, "end_s": 1272, "type": "group", "action": "Priya, Dev, Bablu and Tommy contribute their meaningful objects" },
+        { "id": "S06-005", "start_s": 1272, "end_s": 1320, "type": "payoff", "action": "Meter says PAID; return to 2026, 9:29, Tommy receipt and paw-print tag" }
+      ],
+      "audio": { "dialogue": "pending", "foley": "pending", "score": "pending" },
+      "render_status": "not-started"
+    }
+  ],
+  "asset_register": {
+    "existing_teaser_assets": [
+      "/movies/meter-down/teaser.mp4",
+      "/movies/meter-down/hls/master.m3u8",
+      "/movies/meter-down/teaser-poster-1600.webp",
+      "/movies/meter-down/teaser-poster-960.webp",
+      "/movies/meter-down/subtitles-hinglish.vtt"
+    ],
+    "existing_look_test": "/movies/meter-down/test-bablu-motion-4s.mp4",
+    "feature_scene_renders": [],
+    "feature_master": null,
+    "feature_hls": null,
+    "feature_subtitles": null,
+    "feature_chapters": null
+  },
+  "pipeline": {
+    "renderer": "not-yet-verified",
+    "voice_generation": "not-started",
+    "music_and_foley": "not-started",
+    "assembly": "not-started",
+    "execution_policy": "Cloud-first. Do not render on the user's computer unless OS-level CPU and memory limits can be enforced and the machine is idle, plugged in and thermally safe.",
+    "cost_policy": "Use existing free/local tools and licensed assets only; no paid credits or new accounts."
+  },
+  "release_gates": [
+    "Approve screenplay and lock scene timings",
+    "Create character and prop reference sheets",
+    "Verify one reproducible zero-cost renderer and audio pipeline",
+    "Render and inspect a small first scene batch",
+    "Complete all six scenes and continuity review",
+    "Record dialogue, score and foley with rights-cleared sources",
+    "Assemble and verify a complete 22-minute master",
+    "Create English subtitles and validate every cue against final edit",
+    "Create ordered chapters and feature poster",
+    "Generate MP4 and HLS delivery package and validate every segment",
+    "Pass desktop and mobile playback, accessibility, SEO and cache checks",
+    "Only then change catalogue status to released"
+  ]
+}
