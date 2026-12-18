@@ -201,6 +201,39 @@ async function runBrowserQa(customerRefUrl) {
     const afterOwned = await page.textContent('#shopSelected');
     check('Owned entitlement excludes ET from shortlist', afterOwned.includes('1 membership'), afterOwned);
 
+    // Customer journeys: each property has its own branded journey, official CTA and guardrails.
+    await page.click('#tab-growth-lab');
+    const journeyOptions = await page.$eval('#surface option', (els) => els.map((el) => el.value));
+    check('Customer journey lab includes ET, TOI, Health+ and Marathon scenarios', ['article','toi','health','marathon'].every((x) => journeyOptions.includes(x)), journeyOptions.join(','));
+    await page.selectOption('#surface', 'toi');
+    check('TOI journey preview uses TOI branding and plans URL', (await page.textContent('#previewBrand')).includes('THE TIMES OF INDIA') && (await page.getAttribute('#previewCta','href')).includes('/TOI/plans'), '');
+    await page.selectOption('#surface', 'health');
+    check('Health+ journey preview uses Health+ branding and programme CTA', (await page.textContent('#previewBrand')).includes('TIMES HEALTH+') && (await page.getAttribute('#previewCta','href')).includes('timeshealthplus.com'), '');
+    await page.selectOption('#surface', 'marathon');
+    check('Marathon journey preview uses event-specific branding and official event CTA', (await page.textContent('#previewBrand')).includes('TIMES MARATHON') && (await page.getAttribute('#previewCta','href')).includes('/times-events/marathon'), '');
+    await page.selectOption('#surface', 'article');
+    await page.selectOption('#leadExisting', '');
+    await page.click('#addRecommended');
+    check('Cross-sell shortlist requires confirmed existing-membership status', (await page.textContent('#leadStatus')).includes('Confirm the customer'), await page.textContent('#leadStatus'));
+    await page.selectOption('#leadExisting', 'et');
+    await page.click('#addRecommended');
+    check('Duplicate ET Prime recommendation is blocked', (await page.textContent('#leadStatus')).includes('duplicate purchase'), await page.textContent('#leadStatus'));
+    await page.selectOption('#leadExisting', 'none');
+    await page.selectOption('#objection', 'no-contact');
+    await page.click('#addRecommended');
+    check('Do-not-contact blocks the sales recommendation', (await page.textContent('#leadStatus')).includes('declined contact'), await page.textContent('#leadStatus'));
+
+    // Membership Concierge has its own decision-support use cases.
+    await page.click('#tab-memberconcierge');
+    const conciergeText = await page.textContent('#memberconcierge');
+    check('Membership Concierge exposes entitlement, comparison and support journeys', conciergeText.includes('Compare the real offer') && conciergeText.includes('Check what I already own') && conciergeText.includes('Resolve a purchase issue'), '');
+
+    // TeleSuite tab exposes a distinct operational execution path.
+    await page.click('#tab-telesuite');
+    const suiteText = await page.textContent('#telesuite');
+    check('AI TeleSuite tab separates Customer 360, dialer, copilot and QA layers', ['CUSTOMER 360','NATIVE DIALER','AI COPILOT','QA & MIS'].every((x) => suiteText.includes(x)), '');
+    check('AI TeleSuite tab links to the actual product workspace', (await page.getAttribute('#telesuite a.primarylink','href')).includes('ai-tele-suite.anchit-tandon.com'), '');
+
     // Telecaller workspace permission gate
     await page.click('#tab-salesdesk');
     const copyDisabledBefore = await page.isDisabled('#sdCopy');
