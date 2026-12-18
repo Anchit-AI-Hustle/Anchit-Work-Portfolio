@@ -100,6 +100,7 @@ const assets = [
   'medanta-study',
   'epoch-times',
   'd2c-idea',
+  'd2c-storefront',
   'toi-product-strategy.html',
   'et-product-strategy.html',
   'et-gtm-operations.html',
