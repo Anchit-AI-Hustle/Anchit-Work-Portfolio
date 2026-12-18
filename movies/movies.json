@@ -95,10 +95,8 @@
       "poster": "/movies/meter-down/teaser-poster-1600.webp",
       "poster_card": "/movies/meter-down/teaser-poster-960.webp",
       "sources": {
-        "hls": "/movies/meter-down/hls/master.m3u8",
-        "mp4": "/movies/meter-down/teaser.mp4"
+        "hls": "/movies/meter-down/hls/master.m3u8"
       },
-      "download": "/movies/meter-down/teaser.mp4",
       "subtitles": [
         {
           "lang": "en",
