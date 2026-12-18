@@ -41,6 +41,16 @@ function localFile(urlPath, context) {
   return file;
 }
 
+function validateMp4(urlPath, context) {
+  const file = localFile(urlPath, context);
+  if (!file) return;
+  const size = statSync(file).size;
+  const cloudflareStaticLimit = 25 * 1024 * 1024;
+  if (size > cloudflareStaticLimit) {
+    fail(context + ': ' + urlPath + ' is ' + size + ' bytes and exceeds Cloudflare static asset limit (25 MiB); use a verified object-storage origin or remove the public reference');
+  } else pass(context + ': within Cloudflare 25 MiB static asset limit');
+}
+
 function seconds(stamp) {
   const m = /^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})$/.exec(stamp);
   if (!m) return NaN;
@@ -103,8 +113,8 @@ function validateEntry(entry, context, requirePlayable) {
     if (!entry.poster) fail(context + ': released entry has no poster');
   }
   if (entry.sources?.hls) validateHls(entry.sources.hls, entry.runtime_s, context);
-  if (entry.sources?.mp4) localFile(entry.sources.mp4, context + ' MP4');
-  if (entry.download) localFile(entry.download, context + ' download');
+  if (entry.sources?.mp4) validateMp4(entry.sources.mp4, context + ' MP4');
+  if (entry.download) validateMp4(entry.download, context + ' download');
   for (const subtitle of entry.subtitles || []) {
     if (!subtitle.lang || !subtitle.label) fail(context + ': subtitle language and label are required');
     validateVtt(subtitle.src, entry.runtime_s, context + ' subtitles');
