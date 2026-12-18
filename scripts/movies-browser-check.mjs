@@ -22,6 +22,7 @@ try {
   const catalogue = await catalogueResponse.json();
   assert.equal(catalogue.films.length, 4);
   assert.equal(catalogue.in_production.length, 2);
+  await page.waitForFunction(() => window.Hls && typeof window.Hls.isSupported === 'function', undefined, { timeout: 15000 });
 
   // Exercise the first three full HLS masters serially. This is a playback
   // smoke, not a render: each film is allowed one active decoder at a time.
