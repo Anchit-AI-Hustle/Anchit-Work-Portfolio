@@ -1,9 +1,9 @@
 // Complete Structured RAG Corpus for ET (Consumer, Prime, B2B, ePaper),
 // TOI (Consumer, TOI+, Cities, ETimes, Sports, Voices), Times Health+, and Times Marathon.
 const CORPUS_META = {
-  updatedAt: '2026-12-11',
+  updatedAt: '2026-12-18',
   domains: ['et', 'toi', 'health', 'marathon'],
-  totalSources: 58,
+  totalSources: 56,
 };
 
 const CHUNKS = [
@@ -304,41 +304,29 @@ const CHUNKS = [
   {
     id: 'et-plans-pricing',
     domain: 'et',
-    title: 'ET Prime Subscription Plans & Pricing',
+    title: 'ET Prime Subscription Plans, Live Pricing & Eligibility',
     url: 'https://buy.indiatimes.com/ET/plans',
-    keywords: ['et prime', 'price', 'pricing', 'cost', 'plan', '6+6', '1+1', '2+2', '2699', '3899', '6499', 'discount', '50%'],
-    content:
-      'ET Prime annual membership tiers on buy.indiatimes.com/ET/plans (reference offers, 50% off): ' +
-      'Essential ET Prime at Rs 250/month (billed Rs 2,999 annually); ' +
-      'Most Popular ET Prime + AI Edge at Rs 417/month (billed Rs 4,999 annually); ' +
-      'Complete Access ET Prime + AI Edge + The Economist at Rs 583/month (billed Rs 6,999 annually). ' +
-      'Multi-year tenure bundles (1-Yr, 3-Yr, 5-Yr) and legacy BOGO tenures (6+6M Rs 2,699, 1+1Y Rs 3,899, 2+2Y Rs 6,499) vary by campaign. ' +
-      'Mobile web entry is at https://m.economictimes.com/plans.cms. ' +
-      'Academic edition (https://buy.indiatimes.com/ET/student): 1-Yr Rs 2,333, 3-Yr Rs 5,000, 5-Yr Rs 6,666. ' +
-      'Leadership edition (https://buy.indiatimes.com/ET/women): 1-Yr Rs 3,199, 2-Yr Rs 4,999, 3-Yr Rs 5,999. ' +
-      'Corporate & Campus group plans: https://buy.indiatimes.com/ET/corpcampusinfo.',
+    sourceType: 'official-reference',
+    keywords: ['et prime', 'price', 'pricing', 'cost', 'plan', 'billing', 'renewal', 'stock reports', 'alpha trades'],
+    content: 'ET Prime subscription offers, prices, billing periods, renewal terms and eligibility can change by campaign. Use https://buy.indiatimes.com/ET/plans to verify the live offer before quoting a price or promising a benefit. The official page highlights premium business journalism, Stock Reports Plus, Alpha Trades, Harvard Business Review exclusives, ET and TOI ePaper, Wealth Edition and eligible partner benefits. Confirm the exact included benefits, billed amount, taxes, renewal and cancellation terms for the customer account. Academic, leadership, corporate and campus offers must be checked on their respective official pages before being recommended.',
   },
   {
     id: 'et-benefits-tools',
     domain: 'et',
     title: 'ET Prime Market Tools & Editorial Benefits',
     url: 'https://buy.indiatimes.com/ET/plans',
-    keywords: ['stock reports plus', 'alpha trades', 'bigbull', 'stock analyzer', 'market mood', 'stock talk', 'epaper', 'wealth edition', 'hbr', 'investment ideas'],
-    content:
-      'ET Prime includes Alpha Trades (SEBI-registered analyst picks), Stock Reports Plus (4,000+ companies), Stock Analyzer (30+ parameters), ' +
-      'BigBull Portfolio, Market Mood, Stock Talk, Investment Ideas (6+ stories/day), ETPrime Exclusives (8+ stories/day, 1,500+ across 20+ sectors), ' +
-      'Harvard Business Review Exclusives, The Economist stories, ET & TOI ePaper (PDF & Digital View), ET Wealth weekly guide, Story Gifting Credits, ' +
-      'Investing & Wealth Masterclasses, and 90-95% fewer ads.',
+    sourceType: 'official-reference',
+    keywords: ['stock reports plus', 'alpha trades', 'epaper', 'wealth edition', 'hbr', 'business journalism'],
+    content: 'The official ET Prime page highlights Stock Reports Plus (4,000+ stock reports), Alpha Trades, Harvard Business Review exclusives, ET and TOI ePaper, Wealth Edition and additional editorial or partner benefits. Do not assume every tool, partner, ad reduction or masterclass is included in every plan. Verify the current offer and account entitlement.',
   },
   {
     id: 'et-complimentary-bundles',
     domain: 'et',
-    title: 'ET Prime Complimentary Cross-Property Subscriptions & Masterclasses',
+    title: 'ET Prime Complimentary Cross-Property Benefits',
     url: 'https://buy.indiatimes.com/ET/plans',
-    keywords: ['complimentary', 'free', 'toi+', 'docubay', 'timeshealth', 'yoga', 'masterclass', 'cross-sell', 'bundle'],
-    content:
-      'ET Prime includes 1 Year complimentary TOI+ (worth Rs 799 to Rs 1,999), 1 Year complimentary Docubay (worth Rs 999), ' +
-      'and 3 months of TimesHealth+ Daily Yoga free with a 1-year ET Prime plan, plus Masterclasses on Mutual Funds & ETFs, AI in Investing, International Investing, and Complete Wealth.',
+    sourceType: 'official-reference',
+    keywords: ['complimentary', 'toi+', 'docubay', 'timeshealth', 'yoga', 'masterclass', 'cross-sell', 'bundle'],
+    content: 'Some ET Prime offers may include complimentary TOI+, DocuBay, Times Health+ Daily Yoga or masterclasses. These benefits are offer-dependent. Confirm the current plan, duration, activation process and expiry date in the official checkout and customer account.',
   },
   {
     id: 'et-categories-verticals',
@@ -391,38 +379,31 @@ const CHUNKS = [
   {
     id: 'et-faqs-policies',
     domain: 'et',
-    title: 'ET Prime Policies, Payments, Trial, Refund & Access FAQs',
+    title: 'ET Prime Policies, Payments, Refund & Access FAQs',
     url: 'https://buy.indiatimes.com/ET/plans',
+    sourceType: 'official-reference',
     keywords: ['refund', 'cancel', 'trial', 'payment', 'upi', 'nri', 'international', 'print', 'invoice', 'renewal'],
-    content:
-      'ET Prime FAQ policies: No free trial on standard plans, and no refund once purchased. ' +
-      'Accepted payment modes include cards and UPI with auto-renewal. ' +
-      'Access works across desktop web, Android, and iOS, and is available internationally. Print newspaper home delivery is not included (digital ePaper is included).',
+    content: 'ET Prime trial, refund, cancellation, payment, renewal, invoice and device-access policies must be checked in the current official FAQ and selected offer terms. Never promise a refund, trial, payment method or access entitlement unless the live terms confirm it.',
   },
 
   // ==================== TOI & TOI+ PLATFORM ====================
   {
     id: 'toi-plans-pricing',
     domain: 'toi',
-    title: 'TOI+ Subscription Plans & Pricing',
+    title: 'TOI+ Subscription Plans, Live Pricing & Eligibility',
     url: 'https://buy.indiatimes.com/TOI/plans',
-    keywords: ['toi+', 'toi plus', 'times of india', 'price', 'pricing', '2599', '3899', '6499', '6+6', '1+1', '2+2'],
-    content:
-      'TOI+ plans on buy.indiatimes.com/TOI/plans offer 50% savings across three tenures: ' +
-      '6+6 Months at Rs 217/month (was Rs 433/month), billed at Rs 2,599; ' +
-      '1+1 Year at Rs 162/month (was Rs 325/month), billed at Rs 3,899; ' +
-      '2+2 Years at Rs 135/month (was Rs 271/month), billed at Rs 6,499.',
+    sourceType: 'official-reference',
+    keywords: ['toi+', 'toi plus', 'times of india', 'price', 'pricing', 'billing', 'renewal', 'epaper', 'newsletter'],
+    content: 'TOI+ offers, durations, prices, billing and renewal terms can change by campaign. Use https://buy.indiatimes.com/TOI/plans to verify the live offer and final billed amount before quoting a price. Check whether ePaper, ET Prime Elite or other partner benefits are included in the selected tier.',
   },
   {
     id: 'toi-benefits-tiers',
     domain: 'toi',
-    title: 'TOI+ Membership Tiers, ePaper & Bundled ET Prime Access',
+    title: 'TOI+ Membership Benefits & Partner Access',
     url: 'https://timesofindia.indiatimes.com/toi-plus',
-    keywords: ['toi+', 'toi epaper', 'etprime', '300+', 'newsletters', 'ad-free', '95% lesser ads', 'events', 'tiers'],
-    content:
-      'TOI+ tiers on timesofindia.indiatimes.com/toi-plus include TOI+, TOI+ & ePaper, and TOI+, ePaper & ETPrime. ' +
-      'Benefits include 300+ exclusive TOI+ stories monthly, TOI ePaper (PDF and Digital View), 6 curated weekly newsletters, subscriber-exclusive events, and 95% fewer ads. ' +
-      'Bundled TOI+ plans on buy.indiatimes.com/TOI/plans also include ETPrime membership, Stock Reports Plus (4,000+ companies), Big Bull Portfolio, ET ePaper, and ET Wealth Edition.',
+    sourceType: 'official-reference',
+    keywords: ['toi+', 'toi epaper', 'etprime', '300+', 'newsletters', 'events', 'tiers'],
+    content: 'The official TOI+ page describes 300+ exclusive stories each month, subscriber-only events and six weekly newsletters. Higher offers may include TOI ePaper and an ET Prime Elite subscription. Confirm the selected tier, ad experience, included partner benefits, duration and renewal terms on the live plan page.',
   },
   {
     id: 'toi-platform-sections',
@@ -473,14 +454,11 @@ const CHUNKS = [
   {
     id: 'health-yoga-program',
     domain: 'health',
-    title: 'Times Health+ Online Daily Yoga Classes & Program Structure',
+    title: 'Times Health+ Online Yoga Classes & Programme Structure',
     url: 'https://timeshealthplus.com/TH/plans',
-    keywords: ['times health+', 'times health', 'yoga', 'online yoga', 'batches', 'morning', 'evening', 'instructors', 'the yoga institute', 'surakshit goswami', 'apurva', 'shynee', 'sneha rathi'],
-    content:
-      'Times Health+ (timeshealthplus.com/TH/plans) offers daily 1-hour live online yoga and wellness sessions from home with flexible slot switching. ' +
-      'Morning and evening batches run across multiple time slots, with daily class links and smart reminders via WhatsApp and email plus 24x7 support. ' +
-      'Instructors include Apurva & Shynee, The Yoga Institute (105+ years legacy), Yogacharya Surakshit Goswami, Sneha Rathi, Vinita Sakpal, and Vinay Zende. ' +
-      '1 year of ET Prime includes 3 months of TimesHealth+ Daily Yoga complimentary.',
+    sourceType: 'official-reference',
+    keywords: ['times health+', 'times health', 'yoga', 'online yoga', 'batches', 'morning', 'evening', 'instructors', 'pranayama', 'meditation'],
+    content: 'Times Health+ lists guided yoga and wellness programmes with instructor-led formats. Current instructors, session duration, available batches, class links, reminders and support hours must be checked on the live programme page. Eligible ET Prime offers may include a complimentary Times Health+ Daily Yoga period; verify the exact entitlement and expiry in the customer account.',
   },
   {
     id: 'health-yoga-modules-audiences',
@@ -497,14 +475,11 @@ const CHUNKS = [
   {
     id: 'health-diet-plans',
     domain: 'health',
-    title: 'Times Health+ Personalised Diet Plans & Free Health Tools',
+    title: 'Times Health+ Nutrition & Personalised Diet Programmes',
     url: 'https://timeshealthplus.com/TH/diet-plans',
-    keywords: ['diet', 'dietitian', 'nutrition', 'weight loss', 'pcos', 'diabetes', 'thyroid', 'gut health', 'new mothers', '64/day', 'emi', 'bmi', 'calculator'],
-    content:
-      'Times Health+ Diet Plans (timeshealthplus.com/TH/diet-plans) provide dietitian-led nutrition built around home-cooked Indian food: ' +
-      'plans start from Rs 64/day (up to 50% off, No Cost EMI on 3 & 6 months) with weekly 1-on-1 dietitian check-ins (Mon-Sat, 10 AM to 6 PM). ' +
-      'Covers 16+ wellness goals including thyroid, weight loss, gut health, new mothers, PCOS, and diabetes, with 2,500+ Indian meal combinations across 80 regional cuisines and 1,200+ clients guided. ' +
-      'Free tools include BMI check, calories & macros, diet-type quiz, diabetes risk check, PCOS symptom check, sleep cycle calculator, calories in Indian food, and meal swapper.',
+    sourceType: 'official-reference',
+    keywords: ['diet', 'dietitian', 'nutrition', 'weight loss', 'pcos', 'diabetes', 'thyroid', 'gut health', 'new mothers', 'emi', 'bmi', 'calculator'],
+    content: 'Times Health+ nutrition and diet programmes are described on https://timeshealthplus.com/TH/diet-plans. Programme formats, pricing, discounts, EMI eligibility, check-in cadence, support hours and available goals can change. Verify the current offer and support scope on the official page. Do not quote archived prices or promise a medical outcome.',
   },
   {
     id: 'health-corporate-wellness',
@@ -521,51 +496,21 @@ const CHUNKS = [
   {
     id: 'marathon-series-overview',
     domain: 'marathon',
-    title: 'Times Internet Half Marathon 4-City Series & Categories',
+    title: 'Times Marathon Event Hub & Edition-Specific Race Information',
     url: 'https://timeshealthplus.com/times-events/marathon',
+    sourceType: 'official-reference',
     keywords: ['marathon', 'times marathon', 'half marathon', 'hyderabad', 'bengaluru', 'mumbai', 'delhi', '3k', '5k', '10k', '21k', '21.1k', 'corporate', 'group'],
-    content:
-      'Times Marathon (timeshealthplus.com/times-events/marathon) is a 4-city running series by Times Internet: ' +
-      'Hyderabad Edition 2026, Bengaluru Edition 2026, Mumbai Edition 2027, and Delhi Edition 2027. ' +
-      'Standard race categories are 3K, 5K, 10K, and 21.1K Half Marathon (timed events use timing chips and issue certified results and e-certificates). ' +
-      'Group, corporate bulk bookings, and sponsorship inquiries are supported via the marathon portal.',
+    content: 'Times Marathon event editions, cities, dates, venues, race categories, registration windows and entry availability change. Use the official event hub https://timeshealthplus.com/times-events/marathon and select the specific edition before answering. Verify distances, cut-offs, minimum age, bib collection, fees, taxes, refund and transfer rules from that edition.',
   },
-  {
-    id: 'marathon-bengaluru-2026',
-    domain: 'marathon',
-    title: 'Bengaluru Marathon 2026 (Dec 20, 2026) Passes & Pricing',
-    url: 'https://timeshealthplus.com/times-events/marathon/bengaluru/2026',
-    keywords: ['bengaluru', 'bangalore', 'dec 20', 'kanteerava', 'classic run', 'premium pass', '2118', '6342', 'price', 'ticket'],
-    content:
-      'Times Internet Bengaluru Marathon 2026 takes place on December 20, 2026 at Sree Kanteerava Stadium with 3km, 5km, 10km, and 21km distances (min age 14+ for 10K). ' +
-      'Featured pass tiers on timeshealthplus.com/times-events/marathon/bengaluru/2026: ' +
-      '10K Classic Run at Rs 2,118 + taxes (25% off Rs 2,824): timing chip, on-route support, e-certificate, refreshments, jersey, bib, and finisher medal. ' +
-      '10K Premium Pass at Rs 6,342 GST included (50% off Rs 12,685): reserved parking, express bib collection, on-site physiotherapy, buffet breakfast, premium race kit, priority bag drop, separate start wave, and lounge access.',
-  },
-  {
-    id: 'marathon-delhi-rules-prizes',
-    domain: 'marathon',
-    title: 'Delhi Half Marathon Reference: Cut-offs, Bib Expo & Prize Money',
-    url: 'https://timeshealthplus.com/times-events/marathon/delhi/2026',
-    keywords: ['delhi', 'national stadium', 'bib', 'expo', 'cut-off', 'cutoff', 'prize money', 'refund', 'transfer', '2k', 'timing chip', '3125', '2499', '1874', '1249'],
-    content:
-      'Delhi Half Marathon (timeshealthplus.com/times-events/marathon/delhi/2026, Major Dhyan Chand National Stadium; Delhi 2026 ran March 29, 2026 with Delhi Edition 2027 upcoming): ' +
-      'Cut-off times: 21K Half Marathon 3h 30m, 10K 90 mins, 5K 60 mins, 2K Fun Run 60 mins (2K has no timing chip or prize money). ' +
-      'Prize money (Men & Women separate): 21.1K Overall Rs 35,000 / Rs 25,000 / Rs 15,000 and Age Group Rs 20,000 / Rs 15,000 / Rs 10,000; ' +
-      '10K Overall Rs 25,000 / Rs 15,000 / Rs 10,000 and Age Group Rs 15,000 / Rs 10,000 / Rs 5,000; ' +
-      '5K Overall Rs 10,000 / Rs 7,600 / Rs 5,000 and Age Group Rs 7,500 / Rs 5,000 / Rs 2,500. ' +
-      'Registrations are non-refundable and non-transferable; bib collection requires confirmation + valid ID (proxy allowed with ID copy + authorization letter). ' +
-      'iFinish Delhi listing reference prices (ifinish.in/running/TIHM25): Half Marathon Rs 3,125, 10K Rs 2,499, 5K Rs 1,874, 2K Fun Run Rs 1,249.',
-  },
+
   {
     id: 'marathon-hyderabad-articles',
     domain: 'marathon',
-    title: 'Hyderabad Marathon Recap, Partners & Runner Training Guides',
+    title: 'Hyderabad Marathon Historical Recap & Runner Guidance',
     url: 'https://timeshealthplus.com/times-events/marathon/article/135770620',
+    sourceType: 'historical-reference',
     keywords: ['hyderabad', 'partners', 'training', '10k', 'first race', 'recovery', 'hydration', 'medical'],
-    content:
-      'Times Internet Half Marathon Hyderabad Edition wrapped up in late 2026 with 3K, 5K, 10K, and 21K distances, supported by hydration, nutrition, diagnostics, physiotherapy, and hospital partners. ' +
-      'Interlinked runner guides on timeshealthplus.com/times-events/marathon cover choosing between 5K, 10K, and 21K, training for a first half marathon, race-day anxiety prep, and route medical station safety.',
+    content: 'This is a historical Hyderabad event recap, not a current registration listing. Use it only for historical context. For upcoming events, dates, distances, cut-offs, fees and registration, consult the current official Marathon event hub and selected edition.',
   },
 
   // ==================== TELECALLING & CROSS-PLATFORM RULES ====================
@@ -578,7 +523,7 @@ const CHUNKS = [
     content:
       'Assisted sales telecalling guidelines across ET Prime, TOI+, Times Health+, and Times Marathon: ' +
       '1) Ask permission and qualify primary need (investing/markets, daily news/ePaper, yoga/diet wellness, or marathon running) before pitching price. ' +
-      '2) For ET Prime / TOI+ cross-sell, verify existing entitlements first: 1-year ET Prime includes complimentary TOI+ and 3 months of TimesHealth+ Daily Yoga, and TOI+ higher plans include ETPrime. ' +
+      '2) For ET Prime / TOI+ cross-sell, verify existing entitlements first. Complimentary TOI+, Times Health+ or ET Prime partner benefits are offer-dependent and must be checked against the customer account and current official plan terms. ' +
       '3) Payment and security compliance: direct customers to official checkout links (buy.indiatimes.com or timeshealthplus.com) and never ask for verification codes or payment credentials. ' +
       '4) State official non-refundable terms honestly.',
   },
