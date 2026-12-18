@@ -15,6 +15,7 @@ import { renderDeckPage } from './page.mjs';
 
 const COOKIE = 'nm_deck';
 const BASE = '/d2c-business-deck';
+const LOGIN_URI = 'https://anchit-tandon.com/d2c-business-deck/session';
 
 const SECURITY_HEADERS = {
   'cache-control': 'no-store, no-cache, must-revalidate, private',
@@ -88,21 +89,14 @@ a{color:var(--accent)}
     if (!window.google || !google.accounts || !google.accounts.id) { fail('Google sign-in could not load. A blocker or offline connection stops it.'); return; }
     google.accounts.id.initialize({
       client_id: CLIENT_ID,
-      ux_mode: 'popup',
-      auto_select: true,
-      callback: function (resp) {
-        if (!resp || !resp.credential) { fail('No credential returned.'); return; }
-        fetch('${BASE}/session', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ credential: resp.credential })
-        }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-          .then(function (res) {
-            if (res.ok && res.d.ok) { window.location.href = '${BASE}/app'; }
-            else fail(res.d && res.d.message ? res.d.message : 'Sign-in was not accepted.');
-          })
-          .catch(function () { fail('Could not reach the sign-in service.'); });
-      }
+      // Full-page redirect, not a popup. A popup depends on third-party cookies
+      // and on the browser allowing a window that Google then navigates; when
+      // either is blocked the window opens blank and the user sees nothing at
+      // all, which is exactly what happened here. A top-level navigation has
+      // neither dependency and fails visibly instead of silently.
+      ux_mode: 'redirect',
+      login_uri: '${LOGIN_URI}',
+      auto_select: false
     });
     google.accounts.id.renderButton(document.getElementById('slot'), { theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'pill' });
   }
@@ -126,10 +120,29 @@ export async function handleBusinessDeck(request, env) {
 
   if (sub === '/session') {
     if (method !== 'POST') return json({ ok: false, message: 'POST only' }, 405);
-    let body;
-    try { body = await request.json(); } catch (e) { return json({ ok: false, message: 'Bad request body' }, 400); }
-    const result = await verifyGoogleIdToken(body && body.credential);
+    const type = (request.headers.get('content-type') || '').toLowerCase();
+    const isForm = type.indexOf('application/x-www-form-urlencoded') > -1 || type.indexOf('multipart/form-data') > -1;
+
+    // Google Identity Services posts the credential to login_uri as a form, and
+    // sets a matching g_csrf_token cookie first. Checking the two agree is what
+    // stops another site from posting a victim's credential here.
+    let credential = null;
+    if (isForm) {
+      let form;
+      try { form = await request.formData(); } catch (e) { return redirect(BASE + '?error=bad-form'); }
+      const sent = form.get('g_csrf_token');
+      const stored = readCookie(request, 'g_csrf_token');
+      if (!sent || !stored || sent !== stored) return redirect(BASE + '?error=csrf');
+      credential = form.get('credential');
+    } else {
+      let body;
+      try { body = await request.json(); } catch (e) { return json({ ok: false, message: 'Bad request body' }, 400); }
+      credential = body && body.credential;
+    }
+
+    const result = await verifyGoogleIdToken(credential);
     if (!result.ok) {
+      if (isForm) return redirect(BASE + '?error=' + encodeURIComponent(result.reason || 'refused'));
       return json({
         ok: false,
         message: result.denied
@@ -139,6 +152,7 @@ export async function handleBusinessDeck(request, env) {
     }
     const maxAge = Math.max(60, (result.user.exp || 0) - Math.floor(Date.now() / 1000));
     const cookie = `${COOKIE}=${encodeURIComponent(result.token)}; Path=${BASE}; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+    if (isForm) return redirect(BASE + '/app', { 'set-cookie': cookie });
     return json({ ok: true, role: result.user.role }, 200, { 'set-cookie': cookie });
   }
 
@@ -158,8 +172,19 @@ export async function handleBusinessDeck(request, env) {
 
   // Entry point.
   if (session.ok) return redirect(BASE + '/app');
-  const reason = request.url.indexOf('denied=1') > -1
-    ? 'That Google account is not on the allowlist for this workspace.'
-    : '';
+  const errorCode = url.searchParams.get('error');
+  const MESSAGES = {
+    csrf: 'The sign-in response could not be trusted (security token mismatch). Please try again.',
+    'bad-form': 'The sign-in response arrived in an unexpected shape. Please try again.',
+    expired: 'That sign-in had already expired. Please try again.',
+    'wrong audience': 'This sign-in was issued for a different application.',
+    'wrong issuer': 'This sign-in did not come from Google.',
+    'bad signature': 'This sign-in could not be verified as coming from Google.',
+    'not allowed': 'That Google account is not on the allowlist for this workspace.',
+    'email not verified': 'That Google account has no verified email address.',
+    'keys unavailable': 'Google\'s signing keys could not be reached. Try again in a moment.',
+    'unknown signing key': 'Google\'s signing key for this token is not published. Try again in a moment.'
+  };
+  const reason = errorCode ? (MESSAGES[errorCode] || ('Sign-in failed (' + errorCode + ').')) : '';
   return html(signInPage(reason), 200);
 }
