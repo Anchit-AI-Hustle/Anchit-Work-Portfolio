@@ -3,7 +3,7 @@ import { createHuman, createCrowd } from '/games/shared/human.js';
 import { createVFX } from '/games/shared/vfx.js';
 
 /*
- * Chhat Hopper in 3D: the same game as game.js (which it loads for the rules),
+ * Skyline Hopper in 3D: the same game as game.js (which it loads for the rules),
  * drawn as a 2.5D world. A side camera follows the hero across rooftops with
  * water tanks and laundry lines at dusk, a monsoon forest in the rain, and a
  * night bazaar under string lights. Tiles become chunky lit blocks, and every

@@ -3,7 +3,7 @@ import { createHuman, createCrowd } from '/games/shared/human.js';
 import { createVFX } from '/games/shared/vfx.js';
 import * as KD from './km-data.js';
 /*
- * Kart Mela, a cartoon kart racing festival.
+ * Kart Rush, a cartoon kart racing festival.
  *
  * Twelve original racers and sixteen circuits in four cups: fairgrounds,
  * monsoon hills, rooftops, beaches, desert forts and snowy passes, raced at
@@ -1819,7 +1819,7 @@ function textures() {
     g.fillStyle = '#c2272d'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#f5efe3'; g.fillRect(i * 32, j * 14, 32, 14); g.fillRect(i * 32, h - 28 + j * 14, 32, 14); }
     g.fillStyle = '#ffd23f'; g.font = 'bold 58px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('KART  MELA', w / 2, h / 2 + 2);
+    g.fillText('KART  RUSH', w / 2, h / 2 + 2);
   }, { clamp: true });
   TX.checker = canvasTex(256, 64, (g, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#141414' : '#f5efe3'; g.fillRect(i * 16, j * 16, 16, 16); } });
   // boost pad arrows
@@ -4616,7 +4616,7 @@ function menuProps() {
   if (!ARC.touchMode) opts.push({ id: 'mouse', label: 'Mouse steering', value: 'off', choices: [{ v: 'off', label: 'Off' }, { v: 'on', label: 'On' }], note: 'Steer by moving the mouse. Left button drifts, right button uses the item.' });
   const trophies = CUPS.reduce((n, c) => n + Object.keys(CAR.trophies[c.id] || {}).filter((k) => CAR.trophies[c.id][k] > 0).length, 0);
   return {
-    eyebrow: 'Cartoon kart racing', title: 'Kart <em>Mela</em>', noBest: false,
+    eyebrow: 'Cartoon kart racing', title: 'Kart <em>Rush</em>', noBest: false,
     html: '<div class="km-prev"><canvas class="km-cv" width="300" height="220"></canvas><div class="km-stat"></div></div>' +
       '<p>' + ARC.esc({ gp: 'Four cups of four circuits. Race for points at 50cc, 100cc, 150cc and Mirror, and win trophies that open new racers and cups.', vs: 'Your own rules: pick the circuit, the items, the racers and how many races.', time: 'Three laps alone against your own ghost and the Mela staff time. Three cups of chai to spend.', battle: 'Into the arena: pop balloons or grab tokens against seven rivals before the clock runs out.', school: 'Eight short lessons: drifting, turbos, items, slipstream, tricks and the rocket start.' }[mode]) + '</p>' + (info ? '<div class="km-after">' + info + '</div>' : '') +
       '<div class="km-line km-after"><span>Tokens<b>' + CAR.tokens + '</b></span><span>Trophies<b>' + trophies + '</b></span><span>Wins<b>' + CAR.wins + '</b></span><span>Races<b>' + CAR.races + '</b></span></div>',
@@ -4824,13 +4824,13 @@ const dev = {
 };
 
 function showNo3D(a) {
-  a.panel({ eyebrow: 'Kart Mela', title: 'Graphics <em>unavailable</em>', html: '<p>This browser could not start its graphics. Try another browser or turn on hardware acceleration.</p>', actions: [{ label: 'All games', href: '/games', primary: true }] });
+  a.panel({ eyebrow: 'Kart Rush', title: 'Graphics <em>unavailable</em>', html: '<p>This browser could not start its graphics. Try another browser or turn on hardware acceleration.</p>', actions: [{ label: 'All games', href: '/games', primary: true }] });
 }
 let NOVIEW = false;
 const RT = { last: 0, dt: 0.016, view: 0, hud: 0, sim: 0 };
 Arcade.create({
   three: !!VIEW.three,
-  slug: 'kart-mela', title: 'Kart Mela', genre: 'Cartoon kart racing',
+  slug: 'kart-mela', title: 'Kart Rush', genre: 'Cartoon kart racing',
   graphics(level) { if (VIEW.graphics) VIEW.graphics(level); },
   hint: 'Arrows or WASD to drive. Space or Shift to hop and drift, X or E to use your item, C to look behind.',
   touchHint: 'Stick steers. Drift, Item and Brake on the buttons. The throttle is always on.',

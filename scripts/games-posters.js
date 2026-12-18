@@ -18,7 +18,7 @@ const { chromium } = require('./_playwright.js');
 
 const BASE = (process.env.BASE || 'http://127.0.0.1:8099').replace(/\/$/, '');
 const ROOT = path.join(__dirname, '..');
-const GAMES = ['super-over', 'rangoli-drop', 'sultan-bay', 'last-ridge', 'midnight-apex', 'ghat-riders', 'turf-kings', 'tiffin-dash', 'akash-raiders', 'laddoo-dash', 'paint-ops', 'kart-mela', 'nitro-goal', 'court-lights', 'gully-champs', 'chhat-hopper', 'mela-pinball', 'diya-breaker', 'board-strike', 'sky-thread', 'fare-run', 'rally-cage', 'yard-catch', 'ring-rajas'];
+const GAMES = ['super-over', 'court-lights', 'gully-champs', 'turf-kings', 'nitro-goal', 'ring-rajas', 'midnight-apex', 'kart-mela', 'ghat-riders', 'rally-cage', 'fare-run', 'sultan-bay', 'chhat-hopper', 'tiffin-dash', 'laddoo-dash', 'paint-ops', 'akash-raiders', 'last-ridge', 'rangoli-drop', 'mela-pinball', 'diya-breaker', 'board-strike', 'sky-thread', 'yard-catch'];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // How long to play before the photo, and what to hold. Tuned per game so the

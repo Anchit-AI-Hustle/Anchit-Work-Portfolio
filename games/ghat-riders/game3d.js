@@ -4,7 +4,7 @@ import { createHuman, createCrowd } from '/games/shared/human.js';
 import { createVFX } from '/games/shared/vfx.js';
 
 /*
- * Ghat Riders, a 3D motorbike road race with fists, feet and a patrol to dodge.
+ * Apex Riders, a 3D motorbike road race with fists, feet and a patrol to dodge.
  *
  * A career up a ladder of five levels of mountain and coastal ghat routes, prize money, a garage of six
  * bikes with upgrades, a roster of rivals with fighting styles and grudges that carry from race to race,
@@ -1875,7 +1875,7 @@ function textures() {
     g.fillStyle = '#c2272d'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#f5efe3'; g.fillRect(i * 32, j * 16, 32, 16); g.fillRect(i * 32, h - 32 + j * 16, 32, 16); }
     g.fillStyle = '#ffd23f'; g.font = 'bold 54px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('GHAT RIDERS  ·  START', w / 2, h / 2 + 2);
+    g.fillText('APEX RIDERS  ·  START', w / 2, h / 2 + 2);
   }, { clamp: true });
   TX.finish = canvasTex(1024, 128, (g, w, h) => {
     for (let i = 0; i < 32; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#f5efe3'; g.fillRect(i * 32, j * 32, 32, 32); }
@@ -4306,7 +4306,7 @@ function menuProps() {
   const buys = BIKE_ORDER.filter((id) => SAVE.owned.indexOf(id) < 0).slice(0, 2).map((id) => '<button type="button" class="gr-buy" data-buy="' + id + '"' + (SAVE.cash < BIKES[id].price ? ' disabled' : '') + '>Buy ' + BIKES[id].name + ' ' + money(BIKES[id].price) + '</button>').join('');
   const routeLabel = (c) => c.name + (routeOpen(c.id) ? '' : ' (from Level ' + (LEVELS.findIndex((l) => l.routes.indexOf(c.id) >= 0) + 1) + ')');
   return {
-    eyebrow: 'Mountain road combat racing', title: 'Ghat <em>Riders</em>', noBest: true,
+    eyebrow: 'Mountain road combat racing', title: 'Apex <em>Riders</em>', noBest: true,
     html: '<div class="gr-prev"><canvas class="gr-cv" width="300" height="192"></canvas><div class="gr-stat"></div></div>' +
       '<p>Race and brawl down mountain and coastal ghat roads. Punch and kick the riders alongside, guard and parry their blows, dodge trucks, cows and goats, take the old bridge shortcuts, and keep clear of the patrol. Finish in the top three on every route of a level to climb the career ladder.</p>' +
       '<div class="gr-wallet">Wallet <b>' + money(SAVE.cash) + '</b>' + buys + '</div>' + ladderHtml(),
@@ -4458,12 +4458,12 @@ function measureFps(dt) {
   }
 }
 function showNo3D(a) {
-  a.panel({ eyebrow: 'Ghat Riders', title: '3D graphics <em>unavailable</em>', html: '<p>This browser could not start WebGL, which this game needs. Try another browser or turn on hardware acceleration.</p>', actions: [{ label: 'All games', href: '/games', primary: true }] });
+  a.panel({ eyebrow: 'Apex Riders', title: '3D graphics <em>unavailable</em>', html: '<p>This browser could not start WebGL, which this game needs. Try another browser or turn on hardware acceleration.</p>', actions: [{ label: 'All games', href: '/games', primary: true }] });
 }
 
 Arcade.create({
   three: true,
-  slug: 'ghat-riders', title: 'Ghat Riders', genre: 'Mountain road combat racing',
+  slug: 'ghat-riders', title: 'Apex Riders', genre: 'Mountain road combat racing',
   graphics(level) { if (!R3) return; if (level === 'auto') { R3.lockQ = false; return; } R3.lockQ = true; setQuality(level === 'sharp' ? 3 : 1); },
   hint: 'Arrows or WASD to ride. Z / X punch left or right, C kicks, hold B to guard. Shift or N for nitro.',
   touchHint: 'Stick steers (pull down to brake). Punch L / R, Kick, hold Guard, Nitro.',

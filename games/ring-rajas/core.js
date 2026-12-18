@@ -1,5 +1,5 @@
 /*
- * Ring Rajas, the shared core: the roster, the moves, the rules, the AI, the
+ * Ring Titans, the shared core: the roster, the moves, the rules, the AI, the
  * referee, the career, the commentary, the HUD and the sound. game3d.js (WebGL)
  * and game.js (the 2D fallback) each add a renderer, a "view", and call
  * boot(view). Both play exactly the same match.
@@ -42,7 +42,7 @@ const pick = (list) => list[(R() * list.length) | 0];
 const gauss = () => { let s = 0; for (let i = 0; i < 4; i++) s += R(); return (s - 2) / 0.58; };
 
 /* ------------------------------------------------------------ the promotion and its roster */
-export const PROMO = { name: 'Ring Rajas Wrestling', short: 'RRW', show: 'Monday Akhada', ppv: 'Diwali Dhamaka', belt: 'Raja Belt', gm: 'Commissioner Nalini Bose' };
+export const PROMO = { name: 'Ring Titans Wrestling', short: 'RRW', show: 'Monday Akhada', ppv: 'Diwali Dhamaka', belt: 'Raja Belt', gm: 'Commissioner Nalini Bose' };
 export const CALLERS = [['RAGHU', 'Raghu Rao'], ['SHALINI', 'Shalini Sen']];
 
 /*
@@ -2149,7 +2149,7 @@ function menuProps() {
   const career = c ? 'Career saved: ' + (byId(c.wid) || ROSTER[0]).nick + ', week ' + (c.week + 1) + (c.champ ? ', champion' : '') + ', record ' + c.wins + ' and ' + c.losses + '.' : 'No career saved yet.';
   void u;
   return {
-    eyebrow: 'Wrestling, ' + PROMO.name, title: 'Ring <em>Rajas</em>',
+    eyebrow: 'Wrestling, ' + PROMO.name, title: 'Ring <em>Titans</em>',
     html: '<p class="rr-intro">Sports entertainment from the ' + PROMO.name + ' roster: strike, lock up, slam, fly off the top rope and pin your rival for the three count. Reverse at the right moment, fill your meter for a signature and a finisher, and chase the ' + PROMO.belt + ' in a career.</p>' +
       '<details class="rr-more"><summary>Rules and how to win</summary><p class="rr-rules"><b>Pinfall:</b> pin a downed rival and hold them for the referee\'s count of three. Kick out by pressing in the green as the needle sweeps. <b>Submission:</b> lock in a hold on a downed rival; they tap out when the red bar fills, unless they mash free or reach the ropes. <b>Count out:</b> a wrestler on the floor loses at a count of ten (turn this off with Ring-out count). A pin or hold with a foot on the ropes is broken. <b>Tag team:</b> only the legal wrestler may pin or be pinned; tag at your corner, and your partner can run in to save a pin. <b>Triple threat:</b> first fall wins, no count outs. <b>Elimination:</b> four wrestlers, every fall eliminates the one pinned, the last one standing wins.</p></details>' +
       '<p class="rr-rules">' + career + '</p>',
@@ -2189,7 +2189,7 @@ export function boot(view) {
   const A = window.Arcade;
   A.create({
     three: !!view.three,
-    slug: 'ring-rajas', title: 'Ring Rajas', genre: 'Wrestling',
+    slug: 'ring-rajas', title: 'Ring Titans', genre: 'Wrestling',
     graphics(level) { if (view.graphics) view.graphics(level); },
     hint: 'WASD move, J strike, K grapple, L reverse, Shift run, E pin, Space special, F climb or tag.',
     touchHint: 'Stick to move. Strike, Grapple and Reverse on the pads; Special when the meter glows.',

@@ -1,5 +1,5 @@
 /*
- * Ring Rajas, the 2D edition, for browsers without WebGL2. The match, its
+ * Ring Titans, the 2D edition, for browsers without WebGL2. The match, its
  * rules, AI, career, commentary, HUD and sound come from core.js exactly as in
  * 3D; this file draws the arena with its own small perspective projection on a
  * 2D canvas: the ring, ropes that give, the stage and titantron, a crowd that
@@ -15,7 +15,7 @@
     // camera
     var cam = { x: 0, y: 8, z: 12, tx: 0, ty: RH + 1, tz: 0, f: 600, fx: 0, fy: 0, fz: 0, rx: 0, ry: 0, rz: 0, ux: 0, uy: 0, uz: 0, yaw: PI, init: false };
     var parts = [], ropes = [{ ax: 'x', sg: 1, b: 0, v: 0, at: 0 }, { ax: 'x', sg: -1, b: 0, v: 0, at: 0 }, { ax: 'z', sg: 1, b: 0, v: 0, at: 0 }, { ax: 'z', sg: -1, b: 0, v: 0, at: 0 }];
-    var crowd = [], flash = 0, tron = { title: 'RING RAJAS', sub: 'Monday Akhada  LIVE', col: '#ff7a1a' }, pyroT = 0, pyroCol = '#ff7a1a';
+    var crowd = [], flash = 0, tron = { title: 'RING TITANS', sub: 'Monday Akhada  LIVE', col: '#ff7a1a' }, pyroT = 0, pyroCol = '#ff7a1a';
     var rec = { buf: [], n: 0, head: 0, t: 0 }, replay = null, RECN = 260;
     var out = { x: 0, y: 0, s: 1, z: 0 };
 
@@ -141,7 +141,7 @@
       quad(g, -APRON, 0, APRON, APRON, 0, APRON, APRON, RH, APRON, -APRON, RH, APRON, '#100d12');
       quad(g, APRON, 0, APRON, APRON, 0, -APRON, APRON, RH, -APRON, APRON, RH, APRON, '#0c0a0e');
       quad(g, -APRON, 0, -APRON, -APRON, 0, APRON, -APRON, RH, APRON, -APRON, RH, -APRON, '#0c0a0e');
-      if (proj(0, RH * 0.55, APRON, P0)) { g.fillStyle = '#7d766c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(P0.s * 0.36) + 'px Georgia, serif'; g.fillText('RING RAJAS', P0.x, P0.y); }
+      if (proj(0, RH * 0.55, APRON, P0)) { g.fillStyle = '#7d766c'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 ' + Math.round(P0.s * 0.36) + 'px Georgia, serif'; g.fillText('RING TITANS', P0.x, P0.y); }
       quad(g, -APRON, RH, -APRON, APRON, RH, -APRON, APRON, RH, APRON, -APRON, RH, APRON, '#1d2433');
       quad(g, -ROPE, RH + 0.002, -ROPE, ROPE, RH + 0.002, -ROPE, ROPE, RH + 0.002, ROPE, -ROPE, RH + 0.002, ROPE, '#d9d4ca');
       // the centre logo
@@ -250,30 +250,48 @@
       for (var i = 0; i < KEYS.length; i++) { var j = J[KEYS[i]]; toWorld(w, j.x, j.y, j.z, TMP); if (!proj(TMP.x, TMP.y, TMP.z, out)) return; j.sx = out.x; j.sy = out.y; j.s = out.s; j.d = out.z; }
       var o = w.outfit || {}, skin = w.def.skin || '#c98f66', top = o.top || '#e8e2d6', bot = o.bottom || '#2f3a52', boot = o.socks || o.shoes || '#222';
       var s = J.pv.s, dark = clamp(1.25 - J.pv.d / 30, 0.55, 1.1);
-      // shadow
-      if (proj(w.x, w.yb + 0.01, w.z, out)) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(out.x, out.y, out.s * (w.h < 0.5 ? 0.9 : 0.4), out.s * (w.h < 0.5 ? 0.3 : 0.14), 0, 0, TAU); g.fill(); }
-      g.lineCap = 'round'; g.lineJoin = 'round';
+      var limb = window.Arcade.drawLimb;
+      // contact shadow
+      if (proj(w.x, w.yb + 0.01, w.z, out)) { g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(out.x, out.y, out.s * (w.h < 0.5 ? 0.9 : 0.44), out.s * (w.h < 0.5 ? 0.3 : 0.15), 0, 0, TAU); g.fill(); }
       var farL = J.shL.d > J.shR.d;
       var limbs = function (L) {
         var hi = L ? J.hiL : J.hiR, kn = L ? J.knL : J.knR, ft = L ? J.ftL : J.ftR;
-        seg(g, hi, kn, s * 0.17, shade(bot, dark * (L === farL ? 0.8 : 1))); seg(g, kn, ft, s * 0.14, shade(o.legs === 'trousers' ? bot : skin, dark * (L === farL ? 0.8 : 1))); seg(g, { sx: ft.sx, sy: ft.sy }, { sx: ft.sx + 0.5, sy: ft.sy + 0.5 }, s * 0.15, shade(boot, dark));
+        var sh = dark * (L === farL ? 0.8 : 1);
+        limb(g, hi.sx, hi.sy, kn.sx, kn.sy, s * 0.105, s * 0.082, shade(bot, sh), 'rgba(0,0,0,0.16)');
+        limb(g, kn.sx, kn.sy, ft.sx, ft.sy, s * 0.08, s * 0.062, shade(o.legs === 'trousers' ? bot : skin, sh), 'rgba(0,0,0,0.14)');
+        // wrestling boot
+        g.fillStyle = shade(boot, sh);
+        g.beginPath(); g.ellipse(ft.sx, ft.sy, s * 0.09, s * 0.06, 0, 0, TAU); g.fill();
       };
       var arms = function (L) {
         var sh = L ? J.shL : J.shR, el = L ? J.elL : J.elR, ha = L ? J.haL : J.haR;
-        seg(g, sh, el, s * 0.12, shade(o.sleeves === 'long' ? top : skin, dark * (L === farL ? 0.82 : 1))); seg(g, el, ha, s * 0.1, shade(o.sleeves === 'long' ? top : skin, dark * (L === farL ? 0.82 : 1)));
-        g.fillStyle = shade(skin, dark); g.beginPath(); g.arc(ha.sx, ha.sy, s * 0.06, 0, TAU); g.fill();
+        var k = dark * (L === farL ? 0.82 : 1);
+        var uCol = shade(o.sleeves === 'long' ? top : skin, k);
+        limb(g, sh.sx, sh.sy, el.sx, el.sy, s * 0.075, s * 0.06, uCol, 'rgba(0,0,0,0.15)');
+        limb(g, el.sx, el.sy, ha.sx, ha.sy, s * 0.06, s * 0.048, shade(o.sleeves === 'long' ? top : skin, k), 'rgba(0,0,0,0.14)');
+        g.fillStyle = shade(skin, k); g.beginPath(); g.arc(ha.sx, ha.sy, s * 0.06, 0, TAU); g.fill();
       };
       limbs(farL); arms(farL);
-      // torso
-      g.lineCap = 'butt'; seg(g, J.pv, J.nk, s * 0.34, shade(top, dark)); g.lineCap = 'round';
-      seg(g, J.pv, J.ch, s * 0.32, shade(o.top2 || top, dark * 0.95));
-      g.fillStyle = shade(bot, dark); g.beginPath(); g.arc(J.pv.sx, J.pv.sy, s * 0.17, 0, TAU); g.fill();
+      // sculpted athletic torso
+      var tw = s * 0.21, hw = s * 0.16;
+      g.fillStyle = shade(top, dark);
+      g.beginPath();
+      g.moveTo(J.shL.sx, J.shL.sy); g.lineTo(J.shR.sx, J.shR.sy);
+      g.lineTo(J.hiR.sx, J.hiR.sy); g.lineTo(J.hiL.sx, J.hiL.sy);
+      g.closePath(); g.fill();
+      limb(g, J.pv.sx, J.pv.sy, J.ch.sx, J.ch.sy, hw, tw, shade(o.top2 || top, dark * 0.96), 'rgba(0,0,0,0.14)');
+      // trunks / waistband
+      g.fillStyle = shade(bot, dark);
+      g.beginPath(); g.ellipse(J.pv.sx, J.pv.sy, s * 0.175, s * 0.13, 0, 0, TAU); g.fill();
       limbs(!farL); arms(!farL);
-      // head
-      seg(g, J.nk, J.hd, s * 0.1, shade(skin, dark));
-      g.fillStyle = shade(w.def.mask || skin, dark); g.beginPath(); g.arc(J.hd.sx, J.hd.sy, s * 0.12, 0, TAU); g.fill(); g.strokeStyle = 'rgba(10,8,12,0.45)'; g.lineWidth = Math.max(1, s * 0.012); g.stroke();
-      if (w.def.hair !== 'bald' && !w.def.mask) { g.fillStyle = shade(w.def.hairColor || '#1d1511', dark); g.beginPath(); g.arc(J.hd.sx, J.hd.sy - s * 0.03, s * 0.12, PI, TAU); g.fill(); }
-      if (isRef) { g.strokeStyle = '#16161b'; g.lineWidth = Math.max(1, s * 0.04); for (var st = 0; st < 4; st++) { var tt = 0.2 + st * 0.18; g.beginPath(); g.moveTo(lerp(J.pv.sx, J.nk.sx, tt) - s * 0.15, lerp(J.pv.sy, J.nk.sy, tt)); g.lineTo(lerp(J.pv.sx, J.nk.sx, tt) + s * 0.15, lerp(J.pv.sy, J.nk.sy, tt)); g.stroke(); } }
+      // sculpted head with hair/mask/face
+      window.Arcade.drawHead(g, J.hd.sx, J.hd.sy, s * 0.125, {
+        skin: shade(skin, dark),
+        mask: w.def.mask ? shade(w.def.mask, dark) : null,
+        hair: shade(w.def.hairColor || '#1d1511', dark),
+        bald: w.def.hair === 'bald',
+      });
+      if (isRef) { g.strokeStyle = '#16161b'; g.lineWidth = Math.max(1.5, s * 0.04); for (var st = 0; st < 4; st++) { var tt = 0.2 + st * 0.18; g.beginPath(); g.moveTo(lerp(J.pv.sx, J.nk.sx, tt) - s * 0.15, lerp(J.pv.sy, J.nk.sy, tt)); g.lineTo(lerp(J.pv.sx, J.nk.sx, tt) + s * 0.15, lerp(J.pv.sy, J.nk.sy, tt)); g.stroke(); } }
     }
     var REFW = { def: { height: 1.76, skin: '#c98f66', hair: 'short', hairColor: '#2a1d15' }, outfit: { top: '#e8e2d6', bottom: '#16161b', legs: 'trousers', socks: '#111' }, i: 9, x: 0, z: 0, yb: RH, yaw: 0, h: 1, pitch: 0, roll: 0, anim: 'idle', ak: 0, out: false, apron: false };
     /* ---------------------------------------------------------- replay snapshots */
@@ -303,7 +321,7 @@
       name: '2d', three: false,
       init: function (a) { ARC = a; buildCrowd(); return true; },
       resize: function (a) { W = a.w; H = a.h; },
-      newMatch: function (G) { G0 = G; cam.init = false; rec.n = 0; replay = null; tron = { title: 'RING RAJAS', sub: G.cfg.attract ? 'Monday Akhada  LIVE' : 'Live', col: '#ff7a1a' }; },
+      newMatch: function (G) { G0 = G; cam.init = false; rec.n = 0; replay = null; tron = { title: 'RING TITANS', sub: G.cfg.attract ? 'Monday Akhada  LIVE' : 'Live', col: '#ff7a1a' }; },
       event: function (type, d, G) {
         if (type === 'rope') { ropes.forEach(function (r) { if ((r.ax === 'x' && Math.abs(d.x) > 2.5 && Math.sign(d.x) === r.sg) || (r.ax === 'z' && Math.abs(d.z) > 2.5 && Math.sign(d.z) === r.sg)) r.v -= 2.6; }); }
         else if (type === 'impact') { burst(d.x, (d.y || 0) + 0.1, d.z, d.big >= 3 ? 26 : d.big >= 2 ? 16 : 8, d.big >= 2 ? 2.2 : 1.4, ['#d8cfc0', '#bfb4a2', '#efe6d8'], 'dust', 0.9); if (d.big >= 3 && !(ARC && ARC.reducedMotion)) flash = 0.5; }
@@ -315,7 +333,7 @@
           replay = { from: rec.t - Math.min(3.2, d.dur * d.slow + 0.4), to: rec.t, t0: time, dur: d.dur, fx: fx, fz: fz, ang: Math.atan2(cam.x - fx, cam.z - fz) + PI * 0.75 };
           tron = { title: 'REPLAY', sub: 'The big moment, again', col: '#ffd36a' };
         }
-        else if (type === 'replayEnd') { replay = null; tron = { title: 'RING RAJAS', sub: 'Live', col: '#ff7a1a' }; }
+        else if (type === 'replayEnd') { replay = null; tron = { title: 'RING TITANS', sub: 'Live', col: '#ff7a1a' }; }
         else if (type === 'reverse') { burst(d.a.x, d.a.yb + 1.2, d.a.z, 10, 1.6, ['#ffd36a'], 'spark', 0.4); }
       },
       project: function (x, y, z, o) { return proj(x, y, z, o); },
@@ -367,5 +385,5 @@
       dev: { quality: function () {}, setQuality: function () {}, pyro: function (sec) { pyroT = sec || 3; pyroCol = '#ff8a2a'; } },
     };
     M.boot(view);
-  }).catch(function (e) { console.warn('Ring Rajas could not start', e && e.message); });
+  }).catch(function (e) { console.warn('Ring Titans could not start', e && e.message); });
 })();

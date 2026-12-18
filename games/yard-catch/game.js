@@ -1,5 +1,5 @@
 /*
- * Yard Catch: spice sacks falling in a market yard. Original world on the
+ * Cargo Catch: spice sacks falling in a market yard. Original world on the
  * Arcade shell. The crate follows mouse, arrows or the on-screen stick.
  */
 (function () {
@@ -641,7 +641,7 @@
   }
 
   A.create({
-    slug: 'yard-catch', title: 'Yard Catch', genre: 'Arcade catch',
+    slug: 'yard-catch', title: 'Cargo Catch', genre: 'Arcade catch',
     hint: 'Mouse or arrows move the crate   skip the green spoiled sacks',
     touchHint: 'Stick slides the crate, catch the brown sacks, skip the green',
     keys: [['Left / Right / A D', 'Slide the crate'], ['Mouse', 'The crate follows the pointer']],
@@ -656,7 +656,7 @@
     formatScore: (v) => Math.round(v) + ' pts',
     menu: {
       eyebrow: 'Arcade catch',
-      title: 'Yard <em>Catch</em>',
+      title: 'Cargo <em>Catch</em>',
       html: '<p>Spice sacks drop from the warehouse loft. Slide the crate, catch the good ones, and let the spoiled green sacks hit the dirt. A miss or a spoiled catch costs a life.</p>',
       options: [
         { id: 'mode', label: 'Mode', value: 'load', choices: [{ v: 'load', label: 'Three lives' }, { v: 'shift', label: '75 seconds' }, { v: 'clean', label: 'Clean catch' }] },
@@ -669,7 +669,7 @@
     start(a, ch) {
       arc = a; reset(false, ch);
       const label = G.mode === 'shift' ? '75 seconds' : G.mode === 'clean' ? 'One life, skip the green' : 'Three lives';
-      arc.toast(label, 'Yard Catch', 1400);
+      arc.toast(label, 'Cargo Catch', 1400);
     },
     update, idle, render,
   });

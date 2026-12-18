@@ -744,25 +744,24 @@
       c.fillStyle = '#1a1814';
       rr(c, -30, -11, 12, 7, 2); c.fill();
     } else {
-      // Legs cycle.
-      c.fillStyle = '#241c18';
-      c.save();
-      c.translate(-5, -14 + bob);
-      c.rotate(leg * 0.5);
-      c.fillRect(-3.5, 0, 8, 17);
-      c.fillStyle = '#0F0D0A'; c.fillRect(-4.5, 15, 10, 4);
-      c.restore();
-      c.save();
-      c.fillStyle = '#241c18';
-      c.translate(5, -14 + bob);
-      c.rotate(-leg * 0.5);
-      c.fillRect(-3.5, 0, 8, 17);
-      c.fillStyle = '#0F0D0A'; c.fillRect(-4.5, 15, 10, 4);
-      c.restore();
+      const limb = window.Arcade.drawLimb;
+      // Sculpted running legs with knees & sneakers.
+      const l1x = -4 + sin(G.run * 12) * 11, l2x = 4 - sin(G.run * 12) * 11;
+      const l1y = 2 - max(0, cos(G.run * 12)) * 5, l2y = 2 - max(0, -cos(G.run * 12)) * 5;
+      limb(c, -4, -17 + bob, -4 + l1x * 0.45, -7 + bob, 4.6, 3.8, '#241c18', 'rgba(0,0,0,0.2)');
+      limb(c, -4 + l1x * 0.45, -7 + bob, l1x, l1y, 3.6, 2.8, '#2b221d', 'rgba(0,0,0,0.16)');
+      c.fillStyle = '#0F0D0A'; c.beginPath(); c.ellipse(l1x + 3, l1y + 1, 6.2, 2.8, 0, 0, TAU); c.fill();
+      limb(c, 4, -17 + bob, 4 + l2x * 0.45, -7 + bob, 4.6, 3.8, '#302620', 'rgba(0,0,0,0.16)');
+      limb(c, 4 + l2x * 0.45, -7 + bob, l2x, l2y, 3.6, 2.8, '#362a23', 'rgba(0,0,0,0.14)');
+      c.fillStyle = '#181410'; c.beginPath(); c.ellipse(l2x + 3, l2y + 1, 6.2, 2.8, 0, 0, TAU); c.fill();
 
-      // Torso / jacket (primary read).
+      // Back arm.
+      limb(c, -9, -40 + bob, -15 - leg * 5, -28 + bob, 3.4, 2.8, '#c84b2a', 'rgba(0,0,0,0.16)');
+      limb(c, -15 - leg * 5, -28 + bob, -11 - leg * 4, -18 + bob, 2.7, 2.2, '#b97e56', 'rgba(0,0,0,0.14)');
+
+      // Contoured torso / jacket (primary read).
       c.fillStyle = PRIM;
-      rr(c, -12, -48 + bob, 24, 32, 6); c.fill();
+      rr(c, -12, -48 + bob, 24, 32, 7); c.fill();
       c.fillStyle = 'rgba(15,13,10,.2)';
       c.fillRect(-1, -46 + bob, 3, 28);
       c.fillStyle = GOLD;
@@ -773,26 +772,14 @@
       c.moveTo(-10, -48 + bob); c.lineTo(0, -41 + bob); c.lineTo(10, -48 + bob);
       c.closePath(); c.fill();
 
-      // Arms.
-      c.strokeStyle = PRIM; c.lineWidth = 5.5; c.lineCap = 'round';
-      c.beginPath();
-      c.moveTo(-11, -40 + bob);
-      c.quadraticCurveTo(-20, -28 + bob + leg * 3, -15, -16 + bob);
-      c.stroke();
-      c.beginPath();
-      c.moveTo(11, -40 + bob);
-      c.quadraticCurveTo(20, -30 + bob - leg * 3, 15, -18 + bob);
-      c.stroke();
+      // Front arm holding tiffins.
+      limb(c, 9, -40 + bob, 16 + leg * 3, -29 + bob, 3.6, 2.9, PRIM, 'rgba(0,0,0,0.14)');
+      limb(c, 16 + leg * 3, -29 + bob, 14, -20 + bob, 2.8, 2.3, '#c88c62', 'rgba(0,0,0,0.12)');
+      c.fillStyle = '#c88c62'; c.beginPath(); c.arc(14, -20 + bob, 2.8, 0, TAU); c.fill();
 
-      // Head.
-      c.fillStyle = '#5a4030';
-      c.beginPath(); c.arc(0, -56 + bob, 8.5, 0, TAU); c.fill();
-      c.fillStyle = '#1a120e';
-      c.beginPath(); c.arc(0, -59 + bob, 7.5, PI, TAU); c.fill();
-      c.fillStyle = GOLD;
-      c.fillRect(-8, -60 + bob, 16, 2.5);
-      c.fillStyle = 'rgba(251,245,236,.22)';
-      c.beginPath(); c.arc(3, -55 + bob, 2.2, 0, TAU); c.fill();
+      // Sculpted head + cap + face.
+      window.Arcade.drawHead(c, 1, -56 + bob, 8.8, { skin: '#c88c62', hair: '#1a120e', faceDir: 1, cap: '#221c18' });
+      c.fillStyle = GOLD; c.fillRect(-7, -59 + bob, 15, 2.2);
     }
 
     // Carried tiffin stack.
