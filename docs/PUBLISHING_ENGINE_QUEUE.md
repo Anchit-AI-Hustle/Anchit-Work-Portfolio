@@ -108,3 +108,33 @@ Compare verified gross sales with the ₹5,000–₹6,000/day objective. Do not 
 
 ### Next action remains
 P0 is still blocked on the owner-authenticated KDP Bookshelf **All titles** inventory and per-title territory/rights evidence. Do not edit title metadata or territories until the 16 visible titles, archived titles, editions, ASINs, formats and listing states have been reconciled.
+
+## Run update — 18 December 2026, 17:16 IST
+
+### Repository and queue verification
+- Confirmed repository remains public and writable: Anchit-AI-Hustle/Anchit-Work-Portfolio; default branch main.
+- Queue file is present on the default branch. Its prior P0–P4 order and supplied royalty baseline remain intact.
+- Latest commit returned by GitHub: e094d66f01c370f2f017a0ef138c984675a86913 (2026-12-18T11:04:41Z), an unrelated Movies screenplay linkage change. No publishing-specific code or catalogue changes are present in this run.
+
+### Current workflow evidence for latest main commit
+- CI run 50282054427 (run #2018): failed. Setup, dependencies, adaptive assistant checks, Mirchi checks, portfolio navigation, interview-book checks, HTML smoke, shared app checks, portfolio build and static Movies checks passed. The sitemap manifest validation step failed; browser, structural and layout suites were skipped.
+- Cloudflare Sync run 50282054400 (run #272): failed. Dependencies, static build and Chromium setup passed; local Telecalling QA failed, so TOI/ET browser QA and Cloudflare deployment were skipped.
+- Movies Quality run 50282054623 (run #30): success. This is not a publishing-engine test.
+- No production deployment of the latest main commit is established. Do not attribute unrelated pipeline failures to book content.
+
+### Public catalogue wording discrepancy
+- A fresh public search result for the portfolio (crawled 18 Dec 2026) still contains conflicting labels: the project card says “16 Published Books” while the reader catalogue says “9 Published Amazon Books + Interactive Web Editions” and the reader describes nine volumes. This risks conflating the KDP inventory with the nine-volume web reader.
+- The earlier public page also distinguished the KDP catalogue separately. Until the source component can be located and safely corrected, do not infer that the nine web volumes are nine KDP titles or that all 16 KDP titles are reconciled. Add this discrepancy to P0; retain all existing content/assets.
+
+### Current public research refresh
+- Official KDP guidance was checked again on 18 Dec 2026: Indian customers can buy Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. India-only titles should retain India and add US only when the publisher has US distribution rights; existing worldwide/US distribution needs no change. Official source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- KDPTop report published 3 Dec 2026 (October demand window) estimates 5,906 searches and 523 purchases for “kids drawing book”, against 28,307 competing products. Its estimates are directional third-party signals, not Amazon sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop report published 2 Dec 2026 estimates 5,127 searches and 774 purchases for “drawing books for kids 9–12” against 4,513 competing products. Use only if the actual book interior supports the age claim. Source: https://kdptop.com/research/keywords/drawing-book/
+- The broader “drawing book” term has materially more competition (89,198 estimated products) and lower estimated purchases (1,260) despite 41,052 searches; avoid generic keyword-led repositioning. Source: https://kdptop.com/research/keywords/drawing-book/
+
+### Connected account check
+- Searched connected Gmail for KDP, Kindle, Bookshelf, royalty and payment threads from the last 14 days. The matching results contained GitHub/Cloudflare notifications and unrelated promotions; no new KDP statement or Bookshelf export was found.
+- No KDP Bookshelf, Orders, Royalties, KENP or Payments report was retrieved. The 1–18 Dec ₹250.30 estimate remains the last supplied royalty evidence; the earlier 26 processed orders / 722 KENP observation remains a separate view.
+
+### Next action
+P0 remains blocked on owner-authenticated KDP Bookshelf **All titles**, including archived entries and Series titles, plus title-level format, ASIN/ISBN, price, status, territories and distribution-rights evidence. The public-copy discrepancy is now explicitly queued for source-level correction after locating the exact component. No metadata or territory edits should be made before catalogue and rights reconciliation.
