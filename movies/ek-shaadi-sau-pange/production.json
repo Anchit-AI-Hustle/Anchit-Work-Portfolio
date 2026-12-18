@@ -1,0 +1,410 @@
+{
+  "id": "ek-shaadi-sau-pange",
+  "title": "EK SHAADI, SAU PANGE",
+  "tagline": "Ek shaadi bachani thi. Puri Delhi ki izzat daav par lag gayi.",
+  "runtime_s": 1200,
+  "runtime_target": "20:00",
+  "year": 2026,
+  "language": "Hinglish",
+  "subtitles": [
+    "English"
+  ],
+  "genre": [
+    "Bollywood ensemble comedy",
+    "slapstick",
+    "wedding farce",
+    "action comedy",
+    "family drama"
+  ],
+  "format": {
+    "aspect_ratio": "16:9",
+    "fps": 24,
+    "resolution": "1920x1080",
+    "delivery": "MP4 H.264 + HLS"
+  },
+  "style": "Original Delhi-NCR ensemble comedy; warm cinematic live-action sensibility or consistent code-rendered animation; expressive physical comedy; no imitation of existing characters or scenes.",
+  "premise": "At a Delhi farmhouse wedding, a missing heirloom necklace triggers a chain of escalating misunderstandings. A principled delivery rider, his overconfident best friend, a nervous planner and a retired stunt coordinator trace the necklace through the wedding's own chaos and discover it was safely tucked into a family photo album.",
+  "characters": [
+    {
+      "id": "chintu",
+      "name": "Chintu Sharma",
+      "age": 28,
+      "role": "Protagonist; delivery rider and mechanic",
+      "look": "Lean, expressive face, practical navy jacket over kurta, cross-body delivery bag",
+      "voice": "Grounded mid-range Delhi Hindi; quick observations, understated punchlines",
+      "arc": "Accepts responsibility and a legitimate opportunity rather than staying invisible."
+    },
+    {
+      "id": "bittu",
+      "name": "Bittu Bedi",
+      "age": 29,
+      "role": "Best friend; self-appointed event strategist and MC",
+      "look": "Bright mustard bandhgala, oversized headset, animated eyebrows",
+      "voice": "Fast, loud, performative Delhi Hinglish",
+      "arc": "Learns to listen and help instead of turning every crisis into a performance."
+    },
+    {
+      "id": "meera",
+      "name": "Meera Malhotra",
+      "age": 27,
+      "role": "Bride; architect",
+      "look": "Elegant coral-and-gold bridal lehenga, practical sneakers hidden beneath",
+      "voice": "Clear, witty, confident",
+      "arc": "Keeps ownership of her wedding and brings the family together."
+    },
+    {
+      "id": "kabir",
+      "name": "Kabir Sethi",
+      "age": 29,
+      "role": "Groom; wildlife photographer",
+      "look": "Ivory sherwani, camera strap, slightly dishevelled hair",
+      "voice": "Gentle documentary-style narration, dry timing",
+      "arc": "Shows up for Meera even when the plan collapses."
+    },
+    {
+      "id": "rocky",
+      "name": "Rinku 'Rocky' Rana",
+      "age": 35,
+      "role": "Wedding planner",
+      "look": "Black suit, walkie-talkie, immaculate pocket square",
+      "voice": "Polished event-manager English/Hinglish that cracks under pressure",
+      "arc": "Stops hiding mistakes and takes accountability."
+    },
+    {
+      "id": "tauji",
+      "name": "Vikram 'Tauji' Malhotra",
+      "age": 58,
+      "role": "Retired stunt coordinator and family elder",
+      "look": "Salt-and-pepper moustache, maroon waistcoat, rehearsal jacket",
+      "voice": "Commanding theatrical Hindi",
+      "arc": "Uses experience to protect people rather than control the show."
+    },
+    {
+      "id": "shalini",
+      "name": "Shalini Malhotra",
+      "age": 54,
+      "role": "Meera's mother; guardian of heirloom",
+      "look": "Emerald silk saree, pearl earrings, composed posture",
+      "voice": "Warm, dry, measured",
+      "arc": "Learns to delegate and trusts the next generation."
+    },
+    {
+      "id": "pappu",
+      "name": "Pappu Security",
+      "age": 42,
+      "role": "Security supervisor",
+      "look": "Ill-fitting security blazer, clipboard, radio",
+      "voice": "Formal, literal, earnest",
+      "arc": "Learns to report verified facts, not assumptions."
+    },
+    {
+      "id": "guddi",
+      "name": "Guddi",
+      "age": 10,
+      "role": "Niece; observant amateur filmmaker",
+      "look": "Yellow festive dress, tablet, tiny camera sling",
+      "voice": "Direct, clever, never overplayed",
+      "arc": "Her attention to detail resolves the mystery."
+    }
+  ],
+  "props": [
+    {
+      "id": "heirloom-necklace",
+      "continuity": "Gold-and-pearl necklace; only reveal it clearly in final resolution."
+    },
+    {
+      "id": "velvet-case",
+      "continuity": "Empty case found in bridal lounge."
+    },
+    {
+      "id": "prop-necklace",
+      "continuity": "Cheap imitation used in staged photo shoot; visually distinct."
+    },
+    {
+      "id": "photo-album",
+      "continuity": "Family album with padded sleeve; true hiding place."
+    },
+    {
+      "id": "costume-jacket",
+      "continuity": "Tauji's rehearsal jacket; contains note and loose pearl."
+    },
+    {
+      "id": "flower-cart",
+      "continuity": "Small remote-control cart; recurring visual gag."
+    },
+    {
+      "id": "delivery-scooter",
+      "continuity": "Chintu's scooter; parked safely, never used in dangerous stunt."
+    },
+    {
+      "id": "walkie-talkie",
+      "continuity": "Pappu's radio; source of mistaken announcements."
+    }
+  ],
+  "scenes": [
+    {
+      "n": 1,
+      "title": "Welcome to the Shaadi",
+      "start": 0,
+      "end": 120,
+      "location": "Farmhouse gate / driveway",
+      "purpose": "Introduce ensemble, tone, wedding scale and Chintu-Meera bond.",
+      "beats": [
+        "Bittu calls 800 guests intimate",
+        "Chintu catches leaning floral arch",
+        "Kabir narrates peacock behaviour",
+        "Meera requests no drama; kitchen crash interrupts"
+      ],
+      "shots": [
+        "Wide 24mm establishing",
+        "Tracking two-shot scooter arrival",
+        "Insert arch joint",
+        "Reaction close-ups",
+        "Title card"
+      ],
+      "sound": "Wedding brass intro; crash sting"
+    },
+    {
+      "n": 2,
+      "title": "The Heirloom",
+      "start": 120,
+      "end": 240,
+      "location": "Bridal lounge",
+      "purpose": "Inciting incident: real necklace missing.",
+      "beats": [
+        "Shalini opens empty velvet case",
+        "Pappu declares everyone a suspect",
+        "Guddi recalls Tauji carrying a similar pouch",
+        "Kabir's documentary narration is shut down"
+      ],
+      "shots": [
+        "Case insert",
+        "Slow push-in on Shalini",
+        "Overhead room geography",
+        "Tablet insert"
+      ],
+      "sound": "Pizzicato mystery motif"
+    },
+    {
+      "n": 3,
+      "title": "Operation Necklace",
+      "start": 240,
+      "end": 390,
+      "location": "Service corridor / kitchen",
+      "purpose": "Chintu takes investigative lead; Bittu's plan creates comic chaos.",
+      "beats": [
+        "Napkin suspect map",
+        "Paneer tray mistaken for evidence",
+        "Bittu slips safely into empty crates",
+        "Pappu redirects guards to dessert counter"
+      ],
+      "shots": [
+        "Top shot napkin map",
+        "Tray POV",
+        "Wide safe pratfall",
+        "Radio insert"
+      ],
+      "sound": "Comic investigative groove"
+    },
+    {
+      "n": 4,
+      "title": "The Great Baraat Detour",
+      "start": 390,
+      "end": 540,
+      "location": "Driveway",
+      "purpose": "Expand scale; use safe, choreographed physical comedy.",
+      "beats": [
+        "Bittu's arrow sign misdirects baraat",
+        "Decorated jeep rolls slowly toward kitchen ramp",
+        "Guddi redirects horse with carrot",
+        "Tauji choreographs safe human traffic barrier"
+      ],
+      "shots": [
+        "Wide master of driveway",
+        "Horse and handler two-shot",
+        "Trolley barrier insert",
+        "Dance-line tracking"
+      ],
+      "sound": "Baraat dhol percussion"
+    },
+    {
+      "n": 5,
+      "title": "Flowers, Fakes & Full Confusion",
+      "start": 540,
+      "end": 690,
+      "location": "Lawn / stage",
+      "purpose": "Introduce fake necklace and prop mix-up; moving flower cart chase.",
+      "beats": [
+        "Flower cart rolls away",
+        "Rocky admits prop jewellery shoot",
+        "Imitation necklace found",
+        "Guddi remembers a handoff before photo"
+      ],
+      "shots": [
+        "Low cart tracking",
+        "Stage wide",
+        "Prop necklace macro",
+        "Tablet playback close-up"
+      ],
+      "sound": "Chase rhythm; cart motor squeak"
+    },
+    {
+      "n": 6,
+      "title": "The Family Rehearsal",
+      "start": 690,
+      "end": 840,
+      "location": "Backstage green room",
+      "purpose": "Narrow search to Tauji's jacket and costume trunk.",
+      "beats": [
+        "Tauji recalls pocketing real necklace",
+        "Jacket has been sent to costume trunk",
+        "Kabir spots loose pearl on cuff",
+        "Trunk location identified at DJ riser"
+      ],
+      "shots": [
+        "Medium family grouping",
+        "Rack focus costume rail",
+        "Camera zoom POV",
+        "Trunk reveal"
+      ],
+      "sound": "Warm suspense pulse"
+    },
+    {
+      "n": 7,
+      "title": "The DJ Riser Rescue",
+      "start": 840,
+      "end": 990,
+      "location": "DJ stage",
+      "purpose": "Climactic physical set piece and final clue.",
+      "beats": [
+        "Bittu's sherwani buttons snag under table",
+        "Crowd mistakes marigold garland for costume",
+        "Jacket pocket contains note, not necklace",
+        "Guddi decodes note: necklace in photo album sleeve"
+      ],
+      "shots": [
+        "Wide stage geography",
+        "Low table crawl, safe blocking",
+        "Reaction close-ups",
+        "Note macro"
+      ],
+      "sound": "Build then hard silence"
+    },
+    {
+      "n": 8,
+      "title": "The Real Safe Place",
+      "start": 990,
+      "end": 1080,
+      "location": "Bridal lounge",
+      "purpose": "Resolve mystery and emotional stakes.",
+      "beats": [
+        "Chintu finds family album",
+        "Necklace revealed in padded sleeve",
+        "Rocky admits hiding mistakes",
+        "Shalini explains trust is the real decoration"
+      ],
+      "shots": [
+        "Album insert",
+        "Necklace reveal macro",
+        "Meera-Guddi embrace",
+        "Rocky apology two-shot"
+      ],
+      "sound": "Family motif"
+    },
+    {
+      "n": 9,
+      "title": "The Entrance That Almost Wasn't",
+      "start": 1080,
+      "end": 1155,
+      "location": "Main lawn",
+      "purpose": "Payoff and communal celebration.",
+      "beats": [
+        "Bittu introduces couple with crisis recap",
+        "Kabir's migration narration",
+        "Meera pulls Chintu and Bittu into dance"
+      ],
+      "shots": [
+        "Crane-like wide",
+        "Couple entrance tracking",
+        "Ensemble dance master"
+      ],
+      "sound": "Celebratory reprise"
+    },
+    {
+      "n": 10,
+      "title": "One Last Panga",
+      "start": 1155,
+      "end": 1200,
+      "location": "Lawn / credits",
+      "purpose": "Character payoff and final recurring gag.",
+      "beats": [
+        "Chintu accepts transparent paid offer",
+        "Bittu claims crisis-management title",
+        "Flower cart returns carrying one gulab jamun",
+        "Freeze frame and blooper-style end card"
+      ],
+      "shots": [
+        "Warm two-shot offer",
+        "Dessert tray insert",
+        "Freeze frame"
+      ],
+      "sound": "Final dhol hit; credits"
+    }
+  ],
+  "safety_and_continuity": {
+    "stunts": "All physical comedy must be pre-blocked, low-energy and performed with pads or camera cheats. No uncontrolled vehicle movement, animal distress, falls from height, or crowd collisions.",
+    "animal": "Horse remains handler-led; carrot gag is a cutaway with a calm, stationary animal.",
+    "continuity": "Track necklace, velvet case, fake necklace, photo album, jacket, flower cart, scooter and walkie-talkie across all scenes.",
+    "character": "Use fixed reference sheets and voice profiles. No face or wardrobe drift between shots.",
+    "subtitles": "English subtitles, maximum two lines, readable contrast, safe margins."
+  },
+  "music_cues": [
+    {
+      "id": "C1",
+      "time": 0,
+      "label": "Wedding brass intro"
+    },
+    {
+      "id": "C2",
+      "time": 120,
+      "label": "Pizzicato mystery"
+    },
+    {
+      "id": "C3",
+      "time": 240,
+      "label": "Comic investigation groove"
+    },
+    {
+      "id": "C4",
+      "time": 390,
+      "label": "Baraat percussion"
+    },
+    {
+      "id": "C5",
+      "time": 540,
+      "label": "Chase rhythm"
+    },
+    {
+      "id": "C6",
+      "time": 990,
+      "label": "Warm family motif"
+    },
+    {
+      "id": "C7",
+      "time": 1080,
+      "label": "Celebratory reprise"
+    }
+  ],
+  "status": "scripted",
+  "production_gates": [
+    "Lock character reference designs and voice samples",
+    "Generate storyboard / animatic",
+    "Render scene shots with consistent references",
+    "Record or synthesize dialogue and foley",
+    "Assemble to exactly 20:00 target",
+    "Create English subtitles and chapter markers",
+    "Run continuity, audio, visual and playback QC",
+    "Publish only after full master is verified"
+  ],
+  "credits": "Original story and characters created for Anchit Tandon. No existing film characters, dialogue, scenes or music are reproduced."
+}
