@@ -10,9 +10,9 @@ try {
   const response = await page.goto(BASE + '/movies', { waitUntil: 'domcontentloaded', timeout: 30000 });
   assert(response && response.status() === 200, '/movies must return HTTP 200');
   await page.waitForFunction(() => document.querySelectorAll('#filmGrid .card').length === 4, { timeout: 15000 });
-  await page.waitForFunction(() => document.querySelectorAll('#prodList .prod').length === 2, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll('#prodList .prod').length === 3, { timeout: 15000 });
   assert.equal(await page.locator('#filmGrid .card').count(), 4, 'four released films/shorts should render');
-  assert.equal(await page.locator('#prodList .prod').count(), 2, 'both in-production features should render');
+  assert.equal(await page.locator('#prodList .prod').count(), 3, 'all three in-production projects should render');
   assert.equal(await page.locator('#prodList .daily').count(), 2, 'only the two unique production dailies should render');
   assert(!(await page.locator('#prodList').innerText()).includes('Teaser released, fully coded'), 'released METER DOWN teaser must not be duplicated as a daily');
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://anchit-tandon.com/movies');
@@ -21,7 +21,7 @@ try {
   assert.equal(catalogueResponse.status(), 200, 'Movies catalogue must be served');
   const catalogue = await catalogueResponse.json();
   assert.equal(catalogue.films.length, 4);
-  assert.equal(catalogue.in_production.length, 2);
+  assert.equal(catalogue.in_production.length, 3);
   await page.waitForFunction(() => window.Hls && typeof window.Hls.isSupported === 'function', undefined, { timeout: 15000 });
 
   // Exercise the first three full HLS masters serially. This is a playback
@@ -63,7 +63,7 @@ try {
   assert(mobile.documentWidth <= mobile.viewportWidth + 2, 'mobile horizontal overflow: ' + JSON.stringify(mobile));
   assert(mobile.productionVisible && mobile.playerWidth > 0, 'production section/player missing on mobile');
   assert.deepEqual(failures, [], 'Movies page JavaScript errors');
-  console.log('MOVIES BROWSER QA PASSED: /movies route, 4 released cards, 2 production cards, 3 sequential HLS playback checks, mobile layout.');
+  console.log('MOVIES BROWSER QA PASSED: /movies route, 4 released cards, 3 production cards, 3 sequential HLS playback checks, mobile layout.');
 } finally {
   await browser.close();
 }
