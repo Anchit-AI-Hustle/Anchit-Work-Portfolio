@@ -153,6 +153,28 @@ for (const [label, pattern] of [
   else pass('movies/index.html: ' + label);
 }
 
+
+const buildScript = readFileSync(path.join(ROOT, 'scripts', 'build-www.mjs'), 'utf8');
+const vercelConfig = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'));
+const wranglerConfig = readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8');
+if (!buildScript.includes("'movies'")) fail('build-www does not copy the Movies directory');
+else pass('build-www copies Movies');
+if (vercelConfig.outputDirectory !== 'www' || vercelConfig.cleanUrls !== true || vercelConfig.trailingSlash !== false) {
+  fail('Vercel clean URL configuration for /movies is incorrect');
+} else pass('Vercel /movies route configuration');
+if (!wranglerConfig.includes('"directory": "./www"') || !wranglerConfig.includes('"html_handling": "auto-trailing-slash"')) {
+  fail('Cloudflare static asset route does not serve the www Movies output');
+} else pass('Cloudflare /movies route configuration');
+if (!page.includes('id="prodList"') || !page.includes('href="#production"')) fail('production section is not linked from page navigation');
+else pass('production section is linked from page navigation');
+if (process.argv.includes('--built')) {
+  for (const rel of ['index.html', 'movies.json', 'vendor/hls.light.min.js']) {
+    const target = path.join(ROOT, 'www', 'movies', rel);
+    if (!existsSync(target) || !statSync(target).isFile() || statSync(target).size === 0) fail('built /movies route is missing ' + rel);
+    else pass('built /movies route contains ' + rel);
+  }
+}
+
 if (failures.length) {
   console.error('MOVIES QA FAILED (' + failures.length + ' issues)');
   for (const item of failures) console.error('  FAIL ' + item);
