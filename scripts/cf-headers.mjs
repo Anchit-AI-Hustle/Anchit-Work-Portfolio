@@ -18,10 +18,10 @@ for (const rule of cfg.headers || []) {
   if (/[()|]/.test(src) || /:[A-Za-z]/.test(src)) { skipped.push(rule.source); continue; }
   const lines = [src];
   for (const h of rule.headers) {
-    if (src !== '/*' && seen.has(h.key.toLowerCase())) lines.push(`  ! ${h.key}`);
+    if (seen.has(h.key.toLowerCase())) lines.push(`  ! ${h.key}`);
     lines.push(`  ${h.key}: ${h.value}`);
+    seen.add(h.key.toLowerCase());
   }
-  if (src === '/*') rule.headers.forEach((h) => seen.add(h.key.toLowerCase()));
   out.push(lines.join('\n'));
 }
 await writeFile(ROOT + 'www/_headers', out.join('\n\n') + '\n');
