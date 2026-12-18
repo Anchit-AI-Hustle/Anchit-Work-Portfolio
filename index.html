@@ -494,10 +494,11 @@
      stays equal to the visible label at rest (WCAG 2.5.3). */
   .morph-label {
     display: inline-grid; position: relative; overflow: hidden;
+    flex: 1 1 auto; min-width: 0;
     line-height: 1.35; vertical-align: bottom;
   }
   .morph-label > span {
-    grid-area: 1 / 1; display: block; white-space: nowrap;
+    grid-area: 1 / 1; display: block; white-space: nowrap; justify-self: start;
     transition: transform .42s cubic-bezier(.16, 1, .3, 1), opacity .28s ease;
   }
   .morph-label .ml-hover {
@@ -3817,37 +3818,40 @@
   <nav class="sidebar-nav">
     <a class="sidebar-item active" href="#home" data-view="home" aria-label="Overview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span class="sidebar-label morph-label"><span class="ml-default">Overview</span><span class="ml-hover" aria-hidden="true">Portfolio overview</span></span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Overview</span><span class="ml-hover" aria-hidden="true">Start here</span></span>
     </a>
     <a class="sidebar-item" href="#about" data-view="about" aria-label="Profile">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      <span class="sidebar-label morph-label"><span class="ml-default">Profile</span><span class="ml-hover" aria-hidden="true">Background &amp; strengths</span></span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Profile</span><span class="ml-hover" aria-hidden="true">Who I am</span></span>
     </a>
     <a class="sidebar-item" href="#now" data-view="now" aria-label="Current Focus">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span class="sidebar-label morph-label"><span class="ml-default">Current Focus</span><span class="ml-hover" aria-hidden="true">What I am building now</span></span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Current Focus</span><span class="ml-hover" aria-hidden="true">Parwah · Now</span></span>
     </a>
     <a class="sidebar-item" href="#experience" data-view="experience" aria-label="Work Experience">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-      <span class="sidebar-label morph-label"><span class="ml-default">Work Experience</span><span class="ml-hover" aria-hidden="true">Roles, scope &amp; outcomes</span></span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Experience</span><span class="ml-hover" aria-hidden="true">Roles &amp; impact</span></span>
     </a>
-    <a class="sidebar-item" href="#case-studies" data-view="case-studies" aria-label="Case Studies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="sidebar-label morph-label"><span class="ml-default">Case Studies</span><span class="ml-hover" aria-hidden="true">Product problem-solving examples</span></span></a>
-    <a class="sidebar-item" href="#projects" data-view="projects" aria-label="Projects & Builds">
+    <a class="sidebar-item" href="#case-studies" data-view="case-studies" aria-label="Case Studies">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      <span class="sidebar-label morph-label"><span class="ml-default">Case Studies</span><span class="ml-hover" aria-hidden="true">11 studies</span></span>
+    </a>
+    <a class="sidebar-item" href="#projects" data-view="projects" aria-label="Projects">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-      <span class="sidebar-label morph-label"><span class="ml-default">Projects &amp; Builds</span><span class="ml-hover" aria-hidden="true">Products, prototypes &amp; tools</span></span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Projects</span><span class="ml-hover" aria-hidden="true">22 builds</span></span>
     </a>
     <a class="sidebar-item" href="#chat" data-view="chat" aria-label="Ask Anchit">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span class="sidebar-label morph-label"><span class="ml-default">Ask Anchit</span><span class="ml-hover" aria-hidden="true">Ask about my work</span></span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Ask Anchit</span><span class="ml-hover" aria-hidden="true">Ask Anchit AI</span></span>
     </a>
     <a class="sidebar-item sidebar-resume-direct" href="/assets/resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="Resume PDF, opens in a new tab">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-      <span class="sidebar-label">Resume</span>
+      <span class="sidebar-label morph-label"><span class="ml-default">Resume</span><span class="ml-hover" aria-hidden="true">Open PDF ↗</span></span>
     </a>
     <div class="sidebar-contact-group" id="sidebarContactGroup">
       <button type="button" class="sidebar-item sidebar-group-toggle" id="sidebarContactToggle" aria-expanded="false" aria-controls="sidebarContactSub" aria-label="Contact options">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        <span class="sidebar-label morph-label"><span class="ml-default">Contact</span><span class="ml-hover" aria-hidden="true">Email &amp; connect</span></span>
+        <span class="sidebar-label morph-label"><span class="ml-default">Contact</span><span class="ml-hover" aria-hidden="true">Reach out</span></span>
         <svg class="sidebar-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
       <div class="sidebar-subnav" id="sidebarContactSub">
@@ -3893,7 +3897,7 @@
             </svg>
             <span class="sidebar-label morph-label">
               <span class="ml-default">Consulting</span>
-              <span class="ml-hover" aria-hidden="true">Independent engagements ↗</span>
+              <span class="ml-hover" aria-hidden="true">Freelance ↗</span>
             </span>
           </a>
         </nav>
@@ -4780,7 +4784,7 @@
               <div class="now-metric-label">Started, and where the whole focus goes</div>
             </div>
             <div style="margin-top:16px">
-              <a href="https://parwah-hq.anchit-tandon.com/" target="_blank" rel="noopener" class="btn" style="padding:8px 18px;font-size:13px;">Visit Parwah &#8599;</a>
+              <a href="https://parwah-hq.anchit-tandon.com/" target="_blank" rel="noopener" class="btn primary" style="padding:8px 18px;font-size:13px;">Visit Parwah &#8599;</a>
               <a href="#project-parwah" data-view="project-parwah" class="btn" style="padding:8px 18px;font-size:13px;">Read the case study &rarr;</a>
             </div>
           </div>
@@ -4823,17 +4827,21 @@
       </div>
       <div class="work-list" style="margin-bottom: 64px;">
         <div class="work-item reveal" id="exp-parwah-build">
-          <div class="work-num">00</div>
+          <div class="work-num">01</div>
           <div class="work-content">
             <h3>One app for family care, with parents at the centre</h3>
             <!-- Short on purpose. The consent model and the senior-first constraint are
                  argued in full on the Now view and in the Parwah case study; this is the
                  timeline entry, so it states the role and points at them. -->
-            <p>Building it solo, product, design, the build, and the consent model that decides what it will and will not do. Parwah is live as a website for families, and I am improving it as I learn from real use. I am also looking for my next full-time Senior Product Manager role.</p>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip gold">Solo build: product &amp; design</span><span class="work-impact-chip gold">Consent model</span><span class="work-impact-chip gold">Senior-first interface</span><span class="work-impact-chip gold">Live website for families</span></div></div>
+            <p>Building Parwah solo: product, design, full-stack build, and a parent-controlled consent model across 6 core care workflows and 21 live modules (daily check-in, SOS, family helper Ekta, Vault, payments with scam shield, health records, and shared family hub). Live as a working website for Indian families, iterating from real use while looking for my next full-time Senior Product Manager role.</p>
+            <div class="tags"><span class="tag">0→1 Solo Build</span><span class="tag">Family Care</span><span class="tag">Consent Model</span><span class="tag">Senior-First UX</span></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip gold">Live website</span><span class="work-impact-chip gold">6 core workflows</span><span class="work-impact-chip gold">21 live modules</span><span class="work-impact-chip gold">Solo build · 0→1</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
-              <a href="https://parwah-hq.anchit-tandon.com" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
-                Visit live website &#8599;
+              <a href="https://parwah-hq.anchit-tandon.com/" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
+                Visit Parwah &#8599;
+              </a>
+              <a href="https://parwah-hq.anchit-tandon.com/story/" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Why I built it &#8599;
               </a>
               <a href="#project-parwah" data-view="project-parwah" class="btn" style="padding: 8px 18px; font-size: 13px;">
                 Read the case study &rarr;
@@ -4854,19 +4862,22 @@
       </div>
       <div class="work-list" style="margin-bottom: 64px;">
         <div class="work-item reveal" id="exp-vahdam-d2c">
-          <div class="work-num">00</div>
+          <div class="work-num">02</div>
           <div class="work-content">
             <h3>D2C <em>Growth</em></h3>
-            <p>Led D2C product strategy, conversion optimisation, and lifecycle growth across the US, UK, and global markets. Connected customer analytics, segmentation, campaign planning, and email production into a retention workflow; Klaviyo and WebEngage experiments contributed to UK marketing revenue growth within two months. Left in Sep 2026 to build Parwah full-time.</p>
+            <p>Led D2C product strategy, conversion optimisation, customer-rating improvement initiatives, and lifecycle growth across the US, UK, and global markets for a brand serving 100+ countries. Connected customer analytics, segmentation, campaign planning, and email production into a unified retention workflow; Klaviyo and WebEngage experiments contributed to UK marketing revenue growth within two months. Left in Sep 2026 to build Parwah full-time.</p>
             <div class="tags"><span class="tag">D2C Growth</span><span class="tag">Lifecycle &amp; retention</span><span class="tag">CRM · Klaviyo</span><span class="tag">WebEngage</span><span class="tag">US · UK · Global</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip gold">UK revenue growth in 2 months</span><span class="work-impact-chip gold">100+ countries brand</span><span class="work-impact-chip gold">CRM · Klaviyo · WebEngage</span></div></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip gold">UK marketing revenue lift (2 mo)</span><span class="work-impact-chip gold">3 markets: US · UK · Global</span><span class="work-impact-chip gold">100+ countries D2C</span><span class="work-impact-chip gold">Klaviyo &amp; WebEngage CRM</span><span class="work-impact-chip">Customer-rating &amp; funnel lift</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://www.vahdam.com/" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit Vahdam India ↗
               </a>
+              <a href="#project-vahdam" data-view="project-vahdam" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
+              </a>
             </div>
           </div>
-          <div class="work-meta"><div class="year">Apr-Sep 2026</div><div class="impact">Past role</div></div>
+          <div class="work-meta"><div class="year">Apr-Sep 2026</div><div class="impact">AGM · Past role</div></div>
         </div>
       </div>
 
@@ -4878,34 +4889,43 @@
 
       <div class="work-list" style="margin-bottom: 64px;">
         <div class="work-item reveal" id="exp-ti-marathon">
-          <div class="work-num">01</div>
+          <div class="work-num">03</div>
           <div class="work-content">
             <h3>Times Internet <em>Half Marathon</em></h3>
-            <p>Launched the inaugural Times Internet Delhi Half Marathon 2026 from 0→1 at Dhyan Chand National Stadium, owning discovery, registration, acquisition funnels, and on-ground runner insights for 18K+ runners and a new revenue stream.</p>
+            <p>Launched the inaugural Times Internet Delhi Half Marathon 2026 from 0→1 at Major Dhyan Chand National Stadium, owning discovery, registration and ticketing funnels, acquisition campaigns, and on-ground runner insights for 18K+ runners, establishing a new consumer sports IP and revenue stream.</p>
             <div class="tags"><span class="tag">0→1</span><span class="tag">Consumer Event</span><span class="tag">Funnel Design</span><span class="tag">Acquisition</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">18K+ runners</span><span class="work-impact-chip">0→1 · Delhi 2026</span><span class="work-impact-chip">New revenue stream</span><span class="work-impact-chip">Consumer IP</span></div></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">18K+ runners</span><span class="work-impact-chip red">0→1 Consumer IP</span><span class="work-impact-chip">New revenue stream</span><span class="work-impact-chip">Inaugural Delhi 2026</span><span class="work-impact-chip">Tech · Marketing · On-ground</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://timeshealthplus.com/times-events/marathon/delhi/2026" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit Half Marathon ↗
               </a>
-              <a href="/TimesHealth_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">Times Health Study: Why Users Stop &rarr;</a>
               <a href="https://www.timesinternet.in/" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
                 Times Internet ↗
               </a>
+              <a href="#project-marathon" data-view="project-marathon" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
+              </a>
+              <a href="/TimesHealth_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">Times Health Study: Why Users Stop &rarr;</a>
             </div>
           </div>
           <div class="work-meta"><div class="year">Apr 2025 to Apr 2026</div><div class="impact">Senior PM</div></div>
         </div>
         <div class="work-item reveal" id="exp-ti-assisted">
-          <div class="work-num">02</div>
+          <div class="work-num">04</div>
           <div class="work-content">
-            <h3>Assisted Sales for <em>ET Prime</em></h3>
-            <p>Scaled ET Prime Assisted Sales from ₹15 lakh to ₹80 lakh per month in four months through funnel redesign and continuous A/B experimentation, delivering 400%+ ROI within six months. Built an AI-powered telesuite enabling call transcription, quality scoring, and pitch assistance.</p>
-            <div class="tags"><span class="tag">Growth</span><span class="tag">Subscriptions</span><span class="tag">AI Telesuite</span><span class="tag">A/B Testing</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">5× MRR · ₹15L → ₹80L (4 mo)</span><span class="work-impact-chip red">400%+ ROI in 6 months</span><span class="work-impact-chip">Team Award '25</span><span class="work-impact-chip">AI Telesuite</span></div></div>
+            <h3>Assisted Sales for <em>ET Prime</em> &amp; TOI+</h3>
+            <p>Scaled ET Prime Assisted Sales 5× from ₹15 lakh to ₹80 lakh per month (MRR) in four months through funnel redesign and continuous A/B experimentation, delivering 400%+ ROI within six months and winning the Times Internet Team Award '25. Built an AI-powered telesuite enabling live call transcription, quality scoring, and pitch assistance, while also owning growth and monetisation for TOI Plus.</p>
+            <div class="tags"><span class="tag">Growth</span><span class="tag">Subscriptions</span><span class="tag">AI Telesuite</span><span class="tag">A/B Testing</span><span class="tag">ET Prime · TOI+</span></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">5× MRR · ₹15L → ₹80L (4 mo)</span><span class="work-impact-chip red">400%+ ROI in 6 months</span><span class="work-impact-chip gold">Team Award '25</span><span class="work-impact-chip">AI Telesuite</span><span class="work-impact-chip">ET Prime &amp; TOI+</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://economictimes.indiatimes.com/prime" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit ET Prime ↗
+              </a>
+              <a href="https://buy.indiatimes.com/ET/plans" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                ET Prime Plans ↗
+              </a>
+              <a href="https://buy.indiatimes.com/TOI/plans" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Visit TOI+ ↗
               </a>
               <a href="#project-assisted-sales" data-view="project-assisted-sales" class="btn" style="padding: 8px 18px; font-size: 13px;">Read the case study &rarr;</a>
               <a href="/ET_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
@@ -4914,34 +4934,49 @@
           <div class="work-meta"><div class="year">2024 to Apr 2026</div><div class="impact">PM → SPM</div></div>
         </div>
         <div class="work-item reveal" id="exp-ti-health">
-          <div class="work-num">03</div>
+          <div class="work-num">05</div>
           <div class="work-content">
             <h3>Times Health<em>+</em> Subscriptions</h3>
-            <p>Launched paid wellness subscriptions from scratch, freemium-to-paid journeys, pricing experiments, and retention-led monetisation, creating a new paid tier and revenue line.</p>
+            <p>Launched paid wellness subscriptions (guided yoga, personalised diet plans, and digital health programmes) from scratch, building freemium-to-paid journeys, pricing experiments, and retention-led monetisation to establish a new paid tier and revenue line in a free-content market.</p>
             <div class="tags"><span class="tag">Subscriptions</span><span class="tag">Monetisation</span><span class="tag">Retention</span><span class="tag">Paywall</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip">0 → Paid Tier</span><span class="work-impact-chip">New Revenue Line</span><span class="work-impact-chip">Pricing &amp; retention experiments</span></div></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">0 → Paid Tier</span><span class="work-impact-chip">New Revenue Line</span><span class="work-impact-chip">Freemium → Paid Funnels</span><span class="work-impact-chip">Pricing &amp; retention experiments</span><span class="work-impact-chip">Yoga &amp; Diet Plans</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://timeshealthplus.com/TH/plans" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit Times Health+ ↗
               </a>
-              <a href="/TimesHealth_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">Times Health Study: Why Users Stop &rarr;</a>
+              <a href="https://timeshealthplus.com/TH/diet-plans" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Diet Plans ↗
+              </a>
               <a href="https://www.timesinternet.in/" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
                 Times Internet ↗
               </a>
+              <a href="#project-times-health" data-view="project-times-health" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
+              </a>
+              <a href="/TimesHealth_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">Times Health Study: Why Users Stop &rarr;</a>
             </div>
           </div>
           <div class="work-meta"><div class="year">2024 to 2025</div><div class="impact">PM</div></div>
         </div>
         <div class="work-item reveal" id="exp-ti-etmarkets">
-          <div class="work-num">04</div>
+          <div class="work-num">06</div>
           <div class="work-content">
             <h3>ET Markets, <em>rebuilt</em></h3>
-            <p>Led the revamp of ET Markets (Web &amp; mWeb), improving engagement by 27% and unlocking ₹3Cr+ incremental annual revenue. Revamped Android and iOS apps, increasing DAU by 25% and average session duration by 15%. Launched discovery and decision-support features improving screen views by 19%.</p>
-            <div class="tags"><span class="tag">Consumer Finance</span><span class="tag">Multi-platform</span><span class="tag">Experimentation</span><span class="tag">iOS · Android</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">₹3Cr+ ARR</span><span class="work-impact-chip">+27% Engagement</span><span class="work-impact-chip">+25% DAU</span><span class="work-impact-chip">+15% Sessions</span><span class="work-impact-chip">+19% Screen Views</span></div></div>
+            <p>Led the end-to-end revamp of ET Markets (Web &amp; mWeb), improving engagement by 27% and unlocking ₹3Cr+ incremental annual revenue (ARR). Revamped Android and iOS apps, increasing DAU by 25% and average session duration by 15%. Launched discovery and decision-support features improving screen views by 19%.</p>
+            <div class="tags"><span class="tag">Consumer Finance</span><span class="tag">Multi-platform</span><span class="tag">Experimentation</span><span class="tag">Web · mWeb · iOS · Android</span></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">₹3Cr+ Incremental ARR</span><span class="work-impact-chip red">+27% Engagement</span><span class="work-impact-chip">+25% DAU</span><span class="work-impact-chip">+15% Session Duration</span><span class="work-impact-chip">+19% Screen Views</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://economictimes.indiatimes.com/markets" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit ET Markets ↗
+              </a>
+              <a href="https://play.google.com/store/apps/details?id=com.et.market" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Android App ↗
+              </a>
+              <a href="https://apps.apple.com/in/app/et-markets-stock-market-news/id895812527" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                iOS App ↗
+              </a>
+              <a href="#project-et-markets" data-view="project-et-markets" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
               </a>
               <a href="/ET_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
             </div>
@@ -4949,15 +4984,21 @@
           <div class="work-meta"><div class="year">2022 to 2024</div><div class="impact">APM → PM</div></div>
         </div>
         <div class="work-item reveal" id="exp-ti-assisted-buying">
-          <div class="work-num">05</div>
+          <div class="work-num">07</div>
           <div class="work-content">
             <h3>Assisted Buying for <em>Economic Times</em></h3>
-            <p>Introduced assisted-buying surfaces for high-intent ET users, increasing qualified leads from ~30 to 150+ per day. Drove A/B experimentation across onboarding and engagement flows, improving subscriber retention by 10%.</p>
-            <div class="tags"><span class="tag">Lead Gen</span><span class="tag">Funnel Optimisation</span><span class="tag">Conversion</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">5× Qualified Leads</span><span class="work-impact-chip">~30 → 150+ / day</span><span class="work-impact-chip">+10% Subscriber Retention</span></div></div>
+            <p>Introduced assisted-buying surfaces for high-intent Economic Times users, scaling qualified leads 5× from ~30 to 150+ per day to power the Assisted Sales engine. Drove A/B experimentation across onboarding and engagement flows, improving subscriber retention by 10%.</p>
+            <div class="tags"><span class="tag">Lead Gen</span><span class="tag">Funnel Optimisation</span><span class="tag">Conversion</span><span class="tag">Retention</span></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip red">5× Qualified Leads</span><span class="work-impact-chip red">~30 → 150+ leads / day</span><span class="work-impact-chip">+10% Subscriber Retention</span><span class="work-impact-chip">Onboarding A/B Tests</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://economictimes.indiatimes.com/" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit Economic Times ↗
+              </a>
+              <a href="https://buy.indiatimes.com/ET/plans" target="_blank" rel="noopener" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                ET Prime Plans ↗
+              </a>
+              <a href="#project-assisted-buying" data-view="project-assisted-buying" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
               </a>
               <a href="/ET_Study" class="btn" style="padding: 8px 18px; font-size: 13px;">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
             </div>
@@ -4973,30 +5014,36 @@
       </div>
       <div class="work-list" style="margin-bottom: 64px;">
         <div class="work-item reveal" id="exp-swe-citymall">
-          <div class="work-num">06</div>
+          <div class="work-num">08</div>
           <div class="work-content">
             <h3>Software Engineer, <em>Citymall</em></h3>
-            <p>Built and scaled backend systems supporting high-frequency consumer transactions on a consumer-commerce platform. Improved data pipelines and API performance to support growth and reliability.</p>
+            <p>Built and scaled backend systems as SDE II supporting high-frequency consumer transactions on a consumer-commerce platform across groceries, fashion, and home essentials. Improved data pipelines and API performance to support platform growth and reliability.</p>
             <div class="tags"><span class="tag">Backend</span><span class="tag">Data Pipelines</span><span class="tag">E-commerce</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip">SDE II</span><span class="work-impact-chip">High-frequency transactions</span><span class="work-impact-chip">API &amp; pipeline reliability</span></div></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip">SDE II · Backend</span><span class="work-impact-chip">High-frequency transactions</span><span class="work-impact-chip">Data pipelines &amp; API reliability</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://citymall.live/" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit CityMall ↗
+              </a>
+              <a href="#project-citymall" data-view="project-citymall" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
               </a>
             </div>
           </div>
           <div class="work-meta"><div class="year">Mar 2022 to Jun 2022</div><div class="impact">SDE II</div></div>
         </div>
         <div class="work-item reveal" id="exp-swe-tuple">
-          <div class="work-num">07</div>
+          <div class="work-num">09</div>
           <div class="work-content">
-            <h3>Software Engineer, <em>Tuple Technologies</em></h3>
-            <p>Built APIs and backend services for consumer and hyperlocal commerce products. Appointed Product Owner for Chatter (now DebatabL), a live football commentary app, leading the MVP from ideation to launch and supporting onboarding, distribution, and early go-to-market.</p>
+            <h3>Software Engineer &amp; Product Owner, <em>Tuple Technologies</em></h3>
+            <p>Built APIs and backend services over two years for consumer and hyperlocal commerce products. Appointed Product Owner for Chatter (now DebatabL), a live football commentary app, leading the 0→1 MVP from ideation to launch and driving onboarding, distribution, and early go-to-market adoption.</p>
             <div class="tags"><span class="tag">Backend</span><span class="tag">Product Owner</span><span class="tag">Live Sports</span><span class="tag">Consumer Apps</span></div>
-            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip">MVP: Ideation → Launch</span><span class="work-impact-chip">Chatter (now DebatabL)</span><span class="work-impact-chip">Consumer &amp; hyperlocal APIs</span></div></div>
+            <div class="work-impact-bar"><div class="work-impact-row"><span class="work-impact-chip">2 yrs · Engineer + PO</span><span class="work-impact-chip">0→1 MVP: Ideation → Launch</span><span class="work-impact-chip">Chatter (now DebatabL)</span><span class="work-impact-chip">Consumer &amp; hyperlocal APIs</span></div></div>
             <div class="work-links" style="margin-top: 16px;">
               <a href="https://www.tupletechnologies.net/" target="_blank" rel="noopener" class="btn primary" style="padding: 8px 18px; font-size: 13px;">
                 Visit Tuple Technologies ↗
+              </a>
+              <a href="#project-tuple" data-view="project-tuple" class="btn" style="padding: 8px 18px; font-size: 13px;">
+                Read the case study &rarr;
               </a>
             </div>
           </div>
@@ -5011,7 +5058,7 @@
       </div>
       <div class="work-list">
         <div class="work-item reveal">
-          <div class="work-num">08</div>
+          <div class="work-num">10</div>
           <div class="work-content">
             <h3>B.Tech · Computer Science &amp; <em>Engineering</em></h3>
             <p>Vellore Institute of Technology, Vellore · 7.81 CGPA. The engineering foundation, systems thinking, data structures, algorithms, that makes everything else work.</p>
@@ -5020,7 +5067,7 @@
           <div class="work-meta"><div class="year">2016 to 2020</div><div class="impact">7.81 CGPA</div></div>
         </div>
         <div class="work-item reveal">
-          <div class="work-num">09</div>
+          <div class="work-num">11</div>
           <div class="work-content">
             <h3>Class XII · <em>CBSE</em></h3>
             <p>Delhi Public School, R.K. Puram.</p>
@@ -5028,7 +5075,7 @@
           <div class="work-meta"><div class="year">2016</div><div class="impact">95%</div></div>
         </div>
         <div class="work-item reveal">
-          <div class="work-num">10</div>
+          <div class="work-num">12</div>
           <div class="work-content">
             <h3>Class X · <em>CBSE</em></h3>
             <p>Delhi Public School, R.K. Puram.</p>
@@ -5043,14 +5090,20 @@
       <div id="exp-studies" class="section-head reveal" style="margin-top: 72px; scroll-margin-top: 24px;">
         <div class="eyebrow">Company case studies · independent</div>
         <h2 class="display-sm">Brand products I studied <em>end to end</em></h2>
-        <p class="lede" style="margin-top: 16px;">Problem-first audits with evidence, the fixes I would ship, and a working model or prototype for each.</p><p style="margin-top:12px"><a class="btn primary" href="#case-studies" data-view="case-studies">Explore all Case Studies &rarr;</a></p>
+        <p class="lede" style="margin-top: 16px;">11 problem-first audits with evidence, the fixes I would ship, and a working model or prototype for each.</p><p style="margin-top:12px"><a class="btn primary" href="#case-studies" data-view="case-studies">Explore all 11 Case Studies &rarr;</a></p>
       </div>
       <div class="study-grid reveal-stagger">
+        <a class="study-card" href="/building-next/mmt-case-study"><span class="study-kicker">MakeMyTrip</span><strong>Myra Life: from booking to vacation ownership</strong><span class="study-line">Evidence-led product strategy, commercial case and a working travel concierge prototype.</span><span class="study-go">Read the study &rarr;</span></a>
         <a class="study-card" href="/ET_Study"><span class="study-kicker">The Economic Times · ET Markets · ET Prime</span><strong>ET Study: Why ET Prime Members Are Unhappy</strong><span class="study-line">Independent, problem-first study of The Economic Times, ET Markets and ET Prime: 8 problems with evidence and 14 fixes.</span><span class="study-go">Read the study &rarr;</span></a>
         <a class="study-card" href="/TimesHealth_Study"><span class="study-kicker">Times Health+ · Half Marathon</span><strong>Times Health Study: Why Users Stop</strong><span class="study-line">Independent, problem-first study of Times Health+ yoga, its diet plans and the Times Internet Half Marathon.</span><span class="study-go">Read the study &rarr;</span></a>
         <a class="study-card" href="/pw-study"><span class="study-kicker">PhysicsWallah</span><strong>Learner Retention Engine for PW</strong><span class="study-line">A PhysicsWallah platform audit and the Learner Retention Engine, an AI retention system with a working prototype.</span><span class="study-go">Read the study &rarr;</span></a>
         <a class="study-card" href="/lenskart-study"><span class="study-kicker">Lenskart</span><strong>Lenskart Case Study: the Eye Test Follow-up Engine</strong><span class="study-line">A Lenskart platform audit and the Eye Test Follow-up Engine, which follows up first-time eye test customers, with a working prototype.</span><span class="study-go">Read the study &rarr;</span></a>
-        <a class="study-card" href="/amar-ujala/study"><span class="study-kicker">Amar Ujala</span><strong>Amar Ujala Study: Result Day to Admission</strong><span class="study-line">An audit of Amar Ujala education, 14 upgrades, the six venture questions and a working prototype.</span><span class="study-go">Read the study &rarr;</span></a><a class="study-card" href="/gaana-study/"><span class="study-kicker">Gaana</span><strong>Make Gaana worth returning to - and paying for</strong><span class="study-line">Subscription trust, India-first music habits and profitable growth.</span><span class="study-go">Read the study &rarr;</span></a><a class="study-card" href="/emergence-ai-study/"><span class="study-kicker">Emergence AI</span><strong>From AI experiments to trusted enterprise autonomy</strong><span class="study-line">Enterprise agent adoption, verified execution and business value.</span><span class="study-go">Read the study &rarr;</span></a>
+        <a class="study-card" href="/amar-ujala/study"><span class="study-kicker">Amar Ujala</span><strong>Amar Ujala Study: Result Day to Admission</strong><span class="study-line">An audit of Amar Ujala education, 14 upgrades, the six venture questions and a working prototype.</span><span class="study-go">Read the study &rarr;</span></a>
+        <a class="study-card" href="/medanta-study"><span class="study-kicker">Medanta Digital</span><strong>Connected hospital visits &amp; AI consultation</strong><span class="study-line">Executive deck and two interactive patient journeys covering physical hospital visits and AI consultation.</span><span class="study-go">Read the study &rarr;</span></a>
+        <a class="study-card" href="/radio-mirchi/"><span class="study-kicker">Radio Mirchi</span><strong>Radio, original content &amp; partnerships</strong><span class="study-line">App audit, product strategy, 90-day plan and interactive model for listener retention and sponsor value.</span><span class="study-go">Read the study &rarr;</span></a>
+        <a class="study-card" href="/gaana-study/"><span class="study-kicker">Gaana</span><strong>Make Gaana worth returning to - and paying for</strong><span class="study-line">Subscription trust, India-first music habits and profitable growth.</span><span class="study-go">Read the study &rarr;</span></a>
+        <a class="study-card" href="/emergence-ai-study/"><span class="study-kicker">Emergence AI</span><strong>From AI experiments to trusted enterprise autonomy</strong><span class="study-line">Enterprise agent adoption, verified execution and business value.</span><span class="study-go">Read the study &rarr;</span></a>
+        <a class="study-card" href="/careers360-study/"><span class="study-kicker">Careers360</span><strong>Student discovery and admissions decisions</strong><span class="study-line">Where students lose clarity while comparing options and deciding their next step.</span><span class="study-go">Read the study &rarr;</span></a>
       </div>
 
       <!-- The "All products shipped" chip grid used to sit here: eleven chips,
@@ -5147,8 +5200,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Senior-first UX</span><span class="build-chip">Consent model</span><span class="build-chip">WhatsApp-first</span><span class="build-chip">Installable</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-parwah" data-view="project-parwah">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://parwah-hq.anchit-tandon.com/" target="_blank" rel="noopener">Open website &#8599;</a>
+            <a class="btn primary" href="https://parwah-hq.anchit-tandon.com/" target="_blank" rel="noopener">Open website<span class="build-launch" aria-hidden="true">&#8599;</span></a>
+            <a class="btn" href="#project-parwah" data-view="project-parwah">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5164,8 +5217,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Leaflet</span><span class="build-chip">Esri imagery</span><span class="build-chip">Serverless API</span><span class="build-chip">60s refresh</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-disasters" data-view="project-disasters">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://predict-natural-disasters.anchit-tandon.com/" target="_blank" rel="noopener">Open live &#8599;</a>
+            <a class="btn primary" href="https://predict-natural-disasters.anchit-tandon.com/" target="_blank" rel="noopener">Open live<span class="build-launch" aria-hidden="true">&#8599;</span></a>
+            <a class="btn" href="#project-disasters" data-view="project-disasters">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5181,8 +5234,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Vercel Serverless</span><span class="build-chip">LLM cascade</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="/lifecycle-os">Case Study<span class="build-launch" aria-hidden="true">→</span></a>
-            <a class="btn" href="https://lifecycle-os.anchit-tandon.com/" target="_blank" rel="noopener">Open the app ↗</a>
+            <a class="btn primary" href="https://lifecycle-os.anchit-tandon.com/" target="_blank" rel="noopener">Open the app<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="/lifecycle-os">Case Study →</a>
           </div>
         </div>
 
@@ -5198,8 +5251,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Next.js</span><span class="build-chip">NextAuth</span><span class="build-chip">Supabase/pgvector</span><span class="build-chip">Gemini</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-thirdeye" data-view="project-thirdeye">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://the-third-eye.anchit-tandon.com/" target="_blank" rel="noopener">Sign in ↗</a>
+            <a class="btn primary" href="https://the-third-eye.anchit-tandon.com/" target="_blank" rel="noopener">Sign in<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-thirdeye" data-view="project-thirdeye">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5215,8 +5268,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Vercel Functions</span><span class="build-chip">OpenAI</span><span class="build-chip">Anthropic</span><span class="build-chip">Gemini</span><span class="build-chip">xAI</span><span class="build-chip">Groq</span><span class="build-chip">Cerebras</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-mailer" data-view="project-mailer">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://marketing-mailers-html-architect.anchit-tandon.com/" target="_blank" rel="noopener">Sign in ↗</a>
+            <a class="btn primary" href="https://marketing-mailers-html-architect.anchit-tandon.com/" target="_blank" rel="noopener">Sign in<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-mailer" data-view="project-mailer">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5248,8 +5301,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Speech transcription</span><span class="build-chip">LLM scoring</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-telesuite" data-view="project-telesuite">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://ai-tele-suite.anchit-tandon.com/" target="_blank" rel="noopener">Sign in ↗</a>
+            <a class="btn primary" href="https://ai-tele-suite.anchit-tandon.com/" target="_blank" rel="noopener">Sign in<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-telesuite" data-view="project-telesuite">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5265,8 +5318,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Vercel Serverless</span><span class="build-chip">Supabase</span><span class="build-chip">Google sign-in</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-jobfit" data-view="project-jobfit">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="/jobhunt">Sign in ↗</a>
+            <a class="btn primary" href="/jobhunt">Sign in<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-jobfit" data-view="project-jobfit">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5282,9 +5335,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Narration</span><span class="build-chip">Tap-to-talk</span><span class="build-chip">Chat</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-agentlp" data-view="project-agentlp">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-          
-            <a class="btn" href="https://vahdam-lifecycle-os.anchit-tandon.com/lp/best" target="_blank" rel="noopener">Open demo &#8599;</a>
+            <a class="btn primary" href="https://vahdam-lifecycle-os.anchit-tandon.com/lp/best" target="_blank" rel="noopener">Open demo<span class="build-launch" aria-hidden="true">&#8599;</span></a>
+            <a class="btn" href="#project-agentlp" data-view="project-agentlp">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5316,8 +5368,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">PWA</span><span class="build-chip">Speech input</span><span class="build-chip">LLM</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-yaara" data-view="project-yaara">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://hey-yaara.anchit-tandon.com/" target="_blank" rel="noopener">Open demo ↗</a>
+            <a class="btn primary" href="https://hey-yaara.anchit-tandon.com/" target="_blank" rel="noopener">Open demo<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-yaara" data-view="project-yaara">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5333,8 +5385,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Auth-gated web</span><span class="build-chip">AI planning</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-lifeengine" data-view="project-lifeengine">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://th-life-engine.anchit-tandon.com/" target="_blank" rel="noopener">Sign in ↗</a>
+            <a class="btn primary" href="https://th-life-engine.anchit-tandon.com/" target="_blank" rel="noopener">Sign in<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-lifeengine" data-view="project-lifeengine">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5350,8 +5402,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Vite</span><span class="build-chip">React</span><span class="build-chip">TypeScript</span><span class="build-chip">Supabase</span><span class="build-chip">Python</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#project-music" data-view="project-music">Case Study<span class="build-launch" aria-hidden="true">&rarr;</span></a>
-            <a class="btn" href="https://music-gen-ai.anchit-tandon.com/" target="_blank" rel="noopener">Open demo ↗</a>
+            <a class="btn primary" href="https://music-gen-ai.anchit-tandon.com/" target="_blank" rel="noopener">Open demo<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#project-music" data-view="project-music">Case Study &rarr;</a>
           </div>
         </div>
 
@@ -5367,8 +5419,8 @@
           </ul>
           <div class="build-stack"><span class="build-chip">Vanilla JS</span><span class="build-chip">PWA</span><span class="build-chip">TTS</span></div>
           <div class="build-actions">
-            <a class="btn primary" href="#home" data-view="home">Explore<span class="build-launch" aria-hidden="true">↗</span></a>
-            <a class="btn" href="./" target="_blank" rel="noopener">Open live ↗</a>
+            <a class="btn primary" href="./" target="_blank" rel="noopener">Open live<span class="build-launch" aria-hidden="true">↗</span></a>
+            <a class="btn" href="#home" data-view="home">Explore &rarr;</a>
           </div>
         </div>
 
@@ -5395,7 +5447,7 @@
         <div class="build-card tilt-card">
           <div class="build-tag"><span class="bento-index">16</span><span class="bento-eyebrow-dot" aria-hidden="true"></span><span>Published Books &middot; 3D Web Reader</span><span class="status" data-tag="live">Live</span></div>
           <h3>The <em>Playbook Library</em></h3>
-          <p class="build-purpose"><span class="bp-label">What it&rsquo;s for</span><span class="bp-text">Reading my 9 published books and operator playbooks as playable software, not static PDFs.</span></p>
+          <p class="build-purpose"><span class="bp-label">What it&rsquo;s for</span><span class="bp-text">Reading my 9 published books as playable web playbooks, not static PDFs.</span></p>
           <p>A scroll-scrubbed 3D edition vault and dual-page web reader where every chapter pairs editorial frameworks with live arithmetic simulators you can test on the page.</p>
           <ul class="build-details">
             <li>Built with a Z-axis hardcover slipcase portal, a 7-volume 3D edition fan arc, and a center-spine light-slit aperture transition.</li>
@@ -5457,7 +5509,7 @@
         <div class="build-card tilt-card">
           <div class="build-tag"><span class="bento-index">20</span><span class="bento-eyebrow-dot" aria-hidden="true"></span><span>Daily meals · Food</span><span class="status" data-tag="live">Live</span></div>
           <h3>The Passion Table</h3>
-          <p class="build-purpose"><span class="bp-label">What it&rsquo;s for</span><span class="bp-text">A nearby kitchen for regular meals.</span></p>
+          <p class="build-purpose"><span class="bp-label">What it&rsquo;s for</span><span class="bp-text">A nearby kitchen for daily meal subscriptions and orders.</span></p>
           <p>Explore daily meal subscriptions, on-demand orders and table reservations.</p>
           <div class="build-stack"><span class="build-chip">Meals</span><span class="build-chip">Reservations</span></div>
           <div class="build-actions">
@@ -6318,7 +6370,10 @@
           <div><span class="label">Result</span><span>5&times; MRR, &#8377;15 lakh &rarr; &#8377;80 lakh a month &middot; 400%+ ROI in 6 months</span></div>
         </div>
         <div class="project-cta">
-          <a href="/ET_Study" class="btn primary">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
+          <a href="https://economictimes.indiatimes.com/prime" target="_blank" rel="noopener" class="btn primary">Visit ET Prime &#8599;</a>
+          <a href="https://buy.indiatimes.com/ET/plans" target="_blank" rel="noopener" class="btn">ET Prime Plans &#8599;</a>
+          <a href="https://buy.indiatimes.com/TOI/plans" target="_blank" rel="noopener" class="btn">Visit TOI+ &#8599;</a>
+          <a href="/ET_Study" class="btn">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
           <a href="#project-telesuite" data-view="project-telesuite" class="btn">AI TeleSuite, my own build of the telesuite &rarr;</a>
         </div>
       </div>
@@ -6369,6 +6424,380 @@
           <li><strong>Patterns, not single calls.</strong> A coaching view that surfaces what works across many calls, not one call at a time.</li>
         </ul>
         <p>These are plans, not outcomes. Nothing on this list has been shipped or measured.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: VAHDAM INDIA -->
+  <section class="view" id="view-project-vahdam">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-vahdam-d2c">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Vahdam India &middot; D2C Growth &middot; Case study</div>
+        <h1 class="display-lg">D2C Growth at <em>Vahdam India</em></h1>
+        <p class="quote">&ldquo;Connecting customer analytics, segmentation, campaign planning, and email production into one retention workflow.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>AGM, Product Management &amp; D2C Growth</span></div>
+          <div><span class="label">When</span><span>20 Apr 2026 to Sep 2026</span></div>
+          <div><span class="label">Result</span><span>UK marketing revenue growth within 2 months &middot; US, UK &amp; global markets</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://www.vahdam.com/" target="_blank" rel="noopener" class="btn primary">Visit Vahdam India &#8599;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>Direct-to-consumer tea across 100+ countries</h2>
+        <p>Vahdam India is a global D2C brand selling garden-fresh teas direct from source to consumers in 100+ countries. I joined as AGM, Product Management &amp; D2C Growth to work across the US, UK, and global storefronts on purchase journeys, conversion optimisation, and lifecycle retention.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">The problem</div>
+        <h2>Fragmented lifecycle execution across markets</h2>
+        <p>International D2C growth depends on keeping customer data, segmentation, campaign planning, and email production tightly aligned. When those steps live in disconnected tools and manual handoffs, experimentation slows down and repeat-purchase opportunities get missed.</p>
+        <p><strong>What is not stated here, on purpose:</strong> exact revenue totals, percentage uplift figures, and list sizes are confidential employer numbers and are not published here.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>Funnel analysis and a connected retention workflow</h2>
+        <ul>
+          <li><strong>Prioritised conversion bottlenecks.</strong> Used funnel analysis to prioritise improvements across international purchase journeys, conversion flows, and lifecycle CRM.</li>
+          <li><strong>Connected the retention workflow.</strong> Linked customer analytics, segmentation, campaign planning, and email production into one repeatable workflow.</li>
+          <li><strong>Shipped CRM and customer-rating experiments.</strong> Ran lifecycle and retention experiments on Klaviyo and WebEngage alongside customer-rating improvement initiatives across US, UK, and global cohorts.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; outcomes</div>
+        <h2>Measurable momentum inside two months</h2>
+        <ul>
+          <li><strong>UK marketing revenue growth within two months</strong> contributed through Klaviyo and WebEngage lifecycle experiments.</li>
+          <li><strong>Multi-market scope:</strong> US, UK, and global D2C storefronts across a brand serving 100+ countries.</li>
+          <li><strong>Transition:</strong> Left in Sep 2026 to build Parwah full-time.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: TIMES INTERNET HALF MARATHON -->
+  <section class="view" id="view-project-marathon">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-ti-marathon">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Times Internet &middot; 0&rarr;1 Consumer IP &middot; Case study</div>
+        <h1 class="display-lg">Times Internet <em>Half Marathon</em></h1>
+        <p class="quote">&ldquo;Building a brand-new consumer sports IP from zero to 18,000+ runners on race day.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>Senior Product Manager, Times Internet</span></div>
+          <div><span class="label">When</span><span>Apr 2025 to Apr 2026</span></div>
+          <div><span class="label">Result</span><span>18K+ runners &middot; inaugural Delhi Half Marathon 2026 &middot; new revenue stream</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://timeshealthplus.com/times-events/marathon/delhi/2026" target="_blank" rel="noopener" class="btn primary">Visit Half Marathon &#8599;</a>
+          <a href="https://www.timesinternet.in/" target="_blank" rel="noopener" class="btn">Times Internet &#8599;</a>
+          <a href="/TimesHealth_Study" class="btn">Times Health Study: Why Users Stop &rarr;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>A first-time consumer event IP for Times Internet</h2>
+        <p>The inaugural Times Internet Delhi Half Marathon 2026 brought together runners, fitness communities, corporate teams, and first-time participants at Major Dhyan Chand National Stadium in New Delhi. I owned the product from 0 to 1 as Senior Product Manager.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">The problem</div>
+        <h2>Launching a high-stakes offline + digital product from scratch</h2>
+        <p>Unlike an existing digital funnel, a first-time city marathon requires standing up discovery, registration, payment, acquisition campaigns, and race-day operations simultaneously with no prior edition to lean on.</p>
+        <p><strong>What is not stated here, on purpose:</strong> ticket revenue totals, sponsorship values, and exact acquisition costs are not published here.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>End-to-end ownership from discovery to race day</h2>
+        <ul>
+          <li><strong>Built the discovery and registration funnel.</strong> Owned the end-to-end digital journey from landing pages and ticket tiers through checkout and confirmation.</li>
+          <li><strong>Drove acquisition across channels.</strong> Coordinated performance marketing, community outreach, and funnel optimisation to fill race categories.</li>
+          <li><strong>Closed the loop on the ground.</strong> Captured runner insights on race day at Major Dhyan Chand National Stadium to inform future editions.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; outcomes</div>
+        <h2>Established a new IP and revenue line</h2>
+        <ul>
+          <li><strong>18K+ runners</strong> at the inaugural Times Internet Delhi Half Marathon 2026.</li>
+          <li><strong>0&rarr;1 consumer IP launched</strong> at Major Dhyan Chand National Stadium, New Delhi.</li>
+          <li><strong>New revenue stream</strong> established for the business.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: TIMES HEALTH+ SUBSCRIPTIONS -->
+  <section class="view" id="view-project-times-health">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-ti-health">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Times Internet &middot; Subscriptions &middot; Case study</div>
+        <h1 class="display-lg">Times Health<em>+</em> Subscriptions</h1>
+        <p class="quote">&ldquo;Turning a wellness product into a paid subscription tier in a market used to free content.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>Product Manager, Times Internet</span></div>
+          <div><span class="label">When</span><span>2024 to 2025</span></div>
+          <div><span class="label">Result</span><span>0 &rarr; Paid Tier &middot; new revenue line &amp; retention-led monetisation</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://timeshealthplus.com/TH/plans" target="_blank" rel="noopener" class="btn primary">Visit Times Health+ &#8599;</a>
+          <a href="https://timeshealthplus.com/TH/diet-plans" target="_blank" rel="noopener" class="btn">Diet Plans &#8599;</a>
+          <a href="https://www.timesinternet.in/" target="_blank" rel="noopener" class="btn">Times Internet &#8599;</a>
+          <a href="/TimesHealth_Study" class="btn">Times Health Study: Why Users Stop &rarr;</a>
+          <a href="#project-lifeengine" data-view="project-lifeengine" class="btn">TH+ LifeEngine (independent build) &rarr;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>Paid wellness subscriptions built from scratch</h2>
+        <p>Times Health+ is Times Internet's paid wellness subscription offering covering guided yoga, personalised diet plans, and digital health programmes. I led the launch of the paid subscription tier as Product Manager.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">The problem</div>
+        <h2>Monetising wellness without killing conversion</h2>
+        <p>Getting Indian consumers to pay for digital wellness content requires balancing perceived value against paywall friction. Pricing, packaging, and onboarding needed to prove ongoing value early enough for subscribers to stay.</p>
+        <p><strong>What is not stated here, on purpose:</strong> exact paid subscriber counts, ARPU, and churn figures are internal metrics and are not published here.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>Freemium-to-paid journeys, pricing, and retention</h2>
+        <ul>
+          <li><strong>Designed freemium-to-paid journeys.</strong> Mapped the conversion path from free discovery to paid subscription tiers and paywall touchpoints.</li>
+          <li><strong>Ran pricing experiments.</strong> Tested plan structures and positioning to find the right value-to-friction ratio.</li>
+          <li><strong>Focused on retention-led monetisation.</strong> Built journeys aimed at turning initial signups into recurring, retained wellness subscribers.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; outcomes</div>
+        <h2>A new paid subscription revenue line</h2>
+        <ul>
+          <li><strong>0 &rarr; Paid Tier:</strong> launched Times Health+ paid wellness subscriptions from scratch.</li>
+          <li><strong>New revenue line</strong> created for Times Internet's wellness vertical.</li>
+          <li><strong>Independent follow-on:</strong> documented deeper product findings and fixes in the <a href="/TimesHealth_Study">Times Health Study</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: ET MARKETS REBUILT -->
+  <section class="view" id="view-project-et-markets">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-ti-etmarkets">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Times Internet &middot; ET Markets &middot; Case study</div>
+        <h1 class="display-lg">ET Markets, <em>rebuilt</em></h1>
+        <p class="quote">&ldquo;Rebuilding a high-traffic financial platform across web, mobile web, Android, and iOS to move engagement and revenue together.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>Associate PM &rarr; Product Manager, Times Internet</span></div>
+          <div><span class="label">When</span><span>2022 to 2024</span></div>
+          <div><span class="label">Result</span><span>&#8377;3Cr+ incremental ARR &middot; +27% engagement &middot; +25% DAU &middot; +15% sessions &middot; +19% screen views</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://economictimes.indiatimes.com/markets" target="_blank" rel="noopener" class="btn primary">Visit ET Markets &#8599;</a>
+          <a href="https://play.google.com/store/apps/details?id=com.et.market" target="_blank" rel="noopener" class="btn">Android App &#8599;</a>
+          <a href="https://apps.apple.com/in/app/et-markets-stock-market-news/id895812527" target="_blank" rel="noopener" class="btn">iOS App &#8599;</a>
+          <a href="/ET_Study" class="btn">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>India's high-traffic stock market and finance destination</h2>
+        <p>ET Markets is the financial data and stock-tracking arm of The Economic Times. Between 2022 and 2024, I led the multi-platform revamp across Web, mobile Web, Android, and iOS, moving from APM to PM along the way.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">The problem</div>
+        <h2>Turning dense market traffic into deeper daily habit and revenue</h2>
+        <p>Millions of readers arrived for market updates, but discovery, session depth, and cross-platform consistency left significant engagement and monetisation upside on the table.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>Multi-platform redesign and decision-support features</h2>
+        <ul>
+          <li><strong>Revamped Web &amp; mWeb.</strong> Restructured key surfaces and journeys to improve engagement and unlock incremental annual revenue.</li>
+          <li><strong>Revamped Android &amp; iOS apps.</strong> Shipped app improvements targeted at daily active usage and session depth.</li>
+          <li><strong>Launched discovery and decision-support features.</strong> Helped users explore stocks and market context faster, lifting screen views per session.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; outcomes</div>
+        <h2>Every core platform metric moved up</h2>
+        <ul>
+          <li><strong>&#8377;3Cr+ incremental annual revenue (ARR)</strong> unlocked from the Web &amp; mWeb revamp.</li>
+          <li><strong>+27% user engagement</strong> on ET Markets Web &amp; mWeb.</li>
+          <li><strong>+25% daily active users (DAU)</strong> across Android and iOS apps.</li>
+          <li><strong>+15% average session duration</strong> on mobile apps.</li>
+          <li><strong>+19% screen views</strong> from new discovery and decision-support features.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: ASSISTED BUYING FOR ECONOMIC TIMES -->
+  <section class="view" id="view-project-assisted-buying">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-ti-assisted-buying">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Times Internet &middot; Economic Times &middot; Case study</div>
+        <h1 class="display-lg">Assisted Buying for <em>Economic Times</em></h1>
+        <p class="quote">&ldquo;Helping high-intent readers raise their hand at the right moment, then keeping them subscribed after day one.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>Associate Product Manager, Times Internet</span></div>
+          <div><span class="label">When</span><span>2022 to 2023</span></div>
+          <div><span class="label">Result</span><span>5&times; qualified leads (~30 &rarr; 150+/day) &middot; +10% subscriber retention</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://economictimes.indiatimes.com/" target="_blank" rel="noopener" class="btn primary">Visit Economic Times &#8599;</a>
+          <a href="https://buy.indiatimes.com/ET/plans" target="_blank" rel="noopener" class="btn">ET Prime Plans &#8599;</a>
+          <a href="#project-assisted-sales" data-view="project-assisted-sales" class="btn">Assisted Sales case study &rarr;</a>
+          <a href="/ET_Study" class="btn">ET Study: Why ET Prime Members Are Unhappy &rarr;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>Building the top of the assisted-conversion funnel</h2>
+        <p>Before scaling ET Prime's Assisted Sales team to &#8377;80 lakh a month, the funnel needed steady, high-intent lead volume. As an Associate Product Manager, I owned the assisted-buying surfaces and onboarding experiments across Economic Times.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">The problem</div>
+        <h2>Too few qualified leads and leaky early retention</h2>
+        <p>Assisted buying was generating only around 30 qualified leads per day, which capped how fast the sales engine could grow. Onboarding and early engagement flows also needed structured testing to hold on to new subscribers.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>Assisted-buying surfaces and onboarding A/B tests</h2>
+        <ul>
+          <li><strong>Introduced assisted-buying surfaces.</strong> Placed contextual callback and assisted-buying entry points where high-intent ET readers already were.</li>
+          <li><strong>Ran A/B experiments on onboarding and engagement.</strong> Tested activation sequences and early engagement loops to reduce early drop-off.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; outcomes</div>
+        <h2>5&times; lead volume and stronger retention</h2>
+        <ul>
+          <li><strong>5&times; qualified leads:</strong> scaled from ~30 to <strong>150+ qualified leads per day</strong>.</li>
+          <li><strong>+10% subscriber retention</strong> driven by A/B experimentation across onboarding and engagement flows.</li>
+          <li><strong>Foundation for Assisted Sales:</strong> supplied the lead engine that later supported scaling ET Prime Assisted Sales from &#8377;15L to &#8377;80L MRR.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: CITYMALL -->
+  <section class="view" id="view-project-citymall">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-swe-citymall">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Citymall &middot; Backend Engineering &middot; Role summary</div>
+        <h1 class="display-lg">Software Engineer at <em>Citymall</em></h1>
+        <p class="quote">&ldquo;Backend systems and data pipelines supporting high-frequency consumer commerce.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>Software Engineer (SDE II)</span></div>
+          <div><span class="label">When</span><span>Mar 2022 to Jun 2022</span></div>
+          <div><span class="label">Scope</span><span>High-frequency consumer transactions &middot; data pipelines &middot; API performance</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://citymall.live/" target="_blank" rel="noopener" class="btn primary">Visit CityMall &#8599;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>Scaling reliability for consumer commerce</h2>
+        <p>Citymall is a consumer e-commerce platform serving groceries, fashion, and home essentials. I worked as an SDE II focused on backend systems and data pipelines right before transitioning into product management at Times Internet.</p>
+        <p><strong>What is not stated here, on purpose:</strong> internal throughput, latency, and order-volume figures are not published here.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>Core backend services and pipeline performance</h2>
+        <ul>
+          <li><strong>Supported high-frequency transactions.</strong> Built and scaled backend systems powering consumer commerce flows.</li>
+          <li><strong>Improved data pipelines and APIs.</strong> Focused on pipeline and API performance to support platform growth and reliability.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; takeaway</div>
+        <h2>Systems fluency carried directly into product</h2>
+        <ul>
+          <li><strong>Reliability at scale:</strong> contributed to transaction, API, and pipeline stability on a growing commerce platform.</li>
+          <li><strong>Bridge to product:</strong> this backend foundation makes it fast for me to scope technical trade-offs, read schemas, and prototype working products directly.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK CASE STUDY: TUPLE TECHNOLOGIES -->
+  <section class="view" id="view-project-tuple">
+    <div class="container">
+      <a class="back-link" href="#experience" data-view="experience" data-anchor="exp-swe-tuple">&larr; Work experience</a>
+
+      <div class="project-hero reveal">
+        <div class="eyebrow">Tuple Technologies &middot; Engineering &amp; Product &middot; Role summary</div>
+        <h1 class="display-lg">Tuple Technologies &amp; <em>Chatter (DebatabL)</em></h1>
+        <p class="quote">&ldquo;Where backend engineering met first-time product ownership.&rdquo;</p>
+        <div class="project-meta">
+          <div><span class="label">Role</span><span>Software Engineer &amp; Product Owner</span></div>
+          <div><span class="label">When</span><span>Apr 2020 to Mar 2022</span></div>
+          <div><span class="label">Scope</span><span>MVP ideation to launch &middot; Chatter (now DebatabL) &middot; consumer &amp; hyperlocal APIs</span></div>
+        </div>
+        <div class="project-cta">
+          <a href="https://www.tupletechnologies.net/" target="_blank" rel="noopener" class="btn primary">Visit Tuple Technologies &#8599;</a>
+        </div>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Context</div>
+        <h2>Two years building APIs and owning an early-stage consumer app</h2>
+        <p>Tuple Technologies was my first role out of VIT Vellore. Alongside building backend services and APIs for consumer and hyperlocal commerce products, I was appointed Product Owner for Chatter (now DebatabL), a live football commentary app.</p>
+        <p><strong>What is not stated here, on purpose:</strong> early user counts and engagement percentages for Chatter are not in my published materials and are not estimated here.</p>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">What I did</div>
+        <h2>Backend delivery and 0&rarr;1 product ownership</h2>
+        <ul>
+          <li><strong>Led Chatter (now DebatabL) from ideation to launch.</strong> Owned the MVP scope, product flows, and launch execution for a live football commentary app.</li>
+          <li><strong>Built consumer and hyperlocal APIs.</strong> Developed backend services powering consumer-facing and hyperlocal commerce products.</li>
+          <li><strong>Supported early growth.</strong> Contributed to onboarding, distribution, and early go-to-market initiatives.</li>
+        </ul>
+      </div>
+
+      <div class="project-section reveal">
+        <div class="eyebrow">Impact &amp; takeaway</div>
+        <h2>The training ground for everything that came next</h2>
+        <ul>
+          <li><strong>MVP shipped:</strong> took Chatter (now DebatabL) from initial idea to live launch, driving early user engagement and adoption.</li>
+          <li><strong>Career inflection point:</strong> acting as Product Owner while writing production backend code sparked my move into full-time product management.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -6765,7 +7194,8 @@
           <div><span class="label">Stack</span><span>Vercel Functions · OpenAI · Anthropic · Gemini · xAI · Groq · Cerebras</span></div>
         </div>
         <div class="project-cta">
-          <a href="#mailerStudio" class="btn primary" data-mailer-jump>Try the Mailer Studio ↓</a>
+          <a href="https://marketing-mailers-html-architect.anchit-tandon.com/" target="_blank" rel="noopener" class="btn primary">Open the app (sign-in) &#8599;</a>
+          <a href="#mailerStudio" class="btn" data-mailer-jump>Try the Mailer Studio &darr;</a>
         </div>
       </div>
 
@@ -7278,9 +7708,9 @@
     });
   })();
 
-  const ALL_VIEWS = ['home','about','now','chat','experience','case-studies','projects','resume','contact','project-assisted-sales','project-parwah','project-ebooks','project-disasters','project-agentlp','project-jobfit','project-music','project-thirdeye','project-yaara','project-mailer','project-telesuite','project-lifeengine'];
+  const ALL_VIEWS = ['home','about','now','chat','experience','case-studies','projects','resume','contact','project-vahdam','project-marathon','project-assisted-sales','project-times-health','project-et-markets','project-assisted-buying','project-citymall','project-tuple','project-parwah','project-ebooks','project-disasters','project-agentlp','project-jobfit','project-music','project-thirdeye','project-yaara','project-mailer','project-telesuite','project-lifeengine'];
   // project-* views that are case studies of a JOB, not a side build.
-  const WORK_CASE_VIEWS = ['project-assisted-sales'];
+  const WORK_CASE_VIEWS = ['project-vahdam','project-marathon','project-assisted-sales','project-times-health','project-et-markets','project-assisted-buying','project-citymall','project-tuple'];
   let audioModeEnabled = false; // true once user has clicked Play, gates page narration
   window.chatVoiceMuted = false; // chat replies speak aloud by default; mute toggle flips this
   // Browsers block speech before the first gesture, track it so the load-time
@@ -7871,7 +8301,14 @@
 	    }
 	  };
 	  const PROJECT_GUIDES = {
+	    'project-vahdam': ['D2C Growth at Vahdam India', 'Vahdam India case study', ['US, UK and global D2C growth from Apr to Sep 2026.', 'Connected analytics, segmentation, planning and email production.', 'Klaviyo and WebEngage experiments contributed to UK marketing revenue growth in two months.']],
+	    'project-marathon': ['Times Internet Half Marathon', 'Times Internet 0→1 case study', ['18K+ runners at the inaugural Delhi Half Marathon 2026.', 'Launched from 0 to 1 at Major Dhyan Chand National Stadium.', 'New revenue stream established for the business.']],
 	    'project-assisted-sales': ['Assisted Sales for ET Prime', 'Times Internet case study', ['5× MRR, ₹15 lakh → ₹80 lakh a month, and 400%+ ROI in 6 months.', 'Funnel redesign, continuous A/B experimentation and an AI telesuite.', 'Ask what I would do next with it.']],
+	    'project-times-health': ['Times Health+ Subscriptions', 'Times Internet case study', ['Launched paid wellness subscriptions from scratch (0 → Paid Tier).', 'Freemium-to-paid journeys, pricing experiments and retention-led monetisation.', 'Created a new paid revenue line.']],
+	    'project-et-markets': ['ET Markets, rebuilt', 'Times Internet case study', ['₹3Cr+ incremental ARR and +27% engagement on Web and mWeb.', '+25% DAU and +15% session duration on Android and iOS.', '+19% screen views from discovery and decision-support features.']],
+	    'project-assisted-buying': ['Assisted Buying for Economic Times', 'Times Internet case study', ['5× qualified leads (~30 → 150+ per day).', '+10% subscriber retention from onboarding and engagement A/B tests.', 'Supplied the lead engine behind ET Prime Assisted Sales.']],
+	    'project-citymall': ['Software Engineer at Citymall', 'Backend engineering summary', ['SDE II supporting high-frequency consumer transactions.', 'Improved data pipelines and API performance.', 'Mar 2022 to Jun 2022.']],
+	    'project-tuple': ['Tuple Technologies & Chatter (DebatabL)', 'Engineering & PO summary', ['Product Owner for Chatter (now DebatabL), live football commentary MVP.', 'Built APIs for consumer and hyperlocal commerce products.', 'Apr 2020 to Mar 2022.']],
 	    'project-yaara': ['Hey Yaara', 'Voice-first elderly companion', ['Voice-led interaction removes screen friction.', 'Built as a PWA with speech input, AI response, and spoken output.', 'Ask about accessibility, voice UX, or implementation.']],
 	    'project-music': ['MusicGenAI', 'AI music generation pipeline', ['Generates lyrics, vocals and instrument tracks from prompts.', 'Built with a React/TypeScript frontend and Python audio service.', 'Ask how the generation pipeline is debugged.']],
 	    'project-telesuite': ['AI TeleSuite', 'Sales intelligence assistant', ['Live transcription, pitch scoring and conversion recommendations.', 'Productized the ET Prime assisted-sales playbook.', 'Ask how it improved sales conversion.']],
@@ -9173,8 +9610,8 @@
       about:      "I started as a backend engineer. Live sports commentary, e-commerce, consumer apps, the kind of code that touches a million people over a weekend. Then I moved to product, and what I really fell for was the funnel. It tells you the unfiltered truth about every decision you make. So now I think in systems and ship in experiments. B Tech in Computer Science from V.I.T., and I still build things end to end myself, most weekends.",
       now:        "Right now I'm building Par-wah: one app for the whole family, with your parents at the centre. Daily check-in, S.O.S., booking anything for them, sending money safely. Reassurance, never surveillance. The website is live. Before this, from April to September twenty twenty six, I was A.G.M. for Product Management and D to C Growth at Vah-dahm India, where I helped build a lifecycle and retention O.S. and lift U.K. marketing revenue.",
       chat:       "This is the part where you get to interrogate me. Ask about Vah-dahm, or Times Internet, or the numbers behind any of it. Ask why I left engineering for product, or what I'm building on weekends. The guide answers in my voice, using everything on this site. And if it doesn't know something, it will say so and point you straight at me.",
-      experience: "Five years, one fairly clear arc. Backend engineer at Tuple Technologies and City Mall, then Times Internet from twenty twenty two to twenty twenty six, A.P.M. to P.M. to Senior P.M. I scaled assisted sales five times, from fifteen lakh to eighty lakh rupees in monthly recurring revenue, in eight to ten months. I rebuilt E.T. Markets for three crore plus in new annual revenue. And I took the Delhi Half Marathon from zero to one, eighteen thousand plus runners.",
-      'case-studies': "Six independent brand studies across The Economic Times, Times Health Plus, PhysicsWallah, Lenskart, Amar Ujala, and Radio Mirchi with Gaana. Each begins with a user problem, evidence, and a testable product proposal.",
+      experience: "Six plus years, one fairly clear arc. Backend engineer at Tuple Technologies and City Mall, then Times Internet from twenty twenty two to twenty twenty six, A.P.M. to P.M. to Senior P.M., and A.G.M. at Vah-dahm India. I scaled assisted sales five times, from fifteen lakh to eighty lakh rupees in monthly recurring revenue. I rebuilt E.T. Markets for three crore plus in new annual revenue. And I took the Delhi Half Marathon from zero to one, eighteen thousand plus runners.",
+      'case-studies': "Eleven independent brand studies across MakeMyTrip, Gaana, Emergence AI, Radio Mirchi, The Economic Times, Times Health Plus, PhysicsWallah, Lenskart, Amar Ujala, Medanta Digital, and Careers360. Each begins with a user problem, evidence, and a testable product proposal.",
       projects:   "I build on evenings and weekends because I can't sit still. They're all A.I. first, all consumer. LifeCycle O.S. is the big one, type in any D to C brand and it benchmarks the category, then designs the entire lifecycle live. The Third Eye is a personal A.I. operating system. Music Gen A.I. writes whole songs from a prompt. Job Hunt pulls live openings from four job boards. This portfolio counts too.",
       resume:     "The full resume is right here as a P.D.F. Open it, download it, send it on to whoever needs it. It's the two page version of everything on this site, Vah-dahm, Times Internet, the engineering years before that, and the numbers attached to each one. And if you'd rather ask than read, the chat knows all of it.",
       contact:    "If any of this is useful to you, just reach out. WhatsApp is fastest. A call works. Or book a thirty minute Google Meet if you want a proper conversation. Email me at anchit dot tandon at gmail dot com. I'm looking for my next full-time Senior Product Manager role, and always up for an honest conversation about funnels, subscriptions and consumer product. No pitch required."
