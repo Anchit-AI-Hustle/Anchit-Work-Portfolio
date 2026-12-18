@@ -1147,7 +1147,6 @@
 
   window.TimesAdaptiveAssistant = {
     renderResponse,
-    loadAgents,
   };
 
   if (typeof document !== 'undefined') {

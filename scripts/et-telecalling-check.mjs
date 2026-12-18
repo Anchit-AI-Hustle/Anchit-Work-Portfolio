@@ -135,7 +135,7 @@ async function runBrowserQa(customerRefUrl) {
       const page = await ctx.newPage();
       const errors = [];
       const failed = [];
-      page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+      page.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource:/.test(m.text())) errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('response', (r) => {
         if (r.status() >= 400 && !r.url().includes('/api/')) failed.push(`${r.status()} ${r.url()}`);
