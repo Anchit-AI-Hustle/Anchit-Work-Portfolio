@@ -164,7 +164,7 @@ const body = [
   para([link("Markets Pro", "https://markets-pro.anchit-tandon.com"), run(" — Rule-based daily trade ideas for India and US, paper-traded.", { size: 19 })]),
   para([link("Kolab", "https://kolab.anchit-tandon.com"), run(" — Brands find creators, track analytics and run collaborations.", { size: 19 })]),
   para([link("Shoutout", "https://shoutout.anchit-tandon.com"), run(" — Musicians find gigs, auditions and collaborators in one place.", { size: 19 })]),
-  para([link("Book Publishing Engine", "https://anchit-tandon.com/#project-ebooks"), run(" — AI workflow behind my 9 Amazon books, as web editions.", { size: 19 })]),
+  para([link("Book Publishing Engine", "https://anchit-tandon.com/#project-ebooks"), run(" — AI workflow supporting the publishing catalogue and its interactive web editions.", { size: 19 })]),
   para([link("Find-a-Flatmate", "https://find-a-flatmate.anchit-tandon.com/"), run(" — Matches flatmates on compatibility, budget and trust signals.", { size: 19 })]),
   para([link("Edu AI", "https://edu-ai.anchit-tandon.com"), run(" — Students get personalised study plans for school and exams.", { size: 19 })]),
   para([link("LoosenUp", "https://loosenup.anchit-tandon.com/"), run(" — Two-minute guided breaks to reset stress and track mood.", { size: 19 })]),
