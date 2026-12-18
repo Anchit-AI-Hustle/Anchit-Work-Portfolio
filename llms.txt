@@ -7,7 +7,7 @@
 - [Home / Portfolio](https://anchit-tandon.com/): Parwah, Anchit’s current work, his previous roles at Vahdam India and Times Internet, and his independent products.
 - [AI Video Avatar, Talk to Anchit](https://anchit-tandon.com/agent): A photoreal AI video avatar that answers on camera in his cloned voice (Claude brain + D-ID + TTS cascade).
 - [JobHunt](https://anchit-tandon.com/jobhunt): A free live AI job-search agent, pulls real openings from public boards with direct apply links and AI-tailored resumes.
-- [The How-To Engine](https://anchit-tandon.com/how-to-2): An ADHD-friendly, 3D interactive learning engine that explains any humanly-doable task via a multi-model agentic cascade.
+- [The How-To Engine](https://anchit-tandon.com/how-to): An ADHD-friendly, 3D interactive learning engine that explains any humanly-doable task via a multi-model agentic cascade.
 
 ## Lifecycle OS suite
 
