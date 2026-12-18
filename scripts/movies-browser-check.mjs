@@ -34,7 +34,7 @@ try {
     await page.waitForFunction(() => {
       const video = document.querySelector('#video');
       return video && video.readyState >= 2 && video.currentTime > 0.5;
-    }, { timeout: 30000 });
+    }, undefined, { timeout: 30000 });
     const playback = await page.locator('#video').evaluate((video) => ({
       currentTime: video.currentTime,
       readyState: video.readyState,
