@@ -46,14 +46,13 @@ const OFFICIAL_FEEDS = [
 ];
 
 const PUBLIC_PAGES = [
-  { id: 'et-plans-live', domain: 'et', section: 'plans', topics: ['plan', 'plans', 'price', 'pricing', 'et prime', 'ai edge', 'economist', 'subscribe'], url: 'https://buy.indiatimes.com/ET/plans' },
+  { id: 'et-plans-live', domain: 'et', section: 'plans', topics: ['plan', 'plans', 'price', 'pricing', 'et prime', 'stock reports', 'alpha trades', 'subscribe'], url: 'https://buy.indiatimes.com/ET/plans' },
   { id: 'toi-plans-live', domain: 'toi', section: 'plans', topics: ['plan', 'plans', 'price', 'pricing', 'toi+', 'epaper', 'subscribe'], url: 'https://buy.indiatimes.com/TOI/plans' },
   { id: 'health-yoga-live', domain: 'health', section: 'yoga', topics: ['yoga', 'class', 'schedule', 'batch', 'morning', 'evening', 'instructor', 'plan', 'wellness'], url: 'https://timeshealthplus.com/TH/plans' },
-  { id: 'health-diet-live', domain: 'health', section: 'diet', topics: ['diet', 'nutrition', 'dietitian', 'weight', 'pcos', 'diabetes', 'thyroid', 'emi', '64'], url: 'https://timeshealthplus.com/TH/diet-plans' },
+  { id: 'health-diet-live', domain: 'health', section: 'diet', topics: ['diet', 'nutrition', 'dietitian', 'weight', 'pcos', 'diabetes', 'thyroid', 'emi'], url: 'https://timeshealthplus.com/TH/diet-plans' },
   { id: 'health-corp-live', domain: 'health', section: 'corporate', topics: ['corporate', 'workforce', 'wellness', 'roi', 'employees'], url: 'https://timeshealthplus.com/TH/corporate-wellness' },
   { id: 'marathon-hub-live', domain: 'marathon', section: 'events', topics: ['marathon', 'event', 'events', 'race', '3k', '5k', '10k', '21k', 'upcoming', 'cities'], url: 'https://timeshealthplus.com/times-events/marathon' },
-  { id: 'marathon-blr-live', domain: 'marathon', section: 'bengaluru', topics: ['bengaluru', 'bangalore', '2026', 'kanteerava', 'classic', 'premium', 'price', 'bib', 'registration'], url: 'https://timeshealthplus.com/times-events/marathon/bengaluru/2026' },
-  { id: 'marathon-del-live', domain: 'marathon', section: 'delhi', topics: ['delhi', 'cutoff', 'cut-off', 'prize', 'bib', 'expo', 'rules', 'refund'], url: 'https://timeshealthplus.com/times-events/marathon/delhi/2026' },
+  // Event-specific city URLs are deliberately not indexed as evergreen pages; use the current event hub and verify the selected edition.
 ];
 
 function isOfficialTimesUrl(rawUrl) {
