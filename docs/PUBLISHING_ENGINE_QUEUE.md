@@ -1,0 +1,89 @@
+# Book Publishing Engine — evidence-based work queue
+
+This queue belongs to the existing Anchit Tandon portfolio repository and publishing workflow. It is not a second publishing application or a substitute for KDP Bookshelf.
+
+## Operating rules
+
+- Preserve existing titles, interiors, covers, ASINs, editions, series, publication dates and listing history.
+- Reconcile KDP Bookshelf **All titles** (including archived titles) against the public author portfolio before declaring the catalogue complete.
+- Do not change KDP metadata, territories, prices, or publication state without title-level source evidence and rights confirmation.
+- Separate gross orders/sales, estimated royalties, KENP, refunds and actual payments by report and date window.
+- Never claim an upload, publication, deployment, sale or payment without a verifiable record.
+- No new title until existing listings have been audited and the proposed concept passes editorial, originality, market and unit-economics gates.
+
+## Evidence baseline — 18 December 2026
+
+A supplied read-only KDP Royalties view for 1–18 December 2026 showed 16 visible titles and estimated royalties of ₹250.30:
+- US ₹122.76; Australia ₹81.22; Canada ₹24.00; UK ₹12.92; India ₹6.62.
+- The supplied view identifies 11 children's drawing books and five Indian conspiracy thrillers.
+- Named royalty contributors in that view: *How to Draw Christmas* ₹170.72; *Cute Animals* ₹33.67; *Cute Food* ₹28.20; *Things That Go* ₹11.79.
+- The remaining 12 titles and their metadata have not been reconciled in this repository.
+- A separate earlier dashboard screenshot showed 26 processed orders and 722 KENP pages. Keep that as a separate observation; do not merge it into the 1–18 December royalty view.
+
+No current Bookshelf export, current Orders report, current Payments report, or complete title-level KENP report is stored here. ₹250.30 is an estimated royalty figure, not gross sales or a confirmed payment.
+
+## Queue — execute sequentially
+
+### P0 — KDP inventory reconciliation (blocked on authenticated owner session)
+1. In KDP Bookshelf, select **All titles**, not only Your titles; this includes archived and unarchived records. Also inspect Series titles separately.
+2. Export or record every title, format, ASIN/ISBN, series, publication state, marketplace listing URL, list price, selected territories, rights basis and KDP Select state.
+3. Reconcile the complete Bookshelf inventory against the 16-title royalty view and the author website. Explain every mismatch (archived, edition, format, withdrawn, newly published, or reporting filter).
+4. Preserve a dated, source-linked catalogue snapshot in this existing repository only after the owner-supplied export is available.
+
+### P1 — India Kindle marketplace transition (deadline 26 February 2027)
+1. For each Kindle eBook, inspect India and US territory selections.
+2. Confirm US distribution rights before adding US to an India-only title. Keep India selected as instructed by KDP.
+3. If US is already selected (or worldwide rights are enabled), record no change required.
+4. Record the KDP Select / KU implications separately; India reads leave the program after the transition while other enabled marketplaces remain subject to their existing terms.
+5. Do not alter rights or territories without owner confirmation.
+
+Official guidance: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+
+### P2 — Existing title conversion audit (after P0)
+Run one title at a time. Start with the three non-seasonal drawing titles that had non-zero royalties in the supplied view:
+1. *Cute Animals* — inspect content/age promise, title, subtitle, description, seven keyword fields, categories, reading age, cover, preview, print price, territories and series links.
+2. *Cute Food* — same audit; retain distinct subject positioning.
+3. *Things That Go* — same audit; verify subject coverage and age fit.
+4. Audit the remaining drawing titles in Bookshelf order.
+5. Audit the five thriller titles for metadata, factual claims, originality, series continuity, content warnings where appropriate, cover/preview and listing availability.
+6. Review *How to Draw Christmas* as a seasonal title; prepare next-season assets early rather than treating December royalties as evergreen demand.
+
+Do not alter a listing solely because a third-party keyword estimate looks attractive. Any age-specific or step-by-step claim must match the actual interior.
+
+### P3 — Marketing and measurement
+- Prepare original, useful sample pages and drawing printables; build book/series landing pages within the existing portfolio architecture.
+- Use existing permitted integrations for social scheduling only; no new accounts, paid ads, spam, fake engagement, fake reviews or unconsented email.
+- Newsletter/referral benefits must not be conditioned on positive reviews; capture consent and provide unsubscribe.
+- Track organic visits, conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemptions only when analytics evidence exists.
+
+### P4 — New-title gate
+Score a proposal on demand, competition, differentiation, audience breadth, production cost, expected royalty margin, and read-through. Require a complete original manuscript/interior, illustrations where needed, cover, metadata, descriptions, sample and editorial/platform QA. Do not mass-produce near-duplicate titles.
+
+## Current public market signal (third-party estimates, not Amazon sales)
+
+KDPTop's 3 December 2026 report estimates 5,906 monthly searches and 523 purchases for “kids drawing book” (October 2026), with 28,307 competing products. Its related “drawing books for kids 9–12” term estimates 5,127 searches and 774 purchases against 4,513 products. Treat these as directional hypotheses only; verify content fit and current listing data before metadata changes.
+
+Sources:
+- https://kdptop.com/research/keywords/kids-drawing-book/
+- https://kdptop.com/research/keywords/drawing-book/
+
+## Reporting template
+
+For each reporting window, record separately:
+- Gross sales and paid orders/units (Orders report)
+- Estimated royalties (Royalties report)
+- KENP pages and royalties (KENP report)
+- Refunds/returns (where separately reported)
+- Actual payments and payment dates (Payments report)
+- Organic sessions, book-page conversion, opt-ins, repeat purchase/read-through, referrals and loyalty redemption (existing analytics only)
+
+Compare verified gross sales with the ₹5,000–₹6,000/day objective. Do not compare that target directly with net royalties. Calculate order volume only from actual marketplace prices and proceeds. Label missing data; never forecast a guarantee.
+
+## Current repository / deployment status at queue creation
+
+- Repository: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio
+- Public portfolio: https://anchit-tandon.com/#project-ebooks
+- Public page distinguishes nine interactive web playbooks from the separately tracked KDP catalogue.
+- Latest inspected GitHub main commit: f3885500d365de714fd57a2c3a29046c8c6491d7.
+- Latest Vercel production deployment inspected: READY, but built from older commit 91023d2217d7466127b1d7ff9032bb7650794ce5; do not infer the latest main commit is deployed.
+- Latest GitHub CI run inspected: 50245469966, failed in structural suites. Latest Cloudflare sync run 50245469833 failed the TeleSuite mobile QA at 768px due to 8px horizontal overflow in the TOI membership view; deployment step was skipped. These are unrelated to KDP book content but mean repository-wide green CI / latest Cloudflare sync is not established.
