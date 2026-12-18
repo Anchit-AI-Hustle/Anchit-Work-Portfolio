@@ -80,6 +80,18 @@ body.presenting .workspace-sidebar{display:none}
 #membership .slotgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}#membership .slotgrid div,#membership .slotgrid button.slotcard{border:1px solid #dccde2;padding:14px;border-radius:12px;background:white;text-align:left;cursor:pointer;color:inherit;font:inherit}#membership .slotgrid button.slotcard[aria-pressed="true"]{border:2px solid #5a2468;background:#faf5fc}#membership .marathonhero{background:#011c74;color:white;border-radius:16px;overflow:hidden;padding:24px}#membership .marathonhero h2{color:white}#membership .marathonhero img{max-height:400px;width:100%;object-fit:contain}#membership .marathonhero .primarylink{background:#ed193b;border-color:#ed193b}
 #membership .racegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}#membership .racegrid article,#membership .racegrid button.racecard{background:#011c74;color:white;padding:18px;border-radius:10px;border:0;text-align:left;cursor:pointer;font:inherit}#membership .racegrid button.racecard[aria-pressed="true"]{outline:3px solid #ffc048;background:#082b9c}#membership .racegrid strong{font-size:32px;color:#ffc048;display:block}.plan-links-strip{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.plan-links-strip a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #d7d2ca;border-radius:8px;background:#faf8f4;font-weight:600;text-decoration:none}
 #membership .shopsticky{border-top:1px solid #ddd}#membership .shopsticky .cta{min-height:44px}
+/* Tablet-width membership layout: keep the four brand plans inside the
+   content column instead of squeezing three cards into a narrow workspace. */
+@media(min-width:701px) and (max-width:900px){
+  #membership .tiergrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #membership .tiergrid>*{min-width:0}
+  #membership .shopmast{gap:12px;flex-wrap:wrap}
+  #membership .shopmast>*{min-width:0}
+  #membership .shopnav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #membership .shopnav button{min-width:0;overflow-wrap:anywhere}
+  #membership .benefitgrid,#membership .racegrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 @media(max-width:700px){#membership .benefitgrid,#membership .racegrid{grid-template-columns:repeat(2,minmax(0,1fr))}#membership .assiststrip{flex-direction:column;align-items:stretch}#membership .shopmast{padding:12px}#membership .shophero{padding:22px 14px}#membership .brandheader{padding:14px 0}#membership .brandheader img{max-width:105px}#membership .slotgrid{grid-template-columns:1fr}#membership .racegrid article{padding:14px}}
 
 .agentlaunchgrid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
