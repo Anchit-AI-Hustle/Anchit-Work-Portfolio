@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Films | Anchit Tandon</title>
-  <meta name="description" content="Watch four released films and shorts, explore the A Boat Made of Paper watercolour voyage, and follow two clearly labelled feature films in production.">
+  <meta name="description" content="Watch four released films and shorts, explore the A Boat Made of Paper watercolour voyage, and follow three clearly labelled films in production, including a new 20-minute Hinglish comedy.">
   <link rel="canonical" href="https://anchit-tandon.com/movies">
   <meta name="theme-color" content="#0f0d0b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Films | Anchit Tandon">
-  <meta property="og:description" content="Watch released films and shorts, plus verified progress updates for two feature films in production.">
+  <meta property="og:description" content="Watch released films and shorts, plus verified progress updates for three films in production.">
   <meta property="og:url" content="https://anchit-tandon.com/movies">
   <meta property="og:image" content="https://anchit-tandon.com/movies/paper-boat-voyage/poster.jpg">
   <meta property="og:image:alt" content="A Boat Made of Paper — the watercolour feature film poster">
@@ -487,7 +487,11 @@
           el('h3', { text: p.title }),
           el('div', { class: 'tag', text: p.tagline || '' }),
           el('p', { text: p.synopsis || '' }),
-          p.plan && p.plan.length ? el('ol', { class: 'plan' }, p.plan.map(function (s) { return el('li', { text: s }); })) : null
+          p.plan && p.plan.length ? el('ol', { class: 'plan' }, p.plan.map(function (s) { return el('li', { text: s }); })) : null,
+          (p.script || p.production) ? el('div', { class: 'actions' }, [
+            p.script ? el('a', { class: 'btn', href: p.script, text: 'Read screenplay' }) : null,
+            p.production ? el('a', { class: 'btn', href: p.production, text: 'Production bible' }) : null
+          ]) : null
         ]),
         el('div', null, [el('div', { class: 'mono', style: 'margin-bottom:10px', text: 'Dailies' }), dailies])
       ]);
