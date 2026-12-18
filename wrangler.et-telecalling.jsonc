@@ -16,7 +16,7 @@
   "rules": [
     {
       "type": "Text",
-      "globs": ["**/*.html"],
+      "globs": ["**/*.html", "**/*.css"],
       "fallthrough": false
     }
   ],
