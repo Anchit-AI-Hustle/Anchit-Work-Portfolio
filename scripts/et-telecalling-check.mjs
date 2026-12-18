@@ -131,7 +131,8 @@ async function runBrowserQa(customerRefUrl) {
         jump: button.dataset.jump,
         targetExists: Boolean(button.getAttribute('aria-controls') && document.getElementById(button.getAttribute('aria-controls')))
       })));
-      check(`[${width}] every independent tab points to its own panel`, tabTargets.every((tab) => tab.controls === tab.jump && tab.targetExists), JSON.stringify(tabTargets.filter((tab) => tab.controls !== tab.jump || !tab.targetExists)));
+      const uniquePanelTargets = new Set(tabTargets.map((tab) => tab.controls)).size === tabTargets.length;
+      check(`[${width}] every independent tab points to a unique existing panel`, tabTargets.every((tab) => tab.targetExists) && uniquePanelTargets, JSON.stringify(tabTargets));
 
       // Overview launch grid has all 5 assistants
       const launchCount = await page.$$eval('.agentlaunchgrid article', (els) => els.length);
