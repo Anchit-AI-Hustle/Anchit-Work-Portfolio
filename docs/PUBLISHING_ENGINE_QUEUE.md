@@ -935,3 +935,31 @@ No KDP metadata, price, territory, cover, interior or publication state was chan
 
 ### Next action
 P0: obtain owner-authenticated KDP Bookshelf All titles including archived and Series records, with title/format/ASIN or ISBN/listing URL/price/territories/rights evidence. Then audit Cute Animals first, followed by Cute Food and Things That Go. Do not infer metadata or price changes from category research alone.
+
+
+## Run update — 20 December 2026, 00:16 IST
+
+### Fresh public evidence
+- Official KDP guidance was checked on 20 Dec 2026. Indian customers can buy Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027, and Kindle Unlimited / Prime Reading in India end after that date. For India-only eBooks, retain India and add US only if US distribution rights are held; titles already enabled for US need no change. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement dated 1 Dec 2026 says Amazon.com becomes the only Kindle eBook purchase destination for Indian customers from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's 3 Dec 2026 kids-drawing report (October 2026 estimate window) reports 5,906 searches and 523 purchases for “kids drawing book” against 28,307 competing products; sampled median price $9.99 and median length 110 pages. Its related “drawing books for kids 9–12” term reports 5,127 searches and 774 purchases against 4,513 competing products. These are third-party estimates, not author sales. Sources: https://kdptop.com/research/keywords/kids-drawing-book/ and https://kdptop.com/research/keywords/drawing-book/
+- KDPTop's 2 Dec report says the broad “drawing book” term had 41,052 estimated searches, 1,260 purchases and 89,198 competing products. Broad demand is not enough to justify generic repositioning; content-fit and conversion evidence remain prerequisites. Source: https://kdptop.com/research/keywords/drawing-book/
+
+### Public catalogue check
+- Fetched https://anchit-tandon.com/#project-ebooks on 20 Dec 2026. The portfolio labels the Playbook Library “16 Published Books · 3D Web Reader” but explicitly says it is for nine interactive web playbooks and that the Amazon KDP title catalogue is tracked separately (page lines 703–712). The dedicated reader section separately says “Interactive Web Playbooks · 9 Volumes” and “Amazon KDP catalogue tracked separately” (lines 804–813).
+- Therefore the nine web editions are not a substitute for the KDP Bookshelf inventory. The public site does not expose the title-by-title 16-book KDP inventory, archived records, formats, ASINs/ISBNs or rights. P0 remains blocked.
+
+### Connected account check
+- Searched authenticated Gmail for KDP, Kindle, Bookshelf, royalties and KENP over the last seven days. Results included the existing PR #464 discussion/notifications and unrelated promotional email; no KDP Bookshelf export or current Orders, Royalties, KENP or Payments statement was found.
+
+### GitHub and deployment evidence
+- Re-read this queue from the default branch. Latest observed repository head remains 0c907234c5a612887a892a77a215f6930ea28193; no later commit appeared in the recent-commit lookup.
+- For that commit, Cloudflare Sync run #337 (ID 50519367259) completed successfully. CI run #2078 (ID 50519367223) completed with failure in the “Layout suites” step. The combined commit status also reports Vercel failure with the account-deployment-blocked destination. The precise layout assertion was not retrieved in this run; do not infer it from earlier runs. Cloudflare success is not evidence that Vercel deployed this commit.
+
+### Financial evidence
+- No new KDP financial statement or Bookshelf export was found. Preserve the supplied 1–18 Dec royalty view of ₹250.30 for 16 visible titles and the earlier 26 processed orders / 722 KENP observation as separate snapshots. Current gross sales, paid units, refunds, actual payments, current KENP, traffic, conversion and loyalty metrics remain unavailable.
+
+### Next action
+- P0 remains owner-blocked: obtain KDP Bookshelf All titles (including archived records) and Series, then reconcile every title, format, ASIN/ISBN, status, listing URL, price, territory and rights basis against the 16-title royalty view and author website.
+- Once P0 is complete, audit Cute Animals first, then Cute Food and Things That Go. Do not change metadata, price or territories on the strength of keyword estimates alone.
+- No book was uploaded, republished or modified in this run. No sale, payment or KDP deployment is claimed.
