@@ -195,7 +195,18 @@ if (!existsSync(meterManifestPath)) {
   // The manifest also publishes a handoff inventory outside movies.json.
   // Validate every declared teaser/look-test asset so these links cannot silently rot.
   for (const asset of manifest.asset_register?.existing_teaser_assets || []) {
-    localFile(asset, 'METER DOWN existing teaser asset');
+    const file = localFile(asset, 'METER DOWN existing teaser asset');
+    // Large MP4s may be retained in Git as production/source archives, but
+    // Cloudflare's static asset limit means they must never be advertised by
+    // the public catalogue as playable or downloadable files.
+    if (file && /\.mp4$/i.test(asset) && statSync(file).size > 25 * 1024 * 1024) {
+      const catalogueReferencesAsset = JSON.stringify(catalog).includes(asset);
+      if (catalogueReferencesAsset) {
+        fail('METER DOWN oversized teaser MP4 is exposed in movies.json: ' + asset);
+      } else {
+        pass('METER DOWN oversized teaser MP4 retained as a source archive, not a public catalogue URL');
+      }
+    }
   }
   if (manifest.asset_register?.existing_look_test) {
     localFile(manifest.asset_register.existing_look_test, 'METER DOWN existing look-test asset');
