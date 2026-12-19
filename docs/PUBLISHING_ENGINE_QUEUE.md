@@ -690,3 +690,32 @@ No book was uploaded, published, modified or marketed in this iteration. No new 
 - Preserve the supplied 1–18 Dec royalty view: 16 visible titles; estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). The earlier 26 processed orders / 722 KENP pages remain a separate dashboard observation. No current gross sales, paid units, refunds, actual payments, current KENP or marketing analytics were verified.
 - P0 remains blocked on owner-authenticated KDP Bookshelf **All titles**, including archived and Series records, plus per-title formats, ASIN/ISBN, listing URLs, prices, territories and rights. Do not change metadata or territories before reconciliation.
 - Once P0 evidence is available, audit Cute Animals first; continue to Cute Food and Things That Go only after each preceding title passes its content and listing gates.
+
+
+## Run update — 19 December 2026, 14:16 IST
+
+### Fresh public research
+- Rechecked official KDP India transition help on 19 Dec 2026. Amazon.com Kindle purchases for Indian customers began 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. India-only eBooks need US distribution rights before adding US; titles already enabled for US need no change. KU and Prime Reading in India end after 26 Feb 2027. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7.
+- Amazon's 1 Dec 2026 announcement confirms Amazon.com is the only Indian Kindle purchase destination from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india.
+- KDPTop's 3 Dec report estimates 5,906 October searches and 523 purchases for “kids drawing book” against 28,307 competing products; its 200-title sample median price is $9.99 and median length 110 pages. Estimates are third-party market signals, not sales for this catalogue. Source: https://kdptop.com/research/keywords/kids-drawing-book/.
+- KDPTop's 2 Dec drawing-book report estimates 41,052 searches / 1,260 purchases for “drawing book”; “drawing books for kids 9–12” estimates 5,127 / 774 against 4,513 competing products; “step by step drawing book for kids” estimates 3,623 / 556 against 3,849 competing products. Use age/instruction claims only if the existing interior substantiates them. Source: https://kdptop.com/research/keywords/drawing-book/.
+- KDPTop's kids-colouring report updated 15 Dec estimates 540,364 searches / 80,676 purchases against 90,944 products. High category demand is not sufficient reason to create another generic title. Source: https://kdptop.com/research/niches/kids-coloring-kdp/.
+
+### Repository, CI and deployment evidence
+- Re-fetched this queue from main before updating; existing P0 Bookshelf reconciliation and Cute Animals → Cute Food → Things That Go sequence remain unchanged.
+- Main head at inspection: 7ab06aa26c88e3f47b3473aa3c85dd4b7145a45d (19 Dec 07:47:29 UTC).
+- CI #2066, run 50461638034, completed failure. The smoke job passed validation, build, sitemap, Movies/Radio Mirchi/Case Studies/TOI/ET/interview workbook/Medanta browser checks and structural suites. Layout suite failed six assertions: command-deck typing + Enter did not navigate and rail stayed Overview on phone, tablet and desktop. This is a portfolio command-deck defect, not a KDP or book-content failure. Job log: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50461638034.
+- Cloudflare Sync #323 for this head completed success. Vercel combined commit status is failure with the provider target https://vercel.com/knowledge/why-is-my-account-deployment-blocked; no successful Vercel deployment is claimed.
+- No speculative UI fix was made in this publishing iteration. This queue update is documentation-only; its own workflows must be checked separately after commit.
+
+### Connected account and sales evidence
+- Gmail search across the last 14 days found no KDP Bookshelf export, Orders report, Royalties statement, KENP report or Payments statement. Visible matches included GitHub notifications and unrelated book-promotion/advertising mail; these are not sales evidence.
+- Connected Browser tab listing failed because the originating browser context was unavailable. No authenticated KDP page was accessed.
+- Keep the supplied 1–18 Dec royalty baseline unchanged: 16 visible titles; estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). Keep the earlier 26 processed orders / 722 KENP pages as a separate observation. Current gross sales, units, refunds, actual payments, KENP, visits, conversion, opt-ins and repeat-purchase metrics remain unverified.
+
+### Decision and next action
+- Do not change book metadata, pricing, territories, covers or interiors without Bookshelf and title-level content evidence.
+- P0 remains owner-session dependent: export/record KDP Bookshelf All titles, including archived records, plus Series titles; reconcile all 16 intellectual titles against the portfolio and explain edition/format/archive discrepancies.
+- After reconciliation, inspect Cute Animals' real interior and listing first; only then proceed to Cute Food and Things That Go.
+- Before 27 Feb 2027, verify US distribution rights title by title; never bulk-add territories.
+- No book was uploaded, published, modified or marketed in this iteration. No gross sales, payment, or new KDP listing is claimed.
