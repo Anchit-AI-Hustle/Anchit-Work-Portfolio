@@ -20,6 +20,11 @@ import { completeBuiltMetadata } from './build-page-metadata.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const WWW = join(ROOT, 'www');
+// Keep the original high-bitrate teaser in Git for archival use, but do not
+// ship it as a static asset: it exceeds the 25 MiB per-file delivery budget.
+const BUILD_EXCLUDED_FILES = new Set([
+  join(ROOT, 'movies', 'meter-down', 'teaser.mp4'),
+]);
 const HOW_TO_ROUTE = 'how-to';
 const HOW_TO_PATH = `/${HOW_TO_ROUTE}`;
 const APP_SKILL_MAP_MARKER = 'data-app-skill-map';
@@ -407,6 +412,10 @@ async function stampServiceWorker() {
 }
 
 async function copyEntry(src, dest) {
+  if (BUILD_EXCLUDED_FILES.has(src)) {
+    console.log(`[build-www] skipped archival-only source ${src.slice(ROOT.length + 1)}`);
+    return;
+  }
   const s = await stat(src);
   if (!s.isDirectory()) {
     await mkdir(dirname(dest), { recursive: true });
