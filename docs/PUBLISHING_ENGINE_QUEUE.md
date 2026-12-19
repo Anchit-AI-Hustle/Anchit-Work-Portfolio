@@ -1010,3 +1010,27 @@ P0: obtain owner-authenticated KDP Bookshelf All titles including archived and S
 - P0 remains blocked on owner-authenticated KDP Bookshelf All titles, including archived records and Series titles, with per-title format, ASIN/ISBN, listing URL, status, price, territories, rights basis and KDP Select state. Reconcile against the 16-title royalty view and the public author site.
 - After P0, inspect Cute Animals' actual interior, cover, preview and listing; then proceed to Cute Food and Things That Go. Do not edit metadata, price or territories from third-party keyword estimates alone.
 - No upload, publication, sale, payment or KDP listing change is claimed.
+
+
+## Run update — 20 December 2026, 03:16 IST
+
+### Fresh public evidence
+- Rechecked official KDP guidance on 20 Dec 2026. India Kindle purchases move to Amazon.com from 27 Feb 2027; Amazon.in purchases and India Kindle Unlimited / Prime Reading end after 26 Feb 2027. India-only titles should add US distribution only when the publisher holds US rights. No territory or account settings changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's 1 Dec 2026 announcement confirms the transition date and continued availability of previously purchased books: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's 3 Dec 2026 report (October 2026 estimates) reports 5,906 searches / 523 estimated purchases / 28,307 competing products for “kids drawing book”; the related 9–12 term has 5,127 / 774 / 4,513. These are third-party estimates, not author sales. Age targeting remains conditional on the actual book interior. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- The broader drawing-book report estimates 41,052 searches and 1,260 purchases against 89,198 products; it describes materially broader competition. Source: https://kdptop.com/research/keywords/drawing-book/
+
+### Live project and repository verification
+- Opened the live author portfolio at https://anchit-tandon.com/#project-ebooks. It remains the same portfolio site; the web-playbook / interactive edition count is not proof of KDP Bookshelf inventory. The public page does not expose the full 16-title KDP metadata, ASINs or archived records. Source checked: https://anchit-tandon.com/
+- Re-fetched docs/PUBLISHING_ENGINE_QUEUE.md from the repository default branch. Existing P0 Bookshelf reconciliation and sequential Cute Animals → Cute Food → Things That Go audit order remain unchanged.
+- Verified commit 4ec4ed868d8af40a5e8192abbe094f7e4fb8c00d and its push workflows. Cloudflare Sync #340 passed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50537846698. CI #2082 failed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50537846758.
+- CI log pinpoints six related failures: command-deck typing + Enter did not navigate on phone, tablet and desktop; the navigation rail consequently remained on Overview on all three. The structural suite passed; layout suite failed and games/canonical-route suites were skipped. Other preceding build, sitemap, assistant, portfolio, project and browser checks in the same job passed. This is a portfolio navigation defect, not a publishing-content failure. No unrelated source changes were made.
+
+### KDP and sales evidence
+- No authenticated KDP Bookshelf All Titles export, archived-title list, Series record, current Orders, Royalties, KENP or Payments report was available in this run. The supplied 1–18 Dec royalty view remains the last evidence: 16 visible books and estimated royalties ₹250.30. The earlier 26 processed orders / 722 KENP observation remains separate.
+- Current gross sales, paid units, refunds, actual payments, current KENP, visits, conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemption remain unverified. Do not infer gross sales from royalties or calculate order volume without current prices and proceeds.
+
+### Next action and scope
+- P0 remains owner-blocked: obtain KDP Bookshelf All titles including archived and Series records, with per-title formats, ASIN/ISBN, listing URL, status, prices, territories, rights basis and KDP Select status; reconcile all 16 royalty-view titles with the site and Bookshelf.
+- Once P0 is resolved, inspect Cute Animals' actual interior, cover, preview and listing, then Cute Food and Things That Go. Do not change metadata, pricing or territories from market estimates alone.
+- No book was uploaded, republished, edited, newly marketed or newly listed in this run. No KDP sale or payment is claimed.
