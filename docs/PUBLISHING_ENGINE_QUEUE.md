@@ -665,3 +665,28 @@ No KDP upload, publication, sale, payment, book optimisation or deployment is cl
 - Recheck title-specific US distribution rights before 27 Feb 2027; do not bulk-change territories.
 
 No book was uploaded, published, modified or marketed in this iteration. No new sale/payment or KDP deployment is claimed.
+
+
+## Run update — 19 December 2026, 13:16 IST
+
+### Fresh public evidence
+- Official KDP India transition guidance rechecked today: Indian customers can buy Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. India-only titles should retain India and add US only when US distribution rights are held; titles already enabled for US need no change. KU/Prime Reading in India end after 26 Feb 2027. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7 (accessed 19 Dec 2026).
+- Amazon's announcement dated 1 Dec 2026 confirms Amazon.com becomes India's only Kindle eBook purchase destination from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india.
+- KDPTop report dated 3 Dec 2026 estimates 5,906 monthly searches / 523 purchases for “kids drawing book” (October 2026), with 28,307 competing products. Its selling-book sample median price is $9.99 and median length 110 pages. These are third-party estimates, not this catalogue's sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/.
+- KDPTop report dated 2 Dec 2026 estimates 5,127 searches / 774 purchases for “drawing books for kids 9–12” against 4,513 products; 3,623 searches / 556 purchases for “step by step drawing book for kids” against 3,849 products. Use only where the existing interior supports the age and instruction claims. Source: https://kdptop.com/research/keywords/drawing-book/.
+- KDPTop's kids colouring report updated 15 Dec estimates 540,364 searches / 80,676 purchases against 90,944 competing products. Broad demand does not justify a repetitive new title; differentiation and quality remain mandatory. Source: https://kdptop.com/research/niches/kids-coloring-kdp/.
+
+### Repository / workflow evidence
+- Re-fetched the existing queue from the default branch; its P0 Bookshelf reconciliation blocker and Cute Animals → Cute Food → Things That Go sequence remain intact.
+- The prior queue commit 5787cdc8926765edce94571ecc98a12557302e4b has completed push workflows: Cloudflare Sync run 50456265314 (#322) succeeded; CI run 50456265299 (#2065) failed.
+- CI job log confirms build, sitemap validation, Movies/TOI/ET/Medanta browser checks and structural suites passed. Layout suite failed with six assertions: command-deck typing + Enter did not navigate and the flight-deck rail remained “Overview” on phone, tablet and desktop. This is a portfolio UI defect, not a book-content or KDP failure. No speculative code change was made in this publishing iteration.
+- Cloudflare Sync success is recorded for the prior queue commit only. No new production deployment claim is made for a later repository head.
+
+### Connected-account check
+- Gmail search over the last 14 days returned 201+ broad matches, but the visible results were mostly unrelated promotions, one book-promotion newsletter, and GitHub notifications. No KDP Bookshelf export or financial statement was identified.
+- Browser tab inspection could not run because the connected browser context was unavailable in this execution. No authenticated KDP session was accessed.
+
+### Financial baseline / next action
+- Preserve the supplied 1–18 Dec royalty view: 16 visible titles; estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). The earlier 26 processed orders / 722 KENP pages remain a separate dashboard observation. No current gross sales, paid units, refunds, actual payments, current KENP or marketing analytics were verified.
+- P0 remains blocked on owner-authenticated KDP Bookshelf **All titles**, including archived and Series records, plus per-title formats, ASIN/ISBN, listing URLs, prices, territories and rights. Do not change metadata or territories before reconciliation.
+- Once P0 evidence is available, audit Cute Animals first; continue to Cute Food and Things That Go only after each preceding title passes its content and listing gates.
