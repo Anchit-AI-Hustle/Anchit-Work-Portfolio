@@ -1056,3 +1056,29 @@ P0: obtain owner-authenticated KDP Bookshelf All titles including archived and S
 - P0 remains blocked pending authenticated KDP Bookshelf All titles, including archived titles and Series records, with title, format, ASIN/ISBN, listing URL, publication status, price, territories, rights basis and KDP Select state. Reconcile each record against the 16-title royalty view and author website.
 - Once P0 is available, audit Cute Animals first, using the actual interior, cover, preview and listing. Then proceed to Cute Food and Things That Go. No keyword, price, territory or metadata change is justified by third-party estimates alone.
 - No book was uploaded, republished, edited or newly listed in this run. No new sale or payment is claimed.
+
+
+## Run update — 20 December 2026, 05:16 IST
+
+### Fresh public research (searched this run)
+- Rechecked official KDP India transition guidance on 20 Dec 2026. Amazon's KDP help page says customers in India can purchase Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. Kindle Unlimited and Prime Reading in India also end after that date. Keep each title's existing rights and territory settings unchanged until its actual rights basis is verified. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement, published 1 Dec 2026, confirms Amazon.com becomes the only Kindle eBook purchase destination for Indian customers from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's report published 3 Dec 2026 (October 2026 estimates) reports “drawing books for kids 9–12” at 5,127 searches, 774 estimated purchases and 4,513 competing products; “kids drawing book” at 5,906 / 523 / 28,307; and broad “drawing book” at 41,052 / 1,260 / 89,198. These are third-party estimates, not author sales or a forecast. Source: https://kdptop.com/research/keywords/drawing-book/
+- Qualification: the 9–12 term has a higher estimated purchase-to-search ratio (~15.1%) than the generic kids term (~8.9%), but the same research reports first-page median reviews of 2,053 for print and 1,596 for Kindle, while the broader 200-book sample median is 50. Search demand alone is insufficient; only use age-specific positioning if the actual interior, instruction complexity and cover support it. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- The report says step-by-step wording appears in 63% of sampled kids drawing titles. Treat this as competitive convention, not permission to add the claim to a title whose interior does not provide genuinely sequential, legible steps. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+
+### Live repository and workflow verification
+- Re-fetched docs/PUBLISHING_ENGINE_QUEUE.md from main. The current main head at inspection was de82278b1f45cbfa3c49addf666463c59a421d55; queue blob SHA was 7795d479d1f972eb112a945cf0852db1032fca42. Existing P0 Bookshelf reconciliation and sequential Cute Animals → Cute Food → Things That Go order remain intact.
+- Checked push-triggered workflows for exact main-head commit de82278b1f45cbfa3c49addf666463c59a421d55. Cloudflare Sync completed successfully; CI completed with failure. Cloudflare workflow success is repository sync/deployment evidence only, not KDP publication. CI remains red; no claim that this documentation-only commit passed all suites.
+- Connected Gmail was searched for KDP, Kindle, Bookshelf, royalties and KENP over the last 14 days. Results contained promotional/newsletter messages and existing GitHub PR #464 notifications; no KDP Bookshelf export or current Orders, Royalties, KENP or Payments statement was identified.
+- Browser tab inspection was unavailable because the connected browser extension did not provide an originating browser context in this run. Do not infer KDP login state or Bookshelf inventory from that failure.
+
+### KDP catalogue and financial evidence
+- No authenticated KDP Bookshelf All Titles export (including archived records and Series) or current Orders, Royalties, KENP and Payments reports was retrieved. Preserve the supplied 1–18 Dec royalty snapshot: 16 visible titles and estimated royalties ₹250.30. Keep the earlier 26 processed orders / 722 KENP observation separate.
+- The public author site and its nine interactive web playbooks are not proof of the KDP title inventory. Reconciliation of all 16 visible royalty titles against KDP Bookshelf remains incomplete.
+- Current gross sales, paid units, refunds, actual payments, current KENP, organic visits, conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemptions remain unverified. Do not infer gross sales from royalties or calculate required daily orders without current prices and proceeds.
+
+### Next action
+- P0 remains owner-blocked: obtain KDP Bookshelf All titles, including archived titles and Series records, with per-title format, ASIN/ISBN, live listing URL, publication status, price, territories, rights basis and KDP Select status. Reconcile all 16 royalty-view titles with the author site.
+- Once P0 is complete, inspect Cute Animals' actual listing, cover, preview and interior first; then Cute Food and Things That Go. Score metadata hypotheses against actual page content and conversion evidence before editing.
+- No book was uploaded, republished, edited or newly listed in this run. No new sale or payment is claimed.
