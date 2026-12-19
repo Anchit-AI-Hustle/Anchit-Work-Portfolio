@@ -156,6 +156,7 @@ for (const production of catalog.in_production) {
 }
 
 // Validate METER DOWN's executable production handoff separately from released media.
+const meterArchivalAssets = [];
 const meterManifestPath = path.join(ROOT, 'movies', 'meter-down', 'production.json');
 const meterScreenplayPath = path.join(ROOT, 'movies', 'meter-down', 'screenplay.md');
 if (!existsSync(meterManifestPath)) {
@@ -163,6 +164,16 @@ if (!existsSync(meterManifestPath)) {
 } else {
   const manifest = JSON.parse(readFileSync(meterManifestPath, 'utf8'));
   if (manifest.id !== 'meter-down') fail('METER DOWN manifest id is incorrect');
+  for (const urlPath of manifest.asset_register?.existing_teaser_assets || []) {
+    localFile(urlPath, 'METER DOWN existing teaser asset');
+  }
+  if (manifest.asset_register?.existing_look_test) {
+    validateMp4(manifest.asset_register.existing_look_test, 'METER DOWN existing look test');
+  }
+  for (const urlPath of manifest.asset_register?.archival_only_assets || []) {
+    const file = localFile(urlPath, 'METER DOWN archival-only source');
+    if (file) meterArchivalAssets.push(urlPath);
+  }
   if (manifest.runtime_target_s !== 1320 || manifest.runtime_target !== '22:00') fail('METER DOWN target runtime must remain 22:00 / 1320 seconds');
   if (manifest.render_status !== 'not-started' || manifest.release_status !== 'not-released') fail('METER DOWN must not be marked rendered or released before media gates pass');
   if (!existsSync(meterScreenplayPath) || !manifest.source_screenplay?.endsWith('/movies/meter-down/screenplay.md')) fail('METER DOWN source screenplay is missing or incorrectly linked');
@@ -268,6 +279,11 @@ if (process.argv.includes('--built')) {
     if (!builtHeaders.includes('/movies/movies.json') || !builtHeaders.includes('Cache-Control: public, max-age=60, stale-while-revalidate=300')) {
       fail('built Cloudflare headers do not short-cache the Movies catalogue');
     } else pass('built Cloudflare headers short-cache the Movies catalogue');
+  }
+  for (const urlPath of meterArchivalAssets) {
+    const builtFile = path.join(ROOT, 'www', urlPath.slice(1));
+    if (existsSync(builtFile)) fail('archival-only media must not ship in the public build: ' + urlPath);
+    else pass('archival-only media excluded from public build: ' + urlPath);
   }
   for (const rel of ['index.html', 'movies.json', 'vendor/hls.light.min.js']) {
     const target = path.join(ROOT, 'www', 'movies', rel);
