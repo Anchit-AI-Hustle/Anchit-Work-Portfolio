@@ -453,3 +453,41 @@ No KDP title, metadata, price, cover, interior, territory, publication state or 
 2. Reconcile all 16 intellectual titles, editions and archived records against the portfolio.
 3. Inspect Cute Animals actual interior and listing; then perform one evidence-backed optimisation.
 4. Retrieve detailed CI log output for Layout suites before making a responsive fix.
+
+
+## Run update — 19 December 2026, 07:16 IST
+
+### Fresh public evidence checked this run
+- Official KDP India transition page was retrieved on 19 Dec 2026. Indian customers can buy Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle eBook purchases end after 26 Feb 2027, and KU/Prime Reading availability in India also ends after that date. India-only eBooks need US distribution rights before US is added; retain India. No territory settings changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement dated 1 Dec 2026 confirms Amazon.com becomes the only Kindle eBook purchase destination in India from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDP Content Guidelines were retrieved on 19 Dec 2026. KDP requires disclosure of AI-generated text, images (including cover/interior art), or translations when publishing or editing/republishing; AI-assisted editing/brainstorming alone does not require disclosure. Authors remain responsible for IP rights and customer experience. Source: https://kdp.amazon.com/en_US/help/topic/G200644110
+- KDPTop's 3 Dec 2026 kids drawing report (data window ending 2 Dec) estimates 5,906 monthly searches / 523 purchases for kids drawing book and 28,307 competing products; 63.5% of its 200 sampled sellers are indie, 48.5% have fewer than 50 reviews, median price $9.99, median 110 pages. The related drawing books for kids 9–12 estimate is 5,127 searches / 774 purchases / 4,513 products. These are third-party estimates, not this author's sales. Sources: https://kdptop.com/research/keywords/kids-drawing-book/ and https://kdptop.com/research/keywords/drawing-book/
+- KDPTop's kids-coloring niche report, updated 15 Dec 2026 (sample window 15 Nov–14 Dec), estimates 540,364 searches and 80,676 purchases for the broad coloring-book term and 3,691 daily sales across the sampled Kids Coloring bestseller/new-release lists. This is a large adjacent market signal, not proof that an additional title is warranted; existing catalogue optimisation remains ahead of expansion. Source: https://kdptop.com/research/niches/kids-coloring-kdp/
+
+### Existing website / catalogue distinction verified
+- Opened the live portfolio on 19 Dec 2026: https://anchit-tandon.com/#project-ebooks
+- The public card explicitly says 16 Published Books while clarifying that the 9 interactive web playbooks are not the KDP catalogue; the Amazon KDP title catalogue is tracked separately. The web reader lists nine volumes. This resolves the earlier public-copy ambiguity: do not count the nine web playbooks as the 16 KDP titles or assume the reader is the KDP inventory.
+- The public page does not expose a title-by-title KDP inventory, ASIN/ISBNs, format editions, prices, rights or archived records. P0 reconciliation remains blocked on owner-authenticated KDP Bookshelf All titles.
+
+### Connected account check
+- Searched authenticated Gmail for KDP sender / Bookshelf / royalty / payment / Kindle terms over the last three days. No KDP statement, Bookshelf export, Orders, KENP or Payments report was found. Results were unrelated promotions and GitHub/Cloudflare notifications.
+
+### Repository and CI evidence
+- Confirmed repository is public, unarchived, writable by the connected GitHub account, default branch main: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio
+- Latest observed main commit before this queue update: 3bbdba77dd81139360fe1192ae9ef7dc8565de84 (19 Dec 2026 01:12:57 UTC), unrelated My Agents UI polish.
+- Its Cloudflare Sync run 50423675034 (#312) passed. GitHub CI run 50423675009 (#2056) failed in Layout suites; all earlier build, sitemap, browser, structural and web-reader checks passed.
+- Retrieved full CI log. Exact six failures are in the portfolio flight-deck command menu: on phone, tablet and desktop, typing a command and pressing Enter fails to navigate (three failures), and the rail does not update its current-sector label (three failures). The layout suite therefore fails; Games, software-renderer, kart-camera and canonical route/link suites are skipped. This is unrelated to KDP publishing content. No changes were made to the unrelated UI.
+- Public project inventory source data/projects.json lists The Playbook Library as the web-reader project, not as a title-level KDP catalogue. It is deliberately not shipped to visitors. No book inventory or KDP metadata is present there.
+
+### Queue decision / next actions
+1. P0 remains owner-blocked: obtain KDP Bookshelf All titles including archived records and Series; reconcile all 16 visible royalty titles against all Kindle/print editions, ASIN/ISBN, list prices, marketplace availability, territory selections, rights basis and Select state.
+2. Retrieve separate Orders, Royalties, KENP and Payments reports with explicit reporting windows. Do not combine the earlier 26 processed orders / 722 KENP observation with the 1–18 Dec ₹250.30 royalty view.
+3. After P0, inspect the actual Cute Animals interior and listing, then perform one evidence-backed conversion/editorial optimisation; proceed to Cute Food and Things That Go only after the prior title passes QA.
+4. Preserve the India Kindle transition deadline: review each eBook's rights/territories before 26 Feb 2027; no automatic territory edits.
+5. Keep portfolio flight-deck CI defect separately scoped; do not alter unrelated UI as part of publishing work.
+
+### Financial status
+- Last supplied KDP Royalties evidence remains 1–18 Dec 2026: 16 visible titles, estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62).
+- The separate earlier dashboard observation remains 26 processed orders and 722 KENP pages. No newer gross sales, paid units, refunds, actual payments, current KENP, website traffic/conversion, opt-ins, repeat purchases, read-through, referrals or loyalty redemptions were retrieved. The ₹5,000–₹6,000/day target remains a gross-sales objective, not a royalty target; order volume cannot be calculated without actual prices/proceeds.
+
+No book content, cover, metadata, price, territory, KDP listing or publication state was changed. No new sales or payment is claimed.
