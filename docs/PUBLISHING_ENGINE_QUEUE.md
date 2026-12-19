@@ -719,3 +719,27 @@ No book was uploaded, published, modified or marketed in this iteration. No new 
 - After reconciliation, inspect Cute Animals' real interior and listing first; only then proceed to Cute Food and Things That Go.
 - Before 27 Feb 2027, verify US distribution rights title by title; never bulk-add territories.
 - No book was uploaded, published, modified or marketed in this iteration. No gross sales, payment, or new KDP listing is claimed.
+
+
+## Run update — 19 December 2026, 15:16 IST
+
+### Fresh official KDP policy verification
+- Rechecked KDP Content Guidelines on 19 Dec 2026. KDP requires disclosure of AI-generated text, images and translations when publishing a new book or editing and republishing an existing title. AI-generated cover and interior artwork are included; AI-assisted editing/refinement of human-created content does not require disclosure. Publisher remains responsible for IP rights and customer experience. Source: https://kdp.amazon.com/en_US/help/topic/G200672390 (accessed 19 Dec 2026).
+- Rechecked KDP Metadata Guidelines: title must match the cover; title/subtitle and series data must be accurate; keywords should describe the actual book; categories must be relevant; descriptions cannot contain URLs, reviews/testimonials, promotional material or review requests. Source: https://kdp.amazon.com/en_US/help/topic/G201097560 (accessed 19 Dec 2026).
+- Rechecked KDP Update Book Details: description, keywords, categories, reading age, territories and pricing can generally be updated after publication; title/subtitle and primary author are locked after the applicable initial publication window and may require a new edition. Do not casually alter locked metadata. Source: https://kdp.amazon.com/en_US/help/topic/G200965990 (accessed 19 Dec 2026).
+- Rechecked digital pricing guidance: KDP offers 35% and 70% royalty options subject to marketplace, price and delivery eligibility; actual proceeds must be calculated per marketplace and title, not inferred from list price alone. Source: https://kdp.amazon.com/en_US/help/topic/G200634500 (accessed 19 Dec 2026).
+
+### Existing repository / queue / workflow check
+- Re-fetched docs/PUBLISHING_ENGINE_QUEUE.md from the existing default branch. Prior entries through 14:16 IST remain present, including P0 Bookshelf reconciliation and the Cute Animals → Cute Food → Things That Go sequence.
+- The prior queue commit 3a7d7c5e6a91836f86a7f027622ec8691c62ce20 has push-triggered GitHub Actions runs: Cloudflare Sync #324 completed success; CI #2067 completed failure. The CI run's smoke job passed dependency setup, adaptive assistant/Mirchi/interview validations, HTML smoke, shared project systems, portfolio + How-To Engine build, Movies static-player checks, sitemap, browser suites for Movies/Radio Mirchi/Case Studies/TOI/ET/interview workbooks/Medanta, and structural suites. Layout suites failed. Job steps show six layout assertions failed in the same flight-deck command-menu/navigation-rail area previously observed; the failure is unrelated to KDP book content. No KDP listing or upload is validated by these workflows.
+- Cloudflare Sync success applies to the prior queue commit only. The present queue update's workflow and deployment status must be checked independently after commit.
+- The public project catalogue source and portfolio index were fetched; no authenticated KDP inventory or title-level ASIN/ISBN/price/territory/rights evidence is exposed there. Public portfolio files are not a substitute for Bookshelf.
+
+### Evidence-based decision
+- Do not edit or republish Cute Animals yet: no actual interior, cover, preview, detail page, metadata snapshot or authenticated KDP edition record is available to verify age suitability, instructional quality, listing conversion or AI-generated-content disclosure.
+- Keep P0: owner-authenticated KDP Bookshelf All titles including archived and Series records; reconcile the 16 intellectual titles against the public portfolio and identify every format/ASIN/ISBN/listing URL/price/territory/rights basis/KDP Select state.
+- After reconciliation, audit Cute Animals first. Confirm content-to-keyword fit and artwork provenance; prepare any proposed description/keyword/category changes without submitting until the title record and content are verified. Then proceed sequentially to Cute Food and Things That Go.
+- Financial baseline remains the supplied 1–18 Dec royalty view: 16 titles, estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). The earlier 26 processed orders / 722 KENP pages are a separate observation. No new gross sales, paid units, refunds, actual payments, current KENP, visits, conversion, opt-ins or repeat purchase data were retrieved.
+- Obtain separately scoped KDP Orders, Royalties, KENP and Payments reports; never derive gross sales from estimated royalties. For the ₹5,000–₹6,000/day gross target, compute order requirements only after verified marketplace-specific prices and proceeds are available.
+
+No KDP metadata, price, territory, cover, interior or publication state was changed. No upload, publication, sale, payment or deployment is claimed in this iteration.
