@@ -987,3 +987,26 @@ P0: obtain owner-authenticated KDP Bookshelf All titles including archived and S
 - P0 remains owner-blocked: obtain KDP Bookshelf **All titles**, including archived titles and Series records, with per-title format, ASIN/ISBN, listing URL, status, price, territories, rights basis and KDP Select state. Reconcile this against the 16-title royalty view and the author's public site.
 - After P0, inspect Cute Animals' actual interior, cover, preview and listing; then proceed to Cute Food and Things That Go. Do not edit metadata, prices or territories based only on third-party keyword estimates.
 - No book was uploaded, republished, modified or newly marketed in this run. No sale, payment or KDP publication is claimed.
+
+## Run update — 20 December 2026, 02:16 IST
+
+### Fresh public research
+- Rechecked official KDP India transition guidance on 20 Dec 2026. Indian customers can buy Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. India-only titles should retain India and add US only when US distribution rights are held. No account or territory settings changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement dated 1 Dec 2026 says Amazon.com becomes the only Kindle eBook purchase destination for customers in India from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's 3 Dec 2026 report estimates 5,906 monthly searches and 523 purchases for “kids drawing book” (October 2026), against 28,307 competing products. Its related “drawing books for kids 9–12” term estimates 5,127 searches and 774 purchases against 4,513 products. These are third-party estimates, not author sales. The latter is only a metadata hypothesis if the actual interior supports the age promise. Sources: https://kdptop.com/research/keywords/kids-drawing-book/ and https://kdptop.com/research/keywords/drawing-book/
+- The same report sample shows median $9.99 price and 110-page length for kids drawing books, but these are market-sample descriptors, not pricing instructions for the existing books. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+
+### Repository and workflow verification
+- Re-fetched the existing queue from main. P0 KDP Bookshelf reconciliation and sequential Cute Animals → Cute Food → Things That Go audit order remain intact. Latest main commit before this entry: 1175604f207139dc8194b0f376d283cef15d6a7e.
+- For that exact commit, Cloudflare Sync #339 succeeded: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50531781379. This confirms the repository's Cloudflare workflow completed successfully; it is not evidence of KDP publication.
+- CI #2081 failed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50531781366. The build, sitemap, adaptive assistant checks, Movies/Mirchi/Case Studies/TOI-ET/interview/Medanta browser journeys passed. Structural suites failed, causing layout, games and canonical-route suites to be skipped. The retrieved job log shows one concrete layout issue in /TimesHealth_Study: an orphan word in the “USERS STOP” heading at 1440px. This is a portfolio layout issue, not a book-content failure. No unrelated source files were changed to address it.
+- The existing publishing queue is documentation-only. No book interior, cover, metadata, price, territory, publication state or reader was changed in this iteration.
+
+### KDP and financial evidence
+- No authenticated KDP Bookshelf All Titles export, current Orders, Royalties, KENP or Payments report was available in the inspected connected evidence. Keep the supplied 1–18 Dec royalty view (16 visible titles; estimated royalties ₹250.30) as the last verified royalty baseline. Keep the earlier 26 processed orders / 722 KENP observation separate.
+- Current gross sales, paid units, refunds, actual payments, current KENP, organic sessions, conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemptions remain unverified. Do not calculate order volume against the ₹5,000–₹6,000/day gross-sales objective without current marketplace prices and proceeds.
+
+### Next action
+- P0 remains blocked on owner-authenticated KDP Bookshelf All titles, including archived records and Series titles, with per-title format, ASIN/ISBN, listing URL, status, price, territories, rights basis and KDP Select state. Reconcile against the 16-title royalty view and the public author site.
+- After P0, inspect Cute Animals' actual interior, cover, preview and listing; then proceed to Cute Food and Things That Go. Do not edit metadata, price or territories from third-party keyword estimates alone.
+- No upload, publication, sale, payment or KDP listing change is claimed.
