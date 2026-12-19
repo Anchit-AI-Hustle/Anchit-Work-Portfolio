@@ -423,3 +423,33 @@ No KDP title, metadata, price, cover, interior, territory, publication state or 
 - Publishing decision unchanged: optimise existing books before expansion. Next content candidate remains How to Draw Cute Animals, but its actual interior and KDP listing metadata are not available in the connected sources; do not invent or modify claims/keywords/pricing. Continue to require title-level Bookshelf evidence for all 16 intellectual titles, all formats, ASIN/ISBN, availability, prices, territories and series.
 - Financial baseline remains the user-supplied KDP Royalties view for 1–18 Dec: 16 titles, estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). Earlier 26 processed orders and 722 KENP pages are a separate observation. Current gross sales, paid units, refunds, actual payments, current KENP, website traffic/conversion, opt-ins, repeat purchases and read-through remain unverified.
 - Next: obtain authenticated KDP Bookshelf All titles and separate Orders, Royalties, KENP and Payments reports; reconcile all 16 intellectual titles and format editions; then inspect the actual Cute Animals interior and listing before making one evidence-based optimisation. No KDP content or settings changed this run.
+
+
+## Run update — 19 December 2026, 06:16 IST
+
+### Fresh public research (checked 19 December 2026)
+- Official KDP India transition page remains current: Indian customers can purchase Kindle eBooks through Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027, as do Kindle Unlimited and Prime Reading availability in India. India-only eBooks need US distribution rights before adding US; worldwide/US-enabled titles need no change. No KDP settings changed. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement dated 1 Dec 2026 confirms Amazon.com becomes the only Kindle eBook purchase destination in India from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's 3 Dec 2026 kids drawing report (data through 2 Dec) estimates 5,906 monthly searches / 523 purchases for “kids drawing book”, 28,307 competing products; sampled median price $9.99, median 110 pages. Its related ages 9–12 term estimates 5,127 searches / 774 purchases / 4,513 products. These are third-party estimates, not author sales; only use age/step-by-step positioning if verified in the interior. Sources: https://kdptop.com/research/keywords/kids-drawing-book/ and https://kdptop.com/research/keywords/drawing-book/
+
+### Connected account check
+- Fresh Gmail search after 18 Dec for KDP sender and royalty/payment/orders/Bookshelf terms returned no matching threads. No newer KDP Bookshelf export or financial report was recovered.
+
+### Repository, queue and workflow refresh
+- Re-read this queue from main; prior P0–P4 sequence and 18 Dec royalty baseline remain intact.
+- Latest main commit at inspection: 73da9e95197e1f81eec6632ebe1a1c9900f32771 (19 Dec 2026 00:04:50 UTC), an ET Telecalling sidebar/membership layout change.
+- Latest workflow batch for that commit: Cloudflare Sync run 50415317202 passed; Push on main 50415316039 passed; Code Quality 50415315966 passed; GitHub CI 50415317284 failed.
+- CI job “smoke” identifies step 23, “Layout suites”, as the failing step. Later Games, software renderer, kart camera and route/link suites were skipped. The workflow-job endpoint provides step summaries but not individual assertion output, so no specific new layout defect is asserted. This supersedes assumptions that the earlier ET Study / Times Health Study orphan headings are necessarily still the only current failures.
+- Cloudflare Sync success is verified for commit 73da9e9; it is not evidence of KDP publication or a successful Vercel deployment.
+
+### Catalogue and financial status
+- The supplied 1–18 Dec KDP Royalties view remains the only title-level financial evidence: 16 visible titles, estimated royalties ₹250.30. Earlier 26 processed orders / 722 KENP pages remain a separate dashboard observation.
+- Gross sales, paid units, refunds, actual payments, current KENP, organic traffic, conversion, opt-ins, repeat purchase, read-through and loyalty redemptions remain unverified.
+- KDP Bookshelf All titles (including archived and series records), title/format ASIN/ISBN, listing status, prices, territories and rights remain unavailable via connected Gmail/GitHub. Do not claim reconciliation or change KDP metadata/rights.
+- Next content candidate remains Cute Animals, but its actual interior and Bookshelf listing are still required before a valid editorial/conversion audit. Then Cute Food and Things That Go. Do not expand the catalogue.
+
+### Next action
+1. Obtain owner-authenticated KDP Bookshelf All titles and separate Orders, Royalties, KENP and Payments reports.
+2. Reconcile all 16 intellectual titles, editions and archived records against the portfolio.
+3. Inspect Cute Animals actual interior and listing; then perform one evidence-backed optimisation.
+4. Retrieve detailed CI log output for Layout suites before making a responsive fix.
