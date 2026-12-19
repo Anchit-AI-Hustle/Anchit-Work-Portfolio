@@ -491,3 +491,38 @@ No KDP title, metadata, price, cover, interior, territory, publication state or 
 - The separate earlier dashboard observation remains 26 processed orders and 722 KENP pages. No newer gross sales, paid units, refunds, actual payments, current KENP, website traffic/conversion, opt-ins, repeat purchases, read-through, referrals or loyalty redemptions were retrieved. The ₹5,000–₹6,000/day target remains a gross-sales objective, not a royalty target; order volume cannot be calculated without actual prices/proceeds.
 
 No book content, cover, metadata, price, territory, KDP listing or publication state was changed. No new sales or payment is claimed.
+
+## Run update — 19 December 2026, 08:16 IST
+
+### Fresh public evidence checked on this run
+- Official KDP India transition guidance was retrieved again on 19 Dec 2026: Indian customers can buy Kindle eBooks through Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027, and India KU/Prime Reading availability also ends after that date. India-only titles need US distribution rights before adding US; retain India. No rights or territory changes made. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's 1 Dec 2026 announcement confirms Amazon.com becomes the only Kindle eBook purchase destination in India from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop Kids Coloring report updated 15 Dec 2026, using a 15 Nov–14 Dec sample: broad “coloring book” estimate 540,364 monthly searches, 80,676 purchases and 90,944 competing products; Kids Coloring list sample 5,860 books, 3,691 estimated daily sales across sampled bestseller/new-release lists. Only 1.9% of sampled titles were estimated to sell 100+ copies/month. This is a third-party market signal, not author sales and not a basis to create a generic colouring title. Source: https://kdptop.com/research/niches/kids-coloring-kdp/
+- KDPTop's 16 Dec 2026 report for kids coloring ages 9–12 reports 985 sampled books and 696 estimated daily sales across lists; the broad keyword numbers do not establish demand for any particular new title. Source: https://kdptop.com/research/niches/kids-coloring-ages-9-12-kdp/
+- KDPTop's 15 Dec report for kids coloring ages 6–8 reports 2,523 sampled books and 1,054 estimated daily sales across sampled lists. Its reported median review count is 2, but this is not evidence of low competition for an individual book. Source: https://kdptop.com/research/niches/kids-coloring-ages-6-8-kdp/
+- The drawing-book comparison remains: “kids drawing book” estimated 5,906 monthly searches / 523 purchases / 28,307 competing products; sample median price $9.99 and 110 pages. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+
+### Connected Gmail check
+- Authenticated Gmail searches for recent KDP subject messages and known KDP sender patterns returned no new KDP Bookshelf export, royalty statement, Orders, KENP or Payments report. A broad keyword query also surfaced unrelated promotional messages; those are not KDP evidence.
+
+### Repository, queue and workflow refresh
+- Re-read the existing queue from main. Existing P0–P4 operating rules and the 18 Dec royalty baseline are preserved.
+- Latest main commit before this entry: d80b9af2e9e19a3b5784e9ae674f4a5ce470e0a1.
+- Cloudflare Sync run 50427514708 (#313): success for that commit.
+- Push on main run 50427513927 (#2313): success.
+- Code Quality run 50427513909 (#1595): success.
+- GitHub CI run 50427514693 (#2057): failure. Retrieved the full smoke job log (job 155592620305). Portfolio build, HTML smoke, sitemap, Times layout, contrast, mobile layout, storefront layout, Movies and other pre-layout checks passed. The six failures are unchanged flight-deck command-menu assertions: on phone, tablet and desktop, Enter after typing does not navigate and the rail remains “Overview”. Games, renderer, kart-camera and canonical route/link suites were skipped after Layout failure. This is unrelated to KDP book content; no unrelated UI edit made.
+- Cloudflare Sync success is verified for commit d80b9af; this does not establish KDP publication or Vercel deployment.
+
+### Catalogue and financial status
+- Public portfolio still distinguishes 16 KDP books from nine interactive web playbooks. The web page does not expose individual KDP ASINs/ISBNs, format editions, prices, territories or archived records.
+- KDP Bookshelf All titles and separate Orders, Royalties, KENP and Payments reports remain unavailable in connected Gmail/GitHub. The 1–18 Dec royalty view remains the last supplied title-level financial evidence: 16 visible titles, estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). Earlier 26 processed orders / 722 KENP pages remain a separate observation.
+- Current gross sales, paid units, refunds, actual payments, current KENP, website visits/conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemptions remain unverified.
+
+### Queue decision / next actions
+1. P0 remains blocked on owner-authenticated KDP Bookshelf All titles, including archived and Series records, with per-title formats, ASIN/ISBN, listing URL, price, territory, rights basis and Select state.
+2. After reconciliation, inspect the actual Cute Animals interior and listing and complete one evidence-backed editorial/conversion audit; then proceed sequentially to Cute Food and Things That Go.
+3. Do not add a generic colouring title. If the existing-book audits pass, evaluate only a differentiated concept with a real content plan, rights-cleared original artwork, unit economics and a complete quality gate.
+4. Keep the flight-deck CI defect separately scoped; the latest log confirms six assertions still fail. Do not modify unrelated portfolio UI as part of the book audit.
+
+No book content, cover, metadata, price, territory, KDP listing or publication state was changed. No new sales or payments are claimed.
