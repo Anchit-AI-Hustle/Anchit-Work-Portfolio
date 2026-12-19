@@ -908,3 +908,30 @@ No KDP metadata, price, territory, cover, interior or publication state was chan
 - Current gross sales, paid units, refunds, actual payments, current KENP, organic visits, conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemptions remain unverified. Daily gross revenue and required order volume cannot be calculated without a current Orders report and actual current list prices/proceeds.
 - P0 remains blocked on owner-authenticated KDP Bookshelf All titles, including archived entries and Series records, with per-title format, ASIN/ISBN, listing URL, price, territories, rights basis and KDP Select status. After reconciliation, inspect Cute Animals' interior, cover, preview and listing before progressing to Cute Food and Things That Go.
 - No KDP title, metadata, pricing, territories, cover, interior or publication state was changed. No upload, publication, sale or payment is claimed.
+
+
+## Run update — 19 December 2026, 23:16 IST
+
+### Fresh public research (searched this run)
+- Official KDP guidance was rechecked: Indian customers can purchase Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases and India KU/Prime Reading end after 26 Feb 2027. India-only titles should retain India and add US only where US distribution rights exist. No territory changes made. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- KDPTop's 3 Dec 2026 kids-drawing report (October 2026 estimates) reports 5,906 searches, 523 purchases and 28,307 competing products; median sampled price $9.99 and median length 110 pages. These are third-party estimates from a 200-book selling sample, not this author's sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop's 2 Dec drawing-book report estimates 5,127 searches / 774 purchases for “drawing books for kids 9–12” against 4,513 products; broad “drawing book” is 41,052 searches / 1,260 purchases against 89,198 products. These are directional, differently scoped search estimates; no listing changes are justified without the relevant interior and Bookshelf evidence. Source: https://kdptop.com/research/keywords/drawing-book/
+- KDPTop's kids-colouring report was updated 15 Dec 2026 and estimates 3,691 daily category sales across a 5,860-book sample for 15 Nov–14 Dec. This is a broad category estimate, not an author-level forecast. Source: https://kdptop.com/research/niches/kids-coloring-kdp/
+
+### Repository, CI and deployment evidence
+- Re-read the existing publishing queue on main. The P0 KDP Bookshelf reconciliation blocker and sequential title order remain unchanged; no Bookshelf export or title-level interior evidence is present.
+- Latest main commit before this run's update: 18c6e59b5e0983239bd0c48c2f107739ccf1f6b0.
+- For that commit, CI #2077 (run 50513095046) completed with failure. Build, sitemap validation, browser journeys and structural suites passed; layout suite failed six assertions: typing a query and pressing Enter in the flight-deck command menu did not navigate, and the rail remained on Overview, across phone/tablet/desktop. This is unrelated to book publishing.
+- Cloudflare Sync #335 (run 50513094977) was cancelled. No deployment success is established for this commit.
+- This run only updates the existing publishing queue; no book assets, listings, metadata, pricing, territories or website catalogue were changed.
+
+### Connected account check
+- Authenticated Gmail search over the latest three days returned no KDP Bookshelf export or current Orders, Royalties, KENP or Payments statement. Relevant results included repository notifications and unrelated promotions. No new sales/payment evidence established.
+- No authenticated KDP Bookshelf session/report was available in the connected account context. P0 remains owner-blocked.
+
+### Financial baseline retained
+- Last supplied KDP Royalties view: 1–18 Dec 2026, 16 visible titles, estimated royalties ₹250.30 (US ₹122.76; Australia ₹81.22; Canada ₹24.00; UK ₹12.92; India ₹6.62). The four named contributors remain How to Draw Christmas ₹170.72, Cute Animals ₹33.67, Cute Food ₹28.20, Things That Go ₹11.79.
+- Earlier dashboard observation of 26 processed orders and 722 KENP pages remains separate. No gross sales, paid units, refunds, payments, current KENP or marketing conversion metrics can be verified from this run.
+
+### Next action
+P0: obtain owner-authenticated KDP Bookshelf All titles including archived and Series records, with title/format/ASIN or ISBN/listing URL/price/territories/rights evidence. Then audit Cute Animals first, followed by Cute Food and Things That Go. Do not infer metadata or price changes from category research alone.
