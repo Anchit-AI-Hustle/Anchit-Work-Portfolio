@@ -796,3 +796,35 @@ No KDP metadata, price, territory, cover, interior or publication state was chan
 - After P0, audit Cute Animals first using its actual interior, cover, preview and listing snapshot; verify artwork provenance and content-to-keyword fit. Then proceed to Cute Food and Things That Go.
 - The 1–18 Dec royalty baseline remains ₹250.30 estimated royalties across 16 visible titles (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). The separate earlier 26 processed orders / 722 KENP pages remains a different observation. Current gross sales, paid units, refunds, actual payments, current KENP and marketing metrics remain unverified.
 - No KDP book, metadata, price, territory, cover, interior or publication state was changed. No upload, publication, sale or payment is claimed.
+
+
+## Run update — 19 December 2026, 19:16 IST
+
+### Fresh public research (searched this run)
+- Official KDP India transition guidance was checked again on 19 Dec 2026. Indian customers can purchase Kindle eBooks on Amazon.com from 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. India-only titles should retain India and add US only where US distribution rights exist. KU and Prime Reading in India also end after 26 Feb 2027. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Amazon's announcement dated 1 Dec 2026 confirms Amazon.com becomes the only Kindle eBook purchase destination for Indian customers from 27 Feb 2027. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- KDPTop's report published 3 Dec 2026 estimates 5,906 monthly searches and 523 purchases for “kids drawing book” in October 2026, against 28,307 competing products. Its 200-book selling sample had a $9.99 median price and 110-page median length; only an estimated 14% sold 100+ copies/month. This is a selected third-party sample, not this author's sales or a forecast. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- KDPTop's 2 Dec 2026 report estimates 5,127 searches and 774 purchases for “drawing books for kids 9–12” against 4,513 products. The broader “drawing book” term has 41,052 searches and 1,260 purchases but 89,198 competing products. These are directional estimates; no age/step-by-step metadata should be changed without interior evidence. Source: https://kdptop.com/research/keywords/drawing-book/
+- KDPTop's 7 Dec 2026 niche report estimates 6,175 daily sales across 1,809 books in its How-to-Draw bestseller/new-release sample. This is niche-wide rank-based estimation, not a title-level forecast. Source: https://kdptop.com/research/niches/how-to-draw-kdp/
+
+### Public author website and catalogue
+- Re-opened https://anchit-tandon.com/#project-ebooks on 19 Dec 2026. The project card at lines 703–712 says “16 Published Books” while explicitly describing nine interactive web playbooks and saying the Amazon KDP catalogue is tracked separately. The dedicated reader section at lines 804–813 identifies nine interactive web editions and again says the Amazon KDP catalogue is tracked separately.
+- This confirms the nine interactive web playbooks are not the KDP inventory. It does not expose all 16 KDP title names, archived Bookshelf records, formats, ASIN/ISBNs, prices or rights. Do not use the portfolio count as a substitute for KDP Bookshelf All titles.
+- Existing source wording was not changed in this run; no verified KDP title inventory was available to reconcile.
+
+### Connected Gmail check
+- Searched authenticated Gmail for KDP/Kindle/royalty/Bookshelf terms over the last three days. Twelve candidate threads were returned; relevant results were GitHub notifications and an Awesome Gang promotional newsletter. No KDP Bookshelf export or current Orders, Royalties, KENP or Payments report was found. The promotional newsletter is not sales evidence and no outreach/submission was made.
+
+### Repository and workflow verification
+- Re-fetched this existing queue from the default branch. Its previous P0–P4 sequence and supplied 18 Dec royalty baseline remain intact.
+- Latest publishing-specific main commit found: 03b93a84854c4ad406c6254256af67c1819502b4, created 19 Dec 2026 at 18:17 IST.
+- Push-triggered Cloudflare Sync #330 completed successfully: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50489236169. This is the latest verified Cloudflare workflow result for that prior commit; it is not KDP publication evidence.
+- CI #2072 failed: https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/actions/runs/50489236196. The retrieved job log shows build, sitemap, browser suites and structural checks passed; the layout suite failed six existing flight-deck command-menu assertions. On phone, tablet and desktop, typing and pressing Enter left the view on Overview and the navigation rail still named Overview. This is unrelated to the book catalogue. No speculative UI change was made.
+- The current 19:16 queue update's workflows/deployment must be checked independently after commit.
+
+### Financial evidence and decision
+- Last supplied KDP Royalties view remains 1–18 Dec 2026: 16 visible titles; estimated royalties ₹250.30 (US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62). Named contributors: How to Draw Christmas ₹170.72; Cute Animals ₹33.67; Cute Food ₹28.20; Things That Go ₹11.79.
+- Earlier dashboard observation of 26 processed orders and 722 KENP pages remains a separate view and is not combined with the royalty snapshot.
+- Current gross sales, paid units, refunds, actual payments, current KENP, organic sessions, conversion, opt-ins, repeat purchases, referrals and loyalty redemptions remain unverified. Do not calculate required order volume without current marketplace-specific prices and proceeds.
+- P0 remains blocked on owner-authenticated KDP Bookshelf All titles (including archived entries) and Series records, with per-title format, ASIN/ISBN, listing URL, price, territory, rights basis and KDP Select state. After reconciliation, inspect Cute Animals' actual interior, cover, preview and listing; then proceed to Cute Food and Things That Go.
+- No KDP title, metadata, price, territory, cover, interior or publication state was changed. No upload, publication, sale, payment or new deployment is claimed.
