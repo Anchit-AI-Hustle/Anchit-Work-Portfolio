@@ -635,3 +635,33 @@ No KDP upload, new publication, sale, payment, title optimisation or new deploym
 5. Recheck current repository workflow status before claiming CI or deployment for any queue commit.
 
 No KDP upload, publication, sale, payment, book optimisation or deployment is claimed.
+
+
+## 2026-12-19 12:16 IST — scheduled evidence-driven iteration
+
+### Fresh public research checked
+- Rechecked official KDP India transition guidance on 19 Dec 2026. Customers in India can purchase Kindle eBooks on Amazon.com since 1 Dec 2026; Amazon.in Kindle purchases end after 26 Feb 2027. India-only titles should add US distribution only when US rights are held; titles already enabled for US distribution need no change. KU/Prime Reading in India end after 26 Feb 2027. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Rechecked Amazon's announcement published 1 Dec 2026: from 27 Feb 2027, Amazon.com is the only Kindle eBook purchase destination for customers in India. It says internationally enabled cards or Amazon.com gift cards are the purchase methods; UPI/local payment methods will not be available. This is reader-facing context, not a sales forecast. Source: https://www.aboutamazon.in/news/company-news/kindle-ebooks-purchase-india
+- Rechecked KDPTop's kids drawing report published 3 Dec 2026 (data through 2 Dec): estimated 5,906 monthly searches, 523 purchases and 28,307 competing products for kids drawing book; median price $9.99 and median 110 pages in its 200-book selling sample; 14% estimated at 100+ copies/month. Third-party estimates, not this author's results. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- Rechecked KDPTop's drawing-book report published 2 Dec 2026 (data through 1 Dec): drawing books for kids 9–12 estimated 5,127 searches / 774 purchases / 4,513 competing products; step by step drawing book for kids 3,623 / 556 / 3,849. Candidate phrases only; actual content must support age/instruction claims. Source: https://kdptop.com/research/keywords/drawing-book/
+- Rechecked KDPTop's How-to-Draw niche report published 7 Dec 2026: 1,809 books sampled and 6,175 estimated daily sales across bestseller/new-release lists. Niche-level rank-derived estimate, not an individual title forecast. Source: https://kdptop.com/research/niches/how-to-draw-kdp/
+
+### Existing project and catalogue evidence
+- Re-fetched the existing publishing queue and public portfolio source. Queue preserves the P0 Bookshelf reconciliation blocker and sequence Cute Animals → Cute Food → Things That Go. No manuscript/interior, title-level ASIN, format, price, territory or KDP listing evidence became available.
+- Rechecked public data/projects.json: Playbook Library is marked Live and links to /#project-ebooks; it is a web-reader surface, not proof of KDP catalogue completeness. Public portfolio language distinguishes nine interactive web playbooks from the separately tracked KDP catalogue. The project card says 16 published books, consistent with the supplied 16-title royalty view, but insufficient to reconcile Bookshelf editions or archived records.
+- No authenticated KDP Bookshelf/financial integration or fresh KDP report was available in connected sources. The supplied 18 Dec royalty screenshot remains the last financial baseline.
+
+### Current main head, CI and deployment evidence
+- Repository main head observed: db936421baf8a89b5a546d4df846197f8ff137a7 (Validate production daily MP4 size against Cloudflare limit, 19 Dec 06:10 UTC), unrelated portfolio maintenance.
+- CI #2064 (run 50452776655) completed failure. Retrieved smoke job 155674485531 log identifies six failures: flight-deck command-menu typing + Enter did not navigate and the rail stayed Overview, on phone, tablet and desktop. Other listed smoke checks, including book-reader navigation and multiple layout/motion checks, passed. This is a portfolio command-deck defect, not a KDP publishing test.
+- Cloudflare Sync #321 (run 50452776600) completed success for main head db936421. Movies Quality #39, Push on main #2320 and Code Quality #1602 also completed successfully. These results apply to db936421, not to this queue update or a KDP listing.
+- Prior queue commit 717c53593398587e94d598a77d19945f2f55c3bc has CI #2063 failed and Cloudflare Sync #320 succeeded. Do not describe the queue commit as fully CI-green.
+
+### Evidence-based decision and next action
+- No KDP metadata, title, subtitle, keywords, category, price, territory, cover, interior or publication state can safely be changed without actual interior and owner-authenticated listing evidence.
+- Keep P0: obtain KDP Bookshelf All titles including archived and Series records; reconcile all 16 intellectual titles against the website and identify each format/ASIN/ISBN/listing URL/price/territory/rights basis/KDP Select state.
+- After P0, audit Cute Animals first against its actual interior and listing, then Cute Food, then Things That Go. Use age-specific/step-by-step phrases only when supported by content.
+- Obtain separately scoped Orders, Royalties, KENP and Payments reports. Keep 1–18 Dec estimated royalties ₹250.30 separate from the earlier 26 processed orders / 722 KENP pages observation. Gross sales, units, refunds, payments, current KENP, visits, conversion, opt-ins and repeat metrics remain unverified.
+- Recheck title-specific US distribution rights before 27 Feb 2027; do not bulk-change territories.
+
+No book was uploaded, published, modified or marketed in this iteration. No new sale/payment or KDP deployment is claimed.
