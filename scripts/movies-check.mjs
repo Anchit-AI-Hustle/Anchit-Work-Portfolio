@@ -147,7 +147,7 @@ for (const production of catalog.in_production) {
   for (const [i, daily] of (production.dailies || []).entries()) {
     const context = 'production/' + production.id + '/daily-' + (i + 1);
     if (!daily.src || !daily.duration_s) fail(context + ': source and duration are required');
-    localFile(daily.src, context + ' video');
+    validateMp4(daily.src, context + ' video');
     if (daily.poster) localFile(daily.poster, context + ' poster');
     if (daily.duration_s && production.runtime_s && daily.duration_s > production.runtime_s) {
       fail(context + ': daily duration exceeds production runtime');
