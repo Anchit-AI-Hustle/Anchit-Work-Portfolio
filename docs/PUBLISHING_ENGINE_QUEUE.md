@@ -562,3 +562,42 @@ No book content, cover, metadata, price, territory, KDP listing or publication s
 5. Recheck the in-progress CI and Cloudflare runs on the next iteration.
 
 No KDP upload, publication, new sale, payment or deployment is claimed.
+
+## 2026-12-19 10:16 IST — scheduled evidence-driven iteration
+
+### Fresh public research
+- Rechecked the official KDP India transition page on 19 Dec 2026. Kindle purchases on Amazon.in continue through 26 Feb 2027; from 27 Feb, Indian customers use Amazon.com. If a title already has US distribution rights enabled, no action is required; India-only titles need US rights before adding the US. KDP also states India KDP Select exclusivity ends for India after 26 Feb while exclusivity remains in other enabled territories. No account changes made. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+- Rechecked KDPTop's 3 Dec 2026 kids-drawing report (data window through 2 Dec): estimated 5,906 monthly searches, 523 purchases and 28,307 competing products; median price $9.99, median length 110 pages. Report says 63.5% of its 200-book selling sample was independently published, but only an estimated 14% sold 100+ copies/month. These are third-party rank/search estimates, not this catalogue's sales. Source: https://kdptop.com/research/keywords/kids-drawing-book/
+- Rechecked KDPTop's 2 Dec drawing-book report: “drawing books for kids 9–12” estimated 5,127 searches / 774 purchases / 4,513 competing products; “step by step drawing book for kids” 3,623 / 556 / 3,849. Use only if actual interior content supports the age/instruction claims. Source: https://kdptop.com/research/keywords/drawing-book/
+- Colouring report updated 15 Dec still shows substantial demand but also 90,944 competing products. No generic colouring title is approved. Source: https://kdptop.com/research/niches/kids-coloring-kdp/
+
+### Live project and connected account checks
+- Public portfolio page fetched on this run: https://anchit-tandon.com/#project-ebooks. It remains an interactive portfolio presentation; the crawl does not expose a KDP Bookshelf inventory or listing-level identifiers. Prior public project distinction remains: 16 KDP books vs nine interactive web playbooks.
+- Authenticated Gmail search over the last seven days returned three relevant candidate threads: one GitHub PR/Cloudflare notification, one GitHub CI failure notification, and one Amazon Ads promotional message dated 14 Dec. No KDP Bookshelf export or Orders/Royalties/KENP/Payments statement was found. Amazon Ads promotion is not sales evidence.
+- No KDP authenticated integration/report source is available in the connected-app results for this run.
+
+### Repository / CI / deployment state
+- Current main head: c61054289253c547f2f91c1dc0f1f546b3f45c80 — “Guard oversized archived teaser MP4 from public catalogue references” (unrelated portfolio maintenance).
+- Existing publishing queue was re-read. The prior 09:16 evidence remains intact; no title-level metadata or production package exists in the queue yet.
+- Latest observed workflows for current main head:
+  - Cloudflare Sync #318: success (run 50444268024).
+  - CI #2061: failure (run 50441705844).
+  - Code Quality #1599: success.
+  - Push on main #2317: success.
+  - Movies Quality #38: success.
+- CI #2061 job annotations/log details were not returned in the compact run response, so no specific failure diagnosis is asserted. Cloudflare Sync success applies to current main head c6105428, not to a KDP listing or a book upload.
+- No changes were made to book assets, website production files, metadata, pricing, territories or publication records during this iteration.
+
+### Sales evidence
+- Last supplied KDP royalties snapshot remains 1–18 Dec: 16 titles, estimated royalties ₹250.30; US ₹122.76, Australia ₹81.22, Canada ₹24.00, UK ₹12.92, India ₹6.62. Title contributions supplied: How to Draw Christmas ₹170.72, Cute Animals ₹33.67, Cute Food ₹28.20, Things That Go ₹11.79.
+- Separate earlier dashboard: 26 processed orders and 722 KENP pages. Not combined with the royalty snapshot.
+- Current gross sales, units, refunds, payments, KENP, site traffic, conversion, opt-ins, repeat purchases, read-through, referrals and loyalty redemption remain unverified. Do not infer daily gross sales or target attainment.
+
+### Next action
+1. Obtain owner-authenticated KDP Bookshelf All titles (including archived and series records), and separate Orders, Royalties, KENP and Payments reports.
+2. Reconcile all 16 intellectual titles and each format/ASIN/ISBN/listing/price/territory before changing any listing.
+3. First content audit remains Cute Animals; inspect actual interior and listing before proposing keyword/age/description edits. Then Cute Food, then Things That Go.
+4. Review CI #2061's detailed job output on the next run; do not conflate unrelated portfolio CI failures with publishing-engine quality.
+5. Preserve title-specific US rights verification ahead of 27 Feb 2027; do not add territories without rights evidence.
+
+No KDP upload, new publication, sale, payment, title optimisation or new deployment is claimed.
