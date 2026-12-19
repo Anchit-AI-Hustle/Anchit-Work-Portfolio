@@ -125,7 +125,7 @@
       '</div>';
 
     html += '<div class="split">' +
-      panel('Production steps', '<ol class="clean">' + D.manufacturing.process.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><p class="sticky-note">Capacity at month 12: ' + one(m.printersNeeded) + ' printers needed against ' + inp.capacity.printers + ' planned (' + pc(m.capacityUtilPct) + ' utilisation).</p>') +
+      panel('Production steps', '<ol class="clean">' + D.manufacturing.process.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol><p class="sticky-note">Month 12: demand of ' + num(m.demandOrders) + ' orders against capacity for ' + num(m.capacityOrders) + ' on ' + m.printersAtStart + ' printer(s), so ' + num(m.orders) + ' ship and ' + num(m.unshippedOrders) + ' wait. Utilisation ' + pc(m.capacityUtilPct) + '. Printers end the year at ' + m.printersEnd + '.</p>') +
       panel('Quality checks', '<ul class="clean">' + D.manufacturing.quality.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>', '', 'tight') +
       '</div>';
 

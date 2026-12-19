@@ -25,7 +25,7 @@
   function defaults() {
     return {
       tax: { gstRate: 18 },
-      price: { mrp: 1299, price: 999 },
+      price: { price: 999, unitsPerOrder: 1 },
       material: { weightG: 120, wastePct: 12, filamentPerKg: 1000 },
       machine: { printHours: 4, powerW: 100, tariff: 8, capex: 30000, lifeHours: 6000, maintPerHour: 3 },
       labour: { minutes: 12, ratePerHour: 180 },
@@ -33,7 +33,18 @@
       fulfilment: { packaging: 35, pickPack: 15, forwardShipping: 70 },
       payments: { pgPct: 2, codFee: 35, codSharePct: 40 },
       returns: { returnPct: 2, rtoPct: 5, reverseShipping: 60 },
-      marketing: { cac: 150, organicSharePct: 0 },
+      marketing: {
+        cac: 200, organicSharePct: 0,
+        /* The channel plan the blended CAC must come from. Shares are of orders,
+         * CAC is per order in that channel. */
+        channelPlan: [
+          { channel: 'Meta and Instagram', sharePct: 30, cac: 220 },
+          { channel: 'Google high-intent search', sharePct: 25, cac: 180 },
+          { channel: 'Creator content', sharePct: 15, cac: 200 },
+          { channel: 'Designer and installer referrals', sharePct: 20, cac: 90 },
+          { channel: 'Repeat and referral', sharePct: 10, cac: 40 }
+        ]
+      },
       fixed: { salaries: 45000, tech: 6000, office: 8000, other: 16000 },
       capacity: { printers: 3, scheduledHoursPerDay: 18, uptimePct: 85, yieldPct: 90, daysPerMonth: 30 },
       workingCapital: { inventoryDays: 30, marketplacePayoutDays: 7, creditTermsDays: 0, openingCash: 200000, gstRemitLagMonths: 1 }
@@ -47,19 +58,19 @@
     return {
       conservative: {
         label: 'Conservative',
-        ordersStart: 60, growthPct: 8, aov: 799, cac: 260,
+        ordersStart: 60, growthPct: 8, aovFactor: 0.9, cac: 240,
         returnPct: 4, rtoPct: 8, codSharePct: 60, marketingFloor: 25000,
         channel: { d2c: 85, marketplace: 15, partner: 0 }
       },
       base: {
         label: 'Base',
-        ordersStart: 120, growthPct: 12, aov: 999, cac: 150,
+        ordersStart: 120, growthPct: 12, aovFactor: 1, cac: 200,
         returnPct: 2, rtoPct: 5, codSharePct: 40, marketingFloor: 0,
         channel: { d2c: 80, marketplace: 15, partner: 5 }
       },
       aggressive: {
         label: 'Aggressive',
-        ordersStart: 200, growthPct: 18, aov: 1149, cac: 120,
+        ordersStart: 200, growthPct: 18, aovFactor: 1, cac: 180,
         returnPct: 2, rtoPct: 4, codSharePct: 30, marketingFloor: 0,
         channel: { d2c: 70, marketplace: 20, partner: 10 }
       }
@@ -76,9 +87,34 @@
     };
   }
 
+  /* The catalogue's most expensive design. One order cannot average more than
+   * the priciest single unit it can contain, so this caps the AOV instead of
+   * letting a scenario quietly assume a basket nobody can build. */
+  var MAX_SKU_PRICE = 999;
+
   var n = function (v) { var x = Number(v); return isFinite(x) ? x : 0; };
   var r2 = function (v) { return Math.round(v * 100) / 100; };
   var pct = function (part, whole) { return whole ? (part / whole) * 100 : 0; };
+
+  /* The AOV every projection runs on. It follows the selling price, so
+   * changing the price moves all three scenarios, and it cannot exceed what one
+   * order can actually contain. */
+  function effectiveAov(inputs, scenario) {
+    var perOrder = Math.max(1, n(inputs.price.unitsPerOrder));
+    var cap = MAX_SKU_PRICE * perOrder;
+    var raw = n(inputs.price.price) * perOrder * (scenario && scenario.aovFactor != null ? n(scenario.aovFactor) : 1);
+    return { aov: Math.min(raw, cap), capped: raw > cap + 0.5, raw: raw, cap: cap };
+  }
+
+  /* Blended acquisition cost implied by the channel plan, weighted by the share
+   * of orders each channel brings. A blended number below every channel it is
+   * blended from is arithmetic, not optimism. */
+  function planCac(inputs) {
+    var list = (inputs.marketing && inputs.marketing.channelPlan) || [];
+    var total = 0, weighted = 0;
+    list.forEach(function (c) { var share = n(c.sharePct); total += share; weighted += share * n(c.cac); });
+    return total > 0 ? weighted / total : 0;
+  }
 
   /* ------------------------------------------------------------------ *
    * Per-order economics
@@ -179,7 +215,7 @@
       if (share <= 0) return;
       total += share;
       var u = unit(inputs, {
-        price: scenario.aov, channel: key, returnPct: scenario.returnPct,
+        price: effectiveAov(inputs, scenario).aov, channel: key, returnPct: scenario.returnPct,
         rtoPct: scenario.rtoPct, codSharePct: scenario.codSharePct, cac: scenario.cac
       });
       acc += share * u.contributionAfterMarketing;
@@ -206,10 +242,33 @@
    * from the blended unit economics, cash from collections, inventory build
    * and fixed costs.
    * ------------------------------------------------------------------ */
-  function month(inputs, scenario, m) {
-    var orders = Math.round(n(scenario.ordersStart) * Math.pow(1 + n(scenario.growthPct) / 100, m - 1));
-    var units = orders; // one unit per order at launch; bundles raise this
-    var aov = n(scenario.aov);
+  /* How many good units one printer can make in a month, from the capacity
+   * inputs. Used both to plan purchases and to enforce the ceiling. */
+  function capacityPerPrinter(inputs) {
+    var usable = n(inputs.capacity.scheduledHoursPerDay) * (n(inputs.capacity.uptimePct) / 100);
+    var perDay = (usable / Math.max(0.01, n(inputs.machine.printHours))) * (n(inputs.capacity.yieldPct) / 100);
+    return perDay * n(inputs.capacity.daysPerMonth);
+  }
+
+  /* One month of trading.
+   *
+   * Demand comes from the order plan; what ships is capped by the printers that
+   * exist at the start of the month. Anything above that is unshipped demand,
+   * reported rather than sold, and printers are bought in the month they are
+   * needed so the capex lands in the cash flow instead of being free.
+   */
+  function month(inputs, scenario, m, printersAtStart) {
+    var printers = printersAtStart == null ? n(inputs.capacity.printers) : printersAtStart;
+    var unitsPerOrder = Math.max(1, n(inputs.price.unitsPerOrder));
+    var demandOrders = Math.round(n(scenario.ordersStart) * Math.pow(1 + n(scenario.growthPct) / 100, m - 1));
+    var perPrinter = capacityPerPrinter(inputs);
+    var capacityOrders = perPrinter > 0 ? (printers * perPrinter) / unitsPerOrder : demandOrders;
+    var orders = Math.min(demandOrders, Math.floor(capacityOrders));
+    var unshippedOrders = demandOrders - orders;
+    var units = orders * unitsPerOrder;
+
+    var aovInfo = effectiveAov(inputs, scenario);
+    var aov = aovInfo.aov;
     var blend = blendedUnit(inputs, scenario);
     var grossSales = orders * aov;
     var netRevenue = grossSales / (1 + n(inputs.tax.gstRate) / 100);
@@ -220,24 +279,27 @@
     var contributionAfterMarketing = contribution - marketing;
     var ebitda = contributionAfterMarketing - fixed;
 
-    // Capacity: how many printers this month's orders actually need.
-    var usableHoursPerDay = n(inputs.capacity.scheduledHoursPerDay) * (n(inputs.capacity.uptimePct) / 100);
-    var goodUnitsPerDay = (usableHoursPerDay / Math.max(0.01, n(inputs.machine.printHours))) * (n(inputs.capacity.yieldPct) / 100);
-    var printersNeeded = goodUnitsPerDay > 0 ? units / (goodUnitsPerDay * n(inputs.capacity.daysPerMonth)) : 0;
-    var capacityUtilPct = n(inputs.capacity.printers) > 0 ? (printersNeeded / n(inputs.capacity.printers)) * 100 : 0;
+    var printersNeededForDemand = perPrinter > 0 ? (demandOrders * unitsPerOrder) / perPrinter : 0;
+    var printersBought = Math.max(0, Math.ceil(printersNeededForDemand) - printers);
+    var capex = printersBought * n(inputs.machine.capex);
 
-    // Inventory: filament to hold, from the coverage days input.
     var kgPerUnit = (n(inputs.material.weightG) / 1000) * (1 + n(inputs.material.wastePct) / 100);
     var inventoryKg = kgPerUnit * units * (n(inputs.workingCapital.inventoryDays) / n(inputs.capacity.daysPerMonth || 30));
     var inventoryValue = inventoryKg * n(inputs.material.filamentPerKg);
+    var capacityUtilPct = capacityOrders > 0 ? (orders / capacityOrders) * 100 : 0;
 
     return {
-      month: m, orders: orders, units: units, aov: aov,
+      month: m,
+      demandOrders: demandOrders, orders: orders, unshippedOrders: unshippedOrders,
+      units: units, unitsPerOrder: unitsPerOrder, aov: aov, aovCapped: aovInfo.capped,
       grossSales: grossSales, netRevenue: netRevenue,
       variableCost: variableCost, contribution: contribution,
       marketing: marketing, contributionAfterMarketing: contributionAfterMarketing,
       fixed: fixed, ebitda: ebitda,
-      printersNeeded: printersNeeded, capacityUtilPct: capacityUtilPct,
+      printersAtStart: printers, printersBought: printersBought, printersEnd: printers + printersBought,
+      capex: capex,
+      printersNeeded: printersNeededForDemand, capacityUtilPct: Math.min(100, capacityUtilPct),
+      capacityOrders: capacityOrders,
       inventoryKg: inventoryKg, inventoryValue: inventoryValue
     };
   }
@@ -251,23 +313,24 @@
     var cumulativeEbitda = 0;
     var firstProfitableMonth = null;
     var gstCollected = 0;
-    var gstPaidOut = 0;
+    var printers = n(inputs.capacity.printers);
 
     for (var m = 1; m <= months; m++) {
-      var row = month(inputs, scenario, m);
+      var row = month(inputs, scenario, m, printers);
+      printers = row.printersEnd;
       var inventoryDelta = row.inventoryValue - prevInventory;
       prevInventory = row.inventoryValue;
-      // Cash: net revenue collected this month, less costs paid, less the
-      // inventory build, less GST remitted for the month before.
       var gst = row.grossSales - row.netRevenue;
       gstCollected += gst;
       var gstDue = m > n(inputs.workingCapital.gstRemitLagMonths) ? rows[m - 2].gst : 0;
-      gstPaidOut += gstDue;
-      var cashFlow = row.netRevenue - row.variableCost - row.marketing - row.fixed - inventoryDelta - gstDue;
+      // Capex is cash out in the month the printer is bought, and is not in
+      // EBITDA, which is why a plan can look profitable and still need money.
+      var cashFlow = row.netRevenue - row.variableCost - row.marketing - row.fixed - inventoryDelta - gstDue - row.capex;
       cash += cashFlow;
       cumulativeEbitda += row.ebitda;
       if (firstProfitableMonth === null && row.ebitda > 0) firstProfitableMonth = m;
       row.gst = gst;
+      row.gstDue = gstDue;
       row.inventoryDelta = inventoryDelta;
       row.cashFlow = cashFlow;
       row.cashClosing = cash;
@@ -281,28 +344,35 @@
       acc.contribution += r.contribution; acc.marketing += r.marketing;
       acc.contributionAfterMarketing += r.contributionAfterMarketing;
       acc.fixed += r.fixed; acc.ebitda += r.ebitda;
+      acc.unshipped += r.unshippedOrders; acc.capex += r.capex; acc.printersBought += r.printersBought;
       return acc;
-    }, { orders: 0, units: 0, grossSales: 0, netRevenue: 0, variableCost: 0, contribution: 0, marketing: 0, contributionAfterMarketing: 0, fixed: 0, ebitda: 0 });
+    }, { orders: 0, units: 0, grossSales: 0, netRevenue: 0, variableCost: 0, contribution: 0, marketing: 0, contributionAfterMarketing: 0, fixed: 0, ebitda: 0, unshipped: 0, capex: 0, printersBought: 0 });
 
     var blend = blendedUnit(inputs, scenario);
+    var aovInfo = effectiveAov(inputs, scenario);
     var fixedMonthly = n(inputs.fixed.salaries) + n(inputs.fixed.tech) + n(inputs.fixed.office) + n(inputs.fixed.other);
     var breakEvenOrders = blend.contributionAfterMarketingPerOrder > 0
       ? fixedMonthly / blend.contributionAfterMarketingPerOrder : null;
     var lowestCash = rows.reduce(function (min, r) { return Math.min(min, r.cashClosing); }, cash);
     var runwayMonth = rows.findIndex(function (r) { return r.cashClosing < 0; });
-
     var lowestRow = rows.reduce(function (a, b) { return b.cashClosing < a.cashClosing ? b : a; }, rows[0] || { cashClosing: cash, month: 0 });
+    var capacityBound = rows.some(function (r) { return r.unshippedOrders > 0; });
 
     return {
-      rows: rows, totals: totals, blend: blend,
+      rows: rows, totals: totals, blend: blend, aov: aovInfo,
       fundingNeed: Math.max(0, -lowestRow.cashClosing),
       fundingNeedMonth: lowestRow.month,
       breakEvenOrdersPerMonth: breakEvenOrders,
-      breakEvenRevenuePerMonth: breakEvenOrders !== null ? breakEvenOrders * n(scenario.aov) : null,
+      breakEvenRevenuePerMonth: breakEvenOrders !== null ? breakEvenOrders * aovInfo.aov : null,
       lowestCash: lowestCash,
       cashTurnsNegativeMonth: runwayMonth === -1 ? null : runwayMonth + 1,
       firstProfitableMonth: firstProfitableMonth,
-      gstCollected: gstCollected, gstPaidOut: gstPaidOut
+      gstCollected: gstCollected,
+      capacityBound: capacityBound,
+      printersEnd: printers,
+      printersBought: totals.printersBought,
+      capexTotal: totals.capex,
+      unshippedTotal: totals.unshipped
     };
   }
 
@@ -368,6 +438,9 @@
     channels: channels,
     unit: unit,
     blendedUnit: blendedUnit,
+    effectiveAov: effectiveAov,
+    planCac: planCac,
+    capacityPerPrinter: capacityPerPrinter,
     month: month,
     projection: projection,
     sku: sku,

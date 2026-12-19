@@ -111,8 +111,8 @@ export const competitors = [
 export const market = {
   households: 100000,
   purchaseRatePct: 5,
-  aov: 1299,
-  note: 'Illustrative arithmetic, not a measured market or a forecast. Replace household reach with channel data before using it.',
+  aov: 999,
+  note: 'Illustrative arithmetic, not a measured market or a forecast. Basket value is the top SKU price, ₹999, at one unit per order. Replace household reach with channel data before using it.',
   kind: 'assumption'
 };
 
@@ -144,7 +144,7 @@ export const logistics = {
 };
 
 export const pricing = {
-  anchor: { mrp: 1299, price: 999, kind: 'assumption' },
+  anchor: { price: 999, kind: 'assumption', note: 'No MRP exists for any SKU, so no struck-through anchor price is shown anywhere. The selling price stands alone.' },
   coupons: [
     { code: 'FIRST10', rule: '10% off the first order, max ₹150, prepaid only', kind: 'proposed' },
     { code: 'BUNDLE2', rule: 'Two or more items: 8% off the lower-priced item', kind: 'proposed' },

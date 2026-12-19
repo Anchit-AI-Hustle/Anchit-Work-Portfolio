@@ -9,10 +9,10 @@
       kpi('Closing cash, M12', compact(rows[11].cashClosing), 'After inventory and GST', 'derived', cls(rows[11].cashClosing)) +
       '</div>';
     html += panel('Monthly cash', chartLine(rows.map(function (r) { return { v: r.cashClosing, label: 'Month ' + r.month, text: compact(r.cashClosing) }; }), { label: 'Cash balance', height: 150 }), 'Balance at month end');
-    html += '<div style="margin-top:14px">' + panel('Cash bridge by month', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Net revenue</th><th class="r">Variable</th><th class="r">Marketing</th><th class="r">Fixed</th><th class="r">Inventory Δ</th><th class="r">GST paid</th><th class="r">Net cash</th><th class="r">Closing</th></tr></thead><tbody>' +
+    html += '<div style="margin-top:14px">' + panel('Cash bridge by month', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Net revenue</th><th class="r">Variable</th><th class="r">Marketing</th><th class="r">Fixed</th><th class="r">Inventory Δ</th><th class="r">GST paid</th><th class="r">Printer capex</th><th class="r">Net cash</th><th class="r">Closing</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<tr><td>M' + r.month + '</td><td class="r num">' + money(r.netRevenue) + '</td><td class="r num neg">' + money(-r.variableCost) + '</td><td class="r num neg">' + money(-r.marketing) + '</td><td class="r num neg">' + money(-r.fixed) + '</td><td class="r num ' + cls(-r.inventoryDelta) + '">' + money(-r.inventoryDelta) + '</td><td class="r num neg">' + money(-(r.month > inp.workingCapital.gstRemitLagMonths ? rows[r.month - 2].gst : 0)) + '</td><td class="r num ' + cls(r.cashFlow) + '">' + money(r.cashFlow) + '</td><td class="r num ' + cls(r.cashClosing) + '"><b>' + money(r.cashClosing) + '</b></td></tr>';
-      }).join('') + '</tbody></table></div>', '', 'tight') + '</div>';
+        return '<tr><td>M' + r.month + '</td><td class="r num">' + money(r.netRevenue) + '</td><td class="r num neg">' + money(-r.variableCost) + '</td><td class="r num neg">' + money(-r.marketing) + '</td><td class="r num neg">' + money(-r.fixed) + '</td><td class="r num ' + cls(-r.inventoryDelta) + '">' + money(-r.inventoryDelta) + '</td><td class="r num neg">' + money(-(r.month > inp.workingCapital.gstRemitLagMonths ? rows[r.month - 2].gst : 0)) + '</td><td class="r num ' + (r.capex ? 'neg' : 'muted') + '">' + (r.capex ? money(-r.capex) : '—') + '</td><td class="r num ' + cls(r.cashFlow) + '">' + money(r.cashFlow) + '</td><td class="r num ' + cls(r.cashClosing) + '"><b>' + money(r.cashClosing) + '</b></td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td>Year</td><td class="r num">' + money(p.totals.netRevenue) + '</td><td class="r num neg">' + money(-p.totals.variableCost) + '</td><td class="r num neg">' + money(-p.totals.marketing) + '</td><td class="r num neg">' + money(-p.totals.fixed) + '</td><td class="r num">' + money(-(rows[11].inventoryValue)) + '</td><td class="r num neg">' + money(-p.gstCollected) + '</td><td class="r num neg">' + money(-p.capexTotal) + '</td><td class="r num">' + money(rows[11].cashClosing - inp.workingCapital.openingCash) + '</td><td class="r num">' + money(rows[11].cashClosing) + '</td></tr></tfoot></table></div><p class="sticky-note">Printer capex is cash out in the month a printer is bought and never appears in EBITDA, so a plan can look better on EBITDA than it does in the bank. That gap is the whole reason this table exists.</p>', '', 'tight') + '</div>';
 
     var wc = '<div class="tbl-wrap"><table><thead><tr><th>Working capital item</th><th class="r">Value</th><th>Note</th></tr></thead><tbody>' +
       '<tr><td>Inventory (raw material)</td><td class="r num">' + money(rows[11].inventoryValue) + '</td><td class="small muted">' + inp.workingCapital.inventoryDays + ' days of demand at month 12</td></tr>' +
@@ -31,10 +31,12 @@
   tab('plan', 'Monthly operating plan', function () {
     var p = proj(), rows = p.rows, inp = state.inputs;
     var html = '<h1>Monthly operating plan</h1><p class="lede">The whole business month by month: demand, production, spend and the result. This is the table to run the business against.</p>';
-    html += panel('Twelve months, ' + scen().label.toLowerCase() + ' case', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Orders</th><th class="r">AOV</th><th class="r">Gross ₹</th><th class="r">Net ₹</th><th class="r">Variable ₹</th><th class="r">Marketing ₹</th><th class="r">Fixed ₹</th><th class="r">EBITDA ₹</th><th class="r">Printers</th><th class="r">Util.</th></tr></thead><tbody>' +
+    html += panel('Twelve months, ' + scen().label.toLowerCase() + ' case', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Demand</th><th class="r">Shipped</th><th class="r">Unshipped</th><th class="r">AOV</th><th class="r">Net ₹</th><th class="r">EBITDA ₹</th><th class="r">Capex ₹</th><th class="r">Printers</th><th class="r">Util.</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<tr><td>M' + r.month + '</td><td class="r num">' + num(r.orders) + '</td><td class="r num">' + money(r.aov) + '</td><td class="r num">' + money(r.grossSales) + '</td><td class="r num">' + money(r.netRevenue) + '</td><td class="r num">' + money(r.variableCost) + '</td><td class="r num">' + money(r.marketing) + '</td><td class="r num">' + money(r.fixed) + '</td><td class="r num ' + cls(r.ebitda) + '"><b>' + money(r.ebitda) + '</b></td><td class="r num">' + one(r.printersNeeded) + '</td><td class="r num ' + (r.capacityUtilPct > 100 ? 'neg' : '') + '">' + pc(r.capacityUtilPct) + '</td></tr>';
-      }).join('') + '</tbody><tfoot><tr><td>Year</td><td class="r num">' + num(p.totals.orders) + '</td><td></td><td class="r num">' + money(p.totals.grossSales) + '</td><td class="r num">' + money(p.totals.netRevenue) + '</td><td class="r num">' + money(p.totals.variableCost) + '</td><td class="r num">' + money(p.totals.marketing) + '</td><td class="r num">' + money(p.totals.fixed) + '</td><td class="r num ' + cls(p.totals.ebitda) + '">' + money(p.totals.ebitda) + '</td><td colspan="2"></td></tr></tfoot></table></div>', 'Edit the scenario inputs to change the plan', '');
+        return '<tr><td>M' + r.month + '</td><td class="r num">' + num(r.demandOrders) + '</td><td class="r num">' + num(r.orders) + '</td><td class="r num ' + (r.unshippedOrders ? 'warnc' : '') + '">' + (r.unshippedOrders ? num(r.unshippedOrders) : '—') + '</td><td class="r num">' + money(r.aov) + '</td><td class="r num">' + money(r.netRevenue) + '</td><td class="r num ' + cls(r.ebitda) + '"><b>' + money(r.ebitda) + '</b></td><td class="r num">' + (r.capex ? money(r.capex) : '—') + '</td><td class="r num">' + r.printersAtStart + '→' + r.printersEnd + '</td><td class="r num">' + pc(r.capacityUtilPct) + '</td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td>Year</td><td class="r num">' + num(p.totals.orders + p.totals.unshipped) + '</td><td class="r num">' + num(p.totals.orders) + '</td><td class="r num">' + num(p.totals.unshipped) + '</td><td></td><td class="r num">' + money(p.totals.netRevenue) + '</td><td class="r num ' + cls(p.totals.ebitda) + '">' + money(p.totals.ebitda) + '</td><td class="r num">' + money(p.totals.capex) + '</td><td colspan="2"></td></tr></tfoot></table></div>' +
+      (p.capacityBound ? '<p class="note warn">Capacity binds: ' + num(p.totals.unshipped) + ' orders of demand cannot ship on the printers this plan owns, so they are not counted as revenue. Buying ' + num(p.printersBought) + ' more printer(s) for ' + money(p.capexTotal) + ' is what closes the gap, and that spend is in the cash flow.</p>' : '<p class="sticky-note">Capacity covers demand every month in this scenario.</p>') +
+      '<p class="sticky-note">Shipped orders carry revenue; unshipped demand is shown and deliberately not sold. Capex is cash out in the month a printer is bought, which is why EBITDA and cash can disagree.</p>', 'Edit the scenario inputs to change the plan', '');
 
     html += '<div class="split" style="margin-top:14px">' +
       panel('Capacity', '<div class="tbl-wrap"><table><thead><tr><th>Input</th><th class="r">Value</th></tr></thead><tbody>' +
@@ -43,7 +45,8 @@
         '<tr><td>Uptime</td><td class="r">' + inputNum('inputs.capacity.uptimePct', inp.capacity.uptimePct, { min: 0, max: 100, step: 5 }) + '%</td></tr>' +
         '<tr><td>Good-unit yield</td><td class="r">' + inputNum('inputs.capacity.yieldPct', inp.capacity.yieldPct, { min: 0, max: 100, step: 1 }) + '%</td></tr>' +
         '<tr><td>Units / printer / month</td><td class="r num">' + num(unitsPerPrinter()) + '</td></tr>' +
-        '<tr><td>Month 12 printers needed</td><td class="r num">' + one(rows[11].printersNeeded) + '</td></tr>' +
+        '<tr><td>Printers at month 12 (owned or bought)</td><td class="r num">' + rows[11].printersEnd + ' of ' + Math.ceil(rows[11].printersNeeded || 0) + ' needed for full demand</td></tr>' +
+        '<tr><td>Unshipped demand, year 1</td><td class="r num">' + num(proj().totals.unshipped) + ' orders, ' + money(proj().capexTotal) + ' of printer capex</td></tr>' +
         '</tbody></table></div>', '', 'tight') +
       panel('Operating notes', '<ul class="clean">' +
         ['One unit per order is assumed; bundles would raise units per order and change capacity', 'Print time is an estimate per SKU, not a measured slicer figure', 'Peak months need spare capacity, not full utilisation', 'Delivery promises should be capacity-gated, not demand-gated'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', '', 'tight') +
@@ -59,7 +62,7 @@
     var rows = [
       ['ordersStart', 'Orders in month 1', 0, 1],
       ['growthPct', 'Monthly growth %', 0, 1],
-      ['aov', 'Average order value ₹', 0, 50],
+      ['aovFactor', 'AOV factor (× selling price)', 0.5, 0.05],
       ['cac', 'CAC ₹', 0, 10],
       ['returnPct', 'Return rate %', 0, 0.5],
       ['rtoPct', 'RTO rate %', 0, 0.5],
@@ -77,7 +80,9 @@
         return '<td class="r small">' + inputNum('scenarios.' + k + '.channel.d2c', c.d2c, { min: 0, max: 100, step: 5 }) + ' / ' + inputNum('scenarios.' + k + '.channel.marketplace', c.marketplace, { min: 0, max: 100, step: 5 }) + ' / ' + inputNum('scenarios.' + k + '.channel.partner', c.partner, { min: 0, max: 100, step: 5 }) + '</td>';
       }).join('') + '</tr>' +
       '</tbody></table></div>';
-    html += panel('Scenario inputs', table, 'Shared cost structure applies to all three', '');
+    html += panel('Scenario inputs', table, 'Shared cost structure applies to all three', '') +
+      '<p class="sticky-note">AOV is not an independent number: it is the selling price on the Unit economics tab, times units per order, times each scenario factor. Effective AOVs now: ' +
+      keys.map(function (k) { return esc(state.scenarios[k].label) + ' ' + money(aovNow(k).aov) + (aovNow(k).capped ? ' (capped at the highest SKU price)' : ''); }).join(' · ') + '.</p>';
 
     var summary = keys.map(function (k) {
       var p = proj(k);
@@ -112,13 +117,15 @@
         return '<tr><td><b>' + esc(r.risk) + '</b></td><td class="' + sev + '">' + esc(r.severity) + '</td><td class="small muted">' + esc(r.mitigation) + '</td><td>' + badge(r.kind) + '</td></tr>';
       }).join('') + '</tbody></table></div>', '', '');
 
-    var grid = E.sensitivity(state.inputs, scen(), 'cac', [80, 120, 160, 200, 260], 'aov', [749, 899, 999, 1149, 1299]);
+    var cacAxis = [80, 120, 160, 200, 260];
+    var priceAxis = [749, 849, 949, 999];
+    var grid = E.sensitivity(state.inputs, scen(), 'cac', cacAxis, 'price.price', priceAxis);
     html += '<div class="split" style="margin-top:14px">' +
-      panel('Contribution after marketing: CAC × AOV', '<div class="tbl-wrap"><table><thead><tr><th>AOV ↓ / CAC →</th>' + [80, 120, 160, 200, 260].map(function (x) { return '<th class="r">' + money(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        grid.map(function (row) { return '<tr><td class="num">' + money(row[0].y) + '</td>' + row.map(function (c) { return '<td class="r num ' + cls(c.value) + '">' + money(c.value) + '</td>'; }).join('') + '</tr>'; }).join('') +
-        '</tbody></table></div>', 'Green is profitable per order') +
+      panel('Contribution after marketing: CAC × AOV', '<div class="tbl-wrap"><table><thead><tr><th>Selling price ↓ / CAC →</th>' + cacAxis.map(function (x) { return '<th class="r">' + money(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        grid.map(function (row) { return '<tr' + (Number(row[0].y) === Number(state.inputs.price.price) ? ' class="hl"' : '') + '><td class="num">' + money(row[0].y) + '</td>' + row.map(function (c) { return '<td class="r num ' + cls(c.value) + '">' + money(c.value) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table></div><p class="sticky-note">Rows are the selling price, columns the CAC, cells the contribution per order after marketing. The axis stops at ₹999 because that is the highest costed SKU price. The highlighted row is the price in the model.</p>', 'Green is profitable per order') +
       panel('One-at-a-time drivers', '<div class="tbl-wrap"><table><thead><tr><th>Driver</th><th>Range</th><th class="r">Contribution swing</th></tr></thead><tbody>' +
-        [['material.filamentPerKg', 'Filament ₹/kg', [800, 1000, 1400]], ['machine.printHours', 'Print hours', [2.5, 4, 6]], ['fulfilment.forwardShipping', 'Forward shipping ₹', [50, 70, 110]], ['marketing.cac', 'CAC ₹', [100, 150, 250]]].map(function (d) {
+        [['material.filamentPerKg', 'Filament ₹/kg', [800, 1000, 1400]], ['machine.printHours', 'Print hours', [2.5, 4, 6]], ['fulfilment.forwardShipping', 'Forward shipping ₹', [50, 70, 110]], ['cac', 'CAC ₹', [100, 150, 250]]].map(function (d) {
           var res = E.driver(state.inputs, scen(), d[0], d[2]);
           var vals = res.map(function (r) { return r.contribution; });
           return '<tr><td>' + esc(d[1]) + '</td><td class="small muted">' + d[2].join(' / ') + '</td><td class="r num ' + cls(vals[2] - vals[0]) + '">' + money(vals[0]) + ' → ' + money(vals[2]) + '</td></tr>';

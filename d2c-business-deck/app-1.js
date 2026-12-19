@@ -160,7 +160,8 @@
 
   /* ---------------- derived accessors ---------------- */
   function scen() { return state.scenarios[state.scenario]; }
-  function unitNow(opts) { return E.unit(state.inputs, Object.assign({ price: scen().aov, returnPct: scen().returnPct, rtoPct: scen().rtoPct, codSharePct: scen().codSharePct, cac: scen().cac }, opts || {})); }
+  function aovNow(key) { return E.effectiveAov(state.inputs, state.scenarios[key || state.scenario]); }
+  function unitNow(opts) { return E.unit(state.inputs, Object.assign({ price: aovNow().aov, returnPct: scen().returnPct, rtoPct: scen().rtoPct, codSharePct: scen().codSharePct, cac: scen().cac }, opts || {})); }
   function proj(scenarioKey) { return E.projection(state.inputs, state.scenarios[scenarioKey || state.scenario]); }
   function blend(scenarioKey) { return E.blendedUnit(state.inputs, state.scenarios[scenarioKey || state.scenario]); }
   function fixedMonthly() { var f = state.inputs.fixed; return f.salaries + f.tech + f.office + f.other; }
@@ -210,7 +211,7 @@
         '</tr>';
     }).join('');
     html += panel('Three scenarios, same cost structure', '<div class="tbl-wrap"><table><thead><tr><th>Scenario</th><th class="r">Orders M12</th><th class="r">Gross sales 12m</th><th class="r">Contribution after mktg</th><th class="r">EBITDA 12m</th><th class="r">Break-even / mo</th><th class="r">Peak funding</th></tr></thead><tbody>' + comparison + '</tbody></table></div>' +
-      '<p class="sticky-note">Orders and AOV are per-scenario inputs. Costs come from the shared cost structure, so the difference between columns is demand and acquisition, not wishful cost cuts.</p>', 'Edit any cell on the Inputs panel', '');
+      '<p class="sticky-note">Orders, the AOV factor and CAC are per-scenario inputs; AOV itself is the selling price times units per order times that factor, so no scenario can price above the top SKU. Costs come from the shared cost structure, so the difference between columns is demand and acquisition, not wishful cost cuts.</p>', 'Edit any cell on the Inputs panel', '');
 
     // What the model actually says, computed not written.
     var insights = [];
@@ -218,8 +219,9 @@
     if (!cons.breakEvenOrdersPerMonth) insights.push('The conservative case never breaks even: at ' + money(state.scenarios.conservative.aov) + ' AOV and ' + money(state.scenarios.conservative.cac) + ' CAC, contribution after marketing is ' + money(blend('conservative').contributionAfterMarketingPerOrder) + ' per order. Either acquisition gets cheaper or the price rises before that case is worth running.');
     if (p.breakEvenOrdersPerMonth) insights.push('Base case needs ' + num(p.breakEvenOrdersPerMonth) + ' orders a month to cover ' + money(fixedMonthly()) + ' of fixed cost, and reaches that in month ' + (p.firstProfitableMonth || '—') + ' at ' + pc(scen().growthPct) + ' monthly growth.');
     if (p.fundingNeed > 0) insights.push('Cash bottoms out at ' + money(p.fundingNeed) + ' below zero in month ' + p.fundingNeedMonth + '. That is the amount to arrange before launch, not after.');
-    if (m12.printersNeeded > state.inputs.capacity.printers) insights.push('Month 12 needs ' + one(m12.printersNeeded) + ' printers against ' + state.inputs.capacity.printers + ' planned, so capacity becomes the constraint before demand does.');
-    insights.push('Contribution per delivered order is ' + money(u.contribution) + ' before acquisition (' + pc(u.contributionMarginPct) + ' of net revenue) and ' + money(u.contributionAfterMarketing) + ' after it.');
+    if (p.capacityBound) insights.push('Capacity binds before the year is out: ' + num(p.unshippedTotal) + ' orders of demand cannot ship on the printers the plan owns, and closing that gap costs ' + money(p.capexTotal) + ' of printer capex, paid in cash even though it never touches EBITDA. The year ends with ' + p.printersEnd + ' printers.');
+    insights.push('Contribution per delivered order, blended across the channel mix, is ' + money(b.contribution) + ' before acquisition (' + pc(b.contributionMarginPct) + ' of net revenue) and ' + money(b.contributionAfterMarketingPerOrder) + ' after it.');
+    insights.push('The channel plan blends to a CAC of ' + money(E.planCac(state.inputs)) + '. This scenario assumes ' + money(scen().cac) + ', which is ' + (scen().cac < E.planCac(state.inputs) ? 'below that blend and therefore not credible without evidence' : 'at or above that blend') + '.');
     html += panel('What the model says', '<ul class="clean">' + insights.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>', 'Regenerated from the current inputs', '');
 
     html += '<div class="split" style="margin-top:14px">' +

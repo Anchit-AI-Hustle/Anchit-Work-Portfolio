@@ -2,7 +2,7 @@
   tab('unit', 'Unit economics', function () {
     var u = unitNow(), inp = state.inputs;
     var groups = [['revenue', 'Revenue'], ['manufacturing', 'Manufacturing'], ['fulfilment', 'Fulfilment'], ['channel', 'Channel, payment and returns'], ['total', 'Totals']];
-    var html = '<h1>Unit economics</h1><p class="lede">One delivered order at ' + money(scen().aov) + ', built from the bottom up. Turn on <b>Formulas</b> to see the arithmetic behind each line; nothing here is typed in by hand.</p>';
+    var html = '<h1>Unit economics</h1><p class="lede">One delivered order at ' + money(aovNow().aov) + ' on the own D2C site, built from the bottom up. Turn on <b>Formulas</b> to see the arithmetic behind each line; nothing here is typed in by hand.</p>';
 
     html += '<div class="grid g4" style="margin-bottom:14px">' +
       kpi('Net revenue', money(u.netRevenue), 'Ex-GST at ' + pc(u.gstRate), 'derived') +
@@ -45,10 +45,9 @@
     html += '<div style="margin-top:14px">' + panel('From price to profit, one order', bridge, '', 'tight') + '</div>';
 
     html += '<div style="margin-top:14px">' + panel('Price and tax', '<div class="grid g4">' +
-      '<div class="row"><span class="lbl">MRP<small>Anchor shown struck through</small></span>' + inputNum('inputs.price.mrp', inp.price.mrp, { min: 0, step: 50 }) + '</div>' +
       '<div class="row"><span class="lbl">Selling price<small>Incl. GST</small></span>' + inputNum('inputs.price.price', inp.price.price, { min: 0, step: 50 }) + '</div>' +
       '<div class="row"><span class="lbl">GST rate<small>Verify HSN with a CA</small></span>' + inputNum('inputs.tax.gstRate', inp.tax.gstRate, { min: 0, max: 28, step: 1 }) + '</div>' +
-      '<div class="row"><span class="lbl">Scenario AOV<small>Overrides price in projections</small></span>' + inputNum('scenarios.' + state.scenario + '.aov', scen().aov, { min: 0, step: 50 }) + '</div>' +
+      '<div class="row"><span class="lbl">Units per order<small>AOV is price × this × the scenario factor</small></span>' + inputNum('inputs.price.unitsPerOrder', inp.price.unitsPerOrder, { min: 1, max: 4, step: 1 }) + '</div>' +
       '</div><p class="sticky-note">The GST rate is an assumption for illustration. Confirm the HSN classification and input-credit treatment before invoicing anyone.</p>', '', 'tight') + '</div>';
     return html;
   });
@@ -56,23 +55,25 @@
   /* ============ 10. PRICING, DISCOUNTS & COUPONS ============ */
   tab('pricing', 'Pricing & coupons', function () {
     var inp = state.inputs, u = unitNow();
-    var discount = Math.max(0, inp.price.mrp - inp.price.price);
-    var discountPct = inp.price.mrp ? (discount / inp.price.mrp) * 100 : 0;
-    var html = '<h1>Pricing, discounts and coupons</h1><p class="lede">The anchor, the real selling price, and the coupon rules that would apply if this launched. Coupons are proposals with stated limits, not running promotions.</p>';
+    var eff = aovNow();
+    var html = '<h1>Pricing, discounts and coupons</h1><p class="lede">The real selling price, what a discount actually costs, and the coupon rules that would apply if this launched. Coupons are proposals with stated limits, not running promotions. No SKU has an MRP, so nothing is priced against a struck-through anchor.</p>';
 
     html += '<div class="grid g4" style="margin-bottom:14px">' +
-      kpi('Anchor (MRP)', money(inp.price.mrp), 'Shown as the reference price', 'assumption') +
-      kpi('Selling price', money(inp.price.price), 'Incl. GST', 'assumption') +
-      kpi('Implied discount', money(discount), pc(discountPct) + ' off MRP', 'derived') +
+      kpi('Selling price', money(inp.price.price), 'Incl. GST, the highest of the costed SKUs', 'assumption') +
+      kpi('Units per order', num(inp.price.unitsPerOrder), 'One unit unless a bundle is bought', 'assumption') +
+      kpi('Effective AOV', money(eff.aov), eff.capped ? 'Capped at the top SKU price' : 'Price × units × scenario factor', 'derived') +
       kpi('Contribution at this price', money(u.contributionAfterMarketing), 'After acquisition', 'derived', cls(u.contributionAfterMarketing)) +
       '</div>';
 
-    var grid = E.driver(state.inputs, scen(), 'price.price', [799, 899, 999, 1099, 1199, 1299]);
+    var probe = [799, 899, 999, 1099, 1199, 1299];
+    if (probe.indexOf(Number(inp.price.price)) < 0) probe.push(Number(inp.price.price));
+    probe.sort(function (a, b) { return a - b; });
+    var grid = E.driver(state.inputs, scen(), 'price.price', probe);
     html += panel('What a discount actually costs', '<div class="tbl-wrap"><table><thead><tr><th class="r">Selling price</th><th class="r">Contribution / order</th><th class="r">Margin</th><th class="r">Break-even orders / mo</th><th>Read</th></tr></thead><tbody>' +
       grid.map(function (g) {
         var be = g.contribution > 0 ? fixedMonthly() / g.contribution : null;
-        return '<tr><td class="r num">' + money(g.value) + '</td><td class="r num ' + cls(g.contribution) + '">' + money2(g.contribution) + '</td><td class="r num">' + pc(g.marginPct) + '</td><td class="r num">' + (be ? num(be) : 'never') + '</td><td class="small muted">' + (g.contribution > 0 ? (be < 400 ? 'workable' : 'needs volume') : 'loses money per order') + '</td></tr>';
-      }).join('') + '</tbody></table></div><p class="sticky-note">Each row recomputes the whole cost stack at that price, including channel fees that move with price. This is why a 10% discount costs more than 10% of margin.</p>', '', 'tight');
+        return '<tr' + (Number(g.value) === Number(inp.price.price) ? ' class="hl"' : '') + '><td class="r num">' + money(g.value) + (Number(g.value) === Number(inp.price.price) ? ' ←' : '') + '</td><td class="r num ' + cls(g.contribution) + '">' + money2(g.contribution) + '</td><td class="r num">' + pc(g.marginPct) + '</td><td class="r num">' + (be ? num(be) : 'never') + '</td><td class="small muted">' + (g.contribution > 0 ? (be < 400 ? 'workable' : 'needs volume') : 'loses money per order') + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="sticky-note">Each row recomputes the whole cost stack at that price, including channel fees that move with price. This is why a 10% discount costs more than 10% of margin. The arrow marks the price the model is actually using; change the selling price on the unit economics tab and both this table and the row marker follow.</p>', '', 'tight');
 
     html += '<div class="split" style="margin-top:14px">' +
       panel('Proposed coupon rules', '<div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Rule</th><th>Status</th></tr></thead><tbody>' +
@@ -94,23 +95,31 @@
     var blendedCac = orders12 ? spend12 / orders12 : 0;
     var html = '<h1>Marketing spend and CAC</h1><p class="lede">What acquisition would cost by channel, what the plan implies in total, and how much room there is between CAC and contribution per order.</p>';
 
+    var planCac = E.planCac(state.inputs);
     html += '<div class="grid g4" style="margin-bottom:14px">' +
-      kpi('Planned CAC', money(sc.cac), 'Scenario input', 'assumption') +
+      kpi('Planned CAC', money(sc.cac), sc.cac < planCac ? 'Below the channel plan blend of ' + money(planCac) + ', which cannot be right' : 'At or above the channel plan blend of ' + money(planCac), sc.cac < planCac ? 'missing' : 'assumption') +
       kpi('Blended CAC, 12 months', money(blendedCac), 'Spend ÷ orders', 'derived') +
       kpi('Marketing, 12 months', compact(spend12), pc((spend12 / p.totals.netRevenue) * 100) + ' of net revenue', 'derived') +
       kpi('Headroom per order', money(blend().contributionPerOrder), 'Contribution before acquisition', 'derived', cls(blend().contributionPerOrder)) +
       '</div>';
 
-    html += panel('Channel plan', '<div class="tbl-wrap"><table><thead><tr><th>Channel</th><th>Job</th><th class="r">CAC ₹</th><th>Status</th></tr></thead><tbody>' +
+    var planRows = (state.inputs.marketing.channelPlan || []).map(function (c, i) {
+      return '<tr><td>' + esc(c.channel) + '</td><td class="r">' + inputNum('inputs.marketing.channelPlan.' + i + '.sharePct', c.sharePct, { min: 0, max: 100, step: 5 }) + '%</td><td class="r">' + inputNum('inputs.marketing.channelPlan.' + i + '.cac', c.cac, { min: 0, step: 10 }) + '</td><td class="r num">' + money(c.sharePct * c.cac / 100) + '</td></tr>';
+    }).join('');
+    var planShare = (state.inputs.marketing.channelPlan || []).reduce(function (a, c) { return a + Number(c.sharePct); }, 0);
+    html += panel('Blended CAC from the channel plan', '<div class="tbl-wrap"><table><thead><tr><th>Channel</th><th class="r">Share of orders</th><th class="r">CAC ₹</th><th class="r">Weighted ₹</th></tr></thead><tbody>' + planRows +
+      '</tbody><tfoot><tr><td>Blended</td><td class="r num">' + num(planShare) + '%</td><td></td><td class="r num"><b>' + money(planCac) + '</b></td></tr></tfoot></table></div>' +
+      '<p class="sticky-note">A blended CAC below every channel it is blended from is arithmetic, not optimism. The scenario CAC is compared with this figure above, and flagged when it is lower.</p>', '', 'tight');
+    html += '<div style="margin-top:14px">' + panel('Channel notes', '<div class="tbl-wrap"><table><thead><tr><th>Channel</th><th>Job</th><th class="r">CAC ₹</th><th>Status</th></tr></thead><tbody>' +
       D.marketing.channels.map(function (c) { return '<tr><td><b>' + esc(c.channel) + '</b></td><td>' + esc(c.job) + '</td><td class="r num">' + money(c.cac) + '</td><td>' + badge(c.kind) + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="sticky-note">No campaign has run. These are planned acquisition costs to be replaced by the first real campaign result.</p>', '', 'tight');
+      '</tbody></table></div><p class="sticky-note">No campaign has run. These are planned acquisition costs to be replaced by the first real campaign result.</p>', '', 'tight') + '</div>';
 
     var maxCac = blend().contributionPerOrder;
     html += '<div style="margin-top:14px">' + panel('CAC sensitivity', '<div class="tbl-wrap"><table><thead><tr><th class="r">CAC</th><th class="r">Contribution after marketing</th><th class="r">Break-even orders / mo</th><th>Read</th></tr></thead><tbody>' +
       E.driver(state.inputs, sc, 'cac', [60, 100, 150, 200, 250, 300, 400]).map(function (d) {
         var be = d.contribution > 0 ? fixedMonthly() / d.contribution : null;
         return '<tr><td class="r num">' + money(d.value) + '</td><td class="r num ' + cls(d.contribution) + '">' + money2(d.contribution) + '</td><td class="r num">' + (be ? num(be) : 'never') + '</td><td class="small muted">' + (d.contribution > 0 ? 'profitable per order' : 'loses money per order') + '</td></tr>';
-      }).join('') + '</tbody></table></div><p class="sticky-note">Ceiling: at ' + money(sc.aov) + ' AOV, CAC above about ' + money(maxCac) + ' makes every order loss-making before fixed costs.</p>', '', 'tight') + '</div>';
+      }).join('') + '</tbody></table></div><p class="sticky-note">Ceiling: at the ' + money(aovNow().aov) + ' AOV this scenario uses, a CAC above about ' + money(maxCac) + ' makes every order loss-making before fixed costs.</p>', '', 'tight') + '</div>';
 
     html += '<div style="margin-top:14px">' + panel('Missing before this is a real plan', '<ul class="clean">' + D.marketing.missing.map(function (x) { return '<li>' + esc(x) + ' ' + badge('missing') + '</li>'; }).join('') + '</ul>', '', 'tight') + '</div>';
     return html;
@@ -124,7 +133,7 @@
 
     var mixRows = chans.map(function (k) {
       var c = E.channels()[k];
-      var u = E.unit(state.inputs, { price: sc.aov, channel: k, returnPct: sc.returnPct, rtoPct: sc.rtoPct, codSharePct: sc.codSharePct, cac: sc.cac });
+      var u = E.unit(state.inputs, { price: aovNow().aov, channel: k, returnPct: sc.returnPct, rtoPct: sc.rtoPct, codSharePct: sc.codSharePct, cac: sc.cac });
       return '<tr><td><b>' + esc(c.label) + '</b></td><td class="r">' + inputNum('scenarios.' + state.scenario + '.channel.' + k, sc.channel[k], { min: 0, max: 100, step: 5 }) + '%</td>' +
         '<td class="r num">' + money(u.realisedRevenue) + '</td><td class="r num">' + money(u.variableCost) + '</td>' +
         '<td class="r num ' + cls(u.contributionAfterMarketing) + '">' + money(u.contributionAfterMarketing) + '</td>' +
@@ -132,7 +141,7 @@
     }).join('');
 
     var sum = chans.reduce(function (a, k) { return a + Number(sc.channel[k] || 0); }, 0);
-    html += panel('Channel economics at ' + money(sc.aov), '<div class="tbl-wrap"><table><thead><tr><th>Channel</th><th class="r">Mix</th><th class="r">Realised ₹</th><th class="r">Variable ₹</th><th class="r">After mktg ₹</th><th class="r">Margin</th></tr></thead><tbody>' + mixRows +
+    html += panel('Channel economics at ' + money(aovNow().aov), '<div class="tbl-wrap"><table><thead><tr><th>Channel</th><th class="r">Mix</th><th class="r">Realised ₹</th><th class="r">Variable ₹</th><th class="r">After mktg ₹</th><th class="r">Margin</th></tr></thead><tbody>' + mixRows +
       '</tbody><tfoot><tr><td>Blended</td><td class="r num ' + (sum === 100 ? '' : 'warnc') + '">' + num(sum) + '%</td><td class="r num">' + money(blend().revenuePerOrder) + '</td><td class="r num">' + money(blend().variablePerOrder) + '</td><td class="r num ' + cls(blend().contributionAfterMarketingPerOrder) + '">' + money(blend().contributionAfterMarketingPerOrder) + '</td><td class="r num">' + pc(blend().afterMarketingMarginPct) + '</td></tr></tfoot></table></div>' +
       (sum === 100 ? '' : '<p class="note warn">Channel mix adds to ' + num(sum) + '%, not 100%. The blend is still computed on the shares given, but fix the mix before quoting a blended figure.</p>'), '', 'tight');
 
