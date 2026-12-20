@@ -36,6 +36,9 @@
     { "tag": "myra-v1", "new_sqlite_classes": ["MyraTrip"] }
   ],
   "d1_databases": [
+    // NOOKMORPH storefront orders: checkout, payments, order status. Created
+    // 2026-12-20 in the dashboard (free plan, 9 of 10 databases used).
+    { "binding": "ORDERS_DB", "database_name": "nookmorph-orders", "database_id": "ac8a3424-c957-47e8-8a90-128438301193" },
     { "binding": "ET_NEWS", "database_name": "et-news-knowledge", "database_id": "76339fbb-7714-448f-99f1-6909ba5a7e52" },
     { "binding": "TOI_NEWS", "database_name": "toi-news-knowledge", "database_id": "c350bb4f-79ff-4ea2-934b-70e945376a98" },
     { "binding": "HEALTH_NEWS", "database_name": "times-health-knowledge", "database_id": "a839d333-b3da-47b5-bcfe-535230428f90" },
