@@ -123,7 +123,7 @@ html[data-consent-open="1"] .walk-hint{bottom:calc(18px + var(--consent-h, 0px))
 /* MODULE 2: wave type */
 .wave-block{padding:72px 0 48px;background:var(--cin-bg)}
 .wave-block h2{
-  font-size:clamp(2.4rem, 10vw, 8rem);line-height:.86;text-transform:uppercase;
+  font-size:clamp(2.4rem, 8vw, 6.5rem);line-height:.86;text-transform:uppercase;
   letter-spacing:-.04em;font-weight:800;margin:12px 0 0;filter:url(#freq-wave-filter);
 }
 .wave-block .char{display:inline-block;transform-origin:center bottom}
