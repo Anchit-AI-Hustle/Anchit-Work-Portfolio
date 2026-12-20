@@ -411,7 +411,7 @@ async function stampServiceWorker() {
 async function copyEntry(src, dest, relativePath = '') {
   const s = await stat(src);
   if (!s.isDirectory()) {
-    if (BUILD_EXCLUDED_FILES.has(relativePath.replaceAll('\\\\', '/'))) {
+    if (BUILD_EXCLUDED_FILES.has(relativePath)) {
       console.log(`[build-www] excluded archival source: /${relativePath}`);
       return;
     }
