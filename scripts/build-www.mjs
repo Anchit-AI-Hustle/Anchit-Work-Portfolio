@@ -8,7 +8,7 @@ import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deferGoogleFontsIn } from './defer-fonts.mjs';
 import { PAGE_TURN_MARKER, PAGE_TURN_TAG, PAGE_TURN_GUARD_TAG } from './page-turn.mjs';
@@ -408,7 +408,7 @@ async function stampServiceWorker() {
   console.log(`[build-www] sw.js cache stamped → anchit-portfolio-${stamp}`);
 }
 
-async function copyEntry(src, dest, relativePath = '') {
+async function copyEntry(src, dest, relativePath = relative(ROOT, src).split(sep).join('/')) {
   const s = await stat(src);
   if (!s.isDirectory()) {
     if (BUILD_EXCLUDED_FILES.has(relativePath)) {
@@ -595,7 +595,7 @@ async function main() {
       continue;
     }
     const dest = join(WWW, a);
-    await copyEntry(src, dest, a);
+    await copyEntry(src, dest);
     console.log(`[build-www] copied ${a}`);
   }
 
