@@ -595,7 +595,7 @@ async function main() {
       continue;
     }
     const dest = join(WWW, a);
-    await copyEntry(src, dest);
+    await copyEntry(src, dest, a);
     console.log(`[build-www] copied ${a}`);
   }
 
