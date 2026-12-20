@@ -548,8 +548,16 @@ async function handleGetOrder(request, env, url) {
 }
 
 async function handleWebhook(request, env) {
+  /* Razorpay's webhook is the record of truth for money. The browser callback
+   * in handleVerify gives the shopper an immediate answer, but if they pay and
+   * close the tab that callback never fires. This path does not depend on the
+   * browser at all: Razorpay calls it, the signature proves the call is theirs,
+   * and the row is written from it. A delivery Razorpay retries is idempotent
+   * here: the paid transition only applies to a row that is not already paid,
+   * so a retry cannot double-record or double-count an order. */
   const secret = env && env.RAZORPAY_WEBHOOK_SECRET;
   if (!secret) return fail('Webhooks are not configured.', 503);
+
   const raw = await request.text();
   const signature = request.headers.get('x-razorpay-signature') || '';
   const expected = await hmacHex(secret, raw);
@@ -561,6 +569,7 @@ async function handleWebhook(request, env) {
   } catch (e) {
     return fail('Bad webhook body.');
   }
+
   const event = payload && payload.event;
   const entity = (payload && payload.payload && payload.payload.payment && payload.payload.payment.entity) || null;
   if (!entity || !entity.order_id) return json({ ok: true, ignored: true });
@@ -569,21 +578,53 @@ async function handleWebhook(request, env) {
   await ensureSchema(db);
   const row = await db.prepare('SELECT id, total, status FROM orders WHERE rzp_order_id = ?').bind(entity.order_id).first();
   if (!row) return json({ ok: true, ignored: true });
-  if (row.status === 'paid') return json({ ok: true, alreadyPaid: true });
 
   const ts = nowIso();
-  if (event === 'payment.captured' && Number(entity.amount) === row.total * 100) {
-    await db.prepare('UPDATE orders SET status = ?, rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, paid_at = ?, updated_at = ? WHERE id = ?')
-      .bind('paid', entity.id, entity.status, text(entity.method, 30), ts, ts, row.id).run();
-    await db.prepare('INSERT INTO order_events (order_id, ts, type, detail) VALUES (?,?,?,?)')
-      .bind(row.id, ts, 'webhook_payment_captured', `Razorpay webhook: payment ${entity.id} captured`).run();
-  } else if (event === 'payment.failed') {
-    await db.prepare('UPDATE orders SET status = ?, rzp_payment_status = ?, updated_at = ? WHERE id = ?')
-      .bind('failed', entity.status, ts, row.id).run();
-    await db.prepare('INSERT INTO order_events (order_id, ts, type, detail) VALUES (?,?,?,?)')
-      .bind(row.id, ts, 'webhook_payment_failed', `Razorpay webhook: payment ${entity.id} failed`).run();
+  const eventRow = (type, detail) =>
+    db.prepare('INSERT INTO order_events (order_id, ts, type, detail) VALUES (?,?,?,?)').bind(row.id, ts, type, detail);
+
+  /* Money that does not match the order is never accepted, whichever path it
+   * arrives by. */
+  if (Number(entity.amount) !== row.total * 100) {
+    await eventRow('webhook_amount_mismatch', `Webhook ${event}: payment ${entity.id} amount ${entity.amount} paise does not match the order total ${row.total * 100} paise`).run();
+    return json({ ok: false, error: 'amount_mismatch' }, 409);
   }
-  return json({ ok: true });
+
+  const captured = event === 'payment.captured' && entity.status === 'captured';
+  const authorised = event === 'payment.authorized' && entity.status === 'authorized';
+  const failed = event === 'payment.failed';
+
+  if (captured) {
+    const res = await db
+      .prepare(`UPDATE orders SET status = 'paid', rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, paid_at = ?, updated_at = ? WHERE id = ? AND status <> 'paid'`)
+      .bind(entity.id, entity.status, text(entity.method, 30), ts, ts, row.id)
+      .run();
+    const changed = (res && res.meta && res.meta.changes) || 0;
+    if (changed) await eventRow('webhook_payment_captured', `Razorpay webhook: payment ${entity.id} captured, order marked paid`).run();
+    return json({ ok: true, alreadyPaid: !changed });
+  }
+
+  if (authorised) {
+    const res = await db
+      .prepare(`UPDATE orders SET status = 'authorized', rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, updated_at = ? WHERE id = ? AND status NOT IN ('paid','authorized')`)
+      .bind(entity.id, entity.status, text(entity.method, 30), ts, row.id)
+      .run();
+    const changed = (res && res.meta && res.meta.changes) || 0;
+    if (changed) await eventRow('webhook_payment_authorized', `Razorpay webhook: payment ${entity.id} authorised, capture pending`).run();
+    return json({ ok: true, alreadyRecorded: !changed });
+  }
+
+  if (failed) {
+    const res = await db
+      .prepare(`UPDATE orders SET status = 'failed', rzp_payment_status = ?, updated_at = ? WHERE id = ? AND status NOT IN ('paid','authorized')`)
+      .bind(entity.status, ts, row.id)
+      .run();
+    const changed = (res && res.meta && res.meta.changes) || 0;
+    if (changed) await eventRow('webhook_payment_failed', `Razorpay webhook: payment ${entity.id} failed`).run();
+    return json({ ok: true, alreadyRecorded: !changed });
+  }
+
+  return json({ ok: true, ignored: true });
 }
 
 /* ---------------- router ---------------- */

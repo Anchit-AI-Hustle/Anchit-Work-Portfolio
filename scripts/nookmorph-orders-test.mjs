@@ -43,7 +43,8 @@ const D1 = {
     return out;
   },
 };
-const env = { ORDERS_DB: D1, RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: KEY_SECRET };
+const WEBHOOK_SECRET = 'whsec_test_nookmorph';
+const env = { ORDERS_DB: D1, RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: KEY_SECRET, RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET };
 
 /* ---------- Razorpay stub ---------- */
 let rzpOrders = 0;
@@ -180,6 +181,73 @@ console.log('validation');
   check('an unknown SKU is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-NOPE', qty: 1, measurements: { w: '1' } }] })).status === 400);
   check('a missing measurement is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 1, measurements: {} }] })).status === 400);
   check('a bad phone number is refused', (await post('/order', { ...baseOrder(), contact: { name: 'X', email: 'x@y.co', phone: '12' } })).status === 400);
+}
+
+console.log('webhook is the record of truth');
+{
+  const created = await (await post('/order', baseOrder())).json();
+  const ref = created.order.ref;
+  const token = created.accessToken;
+  const rzpOrder = created.payment.orderId;
+  const amount = created.payment.amount;
+
+  const payload = {
+    event: 'payment.captured',
+    payload: { payment: { entity: { id: 'pay_HOOK1', order_id: rzpOrder, amount, status: 'captured', method: 'upi' } } },
+  };
+  const body = JSON.stringify(payload);
+  const hook = (sig, b = body) => call('/razorpay/webhook', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-razorpay-signature': sig },
+    body: b,
+  });
+
+  const bad = await hook('deadbeef');
+  check('a webhook with a bad signature is refused', bad.status === 400);
+  const before = await (await call(`/order?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}`)).json();
+  check('a refused webhook leaves the order unpaid', before.order.status === 'awaiting_payment');
+
+  const good = await hook(await hmac(WEBHOOK_SECRET, body));
+  check('a signed webhook is accepted', good.status === 200, await good.json());
+  const after = await (await call(`/order?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}`)).json();
+  check('a captured payment marks the order paid with no browser involved', after.order.status === 'paid', after.order.status);
+  check('the webhook records the payment id', after.order.payment.paymentId === 'pay_HOOK1', after.order.payment);
+  const eventsAfterFirst = after.order.events.length;
+
+  const again = await hook(await hmac(WEBHOOK_SECRET, body));
+  const againBody = await again.json();
+  check('a duplicate delivery reports the order was already paid', againBody.alreadyPaid === true, againBody);
+  const after2 = await (await call(`/order?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}`)).json();
+  check('a duplicate delivery adds no second event', after2.order.events.length === eventsAfterFirst, { before: eventsAfterFirst, after: after2.order.events.length });
+  check('the order total is unchanged by the duplicate', after2.order.totals.total === after.order.totals.total);
+
+  const created2 = await (await post('/order', baseOrder())).json();
+  const authPayload = JSON.stringify({
+    event: 'payment.authorized',
+    payload: { payment: { entity: { id: 'pay_HOOK2', order_id: created2.payment.orderId, amount: created2.payment.amount, status: 'authorized', method: 'card' } } },
+  });
+  const authRes = await call('/razorpay/webhook', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-razorpay-signature': await hmac(WEBHOOK_SECRET, authPayload) },
+    body: authPayload,
+  });
+  check('an authorised webhook is accepted', authRes.status === 200);
+  const authOrder = await (await call(`/order?ref=${encodeURIComponent(created2.order.ref)}&token=${encodeURIComponent(created2.accessToken)}`)).json();
+  check('authorised is not treated as paid', authOrder.order.status === 'authorized', authOrder.order.status);
+
+  const created3 = await (await post('/order', baseOrder())).json();
+  const shortPayload = JSON.stringify({
+    event: 'payment.captured',
+    payload: { payment: { entity: { id: 'pay_HOOK3', order_id: created3.payment.orderId, amount: 100, status: 'captured', method: 'upi' } } },
+  });
+  const shortRes = await call('/razorpay/webhook', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-razorpay-signature': await hmac(WEBHOOK_SECRET, shortPayload) },
+    body: shortPayload,
+  });
+  check('a webhook for the wrong amount is refused', shortRes.status === 409, await shortRes.json());
+  const shortOrder = await (await call(`/order?ref=${encodeURIComponent(created3.order.ref)}&token=${encodeURIComponent(created3.accessToken)}`)).json();
+  check('the order stays unpaid on a webhook amount mismatch', shortOrder.order.status === 'awaiting_payment');
 }
 
 console.log('');
