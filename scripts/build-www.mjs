@@ -20,6 +20,8 @@ import { completeBuiltMetadata } from './build-page-metadata.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const WWW = join(ROOT, 'www');
+// Keep the oversized teaser source in Git, but do not publish it as a static asset.
+const BUILD_EXCLUDED_FILES = new Set(['movies/meter-down/teaser.mp4']);
 const HOW_TO_ROUTE = 'how-to';
 const HOW_TO_PATH = `/${HOW_TO_ROUTE}`;
 const APP_SKILL_MAP_MARKER = 'data-app-skill-map';
@@ -406,9 +408,13 @@ async function stampServiceWorker() {
   console.log(`[build-www] sw.js cache stamped → anchit-portfolio-${stamp}`);
 }
 
-async function copyEntry(src, dest) {
+async function copyEntry(src, dest, relativePath = '') {
   const s = await stat(src);
   if (!s.isDirectory()) {
+    if (BUILD_EXCLUDED_FILES.has(relativePath.replaceAll('\\\\', '/'))) {
+      console.log(`[build-www] excluded archival source: /${relativePath}`);
+      return;
+    }
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(src, dest);
     return;
@@ -417,7 +423,7 @@ async function copyEntry(src, dest) {
   await mkdir(dest, { recursive: true });
   const entries = await readdir(src, { withFileTypes: true });
   for (const entry of entries) {
-    await copyEntry(join(src, entry.name), join(dest, entry.name));
+    await copyEntry(join(src, entry.name), join(dest, entry.name), relativePath ? `${relativePath}/${entry.name}` : entry.name);
   }
 }
 
@@ -589,7 +595,7 @@ async function main() {
       continue;
     }
     const dest = join(WWW, a);
-    await copyEntry(src, dest);
+    await copyEntry(src, dest, a);
     console.log(`[build-www] copied ${a}`);
   }
 
