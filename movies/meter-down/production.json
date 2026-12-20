@@ -126,11 +126,13 @@
   ],
   "asset_register": {
     "existing_teaser_assets": [
-      "/movies/meter-down/teaser.mp4",
       "/movies/meter-down/hls/master.m3u8",
       "/movies/meter-down/teaser-poster-1600.webp",
       "/movies/meter-down/teaser-poster-960.webp",
       "/movies/meter-down/subtitles-hinglish.vtt"
+    ],
+    "archival_only_assets": [
+      "/movies/meter-down/teaser.mp4"
     ],
     "existing_look_test": "/movies/meter-down/test-bablu-motion-4s.mp4",
     "feature_scene_renders": [],
