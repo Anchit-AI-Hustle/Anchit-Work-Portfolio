@@ -244,7 +244,7 @@ export function homePage() {
 
 <section class="wrap section faq-teaser">
   <div class="section-head"><div><p class="eyebrow">Before you ask</p><h2>The honest answers</h2></div><a class="link" href="${site.base}/faqs/">All FAQs</a></div>
-  <details><summary>Can I buy anything here?</summary><p>No. This is a concept storefront. Designs are proposed, no product has been manufactured, and no payment can be taken. Checkout stops before any gateway.</p></details>
+  <details><summary>Can I buy anything here?</summary><p><span data-when-payments-off>No. This is a concept storefront. Designs are proposed, no product has been manufactured, and payments are not open, so nothing can be charged.</span><span data-when-payments-on hidden>You can place an order and pay for it, but this is still a concept business: nothing has been manufactured, production is not set up, and no delivery date is promised.</span></p></details>
   <details><summary>Why are there drawings instead of photos?</summary><p>Because there is nothing to photograph yet. Every image is a dimensioned drawing generated from the product's measurement spec, and it is labelled as one.</p></details>
   <details><summary>How does fitting work?</summary><p>You measure the inside of the space, choose a layout, confirm the dimensions, and the modules are printed to that footprint. A photograph alone cannot establish scale, so measurements are always confirmed.</p></details>
 </section>`;
@@ -618,7 +618,7 @@ export function aboutPage() {
 
 export function faqsPage() {
   const items = [
-    ['Can I buy anything here?', 'No. This is a concept storefront. Designs are proposed, no product has been manufactured, and no payment can be taken. Checkout validates an order and stops before the gateway.'],
+    ['Can I buy anything here?', '<span data-when-payments-off>No. This is a concept storefront. Designs are proposed, no product has been manufactured, and payments are not open, so nothing can be charged.</span><span data-when-payments-on hidden>You can place an order and pay for it, but this is still a concept business: nothing has been manufactured, production is not set up, and no delivery date is promised.</span>'],
     ['Why are there drawings instead of photographs?', 'Because there is nothing to photograph. Each image is a dimensioned drawing generated from the product\'s measurement spec, labelled as a concept drawing.'],
     ['What do I need to measure?', 'Inside width, depth and usable height of the space, plus anything that obstructs it. Each product page lists exactly which measurements it needs.'],
     ['What if it does not fit?', 'If it does not fit the numbers on your order, we reprint at our cost. If the numbers were wrong, we reprint at cost with corrected measurements.'],
@@ -651,7 +651,7 @@ export function contactPage() {
     <div><dt>Response</dt><dd>Within one working day</dd></div>
     <div><dt>Grievance</dt><dd><a href="${site.base}/policies/grievance/">Grievance redressal policy</a></dd></div>
   </dl>
-  <p class="small muted">There is no phone line and no order desk yet, because there are no orders. This address reaches the person building the brand.</p>
+  <p class="small muted"><span data-when-payments-off>There is no phone line and no order desk yet, because there are no orders. This address reaches the person building the brand.</span><span data-when-payments-on hidden>There is no phone line. Questions about an order go to this address, quoting the order reference you were given.</span></p>
 </section>`;
   return layout({ title: 'Contact · NOOKMORPH', description: 'Contact NOOKMORPH.', path: '/d2c-storefront/contact/', body });
 }
@@ -698,7 +698,7 @@ export function accountPage() {
       <p class="small" id="profileStatus" role="status"></p>
     </form>
   </div>
-  <div class="prose"><h2>Order history</h2><p class="empty-note">No orders, because no order can be placed. When ordering goes live this is where they will be, behind a real sign-in.</p></div>
+  <div class="prose"><h2>Order history</h2><p class="empty-note"><span data-when-payments-off>No orders, because ordering is not open yet. When it is, this is where they will be, behind a real sign-in.</span><span data-when-payments-on hidden>Orders are not listed here: each order has its own status link, given at checkout. This browser profile is not an account.</span></p></div>
 </section>`;
   return layout({ title: 'Account · NOOKMORPH', description: 'Local checkout details for the concept storefront.', path: '/d2c-storefront/account/', body });
 }

@@ -149,7 +149,7 @@ export const policies = {
       'If a printed part does not fit the measurements you supplied, and the measurements match your order record, we reprint it at our cost. That is the fit guarantee and it is the point of the brand.',
       'Unused items can be returned within 7 days of delivery in original packaging for a refund, minus the forward shipping cost.',
       'A fit failure caused by a measurement you entered differently from the actual space is not covered by the fit guarantee, but we will reprint at cost if you send corrected measurements.',
-      'Nothing can be returned yet, because nothing has been manufactured or sold. These are the terms proposed for launch.'
+      'Nothing can be returned yet, because nothing has been manufactured. These are the terms proposed for launch.'
     ]
   },
   refund: {
@@ -157,22 +157,22 @@ export const policies = {
     body: [
       'Refunds go back to the original payment method within 5 working days of inspection.',
       'COD orders are refunded by bank transfer only. We collect account details once, at the time of the refund.',
-      'No refund can be processed today: no payment gateway is connected and no order can be paid for.'
+      'A refund can only follow a payment that exists. While payments are not open, no order can be paid for, so there is nothing to refund; once they are open, a refund follows the payment gateway\'s own record.'
     ]
   },
   privacy: {
     title: 'Privacy',
     body: [
-      'This storefront stores your cart, wishlist and checkout draft in your own browser. Nothing is sent to a server, because there is no server behind the cart.',
+      'This storefront stores your cart, wishlist and checkout draft in your own browser. When you place an order, the name, email, phone, delivery address, measurements and items you entered are sent to our own server and stored with that order so it can be reviewed and produced. Nothing else leaves your browser.',
       'No analytics, advertising or tracking script runs on this site.',
-      'When ordering goes live, the measurements you send will be stored with your order and used only to produce it. Measurement records will be separated from any marketing data.',
-      'This is a concept storefront. No account has been created and no personal data has been collected by us.'
+      'Measurements are stored with the order they belong to and used only to produce it. Measurement records are kept apart from any marketing data.',
+      'This is a concept storefront. No account is created on this site: the only personal data held is what an order carries, and a checkout draft never leaves your browser until you place the order.'
     ]
   },
   terms: {
     title: 'Terms of use',
     body: [
-      'This is a concept storefront for a proposed business. Products are designs, not manufactured goods, and no order can be placed or paid for.',
+      'This is a concept storefront for a proposed business. Products are designs, not manufactured goods. An order can be placed and paid for only while payments are open, and nothing is manufactured or shipped yet.',
       'Prices are proposed retail prices, shown inclusive of GST at 18%. No GST registration exists yet and no invoice can be issued.',
       'Drawings on this site are concept drawings generated from each product\'s measurement spec. They are not photographs of a manufactured product.',
       'Nothing here is a medical device, a safety product or a load-bearing component.'
@@ -182,7 +182,7 @@ export const policies = {
     title: 'Grievance redressal',
     body: [
       'A grievance officer will be appointed before launch, as required for an Indian e-commerce entity, with a named contact and a response window of 48 hours.',
-      'Until then, the concept contact is ' + brand.contact.email + '. No complaints can be about an order, because no orders exist.',
+      'Until then, the concept contact is ' + brand.contact.email + '. A complaint can only concern an order that exists, and an order exists only once its payment has been confirmed.',
       'The published policy will include the officer\'s name, designation, contact address and the escalation route to the National Consumer Helpline.'
     ]
   }

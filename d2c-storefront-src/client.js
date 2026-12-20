@@ -669,6 +669,9 @@
           ? '<b>Concept storefront</b> · Designs are proposed, not manufactured. Orders are open: you are charged now, and production is not set up yet.'
           : '<b>Razorpay test mode</b> · Payments are connected with test keys. A test checkout runs end to end and no real money moves.';
       }
+      var on = !!(c.payments && c.payments.enabled);
+      document.querySelectorAll('[data-when-payments-off]').forEach(function (el) { el.hidden = on; });
+      document.querySelectorAll('[data-when-payments-on]').forEach(function (el) { el.hidden = !on; });
       var foot = document.querySelector('[data-payments-note]');
       if (foot && c.payments && c.payments.enabled) {
         foot.textContent = c.payments.mode === 'live'
