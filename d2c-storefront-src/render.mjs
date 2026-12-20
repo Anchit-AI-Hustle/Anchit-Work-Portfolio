@@ -618,7 +618,9 @@ export function aboutPage() {
 
 export function faqsPage() {
   const items = [
-    ['Can I buy anything here?', '<span data-when-payments-off>No. This is a concept storefront. Designs are proposed, no product has been manufactured, and payments are not open, so nothing can be charged.</span><span data-when-payments-on hidden>You can place an order and pay for it, but this is still a concept business: nothing has been manufactured, production is not set up, and no delivery date is promised.</span>'],
+    ['Can I buy anything here?',
+      'No. This is a concept storefront. Designs are proposed, no product has been manufactured, and payments are not open, so nothing can be charged.',
+      '<span data-when-payments-off>No. This is a concept storefront. Designs are proposed, no product has been manufactured, and payments are not open, so nothing can be charged.</span><span data-when-payments-on hidden>You can place an order and pay for it, but this is still a concept business: nothing has been manufactured, production is not set up, and no delivery date is promised.</span>'],
     ['Why are there drawings instead of photographs?', 'Because there is nothing to photograph. Each image is a dimensioned drawing generated from the product\'s measurement spec, labelled as a concept drawing.'],
     ['What do I need to measure?', 'Inside width, depth and usable height of the space, plus anything that obstructs it. Each product page lists exactly which measurements it needs.'],
     ['What if it does not fit?', 'If it does not fit the numbers on your order, we reprint at our cost. If the numbers were wrong, we reprint at cost with corrected measurements.'],
@@ -632,7 +634,7 @@ export function faqsPage() {
   const body = `<section class="wrap section">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${site.base}/">Home</a><span>/</span><span>FAQs</span></nav>
   <h1>Frequently asked questions</h1>
-  <div class="faq-list">${items.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+  <div class="faq-list">${items.map(([q, a, html]) => `<details><summary>${esc(q)}</summary><p>${html || esc(a)}</p></details>`).join('')}</div>
 </section>`;
   return layout({
     title: 'FAQs · NOOKMORPH', description: 'Answers about fitting, delivery, returns and what this concept storefront can and cannot do.', path: '/d2c-storefront/faqs/', body, active: 'FAQs',
