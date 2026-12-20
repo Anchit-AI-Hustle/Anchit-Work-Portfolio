@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+/* Tests for the NOOKMORPH order API (d2c-storefront-api/handler.mjs).
+ *
+ * Runs the real handler against a real SQLite database (node:sqlite) behind a
+ * small D1-shaped shim, with Razorpay's HTTP API stubbed. What it proves:
+ *
+ *  - the server prices the cart itself, so a tampered price changes nothing;
+ *  - an order is never marked paid without a valid Razorpay signature;
+ *  - a valid signature is still checked against Razorpay's own payment record
+ *    (right order, right amount, a status that means money moved);
+ *  - a retried checkout reuses the order instead of creating a second one;
+ *  - cash on delivery creates an order with nothing paid.
+ *
+ * Run: node scripts/nookmorph-orders-test.mjs
+ */
+import { DatabaseSync } from 'node:sqlite';
+import { handleStorefrontApi } from '../d2c-storefront-api/handler.mjs';
+import { products } from '../d2c-storefront-src/data.mjs';
+
+const KEY_ID = 'rzp_test_nookmorphTEST';
+const KEY_SECRET = 'test_secret_do_not_use';
+let failures = 0;
+function check(name, cond, extra) {
+  if (cond) console.log(`  ok   ${name}`);
+  else { failures += 1; console.log(`  FAIL ${name}${extra ? ` :: ${JSON.stringify(extra)}` : ''}`); }
+}
+
+/* ---------- D1-shaped shim over node:sqlite ---------- */
+const db = new DatabaseSync(':memory:');
+function statement(sql, args) {
+  const stmt = db.prepare(sql);
+  return {
+    first: async () => stmt.get(...args) ?? null,
+    all: async () => ({ results: stmt.all(...args) }),
+    run: async () => ({ success: true, meta: stmt.run(...args) }),
+  };
+}
+const D1 = {
+  prepare: (sql) => ({ ...statement(sql, []), bind: (...args) => statement(sql, args) }),
+  batch: async (list) => {
+    const out = [];
+    for (const s of list) out.push(await s.run());
+    return out;
+  },
+};
+const env = { ORDERS_DB: D1, RAZORPAY_KEY_ID: KEY_ID, RAZORPAY_KEY_SECRET: KEY_SECRET };
+
+/* ---------- Razorpay stub ---------- */
+let rzpOrders = 0;
+let payments = new Map();
+globalThis.fetch = async (url, init = {}) => {
+  const u = String(url);
+  if (u === 'https://api.razorpay.com/v1/orders') {
+    rzpOrders += 1;
+    const body = JSON.parse(init.body);
+    const id = `order_TEST${String(rzpOrders).padStart(4, '0')}`;
+    return jsonRes({ id, amount: body.amount, currency: body.currency, status: 'created', receipt: body.receipt });
+  }
+  const m = u.match(/^https:\/\/api\.razorpay\.com\/v1\/payments\/(.+)$/);
+  if (m) {
+    const p = payments.get(decodeURIComponent(m[1]));
+    if (!p) return jsonRes({ error: { description: 'payment not found' } }, 404);
+    return jsonRes(p);
+  }
+  throw new Error('unexpected fetch ' + u);
+};
+function jsonRes(body, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+}
+
+/* ---------- request helpers ---------- */
+const call = (path, init) => handleStorefrontApi(new Request('https://anchit-tandon.com/d2c-storefront/api' + path, init), env, {});
+const post = (path, body) => call(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+async function hmac(secret, msg) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(msg));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const baseOrder = () => ({
+  method: 'upi',
+  coupon: 'FIRST10',
+  contact: { name: 'Test Buyer', email: 'buyer@example.com', phone: '9876543210' },
+  address: { address: '12 Test Lane', city: 'New Delhi', state: 'Delhi', pincode: '110001' },
+  items: [{ sku: 'NM-KITC-01', qty: 2, finish: 'PLA matte', measurements: { 'Inside width': '420', depth: '300' } }],
+});
+
+console.log('config');
+{
+  const res = await call('/config');
+  const body = await res.json();
+  check('config reports test mode and the public key id', body.payments.enabled && body.payments.mode === 'test' && body.payments.keyId === KEY_ID, body);
+  check('config never returns the key secret', !JSON.stringify(body).includes(KEY_SECRET));
+}
+
+console.log('server pricing');
+{
+  const item = products.find((p) => p.sku === 'NM-KITC-01');
+  const body = await (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 2, measurements: { w: '420' }, price: 1 }] })).json();
+  const expectedSub = item.price * 2;
+  const expectedDiscount = Math.min(Math.round(expectedSub * 0.1), 150);
+  check('subtotal is recomputed from the catalogue, not the client price', body.order.totals.subtotal === expectedSub, body.order.totals);
+  check('coupon applies server-side', body.order.totals.discount === expectedDiscount, body.order.totals);
+  check('shipping is free above 499', body.order.totals.shipping === 0);
+  check('total = subtotal - discount + shipping', body.order.totals.total === expectedSub - expectedDiscount, body.order.totals);
+  check('a Razorpay order was created for the server total', body.payment.amount === (expectedSub - expectedDiscount) * 100, body.payment);
+  check('order starts as awaiting_payment', body.order.status === 'awaiting_payment');
+  check('an access token comes back for the status page', typeof body.accessToken === 'string' && body.accessToken.length >= 16);
+
+  // a paid order must not exist yet
+  const read = await (await call(`/order?ref=${encodeURIComponent(body.order.ref)}&token=${encodeURIComponent(body.accessToken)}`)).json();
+  check('reading the order back shows it unpaid with no payment id', read.order.status === 'awaiting_payment' && read.order.payment.paymentId === null, read.order);
+  check('reading with the wrong token is refused', (await call(`/order?ref=${encodeURIComponent(body.order.ref)}&token=wrong`)).status === 404);
+}
+
+console.log('forged payment callback');
+{
+  const created = await (await post('/order', baseOrder())).json();
+  const ref = created.order.ref;
+  const token = created.accessToken;
+  const rzpOrder = created.payment.orderId;
+  payments.set('pay_FORGED1', { id: 'pay_FORGED1', order_id: rzpOrder, amount: created.payment.amount, status: 'captured', method: 'upi' });
+  const res = await post('/order/verify', { ref, token, razorpay_payment_id: 'pay_FORGED1', razorpay_order_id: rzpOrder, razorpay_signature: 'deadbeef' });
+  const body = await res.json();
+  check('a bad signature is refused', res.status === 400 && body.ok === false, body);
+  const read = await (await call(`/order?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}`)).json();
+  check('the order is still not paid after a refused callback', read.order.status === 'awaiting_payment', read.order.status);
+}
+
+console.log('amount mismatch');
+{
+  const created = await (await post('/order', baseOrder())).json();
+  const rzpOrder = created.payment.orderId;
+  const paymentId = 'pay_SHORT1';
+  payments.set(paymentId, { id: paymentId, order_id: rzpOrder, amount: 100, status: 'captured', method: 'upi' });
+  const sig = await hmac(KEY_SECRET, `${rzpOrder}|${paymentId}`);
+  const res = await post('/order/verify', { ref: created.order.ref, token: created.accessToken, razorpay_payment_id: paymentId, razorpay_order_id: rzpOrder, razorpay_signature: sig });
+  check('a valid signature for the wrong amount is refused', res.status === 409, await res.json());
+  const read = await (await call(`/order?ref=${encodeURIComponent(created.order.ref)}&token=${encodeURIComponent(created.accessToken)}`)).json();
+  check('order stays unpaid on an amount mismatch', read.order.status === 'awaiting_payment');
+}
+
+console.log('real payment path');
+let paidOrder = null;
+{
+  const created = await (await post('/order', baseOrder())).json();
+  const rzpOrder = created.payment.orderId;
+  const paymentId = 'pay_REALTEST1';
+  payments.set(paymentId, { id: paymentId, order_id: rzpOrder, amount: created.payment.amount, status: 'captured', method: 'upi' });
+  const sig = await hmac(KEY_SECRET, `${rzpOrder}|${paymentId}`);
+  const res = await post('/order/verify', { ref: created.order.ref, token: created.accessToken, razorpay_payment_id: paymentId, razorpay_order_id: rzpOrder, razorpay_signature: sig });
+  const body = await res.json();
+  check('a verified payment marks the order paid', body.ok === true && body.order.status === 'paid', body.order && body.order.status);
+  check('the payment id and Razorpay status are recorded', body.order.payment.paymentId === paymentId && body.order.payment.status === 'captured', body.order && body.order.payment);
+  check('paid_at is set', !!body.order.payment.paidAt);
+  paidOrder = { ref: created.order.ref, token: created.accessToken };
+}
+
+console.log('idempotent retry');
+{
+  const key = 'nm-retry-test-1';
+  const first = await (await post('/order', { ...baseOrder(), idempotencyKey: key })).json();
+  const second = await (await post('/order', { ...baseOrder(), idempotencyKey: key })).json();
+  check('a repeated checkout reuses the same order', second.reused === true && second.order.ref === first.order.ref, { first: first.order.ref, second: second.order.ref });
+}
+
+console.log('cash on delivery');
+{
+  const body = await (await post('/order', { ...baseOrder(), method: 'cod', items: [{ sku: 'NM-WORK-05', qty: 1, measurements: { w: '40' } }] })).json();
+  check('COD creates an order with no gateway payment', body.payment === null);
+  check('COD order is placed and unpaid', body.order.status === 'cod_placed' && body.order.payment.paymentId === null);
+  check('COD handling fee is added', body.order.totals.codFee === 35, body.order.totals);
+}
+
+console.log('validation');
+{
+  check('an empty bag is refused', (await post('/order', { ...baseOrder(), items: [] })).status === 400);
+  check('an unknown SKU is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-NOPE', qty: 1, measurements: { w: '1' } }] })).status === 400);
+  check('a missing measurement is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 1, measurements: {} }] })).status === 400);
+  check('a bad phone number is refused', (await post('/order', { ...baseOrder(), contact: { name: 'X', email: 'x@y.co', phone: '12' } })).status === 400);
+}
+
+console.log('');
+if (failures) { console.log(`${failures} check(s) failed`); process.exit(1); }
+console.log('all order API checks passed');

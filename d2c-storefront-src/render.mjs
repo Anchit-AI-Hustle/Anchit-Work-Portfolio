@@ -48,7 +48,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </head>
 <body class="${bodyClass}">
 <a class="skip" href="#main">Skip to content</a>
-<div class="concept-bar" role="note"><b>Concept storefront</b> · Designs are proposed, not manufactured. Nothing here can be bought or paid for.</div>
+<div class="concept-bar" role="note" data-concept-bar><b>Concept storefront</b> · Designs are proposed, not manufactured.</div>
 <header class="site-head">
   <div class="wrap head-in">
     <a class="wordmark" href="${site.base}/">nook<span>morph.</span></a>
@@ -78,7 +78,7 @@ function footer() {
     <div>
       <div class="wordmark">nook<span>morph.</span></div>
       <p class="small">Made-to-fit home organisers, printed to your measurements. A concept business: designs are proposed, not manufactured.</p>
-      <p class="small muted">No orders, no payments, no photography. Every product image is a dimensioned concept drawing.</p>
+      <p class="small muted" data-payments-note>Every product image is a dimensioned concept drawing, not a photograph.</p>
     </div>
     <div>
       <h3>Shop</h3>
@@ -562,6 +562,7 @@ export function checkoutPage() {
             <label class="pay-option"><input type="radio" name="pay" value="cod"> <span><b>Cash on delivery</b><small>Up to ₹2,000, ₹35 handling fee</small></span></label>
           </div>
         </fieldset>
+        <p class="small muted">Payments are taken by Razorpay. The order is recorded only after Razorpay confirms the payment to our server; a closed window or a failed card creates no order and takes no money.</p>
         <button type="submit" class="btn primary lg" id="payBtn">Place order</button>
         <p class="gateway-note" id="gatewayNote" role="status"></p>
       </form>
@@ -576,7 +577,7 @@ export function orderPage() {
   const body = `<section class="wrap section narrow">
   <h1 id="orderTitle">Order status</h1>
   <div id="orderBody"></div>
-  <p class="small muted">This page shows the three payment states the storefront is built to handle. No payment gateway is connected, so none of them can happen for real yet.</p>
+  <p class="small muted">This page reads the order from our order store. It shows what Razorpay actually reported for the payment, never a guess: an unpaid order says unpaid, and a test payment says so.</p>
 </section>`;
   return layout({ title: 'Order · NOOKMORPH', description: 'Order status.', path: '/d2c-storefront/order/', body });
 }

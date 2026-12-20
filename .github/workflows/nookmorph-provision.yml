@@ -1,0 +1,44 @@
+name: NOOKMORPH provision (one-off)
+
+# One-off helper: creates the storefront's D1 database and stores the Razorpay
+# keys as Worker secrets. Run by hand from the Actions tab, then deleted.
+on:
+  workflow_dispatch:
+    inputs:
+      razorpay_key_id:
+        description: Razorpay Key ID (rzp_test_... or rzp_live_...)
+        required: true
+      razorpay_key_secret:
+        description: Razorpay Key Secret
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - name: Create the orders database if it is missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@latest d1 create nookmorph-orders || echo "(already exists or create refused)"
+          npx --yes wrangler@latest d1 list
+      - name: Store the Razorpay keys as Worker secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KEY_ID: ${{ inputs.razorpay_key_id }}
+          KEY_SECRET: ${{ inputs.razorpay_key_secret }}
+        run: |
+          echo "::add-mask::$KEY_ID"
+          echo "::add-mask::$KEY_SECRET"
+          printf '%s' "$KEY_ID" | npx --yes wrangler@latest secret put RAZORPAY_KEY_ID
+          printf '%s' "$KEY_SECRET" | npx --yes wrangler@latest secret put RAZORPAY_KEY_SECRET
+          echo "secrets stored"

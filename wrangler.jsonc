@@ -14,7 +14,8 @@
       "/api/*", "/et-telecalling/api/*", "/how-to/api/*", "/teleprompter", "/teleprompter/",
       "/linkedin-auto-pilot", "/linkedin-auto-pilot/*", "/money-minter", "/money-minter/*",
       "/markets-pro", "/markets-pro/*", "/net/*",
-      "/d2c-business-deck", "/d2c-business-deck/*", "/d2c-idea", "/d2c-idea/*"
+      "/d2c-business-deck", "/d2c-business-deck/*", "/d2c-idea", "/d2c-idea/*",
+      "/d2c-storefront/api", "/d2c-storefront/api/*"
     ],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

@@ -18,6 +18,7 @@ import { handleTelecallingRequest, runScheduledSync } from './news-rag/telecalli
 
 import { handleMyra, MyraTrip } from './myra/worker.mjs';
 import { handleBusinessDeck } from './d2c-business-deck/handler.mjs';
+import { handleStorefrontApi } from './d2c-storefront-api/handler.mjs';
 export { GameRoom, Lobby, Board, MyraTrip };
 
 const VERCEL = 'https://anchit-work-portfolio-anchit-ai-hustle.vercel.app';
@@ -59,6 +60,12 @@ export default {
     let path = url.pathname;
 
     if (path.startsWith('/net/')) return handleNet(request, env, ctx);
+
+    // NOOKMORPH storefront orders and Razorpay callbacks. This is the only
+    // place an order is priced, created or marked paid.
+    if (path === '/d2c-storefront/api' || path.startsWith('/d2c-storefront/api/')) {
+      return handleStorefrontApi(request, env, ctx);
+    }
 
     // NOOKMORPH business workspace: authenticated, served only from here, and
     // deliberately absent from www/ so no business figure is a public asset.

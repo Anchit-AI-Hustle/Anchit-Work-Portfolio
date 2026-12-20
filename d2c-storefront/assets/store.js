@@ -1,10 +1,11 @@
 /* NOOKMORPH storefront client.
  *
- * Everything here is local: cart, wishlist and checkout details live in this
- * browser's storage. There is no server, so nothing here pretends to reach one.
- * The one boundary that matters is payment: the checkout validates a real order
- * and then stops, because no gateway is connected. It says so instead of
- * showing a fake success.
+ * The cart, wishlist and the details typed into checkout live in this browser's
+ * storage. The one thing that is not local is the order itself: at Place order
+ * the bag is sent to the store's own server (/d2c-storefront/api), which prices
+ * it again from the catalogue, opens a Razorpay order, and marks the order paid
+ * only after Razorpay's signature and Razorpay's own payment record agree. This
+ * file never decides that a payment succeeded.
  */
 (function () {
   'use strict';
@@ -399,7 +400,7 @@
     box.innerHTML = '<h2 style="font-size:16px;margin-bottom:8px">Order summary</h2>' +
       t.items.map(function (l) { return '<div class="sum-row"><span>' + l.p.name + ' × ' + l.qty + '</span><span class="num">' + money(l.total) + '</span></div>'; }).join('') +
       summaryHTML(t, { withCoupon: true }) +
-      '<p class="small muted" style="margin-top:10px">No payment is taken on this site. The order below stops at the gateway.</p>';
+      gatewayNoteHTML();
     var btn = document.getElementById('payBtn'); if (btn) btn.disabled = false;
   }
 
@@ -439,6 +440,7 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var note = document.getElementById('gatewayNote');
+      var btn = document.getElementById('payBtn');
       var t = totals({ payment: currentPayment() });
       if (!t.itemCount) return;
       if (!form.checkValidity()) { form.reportValidity(); return; }
@@ -448,37 +450,127 @@
         note.textContent = 'Cash on delivery is capped at ' + money(RULES.codLimit) + ' for this order.';
         return;
       }
-      note.hidden = false;
-      note.innerHTML = '<b>Stopping at the gateway, as designed.</b> Your order is valid: ' + t.itemCount + ' item(s), ' + money(t.total) + ' payable by ' + labelFor(method) + '. ' +
-        'No payment gateway is connected to this concept storefront, so nothing has been charged, no order has been created and no confirmation email will arrive. ' +
-        'Connecting Razorpay or Cashfree and an order database is what turns this into a working checkout. ' +
-        '<a href="' + BASE + '/order/?state=pending">See the three payment states this is built for</a>.';
+      if (!CONFIG.payments || !CONFIG.payments.enabled) {
+        note.hidden = false;
+        note.textContent = 'Payments are not switched on yet, so nothing can be charged. The bag is unchanged.';
+        return;
+      }
+      var payloadItems = lines().map(function (l) {
+        var labels = l.p.measureLabels.length ? l.p.measureLabels : ['Width', 'Depth', 'Height'];
+        var m = {};
+        labels.forEach(function (lab) {
+          var input = form.querySelector('[name="m_' + l.p.sku + '_' + lab.replace(/\W+/g, '_') + '"]');
+          if (input && String(input.value).trim()) m[lab] = String(input.value).trim();
+        });
+        return { sku: l.p.sku, qty: l.qty, finish: l.finish, measurements: m };
+      });
+      var missing = payloadItems.filter(function (i) { return Object.keys(i.measurements).length === 0; });
+      if (missing.length) {
+        note.hidden = false;
+        note.textContent = 'Add the measurements for ' + missing.map(function (i) { return (find(i.sku) || {}).name || i.sku; }).join(', ') + ' before paying. The part is printed to them.';
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Creating your order…';
+      note.hidden = false; note.textContent = 'Sending the order to the server…';
+      api('/order', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: payloadItems,
+          coupon: state.coupon || null,
+          method: method,
+          contact: { name: form.name.value, email: form.email.value, phone: form.phone.value },
+          address: { address: form.address.value, city: form.city.value, state: form.state.value, pincode: form.pincode.value },
+          idempotencyKey: idempotencyKey()
+        })
+      }).then(function (res) {
+        write('nm_profile', { name: form.name.value, email: form.email.value, phone: form.phone.value, pincode: form.pincode.value });
+        if (!res.payment) {
+          state.cart = []; state.coupon = null; persist();
+          location.href = orderUrl(res.order.ref, res.accessToken);
+          return;
+        }
+        note.textContent = 'Opening the Razorpay payment window…';
+        return openRazorpay(res);
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = 'Place order';
+        note.innerHTML = '<b>No order was placed and nothing was charged.</b> ' + esc(err.message);
+      });
     });
   }
   function labelFor(m) {
     return ({ upi: 'UPI', card: 'card', netbanking: 'net banking', cod: 'cash on delivery' })[m] || m;
   }
 
-  /* ---------------- order states ---------------- */
+  /* ---------------- order page ---------------- */
+  function orderUrl(ref, token) {
+    return BASE + '/order/?ref=' + encodeURIComponent(ref) + '&token=' + encodeURIComponent(token);
+  }
+
   function initOrderPage() {
     var box = document.getElementById('orderBody');
     if (!box) return;
-    var t = totals({ payment: 'upi' });
     var params = new URLSearchParams(location.search);
-    var active = params.get('state') || 'pending';
-    var states = [
-      { key: 'success', cls: 'success', title: 'Payment successful (state preview)', body: 'A real success page shows the order number, the amount paid, the payment reference from the gateway and what happens next: measurement review, then production. It is only ever shown after a gateway confirms the payment, never before.' },
-      { key: 'failure', cls: 'failure', title: 'Payment failed (state preview)', body: 'A failure keeps the bag intact, says which method failed, offers a retry and never creates a duplicate order. The idempotency key comes from the order draft, so a retry cannot charge twice.' },
-      { key: 'pending', cls: 'pending', title: 'Payment pending (state preview)', body: 'UPI collect requests and net-banking redirects can sit pending. The order is held, not confirmed, and the page says so until the gateway calls back. Nothing is dispatched on a pending payment.' }
-    ];
-    box.innerHTML = '<div class="panel" style="background:#fdf3e7;border-color:#f0dcc3;color:#8a4b2a"><b>These are state previews, not transactions.</b> No gateway is connected, so no payment can succeed, fail or pend for real. Each card shows what the page will contain and why.</div>' +
-      states.map(function (s) {
-        return '<div class="state-card ' + s.cls + '"><p class="state-tag">' + (s.key === active ? 'Shown now' : 'State') + '</p><h2>' + s.title + '</h2><p>' + s.body + '</p>' +
-          (s.key === 'success' ? '<dl class="spec-list"><div><dt>Order</dt><dd>Not created</dd></div><div><dt>Paid</dt><dd>' + money(t.total) + ' (illustrative)</dd></div><div><dt>Next</dt><dd>Measurement review, then production</dd></div></dl>' : '') +
-          (s.key === 'failure' ? '<button class="btn" disabled>Retry payment (unavailable: no gateway)</button>' : '') +
-          (s.key === 'pending' ? '<p class="small muted">Held until the gateway calls back. Nothing is produced on a pending payment.</p>' : '') +
-          '<p class="state-preview">State preview, not a real transaction.</p></div>';
-      }).join('');
+    var ref = params.get('ref');
+    var token = params.get('token');
+    if (!ref || !token) {
+      box.innerHTML = '<p class="empty-note"><b>No order reference in this link.</b> An order page needs the link given when the order was placed. <a class="link" href="' + BASE + '/shop/">Browse designs</a></p>';
+      return;
+    }
+    box.innerHTML = '<p class="small muted">Reading the order from the store…</p>';
+    api('/order?ref=' + encodeURIComponent(ref) + '&token=' + encodeURIComponent(token))
+      .then(function (payload) { renderOrder(payload.order); })
+      .catch(function (err) {
+        box.innerHTML = '<div class="state-card failure"><h2>That order could not be read</h2><p>' + esc(err.message) + '</p><p class="small muted">Nothing is shown that the store has not confirmed.</p></div>';
+      });
+  }
+
+  function renderOrder(o) {
+    var box = document.getElementById('orderBody');
+    if (!box) return;
+    var title = document.getElementById('orderTitle');
+    if (title) title.textContent = 'Order ' + o.ref;
+    var kind = { paid: 'success', authorized: 'pending', awaiting_payment: 'pending', cod_placed: 'pending', failed: 'failure', cancelled: 'failure' }[o.status] || 'pending';
+    var next = {
+      paid: 'Next: the measurements you sent are checked against the design, and only then does the part go to production. Nothing has been manufactured yet, no delivery date is promised, and no courier is booked.',
+      authorized: 'Razorpay has authorised the payment but not captured it. The order is held, not confirmed, until the capture lands.',
+      awaiting_payment: 'Razorpay has not confirmed a payment for this order. Nothing is charged until it does, and nothing is produced on an unpaid order.',
+      cod_placed: 'Cash on delivery: nothing has been paid yet. The handling fee is part of the amount due on delivery. Nothing is dispatched from this concept store.',
+      failed: 'The payment did not go through and nothing was charged. Your bag is untouched, so you can retry from checkout.',
+      cancelled: 'This order was cancelled. Nothing was charged.'
+    }[o.status] || '';
+    var testLine = o.mode === 'test'
+      ? '<p class="small muted"><b>Razorpay test mode.</b> This order was paid with test keys, so no real money moved.</p>'
+      : '';
+    var lines = o.items.map(function (i) {
+      var m = Object.keys(i.measurements || {}).map(function (k) { return k + ': ' + i.measurements[k] + ' mm'; }).join(' · ');
+      return '<div class="sum-row"><span>' + esc(i.name) + ' × ' + i.qty + (m ? '<br><small class="muted">' + esc(m) + '</small>' : '') + '</span><span class="num">' + money(i.lineTotal) + '</span></div>';
+    }).join('');
+    var totals = '<div class="sum-row"><span>Subtotal</span><span class="num">' + money(o.totals.subtotal) + '</span></div>' +
+      (o.totals.discount ? '<div class="sum-row discount"><span>Coupon ' + esc(o.totals.coupon || '') + '</span><span class="num">−' + money(o.totals.discount) + '</span></div>' : '') +
+      '<div class="sum-row"><span>Shipping</span><span class="num">' + (o.totals.shipping ? money(o.totals.shipping) : 'Free') + '</span></div>' +
+      (o.totals.codFee ? '<div class="sum-row"><span>COD handling</span><span class="num">' + money(o.totals.codFee) + '</span></div>' : '') +
+      '<div class="sum-row total"><span>Total</span><span class="num">' + money(o.totals.total) + '</span></div>';
+    var payRef = o.payment && o.payment.paymentId
+      ? '<div><dt>Razorpay payment</dt><dd>' + esc(o.payment.paymentId) + (o.payment.status ? ' (' + esc(o.payment.status) + ')' : '') + '</dd></div>'
+      : '<div><dt>Razorpay payment</dt><dd>None confirmed</dd></div>';
+    box.innerHTML =
+      '<div class="state-card ' + kind + '">' +
+        '<p class="state-tag">' + esc(o.statusLabel) + '</p>' +
+        '<h2>' + esc(o.statusLabel) + '</h2>' +
+        '<p>' + esc(next) + '</p>' +
+        '<dl class="spec-list">' +
+          '<div><dt>Order</dt><dd>' + esc(o.ref) + '</dd></div>' +
+          '<div><dt>Placed</dt><dd>' + esc(new Date(o.placedAt).toLocaleString('en-IN')) + '</dd></div>' +
+          '<div><dt>Amount</dt><dd>' + money(o.totals.total) + ' · ' + esc(String(o.method || '').toUpperCase()) + '</dd></div>' +
+          payRef +
+          '<div><dt>Ship to</dt><dd>' + esc((o.address && [o.address.city, o.address.state, o.address.pincode].filter(Boolean).join(', ')) || 'not recorded') + '</dd></div>' +
+        '</dl>' +
+        testLine +
+        '<h3 style="margin-top:18px;font-size:15px">Items</h3>' + lines + totals +
+        '<p class="small muted" style="margin-top:12px"><a class="link" href="#" data-order-refresh>Refresh this status</a> · <a class="link" href="' + BASE + '/shop/">Keep shopping</a></p>' +
+      '</div>';
+    var refresh = box.querySelector('[data-order-refresh]');
+    if (refresh) refresh.addEventListener('click', function (e) { e.preventDefault(); initOrderPage(); });
   }
 
   /* ---------------- profile ---------------- */
@@ -551,8 +643,138 @@
     if (e.key === 'Escape') { closeCart(); closeSearch(); }
   });
 
+  /* ---------------- server: config, orders, Razorpay ---------------- */
+  var CONFIG = { payments: { enabled: false, mode: null, keyId: null } };
+
+  function api(path, options) {
+    options = options || {};
+    return fetch(BASE + '/api' + path, {
+      method: options.method || 'GET',
+      headers: { 'content-type': 'application/json' },
+      body: options.body
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        if (!r.ok || b.ok === false) { var e = new Error(b.error || ('The store answered ' + r.status + '.')); e.status = r.status; throw e; }
+        return b;
+      });
+    });
+  }
+
+  function loadConfig() {
+    return api('/config').then(function (c) {
+      CONFIG = c;
+      var bar = document.querySelector('[data-concept-bar]');
+      if (bar && c.payments && c.payments.enabled) {
+        bar.innerHTML = c.payments.mode === 'live'
+          ? '<b>Concept storefront</b> · Designs are proposed, not manufactured. Orders are open: you are charged now, and production is not set up yet.'
+          : '<b>Razorpay test mode</b> · Payments are connected with test keys. A test checkout runs end to end and no real money moves.';
+      }
+      var foot = document.querySelector('[data-payments-note]');
+      if (foot && c.payments && c.payments.enabled) {
+        foot.textContent = c.payments.mode === 'live'
+          ? 'Every product image is a dimensioned concept drawing, not a photograph. Orders are recorded and charged; nothing is manufactured or shipped yet.'
+          : 'Every product image is a dimensioned concept drawing, not a photograph. Payments run in test mode: no real money moves.';
+      }
+      if (document.getElementById('payBtn') && c.payments && c.payments.enabled && c.payments.mode === 'test') {
+        var note = document.getElementById('gatewayNote');
+        if (note) { note.hidden = false; note.textContent = 'Test mode: a test payment will be taken and no real money moves.'; }
+      }
+      return c;
+    }).catch(function () { return CONFIG; });
+  }
+
+  function gatewayNoteHTML() {
+    if (CONFIG.payments && CONFIG.payments.enabled) {
+      return CONFIG.payments.mode === 'live'
+        ? '<p class="small muted" style="margin-top:10px">You are charged when you place the order. The order is recorded only after Razorpay confirms the payment.</p>'
+        : '<p class="small muted" style="margin-top:10px">Razorpay test mode: a test payment runs end to end and no real money moves.</p>';
+    }
+    return '<p class="small muted" style="margin-top:10px">Payments are not switched on for this store yet, so nothing can be charged.</p>';
+  }
+
+  function idempotencyKey() {
+    var sig = JSON.stringify(state.cart) + '|' + (state.coupon || '');
+    var held = read('nm_idem', null);
+    if (!held || held.sig !== sig || !held.key) {
+      held = { sig: sig, key: 'nm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) };
+      write('nm_idem', held);
+    }
+    return held.key;
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('The Razorpay payment window could not load. Check the connection and try again.')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function openRazorpay(res) {
+    var note = document.getElementById('gatewayNote');
+    var btn = document.getElementById('payBtn');
+    function reset() { if (btn) { btn.disabled = false; btn.textContent = 'Place order'; } }
+    return loadScript('https://checkout.razorpay.com/v1/checkout.js').then(function () {
+      var p = res.payment;
+      var rzp = new window.Razorpay({
+        key: p.keyId,
+        order_id: p.orderId,
+        amount: p.amount,
+        currency: p.currency,
+        name: p.name,
+        description: p.description,
+        prefill: p.prefill,
+        theme: { color: '#203b32' },
+        modal: {
+          ondismiss: function () {
+            reset();
+            if (note) note.innerHTML = 'The payment window was closed before paying. The order is held unpaid, not confirmed. <a href="' + orderUrl(res.order.ref, res.accessToken) + '">See its status</a>.';
+          }
+        },
+        handler: function (response) {
+          if (note) note.textContent = 'Verifying the payment with Razorpay…';
+          api('/order/verify', {
+            method: 'POST',
+            body: JSON.stringify({
+              ref: res.order.ref,
+              token: res.accessToken,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_signature: response.razorpay_signature
+            })
+          }).then(function () {
+            state.cart = []; state.coupon = null; persist();
+            location.href = orderUrl(res.order.ref, res.accessToken);
+          }).catch(function () {
+            /* Even when verification fails the order page is the truth: it reads
+             * the row the server actually holds, never the browser's claim. */
+            location.href = orderUrl(res.order.ref, res.accessToken);
+          });
+        }
+      });
+      rzp.on('payment.failed', function (resp) {
+        reset();
+        var why = (resp && resp.error && resp.error.description) || 'Razorpay refused the payment.';
+        if (note) note.innerHTML = '<b>The payment failed.</b> ' + esc(why) + ' Nothing was charged and the bag is unchanged.';
+      });
+      rzp.open();
+    }).catch(function (err) {
+      reset();
+      if (note) note.textContent = err.message;
+    });
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
+    loadConfig();
     renderCart(); syncWishButtons(); renderWishGrid(); initShop(); initPdp(); initCheckout(); initOrderPage(); initProfile();
     var pdpAdd = document.querySelector('[data-add][data-detail]');
     if (pdpAdd) pdpAdd.addEventListener('click', function () {}, { once: true });
