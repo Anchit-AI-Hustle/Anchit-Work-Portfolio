@@ -6,11 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       razorpay_key_id:
-        description: Razorpay Key ID (rzp_test_... or rzp_live_...)
-        required: true
+        description: Razorpay Key ID (rzp_test_... or rzp_live_...). Leave empty to only create the database.
+        required: false
       razorpay_key_secret:
-        description: Razorpay Key Secret
-        required: true
+        description: Razorpay Key Secret. Leave empty to only create the database.
+        required: false
 
 permissions:
   contents: read
@@ -31,6 +31,7 @@ jobs:
           npx --yes wrangler@latest d1 create nookmorph-orders || echo "(already exists or create refused)"
           npx --yes wrangler@latest d1 list
       - name: Store the Razorpay keys as Worker secrets
+        if: ${{ inputs.razorpay_key_id != '' && inputs.razorpay_key_secret != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
