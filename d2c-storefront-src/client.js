@@ -678,10 +678,10 @@
           ? 'Every product image is a dimensioned concept drawing, not a photograph. Orders are recorded and charged; nothing is manufactured or shipped yet.'
           : 'Every product image is a dimensioned concept drawing, not a photograph. Payments run in test mode: no real money moves.';
       }
-      if (document.getElementById('payBtn') && c.payments && c.payments.enabled && c.payments.mode === 'test') {
-        var note = document.getElementById('gatewayNote');
-        if (note) { note.hidden = false; note.textContent = 'Test mode: a test payment will be taken and no real money moves.'; }
-      }
+      /* The page rendered before this answer arrived, so anything that depends on
+       * the payment state is drawn again now. Without this the checkout keeps the
+       * "payments are not switched on" note even when they are. */
+      if (document.getElementById('checkoutSummary')) renderCart();
       return c;
     }).catch(function () { return CONFIG; });
   }
