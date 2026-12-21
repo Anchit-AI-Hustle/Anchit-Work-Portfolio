@@ -144,6 +144,12 @@ for (const film of catalog.films) {
 for (const production of catalog.in_production) {
   validateEntry(production, 'production/' + production.id, false);
   if (!production.poster) fail('production/' + production.id + ': poster is required');
+  // These are rendered as public links by prodBlock(). Validate them just like
+  // posters and daily clips so a missing screenplay or production bible cannot
+  // silently ship as a dead button on the live Movies page.
+  for (const field of ['script', 'production']) {
+    if (production[field]) localFile(production[field], 'production/' + production.id + ' ' + field);
+  }
   for (const [i, daily] of (production.dailies || []).entries()) {
     const context = 'production/' + production.id + '/daily-' + (i + 1);
     if (!daily.src || !daily.duration_s) fail(context + ': source and duration are required');
