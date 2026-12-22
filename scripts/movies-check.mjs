@@ -144,6 +144,9 @@ for (const film of catalog.films) {
 for (const production of catalog.in_production) {
   validateEntry(production, 'production/' + production.id, false);
   if (!production.poster) fail('production/' + production.id + ': poster is required');
+  for (const field of ['script', 'production']) {
+    if (production[field]) localFile(production[field], 'production/' + production.id + ' ' + field);
+  }
   for (const [i, daily] of (production.dailies || []).entries()) {
     const context = 'production/' + production.id + '/daily-' + (i + 1);
     if (!daily.src || !daily.duration_s) fail(context + ': source and duration are required');
@@ -206,6 +209,24 @@ if (!existsSync(meterManifestPath)) {
       } else {
         pass('METER DOWN oversized teaser MP4 retained as a source archive, not a public catalogue URL');
       }
+    }
+  }
+  const archivalAssets = manifest.asset_register?.archival_only_assets;
+  const expectedArchivalAsset = '/movies/meter-down/teaser.mp4';
+  if (!Array.isArray(archivalAssets) || archivalAssets.length !== 1 || archivalAssets[0] !== expectedArchivalAsset) {
+    fail('METER DOWN archival_only_assets must contain exactly ' + expectedArchivalAsset);
+  } else {
+    const asset = archivalAssets[0];
+    const file = localFile(asset, 'METER DOWN archival-only source');
+    if (file && /\.mp4$/i.test(asset) && statSync(file).size > 25 * 1024 * 1024) {
+      pass('METER DOWN oversized MP4 retained as archival source');
+    } else {
+      fail('METER DOWN archival-only asset must be a verified oversized MP4: ' + asset);
+    }
+    if (process.argv.includes('--built')) {
+      const publicCopy = path.join(ROOT, 'www', asset.replace(/^\/+/, ''));
+      if (existsSync(publicCopy)) fail('METER DOWN archival source leaked into public build: ' + asset);
+      else pass('METER DOWN archival source excluded from public build');
     }
   }
   if (manifest.asset_register?.existing_look_test) {

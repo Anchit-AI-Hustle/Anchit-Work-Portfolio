@@ -8,7 +8,7 @@ import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deferGoogleFontsIn } from './defer-fonts.mjs';
 import { PAGE_TURN_MARKER, PAGE_TURN_TAG, PAGE_TURN_GUARD_TAG } from './page-turn.mjs';
@@ -16,6 +16,8 @@ import { buildXazina } from './build-xazina.mjs';
 import { buildInterviewBooks } from './build-interview-books.mjs';
 import { buildProblemFirstStudies } from './build-problem-first-studies.mjs';
 import { completeBuiltMetadata } from './build-page-metadata.mjs';
+
+const BUILD_EXCLUDED_FILES = new Set(['movies/meter-down/teaser.mp4']);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -406,9 +408,13 @@ async function stampServiceWorker() {
   console.log(`[build-www] sw.js cache stamped → anchit-portfolio-${stamp}`);
 }
 
-async function copyEntry(src, dest) {
+async function copyEntry(src, dest, relativePath = relative(ROOT, src).split(sep).join('/')) {
   const s = await stat(src);
   if (!s.isDirectory()) {
+    if (BUILD_EXCLUDED_FILES.has(relativePath)) {
+      console.log(`[build-www] excluded archival source: /${relativePath}`);
+      return;
+    }
     await mkdir(dirname(dest), { recursive: true });
     await copyFile(src, dest);
     return;
@@ -417,7 +423,7 @@ async function copyEntry(src, dest) {
   await mkdir(dest, { recursive: true });
   const entries = await readdir(src, { withFileTypes: true });
   for (const entry of entries) {
-    await copyEntry(join(src, entry.name), join(dest, entry.name));
+    await copyEntry(join(src, entry.name), join(dest, entry.name), relativePath ? `${relativePath}/${entry.name}` : entry.name);
   }
 }
 
