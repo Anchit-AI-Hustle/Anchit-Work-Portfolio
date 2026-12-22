@@ -60,6 +60,8 @@
     "test:games:catalog": "node scripts/games-catalog-check.js",
     "test:games": "node scripts/games-catalog-check.js && node scripts/games-check.js",
     "test:perf": "node scripts/perf-budget.js",
+    "build:portals": "node scripts/build-portals.mjs",
+    "test:portals": "node scripts/portal-check.js",
     "test:net": "node scripts/net-test.mjs",
     "test:netpage": "node scripts/net-page-check.js",
     "test:turn": "node scripts/view-turn.js",

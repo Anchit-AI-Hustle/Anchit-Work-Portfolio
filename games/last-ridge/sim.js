@@ -468,7 +468,6 @@ function spawnPoint(W, c) {
   }
   return best || [0, 0];
 }
-function faceCenter(W, x, z) { return Math.atan2(x - 0, z - 0); }
 
 /* ================================================================ the world */
 export function newWorld(cfg, save) {
@@ -858,7 +857,6 @@ function setStance(c, s) {
   if (s === 'stand' && !canStand(c)) return;
   c.stance = s;
 }
-let WREF = null;
 function canStand(c) { return true; }
 
 /* ================================================================ weapons */

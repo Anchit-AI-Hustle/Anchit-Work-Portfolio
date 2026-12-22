@@ -1042,7 +1042,6 @@ function createFX(scene) {
 }
 const rand = (a) => (Math.random() - 0.5) * a;
 const chance = (p) => Math.random() < p * (FX ? FX.density : 1);
-const CONF = ['#ffffff', '#ffd36a'];
 function burst(x, y, z, n, speed, cols, up, life) {
   for (let i = 0; i < n * FX.density; i++) {
     const a = Math.random() * TAU, e = Math.random() * 1.2 - 0.2, s = speed * (0.4 + Math.random() * 0.8);

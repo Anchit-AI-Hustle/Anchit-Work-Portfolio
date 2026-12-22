@@ -149,88 +149,125 @@
     };
   }
 
-  /* ------------------------------------------------- CrazyGames SDK v3 stubs */
-  // Clean, zero-dependency hook layer for portal integration (CrazyGames / Poki).
-  // Forwards to window.CrazyGames.SDK when present; safe no-op offline.
-  function createCrazyGamesHooks(sfx, arcRef) {
-    const getSdk = () => (window.CrazyGames && window.CrazyGames.SDK) || null;
+  /* ------------------------------------------------------- portal ad SDKs */
+  // One hook layer for the web game portals that pay from ads: CrazyGames
+  // (SDK v3), Poki and GameDistribution. A portal build (scripts/build-portals.mjs)
+  // sets window.ARCADE_PORTAL and loads that portal's SDK; on the site none is
+  // set and every hook is a no-op. Ads only run at a natural break (before a
+  // round starts or restarts, never mid-play), with the game's sound off and
+  // its input ignored until the break ends. Each portal limits how often an ad
+  // is actually shown, so asking at every break is what their guides ask for.
+  //   CrazyGames: docs.crazygames.com/sdk  (init, game.gameplayStart/Stop,
+  //     game.happytime, ad.requestAd('midgame', {adStarted, adFinished, adError}))
+  //   Poki: developers.poki.com/guide/sdk-html5  (init, gameLoadingFinished,
+  //     gameplayStart/Stop, commercialBreak() -> Promise)
+  //   GameDistribution: its HTML5 SDK guide  (GD_OPTIONS.onEvent
+  //     SDK_GAME_PAUSE / SDK_GAME_START, gdsdk.showAd())
+  function createPortalHooks(sfx, arcRef) {
+    const which = () => {
+      const named = String(window.ARCADE_PORTAL || '').toLowerCase();
+      if (named) return named;
+      if (window.CrazyGames && window.CrazyGames.SDK) return 'crazygames';
+      return '';
+    };
+    const cg = () => (window.CrazyGames && window.CrazyGames.SDK) || null;
+    const poki = () => window.PokiSDK || null;
+    const gd = () => (typeof window.gdsdk !== 'undefined' ? window.gdsdk : null);
+    const safe = (fn) => { try { return fn(); } catch (e) { return undefined; } };
     let playing = false;
     let adOpen = false;
-    const callGame = (fn) => {
-      const sdk = getSdk();
-      if (sdk && sdk.game && typeof sdk.game[fn] === 'function') {
-        try { sdk.game[fn](); } catch (e) { /* safe stub */ }
-      }
+    let breaks = 0;
+    let ready = Promise.resolve(false);
+    let gdResume = null;
+    let mutedForAd = false;
+    const muteForAd = () => { if (mutedForAd) return; mutedForAd = !sfx.muted; sfx.suspend(); };
+    const unmuteAfterAd = () => { if (mutedForAd && !sfx.muted && arcRef && arcRef.state === 'play') sfx.resume(); mutedForAd = false; };
+    // GameDistribution reports its ads as events (index.html forwards them here).
+    window.__arcadePortalEvent = (name) => {
+      if (name === 'SDK_GAME_PAUSE') { adOpen = true; muteForAd(); }
+      else if (name === 'SDK_GAME_START') { adOpen = false; unmuteAfterAd(); if (gdResume) { const r = gdResume; gdResume = null; r(); } }
     };
     const hooks = {
-      isPortal: () => !!getSdk(),
+      get portal() { return which(); },
+      isPortal: () => !!which(),
+      get adOpen() { return adOpen; },
       init() {
-        const sdk = getSdk();
-        if (sdk && typeof sdk.init === 'function') {
-          try { return Promise.resolve(sdk.init()); } catch (e) { return Promise.resolve(false); }
+        const p = which();
+        if (p === 'crazygames' && cg() && typeof cg().init === 'function') {
+          ready = Promise.resolve(safe(() => cg().init())).then(() => true, () => false);
+        } else if (p === 'poki' && poki() && typeof poki().init === 'function') {
+          ready = Promise.resolve(safe(() => poki().init())).then(() => { safe(() => poki().gameLoadingFinished()); return true; }, () => { safe(() => poki().gameLoadingFinished()); return false; });
+        } else {
+          ready = Promise.resolve(p === 'gamedistribution');
         }
-        return Promise.resolve(false);
+        return ready;
       },
       gameplayStart() {
         if (playing) return;
         playing = true;
-        callGame('gameplayStart');
+        const p = which();
+        if (p === 'crazygames') safe(() => cg().game.gameplayStart());
+        else if (p === 'poki') safe(() => poki().gameplayStart());
       },
       gameplayStop() {
         if (!playing) return;
         playing = false;
-        callGame('gameplayStop');
+        const p = which();
+        if (p === 'crazygames') safe(() => cg().game.gameplayStop());
+        else if (p === 'poki') safe(() => poki().gameplayStop());
       },
-      happytime() {
-        callGame('happytime');
+      happytime() { if (which() === 'crazygames') safe(() => cg().game.happytime()); },
+      // Should the next round start wait for a break? Never on the site. On
+      // CrazyGames the very first start is left alone (the portal shows its own
+      // ad before the game loads); Poki and GameDistribution ask at every start.
+      wantsBreak() {
+        const p = which();
+        if (!p || adOpen) return false;
+        if (p === 'crazygames') return !!(arcRef && arcRef.__startedOnce);
+        return p === 'poki' || p === 'gamedistribution';
       },
+      // A midgame break: resolves when the ad is over, failed or never filled.
+      adBreak() {
+        const p = which();
+        breaks++;
+        if (!p || adOpen) return Promise.resolve(false);
+        const finish = (shown) => { adOpen = false; unmuteAfterAd(); return shown; };
+        return ready.then(() => new Promise((resolve) => {
+          let settled = false;
+          const done = (shown) => { if (settled) return; settled = true; clearTimeout(guard); resolve(finish(!!shown)); };
+          // A break never holds the game forever: if a portal stops answering, play on.
+          const guard = setTimeout(() => done(false), 45000);
+          if (p === 'crazygames' && cg() && cg().ad && typeof cg().ad.requestAd === 'function') {
+            safe(() => cg().ad.requestAd('midgame', {
+              adStarted() { adOpen = true; muteForAd(); },
+              adFinished() { done(true); },
+              adError() { done(false); },
+            }));
+          } else if (p === 'poki' && poki() && typeof poki().commercialBreak === 'function') {
+            adOpen = true; muteForAd();
+            Promise.resolve(safe(() => poki().commercialBreak())).then(() => done(true), () => done(false));
+          } else if (p === 'gamedistribution' && gd() && typeof gd().showAd === 'function') {
+            gdResume = () => done(true);
+            const r = safe(() => gd().showAd());
+            if (r && typeof r.then === 'function') r.then(() => { if (!adOpen) done(true); }, () => done(false));
+            else setTimeout(() => { if (!adOpen) done(false); }, 1500);
+          } else {
+            done(false);
+          }
+        }));
+      },
+      // Kept for callers of the earlier CrazyGames-only hooks.
       requestMidgameAd(cb) {
         cb = cb || {};
-        const sdk = getSdk();
-        if (!sdk || !sdk.ad || typeof sdk.ad.requestAd !== 'function' || adOpen) {
-          if (cb.adFinished) cb.adFinished();
-          return;
-        }
-        adOpen = true;
-        const prevMuted = sfx.muted;
-        sfx.suspend();
-        try {
-          sdk.ad.requestAd('midgame', {
-            adStarted() { if (cb.adStarted) cb.adStarted(); },
-            adFinished() { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adFinished) cb.adFinished(); },
-            adError(err) { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adError) cb.adError(err); if (cb.adFinished) cb.adFinished(); },
-          });
-        } catch (e) {
-          adOpen = false;
-          if (!prevMuted) sfx.resume();
-          if (cb.adFinished) cb.adFinished();
-        }
+        if (!which()) { if (cb.adFinished) cb.adFinished(); return; }
+        if (cb.adStarted) cb.adStarted();
+        hooks.adBreak().then(() => { if (cb.adFinished) cb.adFinished(); });
       },
-      requestRewardedAd(cb) {
-        cb = cb || {};
-        const sdk = getSdk();
-        if (!sdk || !sdk.ad || typeof sdk.ad.requestAd !== 'function' || adOpen) {
-          if (cb.adError) cb.adError('unavailable');
-          return;
-        }
-        adOpen = true;
-        const prevMuted = sfx.muted;
-        sfx.suspend();
-        try {
-          sdk.ad.requestAd('rewarded', {
-            adStarted() { if (cb.adStarted) cb.adStarted(); },
-            adFinished() { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adFinished) cb.adFinished(); },
-            adError(err) { adOpen = false; if (!prevMuted) sfx.resume(); if (cb.adError) cb.adError(err); },
-          });
-        } catch (e) {
-          adOpen = false;
-          if (!prevMuted) sfx.resume();
-          if (cb.adError) cb.adError(e);
-        }
-      },
-      get state() { return { playing, adOpen, portal: !!getSdk(), slug: arcRef ? arcRef.slug : '' }; },
+      requestRewardedAd(cb) { cb = cb || {}; if (cb.adError) cb.adError('unavailable'); },
+      get state() { return { playing, adOpen, portal: which(), slug: arcRef ? arcRef.slug : '' }; },
     };
     window.CrazyGamesHooks = hooks;
+    window.ArcadePortal = hooks;
     return hooks;
   }
 
@@ -408,13 +445,17 @@
     const sysReduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const reducedMotion = prefs.motion === 'reduced' || (prefs.motion !== 'full' && sysReduced);
 
+    // A portal build (scripts/build-portals.mjs) runs inside the portal's own
+    // page: no links back to this site, no share links and no global boards.
+    const onPortal = !!String(window.ARCADE_PORTAL || '');
     // Chrome
     document.body.classList.add('arcade');
+    if (onPortal) document.body.classList.add('arc-portal');
     const app = document.createElement('div');
     app.className = 'arc-app';
     app.innerHTML =
       '<header class="arc-bar">' +
-        '<a class="arc-back" href="/games" aria-label="All games">' + ICON.back + '<span>Games</span></a>' +
+        (onPortal ? '' : '<a class="arc-back" href="/games" aria-label="All games">' + ICON.back + '<span>Games</span></a>') +
         '<div class="arc-title"><b>' + esc(opts.title || 'Game') + '</b>' + (opts.genre ? '<span>' + esc(opts.genre) + '</span>' : '') + '</div>' +
         '<div class="arc-tools">' +
           '<button class="arc-tool" type="button" data-arc="help" aria-label="How to play and controls">' + ICON.help + '</button>' +
@@ -498,7 +539,7 @@
       challengeScore: challengeNum,
       burst, clamp, lerp, rng, store, esc,
     };
-    const sdk = createCrazyGamesHooks(sfx, arc);
+    const sdk = createPortalHooks(sfx, arc);
     arc.sdk = sdk;
     sdk.init();
     // Shared safe zone so in-game HUD never sits under the stick and pads.
@@ -752,6 +793,7 @@
         '<div class="arc-actions"></div>';
       const actions = card.querySelector('.arc-actions');
       (p.actions || []).forEach((a) => {
+        if (a.href && onPortal) return;
         const el = document.createElement(a.href ? 'a' : 'button');
         el.className = 'arc-btn' + (a.primary ? ' primary' : '');
         el.textContent = a.label;
@@ -826,7 +868,22 @@
         } else if (!on && wake && wake !== 'pending') { wake.release().catch(() => {}); wake = null; }
       } catch (e) { wake = null; }
     };
+    // On a portal a round may wait for an ad break first (see createPortalHooks);
+    // on the site this calls straight through, the same tick.
+    let breakPending = false;
     arc.start = (startOpts) => {
+      if (breakPending || sdk.adOpen) return;
+      if (sdk.wantsBreak()) {
+        breakPending = true; input.clear();
+        // A restart pressed mid-round freezes the round behind the ad.
+        if (arc.state === 'play') { arc.state = 'pause'; paintPause(); keepAwake(false); sdk.gameplayStop(); }
+        sdk.adBreak().then(() => { breakPending = false; input.clear(); beginRound(startOpts); });
+        return;
+      }
+      beginRound(startOpts);
+    };
+    const beginRound = (startOpts) => {
+      arc.__startedOnce = true;
       const instant = !!(startOpts && startOpts.instant);
       if (!instant) arc.fade(); else { clearTimeout(veilTimer); veilEl.classList.remove('on'); }
       arc.hidePanel(instant); input.clear(); arc.time = 0; arc.state = 'play'; paintPause(); sfx.unlock(); sfx.resume(); keepAwake(true);
@@ -904,7 +961,7 @@
         actions: [{ label: 'Resume', primary: true, on: arc.resume }, { label: 'Restart', on: arc.restart }, { label: 'Quit to menu', on: () => arc.menu() }],
       });
     };
-    arc.resume = () => { if (arc.state !== 'pause') return; arc.hidePanel(true); input.clear(); arc.state = 'play'; paintPause(); applyTouchStyle(); sfx.resume(); keepAwake(true); sdk.gameplayStart(); if (opts.onResume) opts.onResume(arc); };
+    arc.resume = () => { if (arc.state !== 'pause' || breakPending) return; arc.hidePanel(true); input.clear(); arc.state = 'play'; paintPause(); applyTouchStyle(); sfx.resume(); keepAwake(true); sdk.gameplayStart(); if (opts.onResume) opts.onResume(arc); };
 
     /* settings: one panel for every game, kept per player */
     arc.settings = () => {
@@ -1082,7 +1139,7 @@
       }
       const restartHint = !arc.touchMode ? '<div class="arc-quick-controls">Press R or Space to restart instantly</div>' : '';
       const actions = [{ label: o.again || 'Play again', primary: true, on: arc.restart }];
-      if (posted !== null) actions.push({ label: 'Challenge a friend', on: () => arc.shareChallenge(posted) });
+      if (posted !== null && !onPortal) actions.push({ label: 'Challenge a friend', on: () => arc.shareChallenge(posted) });
       actions.push({ label: 'All games', href: '/games' });
       arc.panel({
         kind: 'over',
@@ -1093,7 +1150,7 @@
     };
 
     /* global boards (see the header): all of it async, none of it in the way */
-    const boardOn = opts.leaderboard !== false && typeof fetch === 'function';
+    const boardOn = opts.leaderboard !== false && !onPortal && typeof fetch === 'function';
     const board = { netP: null, runP: null, runMode: null, period: store.get('arcade.lb.period', 'week'), seq: 0, last: null };
     const loadNet = () => {
       if (board.netP) return board.netP;

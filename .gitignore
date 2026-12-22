@@ -50,3 +50,6 @@ __pycache__/
 graphify-out/
 .antigravity/
 Claude outputs/
+
+# Portal packages (npm run build:portals)
+dist-portals/
