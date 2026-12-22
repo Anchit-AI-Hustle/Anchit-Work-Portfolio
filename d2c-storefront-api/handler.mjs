@@ -1,6 +1,6 @@
 /* NOOKMORPH order API.
  *
- * Runs in the Cloudflare Worker (worker.js) on /d2c-storefront/api/*, so the
+ * Runs in the Cloudflare Worker (worker.js) under the store's /api path, so the
  * storefront's checkout has a server behind it. Three rules this file exists
  * to enforce:
  *
@@ -16,7 +16,8 @@
  * Storage is D1 (binding ORDERS_DB). The schema is created on first use, so a
  * deploy never needs a separate migration step.
  */
-import { products, coupons, shippingRules } from '../d2c-storefront-src/data.mjs';
+import { products, coupons, shippingRules, setsNeeded, measurementError } from '../d2c-storefront-src/data.mjs';
+import { site } from '../nookmorph.config.mjs';
 
 const API_BASE = 'https://api.razorpay.com/v1';
 const CURRENCY = 'INR';
@@ -86,6 +87,16 @@ const SCHEMA = [
      detail TEXT
    )`,
   `CREATE INDEX IF NOT EXISTS order_events_order ON order_events (order_id)`,
+  `CREATE TABLE IF NOT EXISTS messages (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     created_at TEXT NOT NULL,
+     topic TEXT NOT NULL,
+     name TEXT NOT NULL,
+     email TEXT NOT NULL,
+     order_ref TEXT,
+     body TEXT NOT NULL,
+     status TEXT NOT NULL DEFAULT 'open'
+   )`,
 ];
 
 let schemaReady = false;
@@ -137,21 +148,22 @@ function priceCart(rawItems, couponCode, method) {
     if (!product) return { error: `That design is not in the catalogue: ${sku || 'unknown'}.` };
     const qty = Math.floor(Number(raw && raw.qty));
     if (!Number.isFinite(qty) || qty < 1 || qty > MAX_QTY) return { error: `Quantity for ${product.name} must be 1 to ${MAX_QTY}.` };
-    const measurements = {};
+    // Only the measurements this design asks for, each inside the range it can
+    // be made in. A part cut to a missing number is scrap.
     const given = (raw && raw.measurements) || {};
-    for (const [k, v] of Object.entries(given)) {
-      const key = text(k, 60);
-      const val = text(v, 20);
-      if (key && val) measurements[key] = val;
-    }
-    if (Object.keys(measurements).length === 0) return { error: `Measurements are missing for ${product.name}.` };
+    const wrong = measurementError(product, given);
+    if (wrong) return { error: wrong };
+    const measurements = {};
+    for (const f of product.fields) measurements[f.label] = text(given[f.label], f.type === 'text' ? 300 : 12);
+    const sets = setsNeeded(product, measurements);
+    const finish = product.finishes.find((x) => x.name === text(raw && raw.finish, 40)) || product.finishes[0];
     items.push({
       sku: product.sku,
-      name: product.name,
+      name: sets > 1 ? `${product.name} (${sets} sets)` : product.name,
       qty,
-      unitPrice: product.price,
-      lineTotal: product.price * qty,
-      finish: text(raw && raw.finish, 40) || 'PLA matte',
+      unitPrice: product.price * sets,
+      lineTotal: product.price * sets * qty,
+      finish: finish.name,
       measurements,
     });
   }
@@ -265,6 +277,15 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+/* ---------------- workshop stages ---------------- */
+/* What the workshop has actually done with an order. The owner sets it from the
+ * business workspace; the shopper reads it on the order page. */
+export const STAGES = ['received', 'measured', 'making', 'checked', 'packed', 'dispatched', 'delivered', 'returned'];
+const stageOf = (events) => {
+  const last = events.filter((e) => e.type === 'stage').pop();
+  return last ? last.detail.split(' · ')[0] : 'received';
+};
+
 /* ---------------- views ---------------- */
 function statusLabel(status) {
   return {
@@ -331,6 +352,7 @@ function publicOrder(order) {
       status: row.rzp_payment_status,
       paidAt: row.paid_at,
     },
+    stage: stageOf(events),
     events: events.map((e) => ({ at: e.ts, type: e.type, detail: e.detail })),
   };
 }
@@ -627,14 +649,72 @@ async function handleWebhook(request, env) {
   return json({ ok: true, ignored: true });
 }
 
+/* ---------------- contact ---------------- */
+const TOPICS = ['question', 'order', 'complaint', 'trade'];
+async function handleContact(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return fail('Expected a JSON body.'); }
+  body = body || {};
+  // A field people cannot see. Only a script fills it in.
+  if (text(body.website, 20)) return json({ ok: true });
+  const name = text(body.name, 120), email = text(body.email, 160), message = text(body.message, 2000);
+  const topic = TOPICS.includes(body.topic) ? body.topic : 'question';
+  if (name.length < 2) return fail('Add your name so we know who to answer.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('That email address does not look right.');
+  if (message.length < 10) return fail('Tell us a little more, at least a sentence.');
+  const db = env.ORDERS_DB;
+  await ensureSchema(db);
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString();
+  const recent = await db.prepare('SELECT COUNT(*) AS c FROM messages WHERE created_at > ?').bind(hourAgo).first();
+  if (recent && recent.c >= 40) return fail('The inbox is busy right now. Try again in an hour.', 429);
+  await db.prepare('INSERT INTO messages (created_at, topic, name, email, order_ref, body) VALUES (?,?,?,?,?,?)')
+    .bind(nowIso(), topic, name, email, text(body.order, 40) || null, message).run();
+  return json({ ok: true });
+}
+
+/* ---------------- orders desk (owner only) ---------------- */
+/* Called by the business workspace after it has verified the session. It is not
+ * reachable from the public router below. */
+export async function ordersDesk(env) {
+  const db = env.ORDERS_DB;
+  await ensureSchema(db);
+  const rows = (await db.prepare('SELECT id FROM orders ORDER BY created_at DESC LIMIT 100').all()).results || [];
+  const orders = [];
+  for (const { id } of rows) {
+    const o = await loadOrder(db, id, null);
+    orders.push({ ...publicOrder(o), customer: { name: o.row.customer_name, email: o.row.email, phone: o.row.phone }, shipTo: o.address });
+  }
+  const messages = (await db.prepare('SELECT * FROM messages ORDER BY id DESC LIMIT 100').all()).results || [];
+  return { ok: true, stages: STAGES, orders, messages };
+}
+
+export async function ordersDeskUpdate(env, body) {
+  const db = env.ORDERS_DB;
+  await ensureSchema(db);
+  if (body && body.message) {
+    await db.prepare('UPDATE messages SET status = ? WHERE id = ?').bind(body.done ? 'done' : 'open', Number(body.message)).run();
+    return { ok: true };
+  }
+  const ref = text(body && body.ref, 40), stage = text(body && body.stage, 20);
+  if (!STAGES.includes(stage)) return { ok: false, error: 'Unknown stage.' };
+  const row = await db.prepare('SELECT status FROM orders WHERE id = ?').bind(ref).first();
+  if (!row) return { ok: false, error: 'No such order.' };
+  // Nothing is made on an unpaid order. Cash orders are the one exception.
+  if (!['paid', 'cod_placed'].includes(row.status)) return { ok: false, error: 'That order is not paid, so it cannot move.' };
+  const note = text(body && body.note, 120);
+  await db.prepare('INSERT INTO order_events (order_id, ts, type, detail) VALUES (?,?,?,?)').bind(ref, nowIso(), 'stage', stage + (note ? ' · ' + note : '')).run();
+  return { ok: true };
+}
+
 /* ---------------- router ---------------- */
 export async function handleStorefrontApi(request, env, ctx) {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/^\/d2c-storefront\/api/, '').replace(/\/+$/, '') || '/';
+  const path = url.pathname.slice((site.base + '/api').length).replace(/\/+$/, '') || '/';
 
   if (!env || !env.ORDERS_DB) return fail('The order store is not connected to this deployment.', 503);
 
   if (path === '/config' && request.method === 'GET') return handleConfig(env);
+  if (path === '/contact' && request.method === 'POST') return handleContact(request, env);
   if (path === '/order' && request.method === 'POST') return handleCreateOrder(request, env);
   if (path === '/order/verify' && request.method === 'POST') return handleVerify(request, env);
   if (path === '/order' && request.method === 'GET') return handleGetOrder(request, env, url);

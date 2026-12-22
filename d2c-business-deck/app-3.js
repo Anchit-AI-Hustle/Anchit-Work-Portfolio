@@ -25,7 +25,7 @@
       }).join('');
     });
     table += '</tbody></table></div>';
-    html += panel('Per-order build', table, 'At ' + money(scen().aov) + ' customer price');
+    html += panel('Per-order build', table, 'At ' + money(aovNow().aov) + ' customer price');
 
     var bridge = '<div class="tbl-wrap"><table><thead><tr><th>Bridge</th><th class="r">₹</th><th class="r">Running</th></tr></thead><tbody>';
     var run = u.price;
@@ -65,7 +65,7 @@
       kpi('Contribution at this price', money(u.contributionAfterMarketing), 'After acquisition', 'derived', cls(u.contributionAfterMarketing)) +
       '</div>';
 
-    var probe = [799, 899, 999, 1099, 1199, 1299];
+    var probe = [499, 599, 699, 799, 899, 999];
     if (probe.indexOf(Number(inp.price.price)) < 0) probe.push(Number(inp.price.price));
     probe.sort(function (a, b) { return a - b; });
     var grid = E.driver(state.inputs, scen(), 'price.price', probe);
@@ -80,7 +80,7 @@
         D.pricing.coupons.map(function (c) { return '<tr><td class="num"><b>' + esc(c.code) + '</b></td><td>' + esc(c.rule) + '</td><td>' + badge(c.kind) + '</td></tr>'; }).join('') +
         '</tbody></table></div><p class="small muted" style="margin-top:10px"><b>Stacking:</b> ' + esc(D.pricing.stacking) + '</p>') +
       panel('Rules that protect margin', '<ul class="clean">' +
-        ['One code per order, never two', 'A discount code cannot combine with bundle pricing on the same item', 'Free shipping starts at ₹499, above the ₹999 hero price, so it is a basket builder not a giveaway', 'COD capped at ₹2,000 order value with a ₹35 fee, because COD drives RTO', 'No countdown timers and no fake scarcity: urgency only from real stock or a real offer end date'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', '', 'tight') +
+        ['One code per order, never two', 'A discount code cannot combine with bundle pricing on the same item', 'Free shipping starts at ₹499, so it only builds baskets for the ₹299 to ₹449 designs; the ₹999 hero already ships free and the cost is in its margin', 'Cash on delivery capped at ₹2,000. The ₹35 fee should become a prepaid saving: extra cash charges are under a government probe', 'No countdown timers and no fake scarcity: urgency only from real stock or a real offer end date'].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', '', 'tight') +
       '</div>';
 
     html += '<div style="margin-top:14px">' + panel('Gifts and loyalty', '<p class="small muted">' + esc(D.pricing.gifts.note) + '</p><div class="row"><span class="lbl">Repeat purchase rate assumed in the model<small>Affects nothing until repeat revenue is modelled separately</small></span>' + inputNum('demand.repeatRatePct', state.demand.repeatRatePct, { min: 0, max: 60, step: 1 }) + '</div>', '', 'tight') + '</div>';
@@ -133,7 +133,7 @@
 
     var mixRows = chans.map(function (k) {
       var c = E.channels()[k];
-      var u = E.unit(state.inputs, { price: aovNow().aov, channel: k, returnPct: sc.returnPct, rtoPct: sc.rtoPct, codSharePct: sc.codSharePct, cac: sc.cac });
+      var u = E.unit(state.inputs, { price: aovNow().aov, channel: k, returnPct: sc.returnPct, rtoPct: rtoNow(), codSharePct: sc.codSharePct, cac: sc.cac });
       return '<tr><td><b>' + esc(c.label) + '</b></td><td class="r">' + inputNum('scenarios.' + state.scenario + '.channel.' + k, sc.channel[k], { min: 0, max: 100, step: 5 }) + '%</td>' +
         '<td class="r num">' + money(u.realisedRevenue) + '</td><td class="r num">' + money(u.variableCost) + '</td>' +
         '<td class="r num ' + cls(u.contributionAfterMarketing) + '">' + money(u.contributionAfterMarketing) + '</td>' +
@@ -160,19 +160,20 @@
   tab('revenue', 'Revenue & collections', function () {
     var p = proj(), inp = state.inputs;
     var gstTotal = p.totals.grossSales - p.totals.netRevenue;
-    var receivables = (p.rows[11].grossSales / inp.capacity.daysPerMonth) * inp.workingCapital.marketplacePayoutDays * (scen().channel.marketplace || 0) / 100;
+    var receivables = p.rows[11].receivables;
     var html = '<h1>Revenue and collections</h1><p class="lede">Gross sales, GST that belongs to the government, and the cash that arrives later than the order.</p>';
     html += '<div class="grid g4" style="margin-bottom:14px">' +
       kpi('Gross sales, 12m', compact(p.totals.grossSales), 'Incl. GST', 'derived') +
       kpi('Net revenue, 12m', compact(p.totals.netRevenue), 'Ex-GST', 'derived') +
       kpi('GST collected', compact(gstTotal), 'A liability, not income', 'derived') +
-      kpi('Receivables at M12', compact(receivables), 'Marketplace payouts in transit', 'derived') +
+      kpi('Receivables at M12', compact(receivables), 'Marketplace payouts and cash the courier still holds', 'derived') +
       '</div>';
     html += panel('Monthly revenue', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Orders</th><th class="r">AOV</th><th class="r">Gross ₹</th><th class="r">GST ₹</th><th class="r">Net ₹</th><th class="r">Cumulative net ₹</th></tr></thead><tbody>' +
       (function () { var cum = 0; return p.rows.map(function (r) { cum += r.netRevenue; return '<tr><td>M' + r.month + '</td><td class="r num">' + num(r.orders) + '</td><td class="r num">' + money(r.aov) + '</td><td class="r num">' + money(r.grossSales) + '</td><td class="r num dim">' + money(r.gst) + '</td><td class="r num">' + money(r.netRevenue) + '</td><td class="r num">' + money(cum) + '</td></tr>'; }).join(''); })() +
       '</tbody><tfoot><tr><td>Total</td><td class="r num">' + num(p.totals.orders) + '</td><td></td><td class="r num">' + money(p.totals.grossSales) + '</td><td class="r num">' + money(gstTotal) + '</td><td class="r num">' + money(p.totals.netRevenue) + '</td><td></td></tr></tfoot></table></div>', '', 'tight');
     html += '<div class="grid g2" style="margin-top:14px">' +
       panel('Collection terms', '<div class="row"><span class="lbl">Marketplace payout lag<small>Days after dispatch</small></span>' + inputNum('inputs.workingCapital.marketplacePayoutDays', inp.workingCapital.marketplacePayoutDays, { min: 0, max: 45, step: 1 }) + '</div>' +
+        '<div class="row"><span class="lbl">Courier pays cash orders after<small>Days, an assumption until a contract exists</small></span>' + inputNum('inputs.workingCapital.codRemitDays', inp.workingCapital.codRemitDays, { min: 0, max: 45, step: 1 }) + '</div>' +
         '<div class="row"><span class="lbl">GST remittance lag<small>Months between collection and payment</small></span>' + inputNum('inputs.workingCapital.gstRemitLagMonths', inp.workingCapital.gstRemitLagMonths, { min: 0, max: 3, step: 1 }) + '</div>', '', 'tight') +
       panel('Reality check', '<p class="small muted">No payment gateway account is connected, so nothing here has been collected. Prepaid orders settle in days; marketplace settlements and COD remittances take longer, which is why receivables sit in working capital rather than being assumed away.</p>', '', 'tight') +
       '</div>';
@@ -189,20 +190,20 @@
     var html = '<h1>Returns, refunds and COD RTO</h1><p class="lede">A fit product that arrives wrong is a return twice: the parcel comes back and the customer does not. These are the lines that decide whether COD is affordable.</p>';
     html += '<div class="grid g4" style="margin-bottom:14px">' +
       kpi('Return rate', pc(sc.returnPct), 'Scenario input', 'assumption') +
-      kpi('RTO rate', pc(sc.rtoPct), 'Failed delivery share', 'assumption') +
+      kpi('Failed deliveries', pc(rtoNow()), 'From the cash share and both rates', 'derived') +
       kpi('Return + RTO cost / order', money(rtoCost + retCost), 'Blended across orders', 'derived') +
-      kpi('Monthly cost at M12', compact(monthly), p.rows[11].orders + ' orders', 'derived', 'warnc') +
+      kpi('Monthly cost at M12', compact(monthly), num(p.rows[11].orders) + ' orders', 'derived', 'warnc') +
       '</div>';
     html += '<div class="split">' +
       panel('Policy', '<ul class="clean">' +
         ['Free replacement when the printed part does not fit the measurements supplied, verified against the order record', 'Returns accepted within 7 days for unused items in original packaging', 'Refunds to the original payment method within 5 working days of inspection', 'COD orders refunded by bank transfer only, with the customer\'s account details collected once', 'No restocking fee on a fit failure caused by us; a restocking fee may apply to change-of-mind returns'].map(function (x) { return '<li>' + esc(x) + ' ' + badge('proposed') + '</li>'; }).join('') + '</ul>', '', 'tight') +
       panel('Drivers', '<div class="row"><span class="lbl">Return rate<small>Change of mind plus damage</small></span>' + inputNum('scenarios.' + state.scenario + '.returnPct', sc.returnPct, { min: 0, max: 30, step: 0.5 }) + '</div>' +
-        '<div class="row"><span class="lbl">RTO rate<small>COD and address failures</small></span>' + inputNum('scenarios.' + state.scenario + '.rtoPct', sc.rtoPct, { min: 0, max: 40, step: 0.5 }) + '</div>' +
+        rtoRows() +
         '<div class="row"><span class="lbl">COD share<small>Of all orders</small></span>' + inputNum('scenarios.' + state.scenario + '.codSharePct', sc.codSharePct, { min: 0, max: 100, step: 5 }) + '</div>' +
         '<div class="row"><span class="lbl">Reverse shipping<small>Per returned parcel</small></span>' + inputNum('inputs.returns.reverseShipping', inp.returns.reverseShipping, { min: 0, step: 5 }) + '</div>', '', 'tight') +
       '</div>';
-    var grid = E.sensitivity(state.inputs, sc, 'codSharePct', [0, 20, 40, 60, 80], 'rtoPct', [2, 5, 8, 12]);
-    html += '<div style="margin-top:14px">' + panel('Contribution per order, COD share × RTO rate', '<div class="tbl-wrap"><table><thead><tr><th>RTO ↓ / COD →</th>' + [0, 20, 40, 60, 80].map(function (x) { return '<th class="r">' + x + '%</th>'; }).join('') + '</tr></thead><tbody>' +
+    var grid = E.sensitivity(state.inputs, sc, 'codSharePct', [0, 20, 40, 60, 80], 'rtoCodPct', [10, 15, 24, 37]);
+    html += '<div style="margin-top:14px">' + panel('Contribution per order: how many pay cash × how many of those come back', '<div class="tbl-wrap"><table><thead><tr><th>Cash orders returned ↓ / cash share →</th>' + [0, 20, 40, 60, 80].map(function (x) { return '<th class="r">' + x + '%</th>'; }).join('') + '</tr></thead><tbody>' +
       grid.map(function (row) { return '<tr><td class="num">' + row[0].y + '%</td>' + row.map(function (c) { return '<td class="r num ' + cls(c.value) + '">' + money(c.value) + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</tbody></table></div>', '', 'tight') + '</div>';
     return html;

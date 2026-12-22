@@ -11,7 +11,7 @@
   /* ---------------- state ---------------- */
   function freshState() {
     return {
-      v: 1,
+      v: 2,
       tab: 'overview',
       scenario: 'base',
       showFormulas: false,
@@ -20,26 +20,46 @@
       skuGrams: {},
       skuPrices: {},
       demand: { sessions: 6000, conversionPct: 1.8, repeatRatePct: 0 },
+      day: { fdm: 6, laser: 2, vinyl: 3, stitch: 2, press: 1, cast: 1 },
+      box: { w: 450, d: 500, h: 60 },
+      method: 'fdm',
+      methodEdits: {},
       filters: { collection: 'All', status: 'All', q: '' },
       checked: {}
     };
   }
   var state = load();
+  var METHOD_DEFAULTS = JSON.stringify(D.methods);
+  function applyMethodEdits() {
+    var fresh = JSON.parse(METHOD_DEFAULTS);
+    D.methods.forEach(function (m, i) { Object.assign(m, fresh[i], (state.methodEdits || {})[m.key]); });
+  }
+  applyMethodEdits();
 
   function load() {
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return freshState();
       var s = JSON.parse(raw);
-      if (!s || s.v !== 1) return freshState();
+      if (!s || (s.v !== 1 && s.v !== 2)) return freshState();
+      if (s.v === 1) migrate(s);
       var base = freshState();
       // Merge so a new input added later still has a value.
       s.inputs = deepMerge(base.inputs, s.inputs || {});
       s.scenarios = deepMerge(base.scenarios, s.scenarios || {});
       s.demand = deepMerge(base.demand, s.demand || {});
       s.filters = deepMerge(base.filters, s.filters || {});
+      s.skuGrams = s.skuGrams || {}; s.skuPrices = s.skuPrices || {}; s.checked = s.checked || {};
+      s.day = deepMerge(base.day, s.day || {}); s.methodEdits = s.methodEdits || {}; s.box = deepMerge(base.box, s.box || {});
       return s;
     } catch (e) { return freshState(); }
+  }
+  /* Version 1 held one flat failed-delivery rate, far below any published
+   * figure. It is replaced by separate cash and prepaid rates. */
+  function migrate(s) {
+    s.v = 2;
+    if (s.inputs && s.inputs.returns) delete s.inputs.returns.rtoPct;
+    Object.keys(s.scenarios || {}).forEach(function (k) { delete s.scenarios[k].rtoPct; });
   }
   function deepMerge(base, over) {
     var out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
@@ -74,16 +94,16 @@
   /* ---------------- formatting ---------------- */
   var inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
   var inr2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  function money(v) { return '₹' + inr.format(Math.round(v || 0)); }
+  function money(v) { var r = Math.round(v || 0); return (r < 0 ? '−₹' : '₹') + inr.format(Math.abs(r)); }
   function money2(v) { return '₹' + inr2.format(v || 0); }
   function num(v) { return inr.format(Math.round(v || 0)); }
   function one(v) { return (Math.round((v || 0) * 10) / 10).toFixed(1); }
   function pc(v) { return one(v) + '%'; }
   function compact(v) {
-    var a = Math.abs(v || 0);
-    if (a >= 10000000) return '₹' + one(v / 10000000) + ' Cr';
-    if (a >= 100000) return '₹' + one(v / 100000) + ' L';
-    if (a >= 1000) return '₹' + one(v / 1000) + 'k';
+    var a = Math.abs(v || 0), s = v < 0 ? '−₹' : '₹';
+    if (a >= 10000000) return s + one(a / 10000000) + ' Cr';
+    if (a >= 100000) return s + one(a / 100000) + ' L';
+    if (a >= 1000) return s + one(a / 1000) + 'k';
     return money(v);
   }
   function cls(v) { return v > 0 ? 'pos' : v < 0 ? 'neg' : ''; }
@@ -161,7 +181,8 @@
   /* ---------------- derived accessors ---------------- */
   function scen() { return state.scenarios[state.scenario]; }
   function aovNow(key) { return E.effectiveAov(state.inputs, state.scenarios[key || state.scenario]); }
-  function unitNow(opts) { return E.unit(state.inputs, Object.assign({ price: aovNow().aov, returnPct: scen().returnPct, rtoPct: scen().rtoPct, codSharePct: scen().codSharePct, cac: scen().cac }, opts || {})); }
+  function rtoNow(key) { return E.rtoPct(state.inputs, state.scenarios[key || state.scenario]); }
+  function unitNow(opts) { return E.unit(state.inputs, Object.assign({ price: aovNow().aov, returnPct: scen().returnPct, rtoPct: rtoNow(), codSharePct: scen().codSharePct, cac: scen().cac }, opts || {})); }
   function proj(scenarioKey) { return E.projection(state.inputs, state.scenarios[scenarioKey || state.scenario]); }
   function blend(scenarioKey) { return E.blendedUnit(state.inputs, state.scenarios[scenarioKey || state.scenario]); }
   function fixedMonthly() { var f = state.inputs.fixed; return f.salaries + f.tech + f.office + f.other; }
@@ -185,7 +206,7 @@
     html += '<div class="note warn">' + badge('actual') + ' <b>No actuals exist.</b> No orders, no revenue, no customers, no supplier quotes. Figures marked ' + badge('assumption') + ' or ' + badge('estimate') + ' are planning values; ' + badge('target') + ' marks a threshold to hit, not a result.</div>';
 
     html += '<div class="grid g4" style="margin-bottom:14px">' +
-      kpi('Orders, month 1', num(rows[0].orders), 'Base scenario, ' + pc(scen().growthPct) + ' monthly growth', 'assumption') +
+      kpi('Orders, month 1', num(rows[0].orders), esc(scen().label) + ' scenario, ' + pc(scen().growthPct) + ' monthly growth', 'assumption') +
       kpi('Gross sales, 12 months', compact(yearRevenue), money(yearRevenue), 'derived') +
       kpi('Contribution after marketing', compact(p.totals.contributionAfterMarketing), pc((p.totals.contributionAfterMarketing / p.totals.netRevenue) * 100) + ' of net revenue', 'derived', cls(p.totals.contributionAfterMarketing)) +
       kpi('EBITDA, 12 months', compact(p.totals.ebitda), 'Before owner salary and tax', 'derived', cls(p.totals.ebitda)) +
@@ -201,7 +222,7 @@
     var comparison = ['conservative', 'base', 'aggressive'].map(function (k) {
       var pp = proj(k), bb = blend(k), sc = state.scenarios[k];
       return '<tr' + (k === state.scenario ? ' style="background:var(--panel-2)"' : '') + '>' +
-        '<td><b>' + esc(sc.label) + '</b><span class="sub">' + money(sc.aov) + ' AOV · CAC ' + money(sc.cac) + ' · ' + pc(sc.growthPct) + ' growth</span></td>' +
+        '<td><b>' + esc(sc.label) + '</b><span class="sub">' + money(aovNow(k).aov) + ' AOV · CAC ' + money(sc.cac) + ' · ' + pc(sc.growthPct) + ' growth</span></td>' +
         '<td class="r num">' + num(pp.rows[11].orders) + '</td>' +
         '<td class="r num">' + compact(pp.totals.grossSales) + '</td>' +
         '<td class="r num ' + cls(pp.totals.contributionAfterMarketing) + '">' + compact(pp.totals.contributionAfterMarketing) + '</td>' +
@@ -215,17 +236,18 @@
 
     // What the model actually says, computed not written.
     var insights = [];
+    insights.push('Failed deliveries are ' + pc(rtoNow()) + ' of dispatches at ' + pc(scen().codSharePct) + ' cash orders. At no cash orders they would be ' + pc(E.rtoPct(state.inputs, scen(), 0)) + ', worth ' + money(unitNow({ codSharePct: 0, rtoPct: E.rtoPct(state.inputs, scen(), 0) }).contributionAfterMarketing - unitNow().contributionAfterMarketing) + ' more on every delivered order.');
     var cons = proj('conservative'), agg = proj('aggressive');
-    if (!cons.breakEvenOrdersPerMonth) insights.push('The conservative case never breaks even: at ' + money(state.scenarios.conservative.aov) + ' AOV and ' + money(state.scenarios.conservative.cac) + ' CAC, contribution after marketing is ' + money(blend('conservative').contributionAfterMarketingPerOrder) + ' per order. Either acquisition gets cheaper or the price rises before that case is worth running.');
-    if (p.breakEvenOrdersPerMonth) insights.push('Base case needs ' + num(p.breakEvenOrdersPerMonth) + ' orders a month to cover ' + money(fixedMonthly()) + ' of fixed cost, and reaches that in month ' + (p.firstProfitableMonth || '—') + ' at ' + pc(scen().growthPct) + ' monthly growth.');
+    if (!cons.breakEvenOrdersPerMonth) insights.push('The conservative case never breaks even: at ' + money(aovNow('conservative').aov) + ' AOV and ' + money(state.scenarios.conservative.cac) + ' CAC, contribution after marketing is ' + money(blend('conservative').contributionAfterMarketingPerOrder) + ' per order. Either acquisition gets cheaper or the price rises before that case is worth running.');
+    if (p.breakEvenOrdersPerMonth) insights.push('The ' + scen().label.toLowerCase() + ' case needs ' + num(p.breakEvenOrdersPerMonth) + ' orders a month to cover ' + money(fixedMonthly()) + ' of fixed cost, and ' + (p.firstProfitableMonth ? 'first turns a profit in month ' + p.firstProfitableMonth : 'does not reach that within 12 months') + ' at ' + pc(scen().growthPct) + ' monthly growth.');
     if (p.fundingNeed > 0) insights.push('Cash bottoms out at ' + money(p.fundingNeed) + ' below zero in month ' + p.fundingNeedMonth + '. That is the amount to arrange before launch, not after.');
     if (p.capacityBound) insights.push('Capacity binds before the year is out: ' + num(p.unshippedTotal) + ' orders of demand cannot ship on the printers the plan owns, and closing that gap costs ' + money(p.capexTotal) + ' of printer capex, paid in cash even though it never touches EBITDA. The year ends with ' + p.printersEnd + ' printers.');
-    insights.push('Contribution per delivered order, blended across the channel mix, is ' + money(b.contribution) + ' before acquisition (' + pc(b.contributionMarginPct) + ' of net revenue) and ' + money(b.contributionAfterMarketingPerOrder) + ' after it.');
+    insights.push('Contribution per delivered order, blended across the channel mix, is ' + money(b.contributionPerOrder) + ' before acquisition (' + pc(b.marginPct) + ' of net revenue) and ' + money(b.contributionAfterMarketingPerOrder) + ' after it.');
     insights.push('The channel plan blends to a CAC of ' + money(E.planCac(state.inputs)) + '. This scenario assumes ' + money(scen().cac) + ', which is ' + (scen().cac < E.planCac(state.inputs) ? 'below that blend and therefore not credible without evidence' : 'at or above that blend') + '.');
     html += panel('What the model says', '<ul class="clean">' + insights.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>', 'Regenerated from the current inputs', '');
 
     html += '<div class="split" style="margin-top:14px">' +
-      panel('Gross sales by month, base case', chartBars(rows.map(function (r) { return { v: r.grossSales, label: 'Month ' + r.month, short: 'M' + r.month, text: money(r.grossSales) }; }), { label: 'Monthly gross sales', height: 130 }), '₹, incl. GST') +
+      panel('Gross sales by month, ' + scen().label.toLowerCase() + ' case', chartBars(rows.map(function (r) { return { v: r.grossSales, label: 'Month ' + r.month, short: 'M' + r.month, text: money(r.grossSales) }; }), { label: 'Monthly gross sales', height: 130 }), '₹, incl. GST') +
       panel('Cash balance by month', chartLine(rows.map(function (r) { return { v: r.cashClosing, label: 'Month ' + r.month, text: compact(r.cashClosing) }; }), { label: 'Cash balance', height: 130 }), 'Opening ' + compact(state.inputs.workingCapital.openingCash)) +
       '</div>';
 
@@ -243,5 +265,6 @@
   function countInputs() {
     var n = 0;
     (function walk(o) { Object.keys(o).forEach(function (k) { var v = o[k]; if (v && typeof v === 'object') walk(v); else n++; }); })(state.inputs);
-    return n + 3 * Object.keys(state.scenarios).length * 9;
+    Object.keys(state.scenarios).forEach(function (k) { n += Object.keys(state.scenarios[k]).length - 1; });
+    return n;
   }
