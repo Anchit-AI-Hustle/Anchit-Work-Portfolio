@@ -47,8 +47,8 @@ await emit('assets/store.css', css);
 await emit('assets/store.js', client);
 await emit('assets/viewer.js', viewer);
 await emit('assets/catalogue.js', catalogue);
+/* The font file carries its own copyright and OFL licence in its metadata. */
 await emit('assets/archivo.woff2', await readFile(join(src, 'fonts/archivo.woff2')));
-await emit('assets/OFL.txt', await readFile(join(src, 'fonts/OFL.txt')));
 await emit('assets/icon.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0f3d33"/><path d="M7 7h8v18H7zM17 7h8v8h-8z" fill="#eaf3e6"/><path d="M17 17h8v8h-8z" fill="#d3ee62"/></svg>');
 for (const f of await readdir(join(src, 'models'))) await emit('models/' + f, await readFile(join(src, 'models', f)));
 await emit('models/share.jpg', await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#0f3d33' } })
