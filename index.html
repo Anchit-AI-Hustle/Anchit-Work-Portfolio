@@ -15930,10 +15930,10 @@
       // Pages: the sidebar's own entries, in its order, with its labels.
       [].forEach.call(document.querySelectorAll('.sidebar-item[data-view]'), function (a) {
         var label = labelOf(a), v = a.getAttribute('data-view');
-        if (label) items.push({ group: 'Pages', label: label, run: function () { go(v); } });
+        if (label) items.push({ group: 'Pages', label: label, run: function () { a.click(); } });
       });
       var ct = labelOf(document.getElementById('sidebarContactToggle'));
-      if (ct) items.push({ group: 'Pages', label: ct, run: function () { go('contact'); } });
+      if (ct) items.push({ group: 'Pages', label: ct, run: function () { var contact = document.querySelector('.sidebar-subitem[data-view="contact"]'); if (contact) contact.click(); } });
       // Projects: each card's own heading, opening that card's own case study.
       [].forEach.call(document.querySelectorAll('#view-projects .builds-grid > .build-card'), function (card) {
         var h = card.querySelector('h3'), link = card.querySelector('[data-view^="project-"], a.btn.primary, a.btn');

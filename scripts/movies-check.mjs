@@ -214,6 +214,24 @@ if (!existsSync(meterManifestPath)) {
       }
     }
   }
+  const archivalAssets = manifest.asset_register?.archival_only_assets;
+  const expectedArchivalAsset = '/movies/meter-down/teaser.mp4';
+  if (!Array.isArray(archivalAssets) || archivalAssets.length !== 1 || archivalAssets[0] !== expectedArchivalAsset) {
+    fail('METER DOWN archival_only_assets must contain exactly ' + expectedArchivalAsset);
+  } else {
+    const asset = archivalAssets[0];
+    const file = localFile(asset, 'METER DOWN archival-only source');
+    if (file && /\.mp4$/i.test(asset) && statSync(file).size > 25 * 1024 * 1024) {
+      pass('METER DOWN oversized MP4 retained as archival source');
+    } else {
+      fail('METER DOWN archival-only asset must be a verified oversized MP4: ' + asset);
+    }
+    if (process.argv.includes('--built')) {
+      const publicCopy = path.join(ROOT, 'www', asset.replace(/^\/+/, ''));
+      if (existsSync(publicCopy)) fail('METER DOWN archival source leaked into public build: ' + asset);
+      else pass('METER DOWN archival source excluded from public build');
+    }
+  }
   if (manifest.asset_register?.existing_look_test) {
     localFile(manifest.asset_register.existing_look_test, 'METER DOWN existing look-test asset');
   }
