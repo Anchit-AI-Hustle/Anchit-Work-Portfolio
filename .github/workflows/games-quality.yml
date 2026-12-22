@@ -10,6 +10,8 @@ on:
       - 'scripts/games-catalog-check.js'
       - 'scripts/perf-budget.js'
       - 'scripts/games-posters.js'
+      - 'scripts/build-portals.mjs'
+      - 'scripts/portal-check.js'
       - 'scripts/no-em-dash.js'
       - 'package.json'
       - 'package-lock.json'
@@ -22,6 +24,8 @@ on:
       - 'scripts/games-catalog-check.js'
       - 'scripts/perf-budget.js'
       - 'scripts/games-posters.js'
+      - 'scripts/build-portals.mjs'
+      - 'scripts/portal-check.js'
       - 'scripts/no-em-dash.js'
       - 'package.json'
       - 'package-lock.json'
@@ -69,3 +73,11 @@ jobs:
         run: npm run test:games
       - name: Verify the 2D fallback on phone
         run: RENDERER=2d VP=phone npm run test:games
+      - name: Build the portal packages (CrazyGames, Poki, GameDistribution, plain)
+        run: npm run build:portals
+      # Poki asks for a break before every round, so every game runs there; the
+      # other builds share that code and are checked on the four flagships.
+      - name: Every portal package runs on its own, with ad breaks only between rounds
+        run: |
+          PORTALS=poki npm run test:portals
+          PORTALS=crazygames,gamedistribution,plain GAMES=kart-mela,nitro-goal,sultan-bay,last-ridge npm run test:portals
