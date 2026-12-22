@@ -79,6 +79,9 @@ try{
    if(slug==='gaana-study'){
     for(const img of await page.locator('.media-card.phone img').all()){
      await img.scrollIntoViewIfNeeded();
+     // A lazy image may not have started loading the instant it scrolls in;
+     // newer Chromium rejects decode() then instead of waiting, so wait for load.
+     await img.evaluate(el=>el.complete&&el.naturalWidth?null:new Promise((ok,bad)=>{el.addEventListener('load',ok,{once:true});el.addEventListener('error',()=>bad(new Error('Screenshot failed to load: '+el.src)),{once:true});}));
      await img.evaluate(el=>el.decode());
      assert(await img.evaluate(el=>el.naturalWidth>0),'Local audit screenshot must decode');
     }
