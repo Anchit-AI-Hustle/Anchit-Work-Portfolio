@@ -55,12 +55,13 @@ jobs:
         run: npm run build
       - name: Verify all 29 games and synchronized catalog order
         run: npm run test:games:catalog
+      # The performance budget opens pages in Chromium, so install it first.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
       - name: Verify performance budgets and copy constraints
         run: |
           npm run test:perf
           npm run test:nodash
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
       - name: Serve the built site
         run: |
           npx --yes serve -l 8099 www > /tmp/games-serve.log 2>&1 &
