@@ -60,5 +60,12 @@ jobs:
             node news-rag/sync-knowledge.mjs
             BASE=https://anchit-tandon.com CHECK_LIVE_API=1 npm run test:telecalling
           else
-            echo "Skipping Cloudflare deploy: CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret is not configured."
+            {
+              echo "## Cloudflare deployment blocked"
+              echo ""
+              echo "Required repository secrets are missing: CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ACCOUNT_ID."
+              echo "No deployment was attempted. Configure both secrets before treating this workflow as a deployment."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Cloudflare deployment skipped because CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ACCOUNT_ID is not configured."
+            exit 1
           fi
