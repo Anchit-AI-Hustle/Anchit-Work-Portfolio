@@ -5,8 +5,8 @@
  * from, the kill feed, squad radio, medals, the intro cards, the down cam and
  * the final killcam. Sized for a 390 px phone up to a 1440 px desktop.
  */
-import { CS, FACTIONS, STREAKS, MISSIONS } from './data.js';
-import { TAU, clamp, lerp, smooth01, toCX, toCZ, cw, cwz, markers, matchClock, curW, streakReady, spreadOf, teamCol, LESSONS, eyePos, ROADBLOCKS } from './sim.js';
+import { CS, FACTIONS, STREAKS } from './data.js';
+import { TAU, clamp, lerp, smooth01, markers, matchClock, curW, streakReady, spreadOf, teamCol, LESSONS, ROADBLOCKS } from './sim.js';
 
 export const F_MONO = '"JetBrains Mono", ui-monospace, monospace', F_DISP = 'Fraunces, "Times New Roman", serif', F_BODY = 'Inter, -apple-system, sans-serif';
 const INK = '#f4efe6', DIM = '#b3ab9f', GOLD = '#ffd36a', RED = '#ff6a4a', ALLY = FACTIONS[0].ui, FOE = FACTIONS[1].ui;
@@ -16,7 +16,6 @@ export function plate(g, x, y, w, h, r, a) { rr(g, x, y, w, h, r == null ? 8 : r
 const fmt = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function wrapLines(g, s, maxW) { const words = s.split(' '); const out = []; let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; }
 const P3 = { x: 0, y: 0, front: false };
-const _e = { x: 0, y: 0, z: 0 };
 
 /* ---------------------------------------------------------------- the radar */
 const MINI = new WeakMap();

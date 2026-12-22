@@ -885,7 +885,6 @@ function wireG(g, ax, ay, az, bx, by, bz, sag, r, c) {
     px = x; py = y; pz = z;
   }
 }
-const lampHeads = [];   // filled by the chunk builder: world positions of lamp heads per chunk
 
 function treeG(g, t, out) {
   const R = t.r * 2.6, h1 = hash2(t.x | 0, t.y | 0, 5);
@@ -2522,7 +2521,6 @@ function mkVeh(type, x, y, a, o) {
   V.push(v);
   return v;
 }
-const heading = (v) => ({ x: Math.cos(v.a), y: Math.sin(v.a) });
 const vSpeed = (v) => hyp(v.vx, v.vy);
 
 function stepVeh(v, dt) {
@@ -3675,11 +3673,9 @@ function populate() {
 
 /* ================================================================ world update, camera */
 const nightOf = (h) => { const s = Math.sin(PI * (h - 6) / 12); return clamp((0.18 - s) / 0.5, 0, 1); };
-const duskOf = (h) => { const s = Math.sin(PI * (h - 6) / 12); return Math.max(0, 1 - Math.abs(s - 0.03) / 0.3); };
 const hourText = (h) => { const hh = Math.floor(h) % 24, mm = Math.floor((h % 1) * 60), ap = hh >= 12 ? 'PM' : 'AM', h12 = hh % 12 === 0 ? 12 : hh % 12; return h12 + ':' + (mm < 10 ? '0' : '') + mm + ' ' + ap; };
 const RANKS = [[0, 'Pavement Rookie'], [500, 'Rickshaw Runner'], [1500, 'Street Hustler'], [3000, 'Bay Boss'], [6000, 'City Legend']];
 const rankOf = (cash) => { let r = RANKS[0]; for (const k of RANKS) if (cash >= k[0]) r = k; return r[1]; };
-const nextRank = (cash) => { for (const k of RANKS) if (cash < k[0]) return k; return null; };
 
 function updateWorld(dt, playing) {
   G.time += dt; G.hour = (G.hour + dt / 15) % 24; G.dayClock = (G.dayClock || 0) + dt / 15;
@@ -3948,7 +3944,6 @@ const RAMPS = [], SHELLS = [];
 
 /* ---- the mission runner */
 const MS = { m: null, i: -1, st: null, cd: 0, list: 'story', ents: [], spoke: null };
-const missionList = () => (G.mode === 'school' ? SB.LESSONS : SB.MISSIONS);
 function nextMission() {
   if (G.mode === 'school') return SAVE.lessons.indexOf('t1') >= 0 && G.schoolDone ? null : SB.LESSONS[0];
   if (G.mode !== 'story') return null;

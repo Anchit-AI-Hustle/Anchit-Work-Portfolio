@@ -45,7 +45,7 @@ const nowMs = () => (window.performance ? performance.now() : Date.now());
 /* ------------------------------------------------------------ the racers */
 const LAPS = 3;
 const KMH = 3.6;
-const { CHARS, CHAR_IDX, DIFF, TRACKS, TRACK_IDX, ARENAS, ARENA_IDX, CUPS, CUP_IDX, CUP_OF, ITEMS, ITEM_IDS, PERSONAS, BODIES, WHEELS, BODY_IDX, WHEEL_IDX } = KD;
+const { CHARS, CHAR_IDX, DIFF, TRACKS, TRACK_IDX, ARENAS, ARENA_IDX, CUPS, CUP_IDX, ITEMS, ITEM_IDS, PERSONAS, BODIES, WHEELS, BODY_IDX, WHEEL_IDX } = KD;
 const kartTop = (c) => 24.5 + 4.2 * c.spd;
 const kartAcc = (c) => 8.5 + 7 * c.acc;
 const kartTurn = (c) => 1.75 + 0.75 * c.hnd;
@@ -4696,7 +4696,6 @@ function contPressed(a) {
   const tq = TOUCH.tapQ > 0; TOUCH.tapQ = 0;
   return !!(tq || i.tap() || i.hit('Enter', 'NumpadEnter', 'Space', 'KeyE', 'KeyX', 'KeyJ') || (i.pointer.pressed && i.pointer.type === 'mouse'));
 }
-function seriesLabel(W) { return GP ? (GP.kind === 'gp' ? GP.cup.name : 'Versus') + ' · race ' + (GP.idx + 1) + ' of ' + GP.races.length : ''; }
 function resultsHtml(W) {
   if (W.cfg.mode === 'time') {
     return '<div class="km-line"><span>Total<b>' + fmtTime(W.P.finT) + '</b></span><span>Best lap<b>' + fmtTime(W.P.stats.bestLap) + '</b></span><span>Record<b>' + fmtTime(SAVE.best[W.T.base] && SAVE.best[W.T.base].tt) + '</b></span><span>Staff time<b>' + fmtTime(W.staff) + '</b></span></div>' +
