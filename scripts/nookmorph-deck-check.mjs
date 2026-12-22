@@ -45,6 +45,7 @@ ok('no session: orders refused', (await ask('/ops')).status === 401);
 ok('a stranger with a real Google account is refused', (await ask('/ops', { headers: { cookie: 'nm_deck=' + stranger } })).status === 401);
 ok('a forged token is refused', (await ask('/app', { headers: { cookie: 'nm_deck=' + owner.slice(0, -8) + 'AAAAAAAA' } })).status === 303);
 ok('another site cannot post a change', (await ask('/ops', { method: 'POST', headers: { cookie: 'nm_deck=' + owner, origin: 'https://evil.example', 'content-type': 'application/json' }, body: '{}' })).status === 403);
+ok('a crafted sign-in link cannot inject markup', !/<img/.test(await (await ask('?error=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E')).text()));
 ok('never indexed, never cached', /noindex/.test((await ask('')).headers.get('x-robots-tag')) && /no-store/.test((await ask('')).headers.get('cache-control')));
 
 console.log('Every tab');

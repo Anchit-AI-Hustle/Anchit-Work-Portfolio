@@ -14,6 +14,7 @@ import { catalogue as deckCatalogue, collections as deckCollections, problemTags
 import { fieldsFor } from './measures.mjs';
 import { site } from '../nookmorph.config.mjs';
 export { setsNeeded, measurementError } from './fit.mjs';
+export { coupons, shippingRules, zones } from './rules.mjs';
 
 export const brand = {
   name: 'NOOKMORPH',
@@ -48,6 +49,10 @@ const FORM_META = {
   planter: { family: 'Planter', inSitu: 'surface', views: ['front', 'side', 'iso'] },
   bookend: { family: 'Bookend', inSitu: 'shelf', views: ['front', 'side', 'iso'] }
 };
+
+/* Start the list of finishes at a different one per design, so a shelf of cards
+ * is not one colour. */
+const turnTo = (i, list) => list.slice(i % list.length).concat(list.slice(0, i % list.length));
 
 /* What a shopper needs to know about each way of making. */
 export const making = {
@@ -96,7 +101,7 @@ export const making = {
 };
 export const methodKeys = Object.keys(making);
 
-export const products = deckCatalogue.map((p) => {
+export const products = deckCatalogue.map((p, index) => {
   const meta = FORM_META[p.form] || FORM_META.tray;
   const method = p.method || 'fdm';
   const make = making[method];
@@ -124,7 +129,9 @@ export const products = deckCatalogue.map((p) => {
     tiled: method === 'fdm' && (p.form === 'tray' || p.form === 'divider' || p.sku === 'NM-KITC-04') && roles.includes('w') && roles.includes('d'),
     method,
     making: make.name,
-    finishes: (p.sku === 'NM-LASE-03' ? make.finishes.slice(2) : method === 'laser' ? make.finishes.slice(0, 2) : make.finishes).map(([name, hex]) => ({ name, hex })),
+    finishes: turnTo(index, p.sku === 'NM-LASE-03' ? make.finishes.slice(2) : method === 'laser' ? make.finishes.slice(0, 2) : make.finishes).map(([name, hex]) => ({ name, hex })),
+    clear: p.sku === 'NM-LASE-03',
+    dims: Object.fromEntries(fields.filter((f) => /[wdh]/.test(f.role)).map((f) => [f.role, f.def])),
     grams: p.grams,
     form: p.form,
     formFamily: meta.family,
@@ -243,30 +250,3 @@ export const policies = {
   }
 };
 
-export const coupons = [
-  { code: 'FIRST10', kind: 'percent', value: 10, maxDiscount: 150, minOrder: 499, prepaidOnly: true, label: 'First order, 10% off up to ₹150, prepaid only' },
-  { code: 'BUNDLE2', kind: 'bundle', value: 8, minItems: 2, label: 'Two or more items: 8% off the lower-priced item' },
-  { code: 'SHIP499', kind: 'shipping', minOrder: 499, label: 'Free shipping above ₹499' }
-];
-
-export const shippingRules = {
-  freeAbove: 499,
-  flat: 59,
-  codFee: 35,
-  codLimit: 2000,
-  gstRate: 18
-};
-
-/* Pincode zones by first digit. The zone map is real Indian postal geography;
- * the day ranges are estimates and are labelled as such wherever they show. */
-export const zones = {
-  1: { name: 'Delhi, Haryana, Punjab, Himachal, J&K', days: [3, 6] },
-  2: { name: 'Uttar Pradesh, Uttarakhand', days: [3, 6] },
-  3: { name: 'Rajasthan, Gujarat', days: [4, 7] },
-  4: { name: 'Maharashtra, Madhya Pradesh, Chhattisgarh', days: [4, 7] },
-  5: { name: 'Telangana, Andhra Pradesh, Karnataka', days: [4, 8] },
-  6: { name: 'Tamil Nadu, Kerala', days: [5, 8] },
-  7: { name: 'West Bengal, Odisha, North East', days: [5, 9] },
-  8: { name: 'Bihar, Jharkhand', days: [5, 9] },
-  9: { name: 'Army Postal Service', days: [7, 12] }
-};

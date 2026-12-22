@@ -1,0 +1,7 @@
+node_modules/
+.wrangler/
+.env*
+.dev.vars*
+d2c-storefront/
+d2c-business-deck/page.mjs
+*.log

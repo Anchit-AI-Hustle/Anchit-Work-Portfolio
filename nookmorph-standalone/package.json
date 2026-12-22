@@ -1,0 +1,24 @@
+{
+  "name": "nookmorph-d2c",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "build": "node scripts/build-d2c-deck.mjs && node scripts/build-storefront.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "models": "node scripts/nookmorph-models.mjs",
+    "test:model": "node scripts/nookmorph-model-test.mjs",
+    "test:orders": "node scripts/nookmorph-orders-test.mjs",
+    "test:store": "node scripts/nookmorph-store-check.mjs",
+    "test:deck": "node scripts/nookmorph-deck-check.mjs",
+    "test": "npm run test:model && npm run test:orders && npm run test:deck && npm run test:store"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.5",
+    "wrangler": "^4.0.0"
+  }
+}

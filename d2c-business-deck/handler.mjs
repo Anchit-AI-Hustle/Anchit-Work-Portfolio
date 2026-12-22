@@ -203,6 +203,6 @@ export async function handleBusinessDeck(request, env) {
     'keys unavailable': 'Google\'s signing keys could not be reached. Try again in a moment.',
     'unknown signing key': 'Google\'s signing key for this token is not published. Try again in a moment.'
   };
-  const reason = errorCode ? (MESSAGES[errorCode] || ('Sign-in failed (' + errorCode + ').')) : '';
+  const reason = errorCode ? (MESSAGES[errorCode] || 'Sign-in failed. Please try again.') : '';
   return html(signInPage(reason), 200);
 }

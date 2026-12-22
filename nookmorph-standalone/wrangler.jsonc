@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nookmorph-d2c",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-04",
+  // Only this address serves the shop. Google sign-in and Razorpay both depend on it.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "d2c.anchit-tandon.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./d2c-storefront",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/business-deck", "/business-deck/*"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  // The same orders database the earlier address uses, so no order is split in two.
+  "d1_databases": [{ "binding": "ORDERS_DB", "database_name": "nookmorph-orders", "database_id": "ac8a3424-c957-47e8-8a90-128438301193" }],
+  "observability": { "enabled": true }
+}

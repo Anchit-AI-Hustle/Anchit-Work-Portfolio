@@ -5,5 +5,5 @@ export const site = {
   base: '/d2c-storefront',
   deck: '/d2c-business-deck',
   indexable: true,
-  analytics: true,
+  analytics: false,
 };
