@@ -134,6 +134,8 @@ const assets = [
   'amar-ujala',
   'ET_Study',
   'TimesHealth_Study',
+  // Listing page for the ET, TOI and Times Health+ projects.
+  'til-projects',
   // Films page: /movies lists every playable film. Media (HLS segments,
   // MP4s, posters, VTT) ships as plain static files next to the page.
   'movies',
