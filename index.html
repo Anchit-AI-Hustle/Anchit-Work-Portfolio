@@ -15936,7 +15936,8 @@
       // Pages: the sidebar's own entries, in its order, with its labels.
       [].forEach.call(document.querySelectorAll('.sidebar-item[data-view]'), function (a) {
         var label = labelOf(a), v = a.getAttribute('data-view');
-        if (label) items.push({ group: 'Pages', label: label, run: function () { a.click(); } });
+        // Findable by address as well as by label: 'now' opens Current Focus.
+        if (label) items.push({ group: 'Pages', label: label, alias: v, run: function () { a.click(); } });
       });
       var ct = labelOf(document.getElementById('sidebarContactToggle'));
       if (ct) items.push({ group: 'Pages', label: ct, run: function () { var contact = document.querySelector('.sidebar-subitem[data-view="contact"]'); if (contact) contact.click(); } });
@@ -15951,7 +15952,7 @@
         var l = b.querySelector('.tb-label');
         if (l) items.push({ group: 'Reach me', label: l.textContent.trim(), run: function () { b.click(); } });
       });
-      items.forEach(function (it) { it.code = ('0' + (++code)).slice(-2); it.hay = (it.label + ' ' + it.group).toLowerCase(); });
+      items.forEach(function (it) { it.code = ('0' + (++code)).slice(-2); it.hay = (it.label + ' ' + it.group + ' ' + (it.alias || '')).toLowerCase(); });
     }
     function match(hay, q) {
       // Every typed word has to appear; order does not matter.
