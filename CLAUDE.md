@@ -216,3 +216,12 @@ Every assistant across Ask TOI, Ask ET, Times Health+, Times Marathon, Membershi
 - **Intent & depth adaptation**: Automatically classify user intent (`direct_factual`, `latest_info`, `news_briefing`, `topic_explanation`, `cause_effect`, `impact_analysis`, `historical_timeline`, `comparison`, `numerical_analysis`, `decision_support`, `programme_discovery`, `event_discovery`, `preparation_plan`, `step_by_step`, `agent_creation`, `catch_up`) and adapt depth (`instant`, `quick`, `standard`, `detailed`, `deep`).
 - **Structured response contract**: Return a validated `envelope` (`responseId`, `intent`, `businessUnit`, `answerType`, `depth`, `directAnswer`, `spokenAnswer`, `informationTimestamp`, `freshnessStatus`, `keyFacts`, `visualComponents`, `recommendedActions`, `followUpSuggestions`, `sources`, `evidenceReferences`, `uncertainty`, `contextUpdate`, `entitlementState`, `personalAgentProposal`).
 - **Grounding, safety & business-unit boundaries**: Never fabricate facts, prices, dates, or live quotes. Distinguish verified facts from analysis and uncertainty. Never give personalised investment advice (Ask ET) or clinical medical prescriptions (Times Health+). In Membership Concierge, verify complimentary overlaps and recommend no extra purchase when existing access suffices. Keep raw confidence scores and retrieval logs out of customer-facing copy, and never use em dashes.
+
+## Website creation (Taste)
+
+When asked to create, design or redesign a website, landing page, storefront or app screen, start with `.claude/skills/website-creation/SKILL.md`. It finds real references through the `taste-engine` MCP server (in `.mcp.json`), then builds with `taste-search`, `taste-director` or `brand-adherence`.
+
+- This repo's own design system, brand and rules win over any reference. Never copy a reference's name, words, logo or images.
+- Use Taste searches only (1 credit each). Ask before any extraction (20 credits) or brand check (10 to 30).
+- If `taste-engine` is not connected, say so and continue with this repo's design rules.
+- Open the finished page at 390, 820 and 1440 px and fix anything cut off or overlapping before calling it done.
