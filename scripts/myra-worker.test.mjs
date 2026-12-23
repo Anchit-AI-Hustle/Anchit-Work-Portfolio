@@ -63,3 +63,18 @@ assert.equal((await act('realLife',{problem:'taxi',quote:-1})).status,400);
 assert.equal((await act('realLife',{problem:'unknown'})).status,400);
 assert.equal((await act('load')).trip.servicePlans.length,2);
 });
+
+test('Day rescue: never dearer than the quote, one approval, no double charge',async()=>{
+const p=await post({action:'buddyDemo',destination:'Goa'});const {token,trip}=p.options[0];const act=(action,more={})=>post({token,action,...more});
+const all={day:2,hotel:true,food:true,taxi:true,bored:true,tired:false,limit:1000};
+let r=await act('rescueDay',{...all,mealQuote:800,taxiQuote:1000});assert.equal(r.trip.rescue.extra,700);assert.equal(r.trip.rescue.delta,200);assert.equal(r.trip.rescue.replaced.price,500);
+await act('reject');r=await act('rescueDay',{...all,mealQuote:100,taxiQuote:300});assert.equal(r.trip.rescue.extra,400);assert.ok(r.trip.rescue.comparable<=r.trip.rescue.originalQuote);
+r=await act('accept');assert.equal(r.trip.total,trip.total+400-500);
+assert.equal((await act('rescueDay',{...all,mealQuote:800,taxiQuote:1000})).status,409);assert.equal((await act('load')).trip.total,trip.total-100);
+});
+
+test('Free text reaches the right help',async()=>{
+const p=await post({action:'buddyDemo',destination:'Goa'});const {token}=p.options[0];
+const ask=async message=>(await post({token,action:'buddy',message,day:2})).trip.buddy;
+for(const [message,category] of [['My room is noisy','hotel'],['the taxi is too expensive','taxi'],['lunch is overpriced','food'],['I am bored','bored'],['it is raining','relax'],['show me something interesting','unknown'],['my flight is delayed','help'],['I feel sick and have a fever','safety'],['my bag was stolen','safety'],['hotel room is unsafe','safety'],['find a restaurant','food'],['I want a quiet evening','relax']])assert.equal((await ask(message)).category,category,message);
+});
