@@ -79,7 +79,16 @@ try{
    if(slug==='gaana-study'){
     for(const img of await page.locator('.media-card.phone img').all()){
      await img.scrollIntoViewIfNeeded();
-     await img.evaluate(el=>el.decode());
+     // The images are lazy: wait for the file itself before decoding it, and name the one that fails.
+     await img.evaluate(async el=>{
+      if(!el.complete||!el.naturalWidth) await new Promise((ok,fail)=>{
+       el.addEventListener('load',ok,{once:true});
+       el.addEventListener('error',()=>fail(new Error('Did not load: '+el.src)),{once:true});
+       if(el.complete&&el.currentSrc) el.naturalWidth?ok():fail(new Error('Did not load: '+el.src));
+       setTimeout(()=>fail(new Error('Timed out loading: '+el.src)),15000);
+      });
+      await el.decode().catch(e=>{throw new Error(e.message+' '+el.src);});
+     });
      assert(await img.evaluate(el=>el.naturalWidth>0),'Local audit screenshot must decode');
     }
    }
