@@ -17,12 +17,12 @@
   var KEY = 'cookie-consent';          // 'granted' | 'denied'
   var ANALYTICS_SRC = '/_vercel/insights/script.js';
   var loaded = false;
-  // The three concept storefronts are other brands' shops. The portfolio's
+  // The concept storefronts and product concepts are other brands' shops. The portfolio's
   // orange banner sat on top of them at 15% of a phone screen, over the hero's
   // call to action, before the visitor had seen the shop. There it is neutral
   // chrome (the same black and cream as the concept bar) and waits for the
   // first scroll.
-  var STOREFRONT = /^\/(xazina-revamp|deli-chic|gram-street-coffee)(\/|$)/.test(location.pathname);
+  var STOREFRONT = /^\/(xazina-revamp|deli-chic|gram-street-coffee|building-next)(\/|$)/.test(location.pathname);
 
   function read() {
     try { return localStorage.getItem(KEY); } catch (e) { return null; }

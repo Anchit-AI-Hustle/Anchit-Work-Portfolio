@@ -29,6 +29,7 @@ switch(a.action){
 case 'rescueDay':{
 if(s.phase!=='during'||s.pending)fail('Start your trip and resolve any outstanding proposal first',409);
 if(s.destination!=='Goa')fail('The day-rescue showcase is a Goa sample',422);
+if(s.rescue&&s.rescue.state==='approved')fail('You already approved a recovery plan for this trip. Open a fresh sample to try another.',409);
 const day=number(a.day||2,1,s.days),hotel=Boolean(a.hotel),food=Boolean(a.food),taxi=Boolean(a.taxi),bored=Boolean(a.bored),tired=Boolean(a.tired);
 if(!hotel&&!food&&!taxi&&!bored&&!tired)fail('Select at least one problem');
 const mealQuote=number(a.mealQuote??800,0,100000),taxiQuote=number(a.taxiQuote??1000,0,100000),limit=number(a.limit??1000,0,100000);
@@ -36,13 +37,13 @@ const prior=s.itinerary[day-1],cap=Math.min(s.budget,...s.group.map(g=>g.budget)
 const alternative=(name,cost,task)=>({name,cost,task,status:'awaiting traveller / supplier confirmation'});
 const services=[];
 if(hotel)services.push(alternative('Ask for a quieter room or repair',0,'Request room change at reception; confirm before unpacking. If declined, compare a replacement and refund terms.'));
-if(food)services.push(alternative('Local set meal',250,'Check menu, hygiene, dietary fit and total price before ordering.'));
-if(taxi)services.push(alternative('Compare a pre-agreed local cab fare',450,'Confirm pickup, route, total fare and operator before booking.'));
+if(food)services.push(mealQuote<=250?alternative('Keep the meal you were quoted',mealQuote,'Your quote is no dearer than the sample alternative. Confirm the full bill before ordering.'):alternative('Local set meal',250,'Check menu, hygiene, dietary fit and total price before ordering.'));
+if(taxi)services.push(taxiQuote<=450?alternative('Keep the taxi you were quoted',taxiQuote,'Your quote is no dearer than the sample alternative. Agree the total fare before you leave.'):alternative('Compare a pre-agreed local cab fare',450,'Confirm pickup, route, total fare and operator before booking.'));
 const activity=bored||tired?(tired?['Rest and a slow evening',0,'relax']:['Beach sunset',0,'relax']):null;
 const extra=services.reduce((n,x)=>n+x.cost,0),activityDelta=activity?activity[1]-prior.price:0,delta=extra+activityDelta;
 if(extra>limit||s.total+delta>cap)fail('The sample plan exceeds your extra-spend limit or trip budget. Reduce selected services or adjust your limit.',422);
-const originalQuote=(food?mealQuote:0)+(taxi?taxiQuote:0),comparable=(food?250:0)+(taxi?450:0);
-s.currentDay=day;s.rescue={day,services,activity,extra,delta,originalQuote,comparable,comparison:originalQuote-comparable,limit,state:'proposed',summary:'A calmer day, one approval. Sample options only; no supplier has confirmed anything.'};
+const originalQuote=(food?mealQuote:0)+(taxi?taxiQuote:0),comparable=extra;
+s.currentDay=day;s.rescue={day,services,activity,replaced:activity?{title:prior.title,price:prior.price}:null,extra,delta,originalQuote,comparable,comparison:originalQuote-comparable,limit,state:'proposed',summary:'A calmer day, one approval. Sample options only; no supplier has confirmed anything.'};
 s.pending={type:'dayRescue',day,delta,next:['Rescue today',extra,'care'],services,activity};event(s,'Proposed combined vacation rescue');break;}
 case 'rescueConfirm':{
 if(s.phase!=='during'||!s.rescue||s.rescue.state!=='approved')fail('Approve the rescue plan first',409);
@@ -69,9 +70,13 @@ if(s.phase!=='during')fail('Start your trip first',409);
 const message=String(a.message||'').trim().slice(0,240);
 if(!message)fail('Tell Myra what you need');
 const q=message.toLowerCase();
+const urgent=/\b(emergency|injur\w*|unsafe|chest pain|trouble breathing|can'?t breathe|medical|doctor|hospital|ambulance|police|assault\w*|harass\w*|robbed|stolen|theft|fever|vomit\w*|bleeding|accident|poisoning|sick)\b/.test(q);
+const dear=/\b(expensive|overpriced|overcharg\w*|costly|pricey|too much|rip[- ]?off|scam\w*)\b/.test(q);
+const problem=urgent?null:/\b(room|hotel|ac|bed|bathroom)\b/.test(q)&&/\b(dirty|unclean|noisy|noise|smell\w*|broken|uncomfortable|bad|awful|terrible|unhygienic|not working|change)\b/.test(q)?'hotel':dear&&/\b(cab|taxi|auto|ride|driver)\b/.test(q)?'taxi':dear&&/\b(food|meal|restaurant|lunch|dinner|breakfast|menu)\b/.test(q)?'food':/\b(bored|boring|nothing to do)\b/.test(q)?'bored':null;
+if(problem)return mutate(s,{action:'realLife',problem,day:a.day});
 const day=number(a.day||s.currentDay||1,1,s.days);
 const weather=['clear','rain','heat'].includes(a.weather)?a.weather:'clear';
-const category=/emergency|injur|unsafe|chest pain|trouble breathing|medical/.test(q)?'safety':/lost|refund|complaint|hotel problem|stranded/.test(q)?'help':/cab|taxi|transport|ride|pickup/.test(q)?'transport':/food|hungry|restaurant|dinner|lunch|breakfast|cafe|café/.test(q)?'food':/tired|exhaust|spa|rest|relax|peace|slow|sleep/.test(q)?'relax':/adventure|kayak|trek|cycling|thrill/.test(q)?'adventure':/nature|scenic|forest|lake/.test(q)?'nature':/nightlife|music|party/.test(q)?'nightlife':/culture|museum|heritage|explor|sightsee/.test(q)?'culture':'unknown';
+const category=urgent?'safety':/\b(lost|refund|complain\w*|hotel problem|stranded|delay\w*|missed|cancel\w*)\b/.test(q)?'help':/\b(cabs?|taxis?|transport|rides?|pickup)\b/.test(q)?'transport':/\b(food|eat|hungry|restaurants?|dinner|lunch|breakfast|cafes?|café)\b/.test(q)?'food':/\b(tired|exhaust\w*|spa|rest|resting|relax\w*|peace\w*|quiet|calm|slow|sleep\w*|rain\w*)\b/.test(q)?'relax':/\b(adventur\w*|kayak\w*|trek\w*|cycling|thrill\w*)\b/.test(q)?'adventure':/\b(nature|scenic|forests?|lakes?|wildlife)\b/.test(q)?'nature':/\b(nightlife|music|party)\b/.test(q)?'nightlife':/\b(cultur\w*|museums?|heritage|explor\w*|sightsee\w*|temples?|markets?|shopping)\b/.test(q)?'culture':'unknown';
 const prev=s.itinerary[day-1];const cap=Math.min(s.budget,...s.group.map(g=>g.budget));const remaining=cap-s.total+prev.price;
 const entries={
 food:[['Leisurely breakfast at your accommodation',0,'food'],['Local cuisine lunch stop',500,'food'],['Scenic dinner experience',800,'food']],
@@ -84,7 +89,7 @@ let explanation='Here are sample experiences that fit your remaining trip budget
 if(weather!=='clear'&&['adventure','nature','culture'].includes(category)){candidates=entries.relax;explanation='Conditions are set to '+weather+'. A gentler indoor plan is suggested; verify local conditions before going out.';}
 if(category==='safety'){candidates=[];explanation='If you are in immediate danger or have urgent symptoms, contact local emergency services or seek qualified help now. Myra cannot monitor your safety or contact emergency responders.';}
 if(category==='help'){candidates=[];explanation='I can record a travel issue for you. Contact the relevant supplier or official support channel; this prototype does not submit requests.';}
-if(category==='unknown'){candidates=[];explanation='I can help with food, relaxation, adventure, sightseeing, nature, transport and travel issues. Tell me which you would like.';}
+if(category==='unknown'){candidates=[];explanation='I can help with food, relaxation, adventure, sightseeing, nature, transport and travel issues. Try "my room is noisy", "the taxi is too expensive" or "find me an adventure".';}
 const options=candidates.filter(x=>x[1]<=remaining).slice(0,5).map((x,i)=>({id:i,title:x[0],price:x[1],tag:x[2]}));
 s.currentDay=day;s.buddy={message,category,day,weather,explanation,options};
 event(s,'Trip Buddy request: '+category);break;}
