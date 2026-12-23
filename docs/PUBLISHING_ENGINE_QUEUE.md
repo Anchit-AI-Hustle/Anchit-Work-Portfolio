@@ -1106,3 +1106,55 @@ P0: obtain owner-authenticated KDP Bookshelf All titles including archived and S
 - P0 remains blocked pending authenticated KDP Bookshelf All Titles, including archived titles and Series, with title, format, ASIN/ISBN, listing URL, status, price, territories, rights basis and KDP Select state. Reconcile each of the 16 royalty-view titles against Bookshelf and the author site.
 - Once P0 is complete, audit Cute Animals first: actual listing, cover, preview, interior, metadata and page conversion. Then Cute Food and Things That Go. Do not edit keywords, pricing, categories or territories on third-party estimates alone.
 - No book was uploaded, republished, edited or newly listed in this run. No new sale or payment is claimed.
+
+
+## Run update — 23 December 2026, 15:16 IST
+
+### Thriller title reconciliation from authenticated KDP email notices
+
+Connected Gmail was searched for KDP publication, Kindle availability, print publication and A+ Content notices. The following five thriller intellectual titles are supported by KDP publication emails:
+
+1. **The Rajgarh Deed** — paperback publication notice 23 Sep 2026; hardcover publication notice 23 Sep 2026; Kindle availability notice 25 Sep 2026 (enrolled in KDP Select in that notice). The email's Amazon destination identifies paperback ASIN **B0HKT8979B** and hardcover ASIN **B0HKTBGLBL**.
+2. **The Palace Writer** — paperback publication notice 24 Sep 2026; hardcover publication notice 24 Sep 2026; Kindle availability notice 25 Sep 2026. Its KDP print emails identify paperback ASIN **B0HKW82RMH** and hardcover ASIN **B0HKTPRTQY**.
+3. **The Stamp Vendor** — paperback publication notice 29 Sep 2026; Kindle availability notice 28 Sep / 25 Oct 2026; A+ Content approval identifies Watermark Files Book 2. A public bookseller catalogue cross-check gives ISBN **9798177686264** and ASIN **B0HLBNYY5C**; treat these as third-party catalogue evidence, not a current KDP Bookshelf record.
+4. **The Second Inventory** — Kindle availability notice 25 Oct 2026; A+ Content approval identifies Watermark Files Book 3. Public bookseller cross-check gives ISBN **9798178672525**.
+5. **The Devpur Deed** — paperback publication notice 17 Oct 2026; hardcover publication notice 17 Oct 2026; Kindle availability notices 17 and 25 Oct 2026; A+ Content approval identifies Watermark Files Book 4. Public bookseller cross-check gives ISBN **9798163044627**.
+
+**Title-alias / deduplication correction:** KDP publication emails use both **The Sonmer Deed** and **The Palace Writer** for the same paperback ASIN **B0HKW82RMH** and the same hardcover ASIN **B0HKTPRTQY**. The public ISBN cross-check for the paperback is **9798176621426**. Count these as one intellectual title with a title-history/retitling record, not two separate thriller books. Do not discard the earlier title from publication history.
+
+This maps the five thriller works in the supplied 16-title royalty view to four Watermark Files titles plus The Rajgarh Deed. Together with the earlier KDP email evidence for 11 drawing-book intellectual titles, the email evidence now provides a 16-work cross-check at intellectual-title level. It does **not** replace KDP Bookshelf All Titles, does not prove all formats/archived editions are reconciled, and does not establish present-day listing availability. Historical publication emails are not current sales evidence. Do not publish purchase CTAs from these records until the live Amazon listing is checked.
+
+### Current public market evidence (third-party estimates; not our sales)
+
+- KDPTop's How-to-draw niche report, updated 21 Dec 2026, covers 1,876 Amazon.com list titles over 21 Nov–20 Dec. It estimates 6,246 daily sales across the tracked niche, 63,021 monthly searches / 1,714 purchases for “drawing book”, and 11,896 / 1,106 for “kids drawing book”. However, only 7.6% of sampled titles are estimated at 100+ monthly units; median estimated monthly sales are 9. This supports title differentiation and existing-listing conversion work, not generic catalogue expansion. Source: https://kdptop.com/research/niches/how-to-draw-kdp/
+- KDPTop's weekly kids-activity pick frozen 21 Dec selects Winter seek-and-find (score 76; 48 tracked books; estimated 429 daily sales in aggregate; median 8 reviews). First 30-day outcome is not due until 16 Jan 2027. This is a distinct activity-book format, not drawing instruction, and does not justify changing existing drawing-book promises. Source: https://kdptop.com/research/picks/kids-activity-niche-picks/
+- KDPTop's weekly kids-colouring picks are a separate colouring format; do not use them to reposition drawing titles as colouring books. Source: https://kdptop.com/research/picks/kids-coloring-niche-picks/
+
+### Live site and repository verification
+
+- Production page opened at https://anchit-tandon.com/#project-ebooks. The live card is marked **WEB** and states that the nine interactive web playbooks are not the KDP catalogue count; KDP titles, formats and live purchase links are tracked separately. The India Kindle transition guidance is also present. No copy change was justified.
+- Repository main head: **7574aa1b0aa4830337ed3ec645f3786cccc3863f** (NOOKMORPH storefront/workspace change; unrelated to book publishing).
+- Queue blob before this update: **ca6e9126645498481afcf347bb08cb8b5deef096**.
+- Current main index blob: **fca75aba2e6b7456ba1fa089a444a99924841217**. It has a root canonical URL, index/follow robots directive and portfolio-level description; no evidence justified changing the site's canonical or global metadata for the book anchor.
+- Latest push workflow batch for main commit 7574aa1b0aa4830337ed3ec645f3786cccc3863f:
+  - CI #2137 failed in the Case Studies browser test: `locator.evaluate: EncodingError: The source image cannot be decoded.` Earlier build, sitemap, Movies and Mirchi checks passed; later suites were skipped.
+  - Cloudflare Sync #382 built successfully and passed Telecalling and TOI/ET browser QA, then failed because repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are not configured. Deployment did not occur.
+  - Games Quality #58 passed build, catalogue, performance and desktop/tablet/phone game checks, then failed the portal-package ad-break test. This is unrelated to publishing.
+  - No Code Quality run was present in this latest main-head push batch; the earlier #1672 pass belongs to a different commit and is not represented as current-head validation.
+- Connected browser tab inspection failed because the originating browser context was unavailable. No KDP Bookshelf session was inferred.
+
+### Current financial evidence
+
+- Gmail's latest KDP payment notice is dated 20 Dec 2026 and states a scheduled **29 Dec 2026** payment for IN Kindle Store sales, reference **100000112618441**. It gives no amount. Since the scheduled date is still in the future, this is not a completed payment.
+- Gmail search after 28 Dec returned no matching payment message; this date filter is future relative to this run and does not establish bank receipt.
+- No current KDP Bookshelf All Titles export, Orders report, Royalties report, KENP report or Payments report was retrieved. The supplied 1–18 Dec estimate remains ₹250.30 for 16 visible titles. The separate 26 processed orders / 722 KENP observation remains a separate historical dashboard view.
+- Gross sales, paid units, refunds, current KENP, bank receipt, organic sessions, conversion, opt-ins, repeat purchases and read-through remain unverified.
+
+### Next action
+
+1. Use the newly reconciled five-title thriller map as a deduplication cross-check when the owner supplies Bookshelf All Titles; preserve The Sonmer Deed as a title-history alias of The Palace Writer.
+2. Reconcile the 11 drawing works and all five thrillers against every Bookshelf format, archived record and Series entry; then inspect Cute Animals first, followed by Cute Food and Things That Go.
+3. Obtain the actual drawing interiors before creating companion printables or making age/step-by-step claims.
+4. Verify live Amazon detail pages and their current purchase URLs before adding any title-level CTA.
+5. Keep India/US rights checks title-specific ahead of 26 Feb 2027; do not change territories without rights evidence.
+6. Resolve Cloudflare credentials and the unrelated Case Studies image-decoding test separately. No KDP upload, new sale, completed payment or deployment is claimed.
