@@ -79,16 +79,16 @@ try{
    if(slug==='gaana-study'){
     for(const img of await page.locator('.media-card.phone img').all()){
      await img.scrollIntoViewIfNeeded();
-     // Wait for the lazy load, then decode the file's own bytes. el.decode() on a
-     // lazy image is rejected by Chrome 161 even when the file is valid.
-     const file=await img.evaluate(async el=>{
-      if(!el.complete)await new Promise((done,fail)=>{el.onload=done;el.onerror=()=>fail(new Error('Screenshot did not load: '+el.src));});
-      const res=await fetch(el.src);
-      const blob=await res.blob();
-      try{const bmp=await createImageBitmap(blob);return {src:el.src,status:res.status,width:bmp.width};}
-      catch(e){return {src:el.src,status:res.status,type:blob.type,bytes:blob.size,error:String(e)};}
+     // The images are lazy: wait for the file itself before decoding it, and name the one that fails.
+     await img.evaluate(async el=>{
+      if(!el.complete||!el.naturalWidth) await new Promise((ok,fail)=>{
+       el.addEventListener('load',ok,{once:true});
+       el.addEventListener('error',()=>fail(new Error('Did not load: '+el.src)),{once:true});
+       if(el.complete&&el.currentSrc) el.naturalWidth?ok():fail(new Error('Did not load: '+el.src));
+       setTimeout(()=>fail(new Error('Timed out loading: '+el.src)),15000);
+      });
+      await el.decode().catch(e=>{throw new Error(e.message+' '+el.src);});
      });
-     assert(file.width>0,'Local audit screenshot must decode: '+JSON.stringify(file));
      assert(await img.evaluate(el=>el.naturalWidth>0),'Local audit screenshot must decode');
     }
    }
