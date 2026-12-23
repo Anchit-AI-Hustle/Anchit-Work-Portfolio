@@ -1,10 +1,11 @@
 /* HTTP surface for the NOOKMORPH business workspace.
  *
- * Routes (all under /d2c-business-deck):
+ * Routes (all under site.deck in nookmorph.config.mjs):
  *   GET  /                     sign-in page, or a redirect into the workspace
  *   POST /session              exchange a Google credential for a session cookie
  *   GET  /app                  the workspace itself, only with a verified session
  *   GET  /signout              clear the session
+ *   GET  /ops, POST /ops       orders and messages, only with a verified session
  *
  * Nothing here is cached and nothing is indexable. The workspace markup is
  * generated per request inside this Worker, so no business number ever exists
@@ -12,10 +13,12 @@
  */
 import { verifyGoogleIdToken, readCookie, GOOGLE_CLIENT_ID } from './auth.mjs';
 import { renderDeckPage } from './page.mjs';
+import { ordersDesk, ordersDeskUpdate } from '../d2c-storefront-api/handler.mjs';
+import { site } from '../nookmorph.config.mjs';
 
 const COOKIE = 'nm_deck';
-const BASE = '/d2c-business-deck';
-const LOGIN_URI = 'https://anchit-tandon.com/d2c-business-deck/session';
+const BASE = site.deck;
+const LOGIN_URI = site.origin + BASE + '/session';
 
 const SECURITY_HEADERS = {
   'cache-control': 'no-store, no-cache, must-revalidate, private',
@@ -112,7 +115,7 @@ export async function handleBusinessDeck(request, env) {
   if (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
 
   // Anything outside the known surface is a 404, not a redirect loop.
-  const known = ['', '/', '/session', '/app', '/signout'];
+  const known = ['', '/', '/session', '/app', '/signout', '/ops'];
   const sub = path.slice(BASE.length);
   if (known.indexOf(sub) < 0) return html('<h1>Not found</h1>', 404);
 
@@ -157,12 +160,27 @@ export async function handleBusinessDeck(request, env) {
   }
 
   if (sub === '/signout') {
-    return redirect('/', { 'set-cookie': `${COOKIE}=; Path=${BASE}; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
+    return redirect(site.base + '/', { 'set-cookie': `${COOKIE}=; Path=${BASE}; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
   }
 
   // Both the entry point and /app need a verified session.
   const token = readCookie(request, COOKIE);
   const session = token ? await verifyGoogleIdToken(token) : { ok: false };
+
+  if (sub === '/ops') {
+    if (!session.ok) return json({ ok: false, error: 'Your session has ended. Sign in again.' }, 401);
+    if (!env || !env.ORDERS_DB) return json({ ok: false, error: 'The order store is not connected here.' }, 503);
+    if (method === 'GET') return json(await ordersDesk(env));
+    if (method !== 'POST') return json({ ok: false, error: 'GET or POST only' }, 405);
+    // A change must come from the workspace itself, as JSON, by the owner.
+    const origin = request.headers.get('origin');
+    if ((origin && origin !== url.origin) || !(request.headers.get('content-type') || '').startsWith('application/json')) return json({ ok: false, error: 'Refused' }, 403);
+    if (session.user.role !== 'owner') return json({ ok: false, error: 'Only the owner can change an order.' }, 403);
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'Bad request body' }, 400); }
+    const out = await ordersDeskUpdate(env, body);
+    return json(out, out.ok ? 200 : 400);
+  }
 
   if (sub === '/app') {
     if (!session.ok) return redirect(BASE);
@@ -185,6 +203,6 @@ export async function handleBusinessDeck(request, env) {
     'keys unavailable': 'Google\'s signing keys could not be reached. Try again in a moment.',
     'unknown signing key': 'Google\'s signing key for this token is not published. Try again in a moment.'
   };
-  const reason = errorCode ? (MESSAGES[errorCode] || ('Sign-in failed (' + errorCode + ').')) : '';
+  const reason = errorCode ? (MESSAGES[errorCode] || 'Sign-in failed. Please try again.') : '';
   return html(signInPage(reason), 200);
 }

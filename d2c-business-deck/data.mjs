@@ -1,7 +1,8 @@
 /* NOOKMORPH deck data.
  *
  * Everything here comes from the December 2026 concept work in
- * d2c-idea/index.html (60 SKUs, 12 collections, unit economics, channel
+ * the retired concept deck (60 printed SKUs in 12 collections; 25 made by other
+ * low-cost methods were added on 22 December 2026, unit economics, channel
  * economics, validation plan) or is explicitly marked as a hypothesis.
  *
  * NOTHING HERE IS AN ACTUAL. There are no orders, no supplier quotes, no
@@ -22,8 +23,9 @@ export const meta = {
   status: 'concept'
 };
 
-/* 60 concepts. `grams` is the mass target from the December model and is null
- * for the 36 SKUs that never had one, which is why they cannot be costed yet. */
+/* `grams` is the mass target from the December model and is null for printed
+ * SKUs that never had one, which is why those cannot be costed yet. `method`
+ * names a row in operations.mjs; without one the SKU is 3D printed. */
 export const catalogue = [
   { sku: 'NM-KITC-01', name: 'Drawer Starter', collection: 'Kitchen', price: 999, status: 'Pilot', grams: 120, problem: 'Drawers leave unusable gaps.', problemTag: 'Wasted space', solution: 'Custom footprint and modular trays; awkward gaps in drawers.', useCase: 'Small drawers, kitchen tools', measure: 'Inside width × depth × usable height', form: 'tray' },
   { sku: 'NM-KITC-02', name: 'Cabinet Clip Kit', collection: 'Kitchen', price: 499, status: 'Pilot', grams: 45, problem: 'Standard clips do not fit shelf thickness.', problemTag: 'Poor fit', solution: 'Removable light-duty organisers for measured shelf thickness.', useCase: 'Renters, cabinet storage', measure: 'Shelf thickness and usable lip', form: 'clip' },
@@ -84,10 +86,39 @@ export const catalogue = [
   { sku: 'NM-BALC-02', name: 'Seed Packet Sorter', collection: 'Balcony', price: 399, status: 'Future', grams: null, problem: 'Seed packets are lost in mixed drawers.', problemTag: 'Clutter', solution: 'Dry indoor storage organiser for seed envelopes.', useCase: 'Gardening supplies', measure: 'Envelope width and drawer dimensions', form: 'tray' },
   { sku: 'NM-BALC-03', name: 'Pot Saucer Spacer', collection: 'Balcony', price: 449, status: 'Future', grams: null, problem: 'Small pots shift within oversized saucers.', problemTag: 'Poor fit', solution: 'Removable locator insert for a stable, existing saucer, not load-bearing.', useCase: 'Existing tabletop pots', measure: 'Pot base and saucer inside diameter', form: 'ring' },
   { sku: 'NM-BALC-04', name: 'Plant Tool Tray', collection: 'Balcony', price: 599, status: 'Future', grams: null, problem: 'Small tools scatter across shelves.', problemTag: 'Clutter', solution: 'Custom footprint tray for lightweight gardening hand tools.', useCase: 'Balcony utility storage', measure: 'Tool and shelf measurements', form: 'tray' },
-  { sku: 'NM-BALC-05', name: 'Garden Label Clip Kit', collection: 'Balcony', price: 349, status: 'Future', grams: null, problem: 'Labels get mixed up or fall away.', problemTag: 'Hard to find', solution: 'Weather-tested clips for non-load-bearing plant identification labels.', useCase: 'Container gardening', measure: 'Label dimensions and pot rim size', form: 'clip' }
+  { sku: 'NM-BALC-05', name: 'Garden Label Clip Kit', collection: 'Balcony', price: 349, status: 'Future', grams: null, problem: 'Labels get mixed up or fall away.', problemTag: 'Hard to find', solution: 'Weather-tested clips for non-load-bearing plant identification labels.', useCase: 'Container gardening', measure: 'Label dimensions and pot rim size', form: 'clip' },
+  { sku: 'NM-LASE-01', method: 'laser', name: 'Ply Drawer Grid', collection: 'Cut & Slot', price: 899, problem: 'A big drawer costs too much to fill with small trays.', problemTag: 'Wasted space', solution: 'One interlocking ply grid cut to the whole drawer, at one price up to 600 mm.', useCase: 'Large kitchen and wardrobe drawers', measure: 'Inside width × depth × usable height', status: 'Future', grams: null, form: 'divider' },
+  { sku: 'NM-LASE-02', method: 'laser', name: 'Cabinet Step Riser', collection: 'Cut & Slot', price: 799, problem: 'Jars at the back of a cabinet cannot be seen.', problemTag: 'Hard to find', solution: 'A stepped ply riser cut to the shelf, so the back row stands higher.', useCase: 'Closed jars and tins on an existing shelf', measure: 'Shelf width × depth × height to clear', status: 'Future', grams: null, form: 'steps' },
+  { sku: 'NM-LASE-03', method: 'laser', name: 'Clear Shelf Divider', collection: 'Cut & Slot', price: 699, problem: 'Folded piles lean into each other.', problemTag: 'Clutter', solution: 'Slot-together clear acrylic uprights that stand on the shelf without screws.', useCase: 'Wardrobe and linen shelves', measure: 'Shelf depth and pile height', status: 'Future', grams: null, form: 'divider' },
+  { sku: 'NM-LASE-04', method: 'laser', name: 'Door Nameplate', collection: 'Cut & Slot', price: 599, problem: 'Couriers and guests ring the wrong flat.', problemTag: 'Hard to find', solution: 'Engraved ply nameplate sized to your door, with removable mounting tape.', useCase: 'Flat and room doors', measure: 'Plate width × height; name and number', status: 'Future', grams: null, form: 'label' },
+  { sku: 'NM-LASE-05', method: 'laser', name: 'Leaning Key & Mail Board', collection: 'Cut & Slot', price: 799, problem: 'Keys and post have no place, and the wall cannot be drilled.', problemTag: 'Clutter', solution: 'A ply board that leans on the wall, with slots for post and pegs for keys.', useCase: 'Rented hallways and consoles', measure: 'Free width × height on the console', status: 'Future', grams: null, form: 'board' },
+
+  { sku: 'NM-STIT-01', method: 'stitch', name: 'Window Mosquito Mesh', collection: 'Stitched to Size', price: 999, problem: 'Ready-made nets leave a gap mosquitoes find.', problemTag: 'Poor fit', solution: 'Fine mesh hemmed to your frame, held by removable hook tape.', useCase: 'Openable windows up to 1.5 m', measure: 'Frame width × height', status: 'Future', grams: null, form: 'screen' },
+  { sku: 'NM-STIT-02', method: 'stitch', name: 'Washing Machine Cover', collection: 'Stitched to Size', price: 899, problem: 'Balcony machines collect rain, dust and pigeon mess.', problemTag: 'Wet-area mess', solution: 'A water-resistant cover sewn to the machine, open at the back for pipes.', useCase: 'Machines on balconies, switched off', measure: 'Machine width × depth × height', status: 'Future', grams: null, form: 'cover' },
+  { sku: 'NM-STIT-03', method: 'stitch', name: 'Mixer Grinder Cover', collection: 'Stitched to Size', price: 499, problem: 'Kitchen grease settles on appliances used once a day.', problemTag: 'Hard to clean', solution: 'A washable cover cut to the appliance and its tallest jar.', useCase: 'Unplugged, cooled countertop appliances', measure: 'Appliance width × depth × height', status: 'Future', grams: null, form: 'cover' },
+  { sku: 'NM-STIT-04', method: 'stitch', name: 'Soft Shelf Bin', collection: 'Stitched to Size', price: 599, problem: 'Boxes are too tall, too wide or leave a gap.', problemTag: 'Wasted space', solution: 'A canvas bin with a board base, sewn to the shelf it slides into.', useCase: 'Open shelves and wardrobes', measure: 'Shelf width × depth × height', status: 'Future', grams: null, form: 'bin' },
+  { sku: 'NM-STIT-05', method: 'stitch', name: 'Under-bed Storage Bag', collection: 'Stitched to Size', price: 899, problem: 'Bed clearance is always a little less than the box.', problemTag: 'Wasted space', solution: 'A low zipped bag made to the exact gap under your bed.', useCase: 'Quilts and off-season clothes', measure: 'Width × depth × clearance under the bed', status: 'Future', grams: null, form: 'bin' },
+
+  { sku: 'NM-LABL-01', method: 'vinyl', name: 'Pantry Label Set', collection: 'Labels & Liners', price: 299, problem: 'White powders in identical jars look the same.', problemTag: 'Hard to find', solution: 'Twelve wipeable labels in your words and language, sized to your jars.', useCase: 'Dry storage jars', measure: 'Label width × height; words to print', status: 'Future', grams: null, form: 'label' },
+  { sku: 'NM-LABL-02', method: 'vinyl', name: 'Cut-to-fit Drawer Liner', collection: 'Labels & Liners', price: 499, problem: 'Liner rolls never match the drawer and curl at the edge.', problemTag: 'Hard to clean', solution: 'A non-slip liner cut to the drawer, ready to drop in.', useCase: 'Kitchen, tool and wardrobe drawers', measure: 'Inside width × depth', status: 'Future', grams: null, form: 'sheet' },
+  { sku: 'NM-LABL-03', method: 'vinyl', name: 'Fridge Shelf Mat', collection: 'Labels & Liners', price: 549, problem: 'Spills run under the shelf and set hard.', problemTag: 'Hard to clean', solution: 'A lift-out mat cut to the shelf. Rinse it, put it back.', useCase: 'Fridge shelves, packed food only', measure: 'Shelf width × depth', status: 'Future', grams: null, form: 'sheet' },
+  { sku: 'NM-LABL-04', method: 'vinyl', name: 'Switchboard Label Set', collection: 'Labels & Liners', price: 299, problem: 'Nobody remembers which switch is the geyser.', problemTag: 'Hard to find', solution: 'Small clear-backed labels in the words your home uses.', useCase: 'Outside face of switch plates', measure: 'Switch width × height; words to print', status: 'Future', grams: null, form: 'label' },
+  { sku: 'NM-LABL-05', method: 'vinyl', name: 'Frosted Window Film', collection: 'Labels & Liners', price: 799, problem: 'A bathroom or street-facing window has no privacy.', problemTag: 'Poor fit', solution: 'Frosted film cut to the glass, removable at the end of a lease.', useCase: 'Smooth, flat glass', measure: 'Glass width × height', status: 'Future', grams: null, form: 'screen' },
+
+  { sku: 'NM-PRNT-01', method: 'press', name: 'Desk Mat to Size', collection: 'Printed & Pressed', price: 799, problem: 'Standard desk mats hang over a small desk.', problemTag: 'Poor fit', solution: 'A printed soft-top mat cut to your desk, not a gamer\'s.', useCase: 'Study and work-from-home desks', measure: 'Free desk width × depth', status: 'Future', grams: null, form: 'sheet' },
+  { sku: 'NM-PRNT-02', method: 'press', name: 'Threshold Mat', collection: 'Printed & Pressed', price: 899, problem: 'Doormats block the door or leave bare floor.', problemTag: 'Poor fit', solution: 'A thin printed mat made to the doorway and the gap under the door.', useCase: 'Indoor side of a door', measure: 'Doorway width × depth', status: 'Future', grams: null, form: 'sheet' },
+  { sku: 'NM-PRNT-03', method: 'press', name: 'Table Runner to Length', collection: 'Printed & Pressed', price: 699, problem: 'Runners come for tables you do not own.', problemTag: 'Poor fit', solution: 'A washable printed runner hemmed to your table length.', useCase: 'Dining and console tables', measure: 'Runner length × width', status: 'Future', grams: null, form: 'sheet' },
+  { sku: 'NM-PRNT-04', method: 'press', name: 'Bench Cushion Cover', collection: 'Printed & Pressed', price: 899, problem: 'A window seat or bench is never a standard cushion size.', problemTag: 'Poor fit', solution: 'A zipped, washable printed cover for the cushion you already have.', useCase: 'Benches, window seats, diwans', measure: 'Cushion width × depth × thickness', status: 'Future', grams: null, form: 'cover' },
+  { sku: 'NM-PRNT-05', method: 'press', name: 'Household Routine Chart', collection: 'Printed & Pressed', price: 499, problem: 'Chores and cook days are agreed and then forgotten.', problemTag: 'Hard to find', solution: 'A wipeable printed cloth chart with your names and tasks.', useCase: 'Fridge door or shared-flat wall', measure: 'Chart width × height; names and tasks', status: 'Future', grams: null, form: 'label' },
+
+  { sku: 'NM-CAST-01', method: 'cast', name: 'Sill Planter', collection: 'Cast & Poured', price: 799, problem: 'Pots are too deep for a narrow window sill.', problemTag: 'Poor fit', solution: 'A slim sealed planter cast to the sill, with a drip tray.', useCase: 'Herbs and succulents, indoors', measure: 'Sill width × depth × height', status: 'Future', grams: null, form: 'planter' },
+  { sku: 'NM-CAST-02', method: 'cast', name: 'Draining Soap Dish', collection: 'Cast & Poured', price: 399, problem: 'Soap turns to paste in a flat dish.', problemTag: 'Wet-area mess', solution: 'A sealed ridged dish cast to the ledge it stands on.', useCase: 'Basin and shower ledges', measure: 'Ledge width × depth', status: 'Future', grams: null, form: 'tray' },
+  { sku: 'NM-CAST-03', method: 'cast', name: 'Pen & Pin Tray', collection: 'Cast & Poured', price: 499, problem: 'Small desk things spread across the surface.', problemTag: 'Clutter', solution: 'A heavy tray that stays put, sized to the strip behind your keyboard.', useCase: 'Work desks and dressing tables', measure: 'Free width × depth', status: 'Future', grams: null, form: 'tray' },
+  { sku: 'NM-CAST-04', method: 'cast', name: 'Coaster Set for Your Cups', collection: 'Cast & Poured', price: 449, problem: 'Wide mugs and steel tumblers drip off small coasters.', problemTag: 'Wet-area mess', solution: 'Four sealed coasters with a lip, sized to your widest cup.', useCase: 'Tea, coffee and cold glasses', measure: 'Widest cup base', status: 'Future', grams: null, form: 'ring' },
+  { sku: 'NM-CAST-05', method: 'cast', name: 'Weighted Bookend Pair', collection: 'Cast & Poured', price: 699, problem: 'Light bookends slide as soon as a book is taken out.', problemTag: 'Clutter', solution: 'Two heavy cast bookends with felt feet, sized to the shelf.', useCase: 'Book and file shelves', measure: 'Shelf depth and book height', status: 'Future', grams: null, form: 'bookend' }
 ];
 
-export const collections = ['Kitchen', 'Bath', 'Work', 'Wardrobe', 'Clean', 'Repair', 'Laundry', 'Entryway', 'Renters', 'Everyday Ease', 'Travel', 'Balcony'];
+export const collections = ['Kitchen', 'Bath', 'Work', 'Wardrobe', 'Clean', 'Repair', 'Laundry', 'Entryway', 'Renters', 'Everyday Ease', 'Travel', 'Balcony', 'Cut & Slot', 'Stitched to Size', 'Labels & Liners', 'Printed & Pressed', 'Cast & Poured'];
 
 export const problemTags = ['Wasted space', 'Poor fit', 'Clutter', 'Wet-area mess', 'Cable mess', 'Hard to find', 'Hard to clean', 'Broken parts', 'Awkward grip'];
 
@@ -139,7 +170,7 @@ export const logistics = {
     { zone: 'Tier 2', days: '3–6', cost: 70, kind: 'estimate' },
     { zone: 'Rest of India', days: '5–8', cost: 90, kind: 'estimate' }
   ],
-  cod: 'Available in serviceable pincodes only; COD orders carry a higher RTO rate and a handling fee.',
+  cod: 'Available in serviceable pincodes only; cash orders come back undelivered several times more often than prepaid ones.',
   couriers: { status: 'missing', note: 'No courier contract or zone rate card on file. Rates above are planning allowances.' }
 };
 
@@ -150,7 +181,7 @@ export const pricing = {
     { code: 'BUNDLE2', rule: 'Two or more items: 8% off the lower-priced item', kind: 'proposed' },
     { code: 'SHIP499', rule: 'Free shipping above ₹499', kind: 'proposed' }
   ],
-  stacking: 'One code per order. Automatic bundle pricing applies first, then the code on the remainder. No code stacks with another code.',
+  stacking: 'One code per order. No code stacks with another code, and there is no automatic discount.',
   cod: 'COD allowed up to ₹2,000 order value in serviceable pincodes, with a ₹35 handling fee; refused above that.',
   gifts: { status: 'not planned', note: 'Gift cards are deferred until there is a repeat customer base to spend them.' }
 };
@@ -176,6 +207,7 @@ export const risks = [
   { risk: 'Product people like but will not pay for', severity: 'Existential', mitigation: 'Paid pilot before any equipment spend; refundable preorders only if fulfilment is feasible', kind: 'hypothesis' },
   { risk: 'Price competition from fixed-size retail', severity: 'High', mitigation: 'Sell only where fit adds measurable value; test willingness to pay per SKU', kind: 'hypothesis' },
   { risk: 'Mis-measurement by the customer', severity: 'High', mitigation: 'Guided dimensions, tolerance bands, pre-print review, explicit fit guarantee', kind: 'hypothesis' },
+  { risk: 'Cash orders refused at the door', severity: 'High', mitigation: 'Part payment on cash orders, confirm before making, prepaid only where refusals repeat', kind: 'hypothesis' },
   { risk: 'Throughput slower than promised', severity: 'Medium', mitigation: 'Measured slicer times, standardised modules, capacity-gated delivery promises', kind: 'hypothesis' },
   { risk: 'Quality and compliance', severity: 'High', mitigation: 'Material temperature limits, physical QA, consumer-law and tax review before launch', kind: 'missing' },
   { risk: 'Copyability', severity: 'Medium', mitigation: 'Verified fit templates, service experience, partner relationships', kind: 'hypothesis' },

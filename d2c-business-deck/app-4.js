@@ -9,14 +9,14 @@
       kpi('Closing cash, M12', compact(rows[11].cashClosing), 'After inventory and GST', 'derived', cls(rows[11].cashClosing)) +
       '</div>';
     html += panel('Monthly cash', chartLine(rows.map(function (r) { return { v: r.cashClosing, label: 'Month ' + r.month, text: compact(r.cashClosing) }; }), { label: 'Cash balance', height: 150 }), 'Balance at month end');
-    html += '<div style="margin-top:14px">' + panel('Cash bridge by month', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Net revenue</th><th class="r">Variable</th><th class="r">Marketing</th><th class="r">Fixed</th><th class="r">Inventory Δ</th><th class="r">GST paid</th><th class="r">Printer capex</th><th class="r">Net cash</th><th class="r">Closing</th></tr></thead><tbody>' +
+    html += '<div style="margin-top:14px">' + panel('Cash bridge by month', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Cash collected</th><th class="r">Variable</th><th class="r">Marketing</th><th class="r">Fixed</th><th class="r">Inventory Δ</th><th class="r">GST paid</th><th class="r">Printer capex</th><th class="r">Net cash</th><th class="r">Closing</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<tr><td>M' + r.month + '</td><td class="r num">' + money(r.netRevenue) + '</td><td class="r num neg">' + money(-r.variableCost) + '</td><td class="r num neg">' + money(-r.marketing) + '</td><td class="r num neg">' + money(-r.fixed) + '</td><td class="r num ' + cls(-r.inventoryDelta) + '">' + money(-r.inventoryDelta) + '</td><td class="r num neg">' + money(-(r.month > inp.workingCapital.gstRemitLagMonths ? rows[r.month - 2].gst : 0)) + '</td><td class="r num ' + (r.capex ? 'neg' : 'muted') + '">' + (r.capex ? money(-r.capex) : '—') + '</td><td class="r num ' + cls(r.cashFlow) + '">' + money(r.cashFlow) + '</td><td class="r num ' + cls(r.cashClosing) + '"><b>' + money(r.cashClosing) + '</b></td></tr>';
-      }).join('') + '</tbody><tfoot><tr><td>Year</td><td class="r num">' + money(p.totals.netRevenue) + '</td><td class="r num neg">' + money(-p.totals.variableCost) + '</td><td class="r num neg">' + money(-p.totals.marketing) + '</td><td class="r num neg">' + money(-p.totals.fixed) + '</td><td class="r num">' + money(-(rows[11].inventoryValue)) + '</td><td class="r num neg">' + money(-p.gstCollected) + '</td><td class="r num neg">' + money(-p.capexTotal) + '</td><td class="r num">' + money(rows[11].cashClosing - inp.workingCapital.openingCash) + '</td><td class="r num">' + money(rows[11].cashClosing) + '</td></tr></tfoot></table></div><p class="sticky-note">Printer capex is cash out in the month a printer is bought and never appears in EBITDA, so a plan can look better on EBITDA than it does in the bank. That gap is the whole reason this table exists.</p>', '', 'tight') + '</div>';
+        return '<tr><td>M' + r.month + '</td><td class="r num">' + money(r.cashCollected) + '</td><td class="r num neg">' + money(-r.variableCost) + '</td><td class="r num neg">' + money(-r.marketing) + '</td><td class="r num neg">' + money(-r.fixed) + '</td><td class="r num ' + cls(-r.inventoryDelta) + '">' + money(-r.inventoryDelta) + '</td><td class="r num neg">' + money(-r.gstDue) + '</td><td class="r num ' + (r.capex ? 'neg' : 'muted') + '">' + (r.capex ? money(-r.capex) : '—') + '</td><td class="r num ' + cls(r.cashFlow) + '">' + money(r.cashFlow) + '</td><td class="r num ' + cls(r.cashClosing) + '"><b>' + money(r.cashClosing) + '</b></td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td>Year</td><td class="r num">' + money(rows.reduce(function (a, r) { return a + r.cashCollected; }, 0)) + '</td><td class="r num neg">' + money(-p.totals.variableCost) + '</td><td class="r num neg">' + money(-p.totals.marketing) + '</td><td class="r num neg">' + money(-p.totals.fixed) + '</td><td class="r num">' + money(-(rows[11].inventoryValue)) + '</td><td class="r num neg">' + money(-rows.reduce(function (a, r) { return a + r.gstDue; }, 0)) + '</td><td class="r num neg">' + money(-p.capexTotal) + '</td><td class="r num">' + money(rows[11].cashClosing - inp.workingCapital.openingCash) + '</td><td class="r num">' + money(rows[11].cashClosing) + '</td></tr></tfoot></table></div><p class="sticky-note">Printer capex is cash out in the month a printer is bought and never appears in EBITDA, so a plan can look better on EBITDA than it does in the bank. That gap is the whole reason this table exists.</p>', '', 'tight') + '</div>';
 
     var wc = '<div class="tbl-wrap"><table><thead><tr><th>Working capital item</th><th class="r">Value</th><th>Note</th></tr></thead><tbody>' +
       '<tr><td>Inventory (raw material)</td><td class="r num">' + money(rows[11].inventoryValue) + '</td><td class="small muted">' + inp.workingCapital.inventoryDays + ' days of demand at month 12</td></tr>' +
-      '<tr><td>Marketplace receivables</td><td class="r num">' + money((rows[11].grossSales / inp.capacity.daysPerMonth) * inp.workingCapital.marketplacePayoutDays * (scen().channel.marketplace || 0) / 100) + '</td><td class="small muted">' + inp.workingCapital.marketplacePayoutDays + ' day payout lag on the marketplace share</td></tr>' +
+      '<tr><td>Money in transit</td><td class="r num">' + money(rows[11].receivables) + '</td><td class="small muted">marketplace payouts at ' + inp.workingCapital.marketplacePayoutDays + ' days, courier cash at ' + inp.workingCapital.codRemitDays + ' days</td></tr>' +
       '<tr><td>GST payable</td><td class="r num">' + money(rows[11].gst) + '</td><td class="small muted">one month in arrears</td></tr>' +
       '<tr><td>Supplier credit</td><td class="r num">' + money(0) + '</td><td class="small muted">filament bought prepaid; no terms agreed</td></tr>' +
       '</tbody></table></div>';
@@ -65,7 +65,8 @@
       ['aovFactor', 'AOV factor (× selling price)', 0.5, 0.05],
       ['cac', 'CAC ₹', 0, 10],
       ['returnPct', 'Return rate %', 0, 0.5],
-      ['rtoPct', 'RTO rate %', 0, 0.5],
+      ['rtoCodPct', 'Cash orders returned %', 0, 0.5],
+      ['rtoPrepaidPct', 'Prepaid orders returned %', 0, 0.5],
       ['codSharePct', 'COD share %', 0, 5],
       ['marketingFloor', 'Marketing floor ₹/month', 0, 5000]
     ];
@@ -162,7 +163,7 @@
     (function walk(o, prefix) {
       Object.keys(o).forEach(function (k) {
         var v = o[k], path = prefix ? prefix + '.' + k : k;
-        if (v && typeof v === 'object') walk(v, path); else flat.push([path, v]);
+        if (v && typeof v === 'object') walk(v, path); else if (typeof v === 'number') flat.push([path, v]);
       });
     })(state.inputs, '');
     var html = '<h1>Assumptions and data quality</h1><p class="lede">Every input the model uses, where it came from, and what is still missing. If a number here is wrong, the model is wrong, so this is the tab to argue with.</p>';
@@ -192,16 +193,31 @@
   var main = document.getElementById('main');
 
   function renderRail() {
-    var html = '<h2>Sections</h2>';
-    TABS.forEach(function (t, i) {
-      html += '<button data-tab="' + t.id + '" aria-current="' + (state.tab === t.id) + '"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(t.label) + '</span></button>';
-    });
+    var html = '', group = '', i = 0;
+    var byId = {}; TABS.forEach(function (t) { byId[t.id] = t; });
+    TABS = GROUPS.reduce(function (a, g) { return a.concat(g[1].map(function (id) { return byId[id]; })); }, []);
+    GROUPS.forEach(function (g) { g[1].forEach(function (id) {
+      var t = byId[id];
+      if (group !== g[0]) { group = g[0]; html += '<h2>' + esc(group) + '</h2>'; }
+      i++;
+      html += '<button data-tab="' + t.id + '" aria-current="' + (state.tab === t.id) + '"><span class="n">' + String(i).padStart(2, '0') + '</span><span>' + esc(t.label) + '</span></button>';
+    }); });
     rail.innerHTML = html;
   }
+  /* The rail follows the business: the plan, making, moving, selling, money. */
+  var GROUPS = [
+    ['Start here', ['overview', 'setup', 'roadmap']],
+    ['Orders', ['desk', 'flow']],
+    ['Make', ['methods', 'scheduler', 'quality', 'manufacturing', 'inventory', 'team']],
+    ['Move', ['warehouse', 'logistics', 'orderops', 'returns']],
+    ['Sell', ['portfolio', 'demand', 'market', 'pricing', 'marketing', 'sales']],
+    ['Money', ['unit', 'contribution', 'revenue', 'cash', 'plan', 'scenarios']],
+    ['Risk and rules', ['compliance', 'risk', 'assumptions']]
+  ];
   function currentTab() {
     return TABS.filter(function (t) { return t.id === state.tab; })[0] || TABS[0];
   }
-  var pendingFocus = null;
+  var pendingFocus = null, renderTimer = null;
   function render() {
     var t = currentTab();
     try {
@@ -213,7 +229,7 @@
     renderRail();
     if (pendingFocus) {
       var el = main.querySelector('[data-path="' + pendingFocus + '"]');
-      if (el) { el.focus(); if (el.setSelectionRange && el.type === 'number') { try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} } }
+      if (el) el.focus({ preventScroll: true });
       pendingFocus = null;
     }
   }
@@ -234,6 +250,7 @@
       var obj = state.inputs[s[0]];
       html += '<div style="margin-top:10px"><h3>' + esc(s[1]) + '</h3>';
       Object.keys(obj).forEach(function (k) {
+        if (typeof obj[k] !== 'number') return; // the channel plan has its own table on Marketing
         html += '<div class="row"><span class="lbl">' + esc(k.replace(/([A-Z])/g, ' $1').replace(/^./, function (c) { return c.toUpperCase(); })) + '</span>' + inputNum('inputs.' + s[0] + '.' + k, obj[k], {}) + '</div>';
       });
       html += '</div>';
@@ -243,8 +260,11 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
+    var mm = e.target.closest('[data-method]');
+    if (mm) { state.method = mm.getAttribute('data-method'); save(); render(); return; }
+    if (deskClick(e)) return;
     var t = e.target.closest('[data-tab]');
-    if (t) { state.tab = t.getAttribute('data-tab'); save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t) { state.tab = t.getAttribute('data-tab'); save(); render(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
     var f = e.target.closest('[data-filter]');
     if (f) {
       var key = f.getAttribute('data-filter');
@@ -273,20 +293,41 @@
         var parts = path.split('.');
         var bucket = parts[0] === 'skuGrams' ? state.skuGrams : state.skuPrices;
         if (val === null) delete bucket[parts[1]]; else bucket[parts[1]] = val;
+      } else if (path.indexOf('m.') === 0) {
+        var mp = path.split('.'), mk = D.methods[mp[1]];
+        if (val === null) return;
+        mk[mp[2]] = val;
+        state.methodEdits[mk.key] = Object.assign({}, state.methodEdits[mk.key]);
+        state.methodEdits[mk.key][mp[2]] = val;
       } else if (path.indexOf('market') === 0) {
         setPath(state, path, val);
       } else {
         setPath(state, path, val == null ? 0 : val);
       }
       save();
-      pendingFocus = path;
-      render();
-      if (document.getElementById('drawer').classList.contains('open')) renderDrawer();
+      // Redrawing on every key would eat "0." and the caret, so the page
+      // catches up once typing pauses, or at once when the field is left.
+      clearTimeout(renderTimer);
+      var inDrawer = document.getElementById('drawer').contains(el);
+      renderTimer = setTimeout(function () { settle(inDrawer ? null : path); }, 700);
       return;
     }
-    if (el.matches('[data-check]')) {
-      state.checked[el.getAttribute('data-check')] = el.checked; save(); render();
-    }
+  });
+
+  function settle(path) {
+    clearTimeout(renderTimer); renderTimer = null;
+    var active = document.activeElement;
+    pendingFocus = path && active && active.getAttribute('data-path') === path ? path : null;
+    render();
+  }
+  document.addEventListener('focusout', function (e) {
+    if (!renderTimer || !e.target.matches('[data-path]')) return;
+    clearTimeout(renderTimer);
+    // After the browser has moved focus, so the redraw can keep it there.
+    renderTimer = setTimeout(function () {
+      var a = document.activeElement;
+      settle(a && main.contains(a) ? a.getAttribute('data-path') : null);
+    }, 0);
   });
 
   document.addEventListener('change', function (e) {
@@ -315,7 +356,7 @@
     var tab = state.tab;
     state = freshState();
     state.tab = tab;
-    save(); renderDrawer(); render();
+    applyMethodEdits(); save(); renderDrawer(); render();
   });
   document.getElementById('btn-export').addEventListener('click', function () {
     var blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), model: state }, null, 2)], { type: 'application/json' });
@@ -336,8 +377,9 @@
         var parsed = JSON.parse(reader.result);
         var model = parsed.model || parsed;
         if (!model || !model.inputs || !model.scenarios) throw new Error('Not a NOOKMORPH model file');
+        if (model.v !== 2) migrate(model);
         state = deepMerge(freshState(), model);
-        save(); renderDrawer(); render();
+        applyMethodEdits(); save(); renderDrawer(); render();
         alert('Model imported.');
       } catch (err) {
         alert('That file could not be read as a model: ' + err.message);
@@ -347,7 +389,7 @@
     e.target.value = '';
   });
   document.getElementById('btn-logout').addEventListener('click', function () {
-    window.location.href = '/d2c-business-deck/signout';
+    window.location.href = '{{DECK}}/signout';
   });
 
   /* ---------- boot ---------- */

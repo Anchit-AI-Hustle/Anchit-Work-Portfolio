@@ -14,7 +14,8 @@
  * Run: node scripts/nookmorph-orders-test.mjs
  */
 import { DatabaseSync } from 'node:sqlite';
-import { handleStorefrontApi } from '../d2c-storefront-api/handler.mjs';
+import { handleStorefrontApi, ordersDesk, ordersDeskUpdate } from '../d2c-storefront-api/handler.mjs';
+import { site } from '../nookmorph.config.mjs';
 import { products } from '../d2c-storefront-src/data.mjs';
 
 const KEY_ID = 'rzp_test_nookmorphTEST';
@@ -28,7 +29,8 @@ function check(name, cond, extra) {
 /* ---------- D1-shaped shim over node:sqlite ---------- */
 const db = new DatabaseSync(':memory:');
 function statement(sql, args) {
-  const stmt = db.prepare(sql);
+  // Compiled when run, as the real database does, so a batch can create a table and then use it.
+  const stmt = { get: (...a) => db.prepare(sql).get(...a), all: (...a) => db.prepare(sql).all(...a), run: (...a) => db.prepare(sql).run(...a) };
   return {
     first: async () => stmt.get(...args) ?? null,
     all: async () => ({ results: stmt.all(...args) }),
@@ -70,7 +72,7 @@ function jsonRes(body, status = 200) {
 }
 
 /* ---------- request helpers ---------- */
-const call = (path, init) => handleStorefrontApi(new Request('https://anchit-tandon.com/d2c-storefront/api' + path, init), env, {});
+const call = (path, init) => handleStorefrontApi(new Request(site.origin + site.base + '/api' + path, init), env, {});
 const post = (path, body) => call(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 async function hmac(secret, msg) {
@@ -80,12 +82,14 @@ async function hmac(secret, msg) {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const KITC = { 'Inside width': '240', 'Inside depth': '230', 'Usable height': '60' };
+const DOCK = { 'Thickest cable': '6', 'Resting width': '90', 'Resting depth': '50' };
 const baseOrder = () => ({
   method: 'upi',
   coupon: 'FIRST10',
   contact: { name: 'Test Buyer', email: 'buyer@example.com', phone: '9876543210' },
   address: { address: '12 Test Lane', city: 'New Delhi', state: 'Delhi', pincode: '110001' },
-  items: [{ sku: 'NM-KITC-01', qty: 2, finish: 'PLA matte', measurements: { 'Inside width': '420', depth: '300' } }],
+  items: [{ sku: 'NM-KITC-01', qty: 2, finish: 'PLA matte', measurements: KITC }],
 });
 
 console.log('config');
@@ -99,7 +103,7 @@ console.log('config');
 console.log('server pricing');
 {
   const item = products.find((p) => p.sku === 'NM-KITC-01');
-  const body = await (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 2, measurements: { w: '420' }, price: 1 }] })).json();
+  const body = await (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 2, measurements: KITC, price: 1 }] })).json();
   const expectedSub = item.price * 2;
   const expectedDiscount = Math.min(Math.round(expectedSub * 0.1), 150);
   check('subtotal is recomputed from the catalogue, not the client price', body.order.totals.subtotal === expectedSub, body.order.totals);
@@ -169,7 +173,7 @@ console.log('idempotent retry');
 
 console.log('cash on delivery');
 {
-  const body = await (await post('/order', { ...baseOrder(), method: 'cod', items: [{ sku: 'NM-WORK-05', qty: 1, measurements: { w: '40' } }] })).json();
+  const body = await (await post('/order', { ...baseOrder(), method: 'cod', items: [{ sku: 'NM-WORK-05', qty: 1, measurements: DOCK }] })).json();
   check('COD creates an order with no gateway payment', body.payment === null);
   check('COD order is placed and unpaid', body.order.status === 'cod_placed' && body.order.payment.paymentId === null);
   check('COD handling fee is added', body.order.totals.codFee === 35, body.order.totals);
@@ -180,6 +184,12 @@ console.log('validation');
   check('an empty bag is refused', (await post('/order', { ...baseOrder(), items: [] })).status === 400);
   check('an unknown SKU is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-NOPE', qty: 1, measurements: { w: '1' } }] })).status === 400);
   check('a missing measurement is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 1, measurements: {} }] })).status === 400);
+  check('a partly filled measurement set is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 1, measurements: { 'Inside width': '240' } }] })).status === 400);
+  check('a size we cannot make is refused', (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-KITC-01', qty: 1, measurements: { ...KITC, 'Inside width': '5000' } }] })).status === 400);
+  const big = await (await post('/order', { ...baseOrder(), coupon: null, items: [{ sku: 'NM-KITC-01', qty: 1, measurements: { ...KITC, 'Inside width': '450', 'Inside depth': '500' } }] })).json();
+  check('a drawer bigger than one set is priced in sets, by the server', big.order.totals.subtotal === 999 * 4 && /4 sets/.test(big.order.items[0].name), big.order);
+  const other = await (await post('/order', { ...baseOrder(), items: [{ sku: 'NM-LASE-01', qty: 1, finish: 'PLA matte', measurements: { 'Inside width': '450', 'Inside depth': '500', 'Usable height': '70' } }] })).json();
+  check('a finish the design does not come in falls back to one it does', other.order.items[0].finish === 'Birch ply', other);
   check('a bad phone number is refused', (await post('/order', { ...baseOrder(), contact: { name: 'X', email: 'x@y.co', phone: '12' } })).status === 400);
 }
 
@@ -248,6 +258,49 @@ console.log('webhook is the record of truth');
   check('a webhook for the wrong amount is refused', shortRes.status === 409, await shortRes.json());
   const shortOrder = await (await call(`/order?ref=${encodeURIComponent(created3.order.ref)}&token=${encodeURIComponent(created3.accessToken)}`)).json();
   check('the order stays unpaid on a webhook amount mismatch', shortOrder.order.status === 'awaiting_payment');
+}
+
+console.log('contact and orders desk');
+{
+  const good = { name: 'Test Buyer', email: 'buyer@example.com', topic: 'complaint', message: 'The tray I ordered has not arrived yet.' };
+  check('a message is stored', (await post('/contact', good)).status === 200);
+  check('a message with no email is refused', (await post('/contact', { ...good, email: '' })).status === 400);
+  await post('/contact', { ...good, website: 'spam' });
+  const desk = await ordersDesk(env);
+  check('the owner sees it once, and the trapped one never', desk.messages.length === 1 && desk.messages[0].topic === 'complaint', desk.messages);
+  check('the owner sees orders with who to call', desk.orders.length > 3 && desk.orders[0].customer.phone === '9876543210');
+  check('an unpaid order cannot be moved', (await ordersDeskUpdate(env, { ref: desk.orders.find((o) => o.status === 'awaiting_payment').ref, stage: 'making' })).ok === false);
+  check('a paid order moves, and the shopper sees it', (await ordersDeskUpdate(env, { ref: paidOrder.ref, stage: 'dispatched', note: 'Tracking TEST123' })).ok);
+  const seen = await (await call(`/order?ref=${paidOrder.ref}&token=${paidOrder.token}`)).json();
+  check('stage reaches the order page', seen.order.stage === 'dispatched' && seen.order.events.some((e) => /TEST123/.test(e.detail)), seen.order);
+  check('the desk is not on the public API', (await call('/ops')).status === 404 && (await call('/desk')).status === 404);
+}
+
+console.log('retries, changes, cancelling and limits');
+{
+  const base = { items: [{ sku: 'NM-KITC-01', qty: 1, measurements: { 'Inside width': '240', 'Inside depth': '240', 'Usable height': '60' } }], method: 'upi', contact: { name: 'Retry Buyer', email: 'r@example.com', phone: '9876543211' }, address: { address: '1 Test Road', city: 'Pune', state: 'Maharashtra', pincode: '411001' }, idempotencyKey: 'retry-1' };
+  const go = async (b, ip) => { const r = await call('/order', { method: 'POST', headers: { 'content-type': 'application/json', ...(ip ? { 'cf-connecting-ip': ip } : {}) }, body: JSON.stringify(b) }); return { code: r.status, ...(await r.json()) }; };
+  const stub = globalThis.fetch; globalThis.fetch = async () => new Response('{}', { status: 500 });
+  check('a gateway failure is reported', (await go(base)).code === 502);
+  globalThis.fetch = stub;
+  const again = await go(base);
+  check('trying again opens a fresh payment', again.payment && again.order.status === 'awaiting_payment', again);
+  const same = await go(base); check('a double press reuses it', same.reused && same.order.ref === again.order.ref);
+  const cod = await go({ ...base, method: 'cod', address: { ...base.address, address: '2 New Road' } });
+  check('switching to cash after closing the window makes a cash order', cod.order.status === 'cod_placed' && cod.order.ref !== again.order.ref && cod.order.totals.total === 1034, cod);
+  const odd = await go({ ...base, idempotencyKey: 'odd', items: [{ sku: 'NM-KITC-01', qty: 1, measurements: { 'Inside width': '000000000000240', 'Inside depth': '2.4e2', 'Usable height': '60' } }] });
+  check('odd number forms are stored as plain numbers', !odd.ok || (odd.order.items[0].measurements['Inside width'] === '240' && odd.order.items[0].measurements['Inside depth'] === '240'), odd);
+  check('a cash order can be cancelled', (await ordersDeskUpdate(env, { ref: cod.order.ref, cancel: true })).ok && !(await ordersDeskUpdate(env, { ref: cod.order.ref, stage: 'making' })).ok);
+  check('a dispatched order cannot', !(await ordersDeskUpdate(env, { ref: paidOrder.ref, cancel: true })).ok);
+  check('an unpaid order has no refund to mark', !(await ordersDeskUpdate(env, { ref: cod.order.ref, refunded: true })).ok);
+  await ordersDeskUpdate(env, { ref: paidOrder.ref, stage: 'packed' }); await ordersDeskUpdate(env, { ref: paidOrder.ref, cancel: true });
+  const due = (await ordersDesk(env)).orders.find((o) => o.ref === paidOrder.ref); await ordersDeskUpdate(env, { ref: paidOrder.ref, refunded: true });
+  check('a paid order cancelled is a refund due, then sent', due.refund === 'due' && (await ordersDesk(env)).orders.find((o) => o.ref === paidOrder.ref).refund === 'sent');
+  const codes = []; for (let i = 0; i < 14; i++) codes.push((await go({ ...base, idempotencyKey: 'flood' + i }, '203.0.113.9')).code);
+  check('one connection cannot flood the desk', codes.filter((c) => c === 200).length === 12 && codes[13] === 429, codes);
+  check('someone else still can order', (await go({ ...base, idempotencyKey: 'other' }, '203.0.113.10')).code === 200);
+  let n = 0; const counted = { ...env, ORDERS_DB: { ...D1, prepare: (q) => { n += 1; return D1.prepare(q); } } };
+  const d = await ordersDesk(counted); check('the desk reads a fixed number of times', n < 10 && d.orders.length > 10, [n, d.orders.length]);
 }
 
 console.log('');

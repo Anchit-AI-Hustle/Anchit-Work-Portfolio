@@ -6,16 +6,16 @@
       if (state.filters.q && (i.name + ' ' + i.sku + ' ' + i.problem).toLowerCase().indexOf(state.filters.q.toLowerCase()) < 0) return false;
       return true;
     });
-    var costed = D.catalogue.filter(function (i) { return skuGrams(i); }).length;
+    var costed = D.catalogue.filter(function (i) { return isCosted(i); }).length;
     var pilot = D.catalogue.filter(function (i) { return i.status === 'Pilot'; }).length;
     var prices = D.catalogue.map(function (i) { return skuPrice(i); });
 
-    var html = '<h1>Product portfolio</h1><p class="lede">Sixty concepts across twelve collections, ten of them pilot candidates. A SKU can only be costed once it has a mass, and the December model carried a gram target for ' + costed + ' of the 60. The rest stay uncosted until a mass is entered here.</p>';
+    var html = '<h1>Product portfolio</h1><p class="lede">' + D.catalogue.length + ' designs across ' + D.collections.length + ' collections, ' + pilot + ' of them pilot candidates. A printed design is costed from its mass, so it stays uncosted until one is entered. The others are costed from their method.</p>';
 
     html += '<div class="grid g4" style="margin-bottom:14px">' +
       kpi('Concepts', num(D.catalogue.length), D.collections.length + ' collections') +
       kpi('Pilot candidates', num(pilot), 'Validate before scaling', 'hypothesis') +
-      kpi('Costed SKUs', num(costed) + ' / 60', 'Have a mass target', 'assumption') +
+      kpi('Costed SKUs', num(costed) + ' / ' + D.catalogue.length, 'Mass target or method cost', 'assumption') +
       kpi('Price range', money(Math.min.apply(null, prices)) + '–' + money(Math.max.apply(null, prices)), 'Average ' + money(prices.reduce(function (a, b) { return a + b; }, 0) / prices.length)) +
       '</div>';
 
@@ -28,13 +28,14 @@
 
     var rows = items.map(function (i) {
       var g = skuGrams(i);
-      var u = g ? E.sku(state.inputs, { price: skuPrice(i), grams: g }, { returnPct: scen().returnPct, rtoPct: scen().rtoPct, codSharePct: scen().codSharePct, cac: scen().cac }) : null;
+      var how = methodOf(i);
+      var u = how.key !== 'fdm' ? methodCost(i, how) : g ? E.sku(state.inputs, { price: skuPrice(i), grams: g }, { returnPct: scen().returnPct, rtoPct: rtoNow(), codSharePct: scen().codSharePct, cac: scen().cac }) : null;
       return '<tr>' +
         '<td class="num" style="white-space:nowrap">' + esc(i.sku) + '</td>' +
         '<td><b>' + esc(i.name) + '</b><span class="sub">' + esc(i.problem) + '</span></td>' +
-        '<td>' + esc(i.collection) + '</td>' +
+        '<td>' + esc(i.collection) + '<span class="sub">' + esc(how.name) + '</span></td>' +
         '<td class="r">' + inputNum('skuPrices.' + i.sku, skuPrice(i), { label: i.name + ' price', min: 0, step: 50 }) + '</td>' +
-        '<td class="r">' + inputNum('skuGrams.' + i.sku, g == null ? '' : g, { label: i.name + ' mass in grams', min: 0, step: 5 }) + '</td>' +
+        '<td class="r">' + (how.key === 'fdm' ? inputNum('skuGrams.' + i.sku, g == null ? '' : g, { label: i.name + ' mass in grams', min: 0, step: 5 }) : '<span class="dim small">by method</span>') + '</td>' +
         '<td>' + (i.status === 'Pilot' ? badge('planned') + ' Pilot' : 'Future') + '</td>' +
         (u
           ? '<td class="r num ' + cls(u.contributionAfterMarketing) + '">' + money(u.contributionAfterMarketing) + '<span class="sub">' + pc(u.contributionAfterMarketingPct) + ' of net</span></td>'
@@ -49,11 +50,18 @@
     var byCollection = D.collections.map(function (c) {
       var list = D.catalogue.filter(function (i) { return i.collection === c; });
       var priced = list.map(function (i) { return skuPrice(i); });
-      return '<tr><td>' + esc(c) + '</td><td class="r num">' + list.length + '</td><td class="r num">' + list.filter(function (i) { return i.status === 'Pilot'; }).length + '</td><td class="r num">' + money(Math.min.apply(null, priced)) + '–' + money(Math.max.apply(null, priced)) + '</td><td class="r num">' + list.filter(function (i) { return skuGrams(i); }).length + '/' + list.length + '</td></tr>';
+      return '<tr><td>' + esc(c) + '</td><td class="r num">' + list.length + '</td><td class="r num">' + list.filter(function (i) { return i.status === 'Pilot'; }).length + '</td><td class="r num">' + money(Math.min.apply(null, priced)) + '–' + money(Math.max.apply(null, priced)) + '</td><td class="r num">' + list.filter(function (i) { return isCosted(i); }).length + '/' + list.length + '</td></tr>';
     }).join('');
     html += '<div style="margin-top:14px">' + panel('Collection coverage', '<div class="tbl-wrap"><table><thead><tr><th>Collection</th><th class="r">SKUs</th><th class="r">Pilot</th><th class="r">Price band</th><th class="r">Costed</th></tr></thead><tbody>' + byCollection + '</tbody></table></div>', '', 'tight') + '</div>';
     return html;
   });
+
+  function methodOf(i) { var k = i.method || 'fdm'; return D.methods.filter(function (m) { return m.key === k; })[0]; }
+  function isCosted(i) { return !!skuGrams(i) || methodOf(i).key !== 'fdm'; }
+  function methodCost(i, m) {
+    var u = E.methodUnit(state.inputs, m, scen(), { price: skuPrice(i) }).unit;
+    return u;
+  }
 
   /* ============ 3. CUSTOMER SEGMENTS & DEMAND ============ */
   tab('demand', 'Customer segments & demand', function () {
@@ -114,7 +122,7 @@
   /* ============ 5. MANUFACTURING & SOURCING ============ */
   tab('manufacturing', 'Manufacturing & sourcing', function () {
     var inp = state.inputs, m = proj().rows[11];
-    var html = '<h1>Manufacturing and sourcing</h1><p class="lede">On-demand printing where standard sizes fail, with every cost line explicit. The moat claimed is the catalogue of verified fits, not ownership of a printer.</p>';
+    var html = '<h1>3D printing, costed line by line</h1><p class="lede">The printed range, with every cost line explicit. Other methods are on the Production methods tab. The moat claimed is the catalogue of verified fits, not ownership of a printer.</p>';
 
     var u = unitNow();
     html += '<div class="grid g4" style="margin-bottom:14px">' +
@@ -169,19 +177,20 @@
     var m12 = rows[11];
     html += '<div class="grid g4" style="margin-bottom:14px">' +
       kpi('Filament / unit', (kgPerUnit * 1000).toFixed(0) + ' g', 'Mass + waste allowance', 'derived') +
-      kpi('Month 12 requirement', num(m12.inventoryKg) + ' kg', 'At ' + inp.workingCapital.inventoryDays + ' days cover', 'derived') +
+      kpi('Month 12 use', one(m12.materialKg) + ' kg', 'Filament the month consumes', 'derived') +
       kpi('Inventory value, M12', compact(m12.inventoryValue), 'Raw material at ₹' + inp.material.filamentPerKg + '/kg', 'derived') +
-      kpi('Reorder point', num(reorderPoint()) + ' units', 'Cover days × daily demand + safety', 'derived') +
+      kpi('Reorder at', one(reorderKg()) + ' kg', 'Daily use × (supplier lead time + safety days)', 'derived') +
       '</div>';
 
-    html += panel('Procurement plan', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Units</th><th class="r">Filament kg</th><th class="r">Filament ₹</th><th class="r">Change in stock ₹</th></tr></thead><tbody>' +
+    html += panel('Procurement plan', '<div class="tbl-wrap"><table><thead><tr><th>Month</th><th class="r">Units</th><th class="r">Used kg</th><th class="r">Stock held kg</th><th class="r">Stock value ₹</th><th class="r">Change in stock ₹</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<tr><td>M' + r.month + '</td><td class="r num">' + num(r.units) + '</td><td class="r num">' + one(r.inventoryKg) + '</td><td class="r num">' + money(r.inventoryValue) + '</td><td class="r num ' + cls(-r.inventoryDelta) + '">' + money(-r.inventoryDelta) + '</td></tr>';
+        return '<tr><td>M' + r.month + '</td><td class="r num">' + num(r.units) + '</td><td class="r num">' + one(r.materialKg) + '</td><td class="r num">' + one(r.inventoryKg) + '</td><td class="r num">' + money(r.inventoryValue) + '</td><td class="r num ' + cls(-r.inventoryDelta) + '">' + money(-r.inventoryDelta) + '</td></tr>';
       }).join('') + '</tbody></table></div>', '', 'tight');
 
     html += '<div class="grid g2" style="margin-top:14px">' +
       panel('Stock policy', '<div class="row"><span class="lbl">Cover days<small>How many days of demand to hold</small></span>' + inputNum('inputs.workingCapital.inventoryDays', inp.workingCapital.inventoryDays, { min: 0, max: 120, step: 5 }) + '</div>' +
-        '<div class="row"><span class="lbl">Safety stock<small>Days of demand on top of cover</small></span>' + inputNum('inputs.workingCapital.safetyDays', inp.workingCapital.safetyDays == null ? 7 : inp.workingCapital.safetyDays, { min: 0, max: 60, step: 1 }) + '</div>' +
+        '<div class="row"><span class="lbl">Safety stock<small>Days of demand on top of cover</small></span>' + inputNum('inputs.workingCapital.safetyDays', inp.workingCapital.safetyDays, { min: 0, max: 60, step: 1 }) + '</div>' +
+        '<div class="row"><span class="lbl">Supplier lead time<small>Days from order to shelf, not yet measured</small></span>' + inputNum('inputs.workingCapital.leadDays', inp.workingCapital.leadDays, { min: 0, max: 60, step: 1 }) + '</div>' +
         '<div class="row"><span class="lbl">Opening cash<small>What is in the bank on day one</small></span>' + inputNum('inputs.workingCapital.openingCash', inp.workingCapital.openingCash, { min: 0, step: 10000 }) + '</div>', '', 'tight') +
       panel('What is not decided', '<ul class="clean">' +
         ['No filament supplier chosen or quoted', 'No storage location: home, small unit or 3PL', 'No minimum order quantity agreed', 'No lead time measured from any supplier'].map(function (x) { return '<li>' + esc(x) + ' ' + badge('missing') + '</li>'; }).join('') + '</ul>', '', 'tight') +
@@ -189,11 +198,9 @@
     return html;
   });
 
-  function reorderPoint() {
+  function reorderKg() {
     var inp = state.inputs;
-    var daily = (proj().rows[11].units) / inp.capacity.daysPerMonth;
-    var safety = inp.workingCapital.safetyDays == null ? 7 : inp.workingCapital.safetyDays;
-    return Math.ceil(daily * (inp.workingCapital.inventoryDays / 2 + safety));
+    return proj().rows[11].materialKg / inp.capacity.daysPerMonth * (inp.workingCapital.leadDays + inp.workingCapital.safetyDays);
   }
 
   /* ============ 7. WAREHOUSING & FULFILMENT ============ */
@@ -219,6 +226,12 @@
     return html;
   });
 
+  function rtoRows() {
+    var p = 'scenarios.' + state.scenario + '.';
+    return '<div class="row"><span class="lbl">Cash orders that come back<small>24.2% on Meesho, 37.5% across a D2C courier network</small></span>' + inputNum(p + 'rtoCodPct', scen().rtoCodPct, { min: 0, max: 90, step: 0.5, label: 'cash order return to origin rate' }) + '</div>' +
+      '<div class="row"><span class="lbl">Prepaid orders that come back<small>3.6% on Meesho, 5.3% across the same network</small></span>' + inputNum(p + 'rtoPrepaidPct', scen().rtoPrepaidPct, { min: 0, max: 90, step: 0.5, label: 'prepaid return to origin rate' }) + '</div>';
+  }
+
   /* ============ 8. LOGISTICS & SHIPPING ============ */
   tab('logistics', 'Logistics & shipping', function () {
     var inp = state.inputs, u = unitNow();
@@ -226,16 +239,16 @@
     html += '<div class="grid g4" style="margin-bottom:14px">' +
       kpi('Forward freight / order', money(inp.fulfilment.forwardShipping), 'Blended across zones', 'assumption') +
       kpi('Reverse freight', money(inp.returns.reverseShipping), 'Per returned parcel', 'assumption') +
-      kpi('COD share', pc(inp.payments.codSharePct), 'Of all orders', 'assumption') +
-      kpi('RTO cost / order', money(u.lines.filter(function (l) { return l.key === 'rto'; })[0].value), pc(inp.returns.rtoPct) + ' of orders fail to deliver', 'derived') +
+      kpi('Cash-on-delivery share', pc(scen().codSharePct), 'Of all orders, ' + scen().label.toLowerCase() + ' case', 'assumption') +
+      kpi('RTO cost / order', money(u.lines.filter(function (l) { return l.key === 'rto'; })[0].value), pc(rtoNow()) + ' of dispatches come back', 'derived') +
       '</div>';
     html += '<div class="split">' +
       panel('Zone plan', '<div class="tbl-wrap"><table><thead><tr><th>Zone</th><th>Transit</th><th class="r">Cost ₹</th><th>Evidence</th></tr></thead><tbody>' +
         D.logistics.forward.map(function (z) { return '<tr><td>' + esc(z.zone) + '</td><td>' + esc(z.days) + ' days</td><td class="r num">' + money(z.cost) + '</td><td>' + badge(z.kind) + '</td></tr>'; }).join('') +
         '</tbody></table></div><p class="sticky-note">' + esc(D.logistics.couriers.note) + ' ' + badge('missing') + '</p>', '', 'tight') +
-      panel('Policy', '<p class="small">' + esc(D.logistics.cod) + '</p><div class="row"><span class="lbl">COD share<small>Blended into per-order cost</small></span>' + inputNum('inputs.payments.codSharePct', inp.payments.codSharePct, { min: 0, max: 100, step: 5 }) + '</div>' +
+      panel('Policy', '<p class="small">' + esc(D.logistics.cod) + '</p><div class="row"><span class="lbl">COD share<small>Blended into per-order cost</small></span>' + inputNum('scenarios.' + state.scenario + '.codSharePct', scen().codSharePct, { min: 0, max: 100, step: 5, label: 'cash on delivery share' }) + '</div>' +
         '<div class="row"><span class="lbl">COD fee<small>Per COD order</small></span>' + inputNum('inputs.payments.codFee', inp.payments.codFee, { min: 0, step: 5 }) + '</div>' +
-        '<div class="row"><span class="lbl">RTO rate<small>Failed delivery share</small></span>' + inputNum('inputs.returns.rtoPct', inp.returns.rtoPct, { min: 0, max: 40, step: 0.5 }) + '</div>', '', 'tight') +
+        rtoRows(), '', 'tight') +
       '</div>';
     return html;
   });

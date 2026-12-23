@@ -60,8 +60,8 @@ for(const [slug,brand,host] of [['gaana-study','Gaana','https://play-lh.googleus
  const csp=cfg.headers.find(r=>r.source==='/'+slug+'/(.*)').headers.find(h=>h.key==='Content-Security-Policy').value;
  assert(csp.includes(host)&&csp.includes('https://www.youtube-nocookie.com'),brand+' media CSP');
 }
-for(const f of ['img_3380.svg','img_3381.svg','img_3382.svg']){
- const s=await read('gaana-study/'+f); assert(/data:image\/webp;base64,UklGR/.test(s),'Audit image '+f);
+for(const f of ['img_3380.webp','img_3381.webp','img_3382.webp']){
+ const s=await read('gaana-study/'+f); assert(s.startsWith('RIFF')&&s.slice(0,40).includes('WEBPVP8'),'Audit image '+f);
 }
 console.log('PASS: both independent branded presentations, evidence, media permissions and recovered screenshots.');
 

@@ -1,6 +1,6 @@
 /* NOOKMORPH order API.
  *
- * Runs in the Cloudflare Worker (worker.js) on /d2c-storefront/api/*, so the
+ * Runs in the Cloudflare Worker (worker.js) under the store's /api path, so the
  * storefront's checkout has a server behind it. Three rules this file exists
  * to enforce:
  *
@@ -16,7 +16,8 @@
  * Storage is D1 (binding ORDERS_DB). The schema is created on first use, so a
  * deploy never needs a separate migration step.
  */
-import { products, coupons, shippingRules } from '../d2c-storefront-src/data.mjs';
+import { products, coupons, shippingRules, setsNeeded, measurementError } from '../d2c-storefront-src/data.mjs';
+import { site } from '../nookmorph.config.mjs';
 
 const API_BASE = 'https://api.razorpay.com/v1';
 const CURRENCY = 'INR';
@@ -86,12 +87,24 @@ const SCHEMA = [
      detail TEXT
    )`,
   `CREATE INDEX IF NOT EXISTS order_events_order ON order_events (order_id)`,
+  `CREATE TABLE IF NOT EXISTS messages (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     created_at TEXT NOT NULL,
+     topic TEXT NOT NULL,
+     name TEXT NOT NULL,
+     email TEXT NOT NULL,
+     order_ref TEXT,
+     body TEXT NOT NULL,
+     status TEXT NOT NULL DEFAULT 'open'
+   )`,
+  `CREATE TABLE IF NOT EXISTS hits (k TEXT NOT NULL, ts INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS hits_k ON hits (k, ts)`,
 ];
 
 let schemaReady = false;
 async function ensureSchema(db) {
   if (schemaReady) return;
-  for (const sql of SCHEMA) await db.prepare(sql).run();
+  await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
   schemaReady = true;
 }
 
@@ -110,6 +123,23 @@ function randomId(bytes) {
   const buf = new Uint8Array(bytes);
   crypto.getRandomValues(buf);
   return [...buf].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* One address gets a fair share of the hour and no more. The address itself is
+ * never stored, only a one-way code of it, and codes over an hour old are
+ * cleared. Cloudflare sets the header, so a caller cannot choose it. */
+async function tooMany(request, db, kind, perHour) {
+  const ip = request.headers.get('cf-connecting-ip');
+  if (!ip) return false;
+  const from = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip; // one IPv6 home is a /64
+  const day = nowIso().slice(0, 10);
+  const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${kind}|${day}|${from}`));
+  const k = [...new Uint8Array(sum)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const old = Date.now() - 3600e3;
+  const seen = await db.prepare('SELECT COUNT(*) AS c FROM hits WHERE k = ? AND ts > ?').bind(k, old).first();
+  if (seen && seen.c >= perHour) return true;
+  await db.batch([db.prepare('DELETE FROM hits WHERE ts < ?').bind(old), db.prepare('INSERT INTO hits (k, ts) VALUES (?,?)').bind(k, Date.now())]);
+  return false;
 }
 
 function orderRef() {
@@ -137,21 +167,22 @@ function priceCart(rawItems, couponCode, method) {
     if (!product) return { error: `That design is not in the catalogue: ${sku || 'unknown'}.` };
     const qty = Math.floor(Number(raw && raw.qty));
     if (!Number.isFinite(qty) || qty < 1 || qty > MAX_QTY) return { error: `Quantity for ${product.name} must be 1 to ${MAX_QTY}.` };
-    const measurements = {};
+    // Only the measurements this design asks for, each inside the range it can
+    // be made in. A part cut to a missing number is scrap.
     const given = (raw && raw.measurements) || {};
-    for (const [k, v] of Object.entries(given)) {
-      const key = text(k, 60);
-      const val = text(v, 20);
-      if (key && val) measurements[key] = val;
-    }
-    if (Object.keys(measurements).length === 0) return { error: `Measurements are missing for ${product.name}.` };
+    const wrong = measurementError(product, given);
+    if (wrong) return { error: wrong };
+    const measurements = {};
+    for (const f of product.fields) measurements[f.label] = f.type === 'text' ? text(given[f.label], 300) : String(Number(given[f.label]));
+    const sets = setsNeeded(product, measurements);
+    const finish = product.finishes.find((x) => x.name === text(raw && raw.finish, 40)) || product.finishes[0];
     items.push({
       sku: product.sku,
-      name: product.name,
+      name: sets > 1 ? `${product.name} (${sets} sets)` : product.name,
       qty,
-      unitPrice: product.price,
-      lineTotal: product.price * qty,
-      finish: text(raw && raw.finish, 40) || 'PLA matte',
+      unitPrice: product.price * sets,
+      lineTotal: product.price * sets * qty,
+      finish: finish.name,
       measurements,
     });
   }
@@ -265,6 +296,15 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
+/* ---------------- workshop stages ---------------- */
+/* What the workshop has actually done with an order. The owner sets it from the
+ * business workspace; the shopper reads it on the order page. */
+export const STAGES = ['received', 'measured', 'making', 'checked', 'packed', 'dispatched', 'delivered', 'returned'];
+const stageOf = (events) => {
+  const last = events.filter((e) => e.type === 'stage').pop();
+  return last ? last.detail.split(' · ')[0] : 'received';
+};
+
 /* ---------------- views ---------------- */
 function statusLabel(status) {
   return {
@@ -331,6 +371,8 @@ function publicOrder(order) {
       status: row.rzp_payment_status,
       paidAt: row.paid_at,
     },
+    stage: stageOf(events),
+    refund: row.status === 'cancelled' && row.paid_at ? (row.rzp_payment_status === 'refunded' ? 'sent' : 'due') : null,
     events: events.map((e) => ({ at: e.ts, type: e.type, detail: e.detail })),
   };
 }
@@ -389,8 +431,17 @@ async function handleCreateOrder(request, env) {
   const idempotency = text(body && body.idempotencyKey, 80);
   if (idempotency) {
     const existing = await db.prepare('SELECT * FROM orders WHERE idempotency_key = ?').bind(idempotency).first();
-    if (existing) {
-      const order = await loadOrder(db, existing.id, null);
+    const order = existing && await loadOrder(db, existing.id, null);
+    /* A dead order, or an unpaid one whose details have since changed, is not
+     * the order this shopper is placing now. It gives up the key and a new one
+     * is made. */
+    const a = (order && order.address) || {};
+    const same = existing && !['failed', 'cancelled'].includes(existing.status) && (existing.status !== 'awaiting_payment' || (
+      existing.rzp_order_id && existing.payment_method === method && existing.total === priced.total && existing.phone === phone && existing.email === email &&
+      a.name === name && a.pincode === pincode && a.line1 === text(address.address, 240) && a.city === text(address.city, 80) && a.state === text(address.state, 80) &&
+      JSON.stringify(order.items.map((i) => [i.sku, i.qty, i.finish, i.measurements])) === JSON.stringify(priced.items.map((i) => [i.sku, i.qty, i.finish, JSON.stringify(i.measurements)]))));
+    if (existing && !same) await db.prepare('UPDATE orders SET idempotency_key = NULL WHERE id = ?').bind(existing.id).run();
+    if (same) {
       return json({
         ok: true,
         reused: true,
@@ -402,6 +453,8 @@ async function handleCreateOrder(request, env) {
       });
     }
   }
+
+  if (await tooMany(request, db, 'order', 12)) return fail('That is a lot of orders from one connection in an hour. Try again later, or write to us from the contact page.', 429);
 
   const ref = orderRef();
   const token = randomId(16);
@@ -492,7 +545,7 @@ async function handleVerify(request, env) {
   const order = await loadOrder(db, ref, token);
   if (!order) return fail('Order not found.', 404);
   if (order.row.rzp_order_id !== rzpOrderId) return fail('That payment is for a different order.', 409);
-  if (order.row.status === 'paid') {
+  if (order.row.paid_at) {
     return json({ ok: true, alreadyVerified: true, order: publicOrder(order) });
   }
 
@@ -596,7 +649,7 @@ async function handleWebhook(request, env) {
 
   if (captured) {
     const res = await db
-      .prepare(`UPDATE orders SET status = 'paid', rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, paid_at = ?, updated_at = ? WHERE id = ? AND status <> 'paid'`)
+      .prepare(`UPDATE orders SET status = 'paid', rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, paid_at = ?, updated_at = ? WHERE id = ? AND paid_at IS NULL`)
       .bind(entity.id, entity.status, text(entity.method, 30), ts, ts, row.id)
       .run();
     const changed = (res && res.meta && res.meta.changes) || 0;
@@ -606,7 +659,7 @@ async function handleWebhook(request, env) {
 
   if (authorised) {
     const res = await db
-      .prepare(`UPDATE orders SET status = 'authorized', rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, updated_at = ? WHERE id = ? AND status NOT IN ('paid','authorized')`)
+      .prepare(`UPDATE orders SET status = 'authorized', rzp_payment_id = ?, rzp_payment_status = ?, payment_method = ?, updated_at = ? WHERE id = ? AND status NOT IN ('paid','authorized','cancelled')`)
       .bind(entity.id, entity.status, text(entity.method, 30), ts, row.id)
       .run();
     const changed = (res && res.meta && res.meta.changes) || 0;
@@ -616,7 +669,7 @@ async function handleWebhook(request, env) {
 
   if (failed) {
     const res = await db
-      .prepare(`UPDATE orders SET status = 'failed', rzp_payment_status = ?, updated_at = ? WHERE id = ? AND status NOT IN ('paid','authorized')`)
+      .prepare(`UPDATE orders SET status = 'failed', rzp_payment_status = ?, updated_at = ? WHERE id = ? AND status NOT IN ('paid','authorized','cancelled')`)
       .bind(entity.status, ts, row.id)
       .run();
     const changed = (res && res.meta && res.meta.changes) || 0;
@@ -627,14 +680,101 @@ async function handleWebhook(request, env) {
   return json({ ok: true, ignored: true });
 }
 
+/* ---------------- contact ---------------- */
+const TOPICS = ['question', 'order', 'complaint', 'trade'];
+async function handleContact(request, env) {
+  let body;
+  try { body = await request.json(); } catch (e) { return fail('Expected a JSON body.'); }
+  body = body || {};
+  // A field people cannot see. Only a script fills it in.
+  if (text(body.website, 20)) return json({ ok: true });
+  const name = text(body.name, 120), email = text(body.email, 160), message = text(body.message, 2000);
+  const topic = TOPICS.includes(body.topic) ? body.topic : 'question';
+  if (name.length < 2) return fail('Add your name so we know who to answer.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('That email address does not look right.');
+  if (message.length < 10) return fail('Tell us a little more, at least a sentence.');
+  const db = env.ORDERS_DB;
+  await ensureSchema(db);
+  if (await tooMany(request, db, 'message', 5)) return fail('That is several messages in an hour. We have them, and will reply by email.', 429);
+  const hourAgo = new Date(Date.now() - 3600e3).toISOString();
+  const recent = await db.prepare('SELECT COUNT(*) AS c FROM messages WHERE created_at > ?').bind(hourAgo).first();
+  if (recent && recent.c >= 300) return fail('The inbox is busy right now. Try again in an hour.', 429);
+  await db.prepare('INSERT INTO messages (created_at, topic, name, email, order_ref, body) VALUES (?,?,?,?,?,?)')
+    .bind(nowIso(), topic, name, email, text(body.order, 40) || null, message).run();
+  return json({ ok: true });
+}
+
+/* ---------------- orders desk (owner only) ---------------- */
+/* Called by the business workspace after it has verified the session. It is not
+ * reachable from the public router below. */
+export async function ordersDesk(env) {
+  const db = env.ORDERS_DB;
+  await ensureSchema(db);
+  /* Orders to work on come first and cannot be pushed off the list by unpaid
+   * ones. Four reads however many orders there are: a query per order would hit
+   * Cloudflare's per-request limit within a couple of dozen. */
+  const rank = "CASE WHEN status IN ('paid','authorized','cod_placed') THEN 0 ELSE 1 END";
+  const page = `SELECT id FROM orders ORDER BY ${rank}, created_at DESC LIMIT 200`;
+  const all = async (sql) => (await db.prepare(sql).all()).results || [];
+  const rows = await all(`SELECT * FROM orders ORDER BY ${rank}, created_at DESC LIMIT 200`);
+  const items = await all(`SELECT * FROM order_items WHERE order_id IN (${page}) ORDER BY id`);
+  const addresses = await all(`SELECT * FROM order_addresses WHERE order_id IN (${page})`);
+  const events = await all(`SELECT * FROM order_events WHERE order_id IN (${page}) ORDER BY id`);
+  const count = await db.prepare("SELECT COUNT(*) AS total, SUM(CASE WHEN status IN ('awaiting_payment','failed') THEN 1 ELSE 0 END) AS unpaid FROM orders").first();
+  const by = (list) => list.reduce((m, x) => { (m[x.order_id] = m[x.order_id] || []).push(x); return m; }, {});
+  const I = by(items), A = by(addresses), E = by(events);
+  const orders = rows.map((row) => {
+    const o = { row, items: I[row.id] || [], address: (A[row.id] || [])[0] || null, events: E[row.id] || [] };
+    return { ...publicOrder(o), customer: { name: row.customer_name, email: row.email, phone: row.phone }, shipTo: o.address };
+  });
+  const messages = (await db.prepare('SELECT * FROM messages ORDER BY id DESC LIMIT 100').all()).results || [];
+  return { ok: true, stages: STAGES, total: count.total, unpaid: count.unpaid || 0, orders, messages };
+}
+
+export async function ordersDeskUpdate(env, body) {
+  const db = env.ORDERS_DB;
+  await ensureSchema(db);
+  if (body && body.message) {
+    await db.prepare('UPDATE messages SET status = ? WHERE id = ?').bind(body.done ? 'done' : 'open', Number(body.message)).run();
+    return { ok: true };
+  }
+  const ref = text(body && body.ref, 40), stage = text(body && body.stage, 20);
+  const say = (type, detail) => db.prepare('INSERT INTO order_events (order_id, ts, type, detail) VALUES (?,?,?,?)').bind(ref, nowIso(), type, detail).run();
+  if (body && body.cancel) {
+    const o = await loadOrder(db, ref, null);
+    if (!o) return { ok: false, error: 'No such order.' };
+    if (o.row.status === 'cancelled') return { ok: true };
+    if (['dispatched', 'delivered', 'returned'].includes(stageOf(o.events))) return { ok: false, error: 'That order has already left. Record it as returned instead.' };
+    if (o.row.status === 'authorized') return { ok: false, error: 'That payment is authorised but not captured. Release or capture it in Razorpay first.' };
+    await db.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE id = ?").bind(nowIso(), ref).run();
+    await say('cancelled', o.row.paid_at ? 'Cancelled by the workshop, refund due' : 'Cancelled by the workshop');
+    return { ok: true };
+  }
+  if (body && body.refunded) {
+    const r = await db.prepare("UPDATE orders SET rzp_payment_status = 'refunded', updated_at = ? WHERE id = ? AND status = 'cancelled' AND paid_at IS NOT NULL").bind(nowIso(), ref).run();
+    if (!r.meta || !r.meta.changes) return { ok: false, error: 'Only a cancelled order that was paid can be refunded.' };
+    await say('refunded', 'Refund sent');
+    return { ok: true };
+  }
+  if (!STAGES.includes(stage)) return { ok: false, error: 'Unknown stage.' };
+  const row = await db.prepare('SELECT status FROM orders WHERE id = ?').bind(ref).first();
+  if (!row) return { ok: false, error: 'No such order.' };
+  // Nothing is made on an unpaid order. Cash orders are the one exception.
+  if (!['paid', 'cod_placed'].includes(row.status)) return { ok: false, error: 'That order is not paid, so it cannot move.' };
+  const note = text(body && body.note, 120);
+  await db.prepare('INSERT INTO order_events (order_id, ts, type, detail) VALUES (?,?,?,?)').bind(ref, nowIso(), 'stage', stage + (note ? ' · ' + note : '')).run();
+  return { ok: true };
+}
+
 /* ---------------- router ---------------- */
 export async function handleStorefrontApi(request, env, ctx) {
   const url = new URL(request.url);
-  const path = url.pathname.replace(/^\/d2c-storefront\/api/, '').replace(/\/+$/, '') || '/';
+  const path = url.pathname.slice((site.base + '/api').length).replace(/\/+$/, '') || '/';
 
   if (!env || !env.ORDERS_DB) return fail('The order store is not connected to this deployment.', 503);
 
   if (path === '/config' && request.method === 'GET') return handleConfig(env);
+  if (path === '/contact' && request.method === 'POST') return handleContact(request, env);
   if (path === '/order' && request.method === 'POST') return handleCreateOrder(request, env);
   if (path === '/order/verify' && request.method === 'POST') return handleVerify(request, env);
   if (path === '/order' && request.method === 'GET') return handleGetOrder(request, env, url);

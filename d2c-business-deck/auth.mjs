@@ -17,11 +17,17 @@ export const GOOGLE_CLIENT_ID = '608774819914-9d1nam0c5ojn3dh1jtfbqgkvsrqio9cl.a
 
 /* Who may open the workspace, and what they may do. The owner can edit; a
  * viewer would get the same numbers with editing disabled. Adding someone is
- * one line here, which is the point of role-based access rather than a shared
+ * one line here (the SHA-256 of their address, lower case, so no address is
+ * written in the code), which is the point of role-based access rather than a shared
  * password. */
 export const ROLES = {
-  'anchit.tandon@gmail.com': 'owner'
+  '0d074d11ddd73323cf8ca2491f86cff054674426edc4b2646f25c10e7fc70ed4': 'owner'
 };
+
+export async function emailKey(email) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 const CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 const ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
@@ -97,7 +103,7 @@ export async function verifyGoogleIdToken(token, opts) {
   if (!verified) return { ok: false, reason: 'bad signature' };
 
   const email = String(payload.email || '').toLowerCase();
-  const role = ROLES[email];
+  const role = ROLES[await emailKey(email)];
   if (!role) return { ok: false, reason: 'not allowed', email: email, denied: true };
 
   return {

@@ -71,7 +71,11 @@
     "test:case-studies": "node scripts/case-studies-check.mjs",
     "test:case-studies:browser": "node scripts/case-studies-browser-check.mjs",
     "test:movies:browser": "node scripts/movies-browser-check.mjs",
-    "build:deck": "node scripts/build-d2c-deck.mjs"
+    "build:deck": "node scripts/build-d2c-deck.mjs",
+    "build:store": "node scripts/build-storefront.mjs",
+    "test:d2c-model": "node scripts/nookmorph-model-test.mjs",
+    "test:d2c-store": "node scripts/nookmorph-store-check.mjs",
+    "test:d2c-deck": "node scripts/nookmorph-deck-check.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
