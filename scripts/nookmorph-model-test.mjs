@@ -22,7 +22,7 @@ console.log('Cash and revenue');
   const p = E.projection(I, S.base, 12);
   let cash = I.workingCapital.openingCash, okCash = true;
   for (const r of p.rows) {
-    cash += r.cashCollected - r.variableCost - r.marketing - r.fixed - r.inventoryDelta - r.gstDue - r.capex;
+    cash += r.cashCollected - r.variableCost + r.depreciation - r.marketing - r.fixed - r.inventoryDelta - r.gstDue - r.capex;
     if (!near(cash, r.cashClosing)) okCash = false;
   }
   ok('closing cash reconciles to its parts', okCash);
@@ -32,6 +32,10 @@ console.log('Cash and revenue');
   const collected = p.rows.reduce((s, r) => s + r.cashCollected, 0);
   ok('cash collected plus closing receivables equals gross sales', near(collected + p.rows[11].receivables, p.totals.grossSales, 2));
   ok('monthly revenue agrees with the per-order blend', p.rows.every((r) => near(r.netRevenue, r.delivered * p.blend.revenuePerOrder)));
+  ok('a printer is paid for once: wear is added back to cash and EBITDA', p.totals.depreciation > 0 && near(p.totals.ebitda, p.totals.contributionAfterMarketing - p.totals.fixed + p.totals.depreciation, 1));
+  { const f = JSON.parse(JSON.stringify(I)); f.machine.capex = 0; ok('added-back wear is exactly the machine share of cost', near(E.blendedUnit(I, S.base).variablePerOrder - E.blendedUnit(f, S.base).variablePerOrder, p.blend.depreciationPerOrder, 0.02)); }
+  { const two = JSON.parse(JSON.stringify(I)); two.price.unitsPerOrder = 2; ok('two units in an order cost two units to make', near(E.unit(two, { units: 2 }).manufacturing, 2 * E.unit(I, {}).manufacturing, 0.02)); }
+  ok('one printed product has one making cost', near(E.unit(I, {}).manufacturing, E.methodUnit(I, methods.find((m) => m.key === 'fdm'), S.base).manufacturing, 0.02), [E.unit(I, {}).manufacturing, E.methodUnit(I, methods.find((m) => m.key === 'fdm'), S.base).manufacturing]);
   ok('only delivered orders earn revenue', p.rows.every((r) => r.delivered <= r.orders) && p.rows[11].delivered < p.rows[11].orders);
 }
 console.log('Failed deliveries');

@@ -20,11 +20,11 @@ let bad = 0;
 const ok = (n, c, x) => { console.log((c ? '  ok   ' : '  FAIL ') + n + (c ? '' : ' :: ' + JSON.stringify(x))); if (!c) bad++; };
 
 const db = new DatabaseSync(':memory:');
-const st = (q, a) => { const s = db.prepare(q); return { first: async () => s.get(...a) ?? null, all: async () => ({ results: s.all(...a) }), run: async () => ({ meta: s.run(...a) }) }; };
+const st = (q, a) => { const s = { get: (...x) => db.prepare(q).get(...x), all: (...x) => db.prepare(q).all(...x), run: (...x) => db.prepare(q).run(...x) }; return { first: async () => s.get(...a) ?? null, all: async () => ({ results: s.all(...a) }), run: async () => ({ meta: s.run(...a) }) }; };
 const env = { RAZORPAY_KEY_ID: 'rzp_test_storecheck', RAZORPAY_KEY_SECRET: 'not-a-real-key', ORDERS_DB: { prepare: (q) => ({ ...st(q, []), bind: (...a) => st(q, a) }), batch: async (l) => { for (const x of l) await x.run(); } } };
 /* The gateway is stubbed at its own address, so nothing leaves this machine. */
-const realFetch = globalThis.fetch;
-globalThis.fetch = async (u, i) => String(u).startsWith('https://api.razorpay.com/') ? new Response(JSON.stringify({ id: 'order_CHECK' + Math.random().toString(36).slice(2, 8), amount: JSON.parse(i.body).amount, currency: 'INR' })) : realFetch(u, i);
+const realFetch = globalThis.fetch; let gatewayDown = false;
+globalThis.fetch = async (u, i) => String(u).startsWith('https://api.razorpay.com/') ? gatewayDown ? new Response('{}', { status: 500 }) : new Response(JSON.stringify({ id: 'order_CHECK' + Math.random().toString(36).slice(2, 8), amount: JSON.parse(i.body).amount, currency: 'INR' })) : realFetch(u, i);
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.jpg': 'image/jpeg' };
 const server = createServer(async (q, r) => {
   const u = new URL(q.url, 'http://localhost:8124');
@@ -106,14 +106,26 @@ async function sizes(width) {
   ok2('focus moves into the bag, and Escape returns it', await page.evaluate(() => document.activeElement.closest('#cartDrawer') !== null) && (await page.keyboard.press('Escape'), await page.locator('#cartDrawer').isHidden()));
   if (shots) { await page.click('[data-open-cart]'); await page.screenshot({ path: join(shots, `store-bag-${width}.png`) }); await page.keyboard.press('Escape'); }
 
+  await page.goto(at('/cart/')); await page.fill('#cartSummary [data-coupon]', 'FIRST10'); await page.click('#cartSummary [data-apply-coupon]');
+  const off = await page.innerText('#cartSummary'); await page.fill('#cartSummary [data-coupon]', ''); await page.click('#cartSummary [data-apply-coupon]');
+  ok2('a code typed on the bag page is the one used', /Coupon FIRST10/.test(off), off);
+  await page.focus('#cartPageBody [data-qty-line="1"]'); await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab');
+  ok2('quantity keeps keyboard focus', await page.evaluate(() => document.activeElement.getAttribute('data-qty-line') === '1'));
+  await page.click('#cartPageBody [data-qty-line="-1"]');
   await page.goto(at('/checkout/')); await page.waitForTimeout(300);
+  ok2('no empty notice, and the button names the amount', await page.locator('#gatewayNote').isHidden() && /₹1,998/.test(await page.innerText('#payBtn')), await page.innerText('#payBtn'));
   ok2('checkout is prefilled with the sizes', (await page.inputValue('[data-measure="Inside width"]')) === '420');
   await page.fill('[data-measure="Inside width"]', '240');
   ok2('changing a size at checkout changes the total', /₹999/.test(await page.innerText('#checkoutSummary .total')), await page.innerText('#checkoutSummary'));
   for (const [k, v] of Object.entries({ name: 'Test Buyer', email: 'buyer@example.com', phone: '9876543210', address: '12 Test Lane', city: 'New Delhi', state: 'Delhi', pincode: '110001' })) await page.fill(`#checkoutForm [name=${k}]`, v);
+  gatewayDown = true; await page.click('#payBtn'); await page.waitForFunction(() => /nothing was charged/i.test(document.getElementById('gatewayNote').textContent)); gatewayDown = false;
+  await page.click('#payBtn'); await page.waitForFunction(() => window.__rzp);
+  ok2('after a gateway failure, trying again opens payment and keeps the bag', (await page.evaluate(() => JSON.parse(localStorage.nm_cart).length)) === 1);
+  await page.evaluate(() => window.__rzp.modal.ondismiss());
+  errs.splice(0, errs.length, ...errs.filter((x) => !/502/.test(x)));
   await page.check('[value=cod]', { force: true });
   await page.click('#payBtn'); await page.waitForURL(/\/order\/\?ref=/); await page.waitForSelector('.track');
-  const desk = await ordersDesk(env), mine = desk.orders[0];
+  const desk = await ordersDesk(env), mine = desk.orders.find((o) => page.url().includes(o.ref));
   ok2('the order holds exactly what was typed', mine.items[0].measurements['Inside width'] === '240' && mine.items[0].finish === 'Charcoal matte' && mine.totals.total === 1034, mine);
   await ordersDeskUpdate(env, { ref: mine.ref, stage: 'dispatched', note: 'Tracking TEST9' }); await page.reload(); await page.waitForSelector('.track [aria-current]');
   ok2('the shopper sees the workshop move it', /Dispatched[\s\S]*Tracking TEST9/.test(await page.innerText('.track')));

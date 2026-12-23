@@ -222,13 +222,14 @@ export const policies = {
   privacy: {
     title: 'Privacy',
     body: [
-      'This storefront stores your cart, wishlist and checkout draft in your own browser. When you place an order, the name, email, phone, delivery address, measurements and items you entered are sent to our own server and stored with that order so it can be reviewed and produced. Nothing else leaves your browser.',
+      'This storefront stores your cart, wishlist and checkout draft in your own browser. When you place an order, the name, email, phone, delivery address, measurements and items you entered are sent to our own server and stored with that order so it can be reviewed and produced. They are stored when you press Place order, before you pay. If you pay online, Razorpay receives your name, email and phone to take the payment.',
+      'To stop abuse, placing an order or sending a message also stores a one-way code made from your network address. Codes older than an hour are cleared.',
       site.analytics
         ? 'This site shares its host with a portfolio. If you accept the notice that appears there, visit statistics are collected; if you decline, they are not. No advertising script runs here.'
         : 'No analytics, advertising or tracking script runs on this site.',
       'A message sent from the contact page is stored with the name and email you give, so it can be answered.',
       'Measurements are stored with the order they belong to and used only to produce it. Measurement records are kept apart from any marketing data.',
-      'This is a concept storefront. No account is created on this site: the only personal data held is what an order carries, and a checkout draft never leaves your browser until you place the order.'
+      'This is a concept storefront. No account is created on this site: the only personal data held is what an order carries, and a message you send, and a checkout draft never leaves your browser until you place the order.'
     ]
   },
   terms: {
@@ -244,7 +245,7 @@ export const policies = {
     title: 'Grievance redressal',
     body: [
       'A grievance officer will be appointed before launch, as required for an Indian e-commerce entity, with a named contact and a response window of 48 hours.',
-      'Until then, use the contact page and choose Complaint. A complaint can only concern an order that exists, and an order exists only once its payment has been confirmed.',
+      'Until then, use the contact page and choose Complaint. A complaint can only concern an order that exists, and an order is confirmed only once it is paid, or placed as cash on delivery.',
       'The published policy will include the officer\'s name, designation, contact address and the escalation route to the National Consumer Helpline.'
     ]
   }

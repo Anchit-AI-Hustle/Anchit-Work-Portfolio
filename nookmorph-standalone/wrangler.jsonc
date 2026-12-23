@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nookmorph-d2c",
+  "name": "d2c",
   "main": "worker.js",
   "compatibility_date": "2026-11-04",
   // Only this address serves the shop. Google sign-in and Razorpay both depend on it.

@@ -125,8 +125,8 @@ import { plan } from './plan.mjs';
     rows += '<p class="small muted" style="margin:6px 0 0">Includes ' + money(t.gstIncluded) + ' GST (18%, included in the prices shown).</p>';
     if (!t.freeShip && t.itemCount) rows += '<p class="small muted" style="margin:6px 0 0">Add ' + money(RULES.freeAbove - t.sub) + ' for free shipping.</p>';
     if (opts.withCoupon) {
-      rows = '<div class="coupon-row"><input id="couponInput" placeholder="Coupon code" value="' + (state.coupon || '') + '" aria-label="Coupon code"><button class="btn" data-apply-coupon>Apply</button></div>' +
-        '<p class="coupon-msg ' + (t.couponNote ? 'bad' : 'ok') + '" id="couponMsg">' + (t.couponNote || (state.coupon ? 'Code applied.' : 'Try FIRST10, or BUNDLE2 with two items.')) + '</p>' + rows;
+      rows = '<div class="coupon-row"><input data-coupon placeholder="Coupon code" value="' + (state.coupon || '') + '" aria-label="Coupon code"><button class="btn" data-apply-coupon>Apply</button></div>' +
+        '<p class="coupon-msg ' + (t.couponNote ? 'bad' : 'ok') + '" data-coupon-msg>' + (t.couponNote || (state.coupon ? 'Code applied.' : 'Try FIRST10, or BUNDLE2 with two items.')) + '</p>' + rows;
     }
     return rows;
   }
@@ -178,7 +178,10 @@ import { plan } from './plan.mjs';
   function setQty(id, delta) {
     state.cart.forEach(function (l) { if (l.id === id) l.qty = Math.min(9, l.qty + delta); });
     state.cart = state.cart.filter(function (l) { return l.qty > 0; });
+    var from = document.activeElement && document.activeElement.closest('#cartDrawer, #cartPageBody');
     persist(); renderCart(); renderMeasureFields();
+    // The list is drawn again, so put the keyboard back where it was.
+    if (from) (from.querySelector('[data-qty-line="' + delta + '"][data-id="' + id + '"]:not([disabled])') || from.querySelector('[data-id="' + id + '"]') || from.querySelector('a, button') || from).focus();
   }
   function removeLine(id) {
     state.cart = state.cart.filter(function (l) { return l.id !== id; });
@@ -545,8 +548,9 @@ import { plan } from './plan.mjs';
       t.items.map(function (l) { return '<div class="sum-row"><span>' + esc(l.p.name) + (l.sets > 1 ? ' (' + l.sets + ' sets)' : '') + ' × ' + l.qty + '</span><span class="num">' + money(l.total) + '</span></div>'; }).join('') +
       summaryHTML(t, { withCoupon: true }) +
       gatewayNoteHTML();
-    var btn = document.getElementById('payBtn'); if (btn) btn.disabled = false;
+    var btn = document.getElementById('payBtn'); if (btn) { btn.disabled = false; btn.textContent = payLabel(); }
   }
+  function payLabel() { return 'Place order, ' + money(totals({ payment: currentPayment() }).total); }
 
   function renderMeasureFields() {
     var box = document.getElementById('measureFields');
@@ -617,11 +621,12 @@ import { plan } from './plan.mjs';
           method: method,
           contact: { name: form.name.value, email: form.email.value, phone: form.phone.value },
           address: { address: form.address.value, city: form.city.value, state: form.state.value, pincode: form.pincode.value },
-          idempotencyKey: idempotencyKey()
+          idempotencyKey: idempotencyKey([method, form.name.value, form.email.value, form.phone.value, form.address.value, form.city.value, form.state.value, form.pincode.value])
         })
       }).then(function (res) {
         var placed = read('nm_orders', []); placed.unshift({ ref: res.order.ref, token: res.accessToken, at: Date.now() }); write('nm_orders', placed.slice(0, 20));
         write('nm_profile', { name: form.name.value, email: form.email.value, phone: form.phone.value, pincode: form.pincode.value });
+        if (!res.payment && ['cod_placed', 'paid', 'authorized'].indexOf(res.order.status) < 0) throw new Error('The payment could not be opened. Try again in a moment.');
         if (!res.payment) {
           state.cart = []; state.coupon = null; persist();
           location.href = orderUrl(res.order.ref, res.accessToken);
@@ -630,7 +635,7 @@ import { plan } from './plan.mjs';
         note.textContent = 'Opening the Razorpay payment window…';
         return openRazorpay(res);
       }).catch(function (err) {
-        btn.disabled = false; btn.textContent = 'Place order';
+        btn.disabled = false; btn.textContent = payLabel();
         note.innerHTML = '<b>No order was placed and nothing was charged.</b> ' + esc(err.message);
       });
     });
@@ -670,7 +675,7 @@ import { plan } from './plan.mjs';
       awaiting_payment: 'Razorpay has not confirmed a payment for this order. Nothing is charged until it does, and nothing is produced on an unpaid order.',
       cod_placed: 'Cash on delivery: nothing has been paid yet. The handling fee is part of the amount due on delivery.',
       failed: 'The payment did not go through and nothing was charged. Your bag is untouched, so you can retry from checkout.',
-      cancelled: 'This order was cancelled. Nothing was charged.'
+      cancelled: o.refund === 'sent' ? 'This order was cancelled and your payment has been refunded to the method you paid with.' : o.refund ? 'This order was cancelled. Your payment will be refunded to the method you paid with.' : 'This order was cancelled. Nothing was charged.'
     }[o.status] || '';
     var testLine = o.mode === 'test'
       ? '<p class="small muted"><b>Razorpay test mode.</b> This is a test order: no real money moves and nothing is made or sent.</p>'
@@ -763,10 +768,10 @@ import { plan } from './plan.mjs';
     var cardLink = t.closest('.card-media');
     if (cardLink) { var im = cardLink.querySelector('img'); if (im) im.style.viewTransitionName = 'piece'; }
     if (t.closest('[data-apply-coupon]')) {
-      var input = document.getElementById('couponInput');
+      var spot = t.closest('.coupon-row'), input = spot.querySelector('input');
       var code = (input ? input.value : '').trim().toUpperCase();
       if (!code) { state.coupon = null; persist(); renderCart(); return; }
-      if (!COUPONS[code]) { var m1 = document.getElementById('couponMsg'); if (m1) { m1.textContent = 'That code is not valid.'; m1.className = 'coupon-msg bad'; } return; }
+      if (!COUPONS[code]) { var m1 = spot.nextElementSibling; if (m1) { m1.textContent = 'That code is not valid.'; m1.className = 'coupon-msg bad'; } return; }
       state.coupon = code; persist(); renderCart();
       return;
     }
@@ -828,14 +833,14 @@ import { plan } from './plan.mjs';
   function gatewayNoteHTML() {
     if (CONFIG.payments && CONFIG.payments.enabled) {
       return CONFIG.payments.mode === 'live'
-        ? '<p class="small muted" style="margin-top:10px">You are charged when you place the order. The order is recorded only after Razorpay confirms the payment.</p>'
+        ? '<p class="small muted" style="margin-top:10px">You are charged when you place the order. It is confirmed only after Razorpay confirms the payment.</p>'
         : '<p class="small muted" style="margin-top:10px">Razorpay test mode: a test payment runs end to end and no real money moves.</p>';
     }
     return '<p class="small muted" style="margin-top:10px">Payments are not switched on for this store yet, so nothing can be charged.</p>';
   }
 
-  function idempotencyKey() {
-    var sig = JSON.stringify(state.cart) + '|' + (state.coupon || '');
+  function idempotencyKey(details) {
+    var sig = JSON.stringify(state.cart) + JSON.stringify(details) + '|' + (state.coupon || '');
     var held = read('nm_idem', null);
     if (!held || held.sig !== sig || !held.key) {
       held = { sig: sig, key: 'nm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) };
@@ -863,7 +868,7 @@ import { plan } from './plan.mjs';
   function openRazorpay(res) {
     var note = document.getElementById('gatewayNote');
     var btn = document.getElementById('payBtn');
-    function reset() { if (btn) { btn.disabled = false; btn.textContent = 'Place order'; } }
+    function reset() { if (btn) { btn.disabled = false; btn.textContent = payLabel(); } }
     return loadScript('https://checkout.razorpay.com/v1/checkout.js').then(function () {
       var p = res.payment;
       var rzp = new window.Razorpay({

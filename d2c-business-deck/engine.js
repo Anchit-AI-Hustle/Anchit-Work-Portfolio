@@ -78,12 +78,14 @@
   }
 
   /* Channel treatment. Marketplace fees and partner wholesale realisation are
-   * planning allowances, not fee cards: the deck says so wherever they show. */
+   * planning allowances, not fee cards: the deck says so wherever they show.
+   * Every channel also carries the customer cost: ranking on a marketplace
+   * usually needs ads there, so leaving it out would flatter the plan. */
   function channels() {
     return {
-      d2c: { label: 'Own D2C site', feePct: 0, feeFlat: 0, realisationPct: 100, acquisition: 'paid' },
-      marketplace: { label: 'Marketplace', feePct: 15, feeFlat: 25, realisationPct: 100, acquisition: 'fee' },
-      partner: { label: 'Designer / installer', feePct: 0, feeFlat: 0, realisationPct: 80, acquisition: 'sales' }
+      d2c: { label: 'Own D2C site', feePct: 0, feeFlat: 0, realisationPct: 100 },
+      marketplace: { label: 'Marketplace', feePct: 15, feeFlat: 25, realisationPct: 100 },
+      partner: { label: 'Designer / installer', feePct: 0, feeFlat: 0, realisationPct: 80 }
     };
   }
 
@@ -169,7 +171,12 @@
       inputs.labour.minutes + ' min ÷ 60 × ₹' + inputs.labour.ratePerHour + '/h', 'derived', 'manufacturing');
     var cad = add('cad', 'CAD / customisation', n(inputs.overheads.cad), 'template review allowance', 'assumption', 'manufacturing');
     var qa = add('qa', 'QA / finishing', n(inputs.overheads.qa), 'inspection allowance', 'assumption', 'manufacturing');
-    var manufacturing = add('manufacturing', 'Manufacturing subtotal', material + electricity + depreciation + maintenance + labour + cad + qa,
+    // A rejected part costs as much as a good one, and an order may hold several.
+    var good = Math.max(0.05, n(inputs.capacity.yieldPct) / 100), units = Math.max(1, n(opts.units));
+    var parts = material + electricity + depreciation + maintenance + labour + cad + qa;
+    var rejects = add('rejects', 'Rejected parts', parts / good - parts, 'lines above ÷ ' + inputs.capacity.yieldPct + '% good − lines above', 'derived', 'manufacturing');
+    var more = units > 1 ? add('moreUnits', 'Other units in the order', (parts + rejects) * (units - 1), (units - 1) + ' more × cost of one', 'derived', 'manufacturing') : 0;
+    var manufacturing = add('manufacturing', 'Manufacturing subtotal', parts + rejects + more,
       'sum of manufacturing lines', 'derived', 'manufacturing');
 
     // Fulfilment.
@@ -201,6 +208,10 @@
     var variableCost = manufacturing + fulfilment + channelFee + pg + cod + rto + reprint + ret;
     add('variableCost', 'Variable cost per delivered order', variableCost, 'manufacturing + fulfilment + channel + returns', 'derived', 'total');
 
+    // The share of that cost that is wear on machines already paid for, so the
+    // cash plan does not charge for a printer twice.
+    var wear = depreciation / good * units * (1 + perDelivered * (1 - n(inputs.returns.salvagePct) / 100) + n(inputs.returns.reprintPct) / 100);
+
     var revenueAfterRealisation = realisedRevenue;
     var contribution = revenueAfterRealisation - variableCost;
     add('contribution', 'Contribution per order', contribution, 'net revenue realised − variable cost', 'derived', 'total');
@@ -213,7 +224,7 @@
 
     return {
       price: price, gstRate: gstRate, rtoPct: rto_, netRevenue: netRevenue, realisedRevenue: revenueAfterRealisation,
-      manufacturing: manufacturing, fulfilment: fulfilment, variableCost: variableCost,
+      manufacturing: manufacturing, fulfilment: fulfilment, variableCost: variableCost, depreciation: wear,
       contribution: contribution, contributionMarginPct: pct(contribution, revenueAfterRealisation),
       acquisition: acquisition, contributionAfterMarketing: contributionAfterMarketing,
       contributionAfterMarketingPct: pct(contributionAfterMarketing, revenueAfterRealisation),
@@ -224,17 +235,18 @@
   /* Blended per-order economics across the scenario's channel mix. */
   function blendedUnit(inputs, scenario) {
     var mix = scenario.channel || { d2c: 100 };
-    var total = 0, acc = 0, accVar = 0, accRev = 0, accContrib = 0;
+    var total = 0, acc = 0, accVar = 0, accRev = 0, accContrib = 0, accWear = 0;
     Object.keys(mix).forEach(function (key) {
       var share = n(mix[key]);
       if (share <= 0) return;
       total += share;
       var u = unit(inputs, {
-        price: effectiveAov(inputs, scenario).aov, channel: key, returnPct: scenario.returnPct,
+        price: effectiveAov(inputs, scenario).aov, units: inputs.price.unitsPerOrder, channel: key, returnPct: scenario.returnPct,
         rtoPct: rtoPct(inputs, scenario), codSharePct: scenario.codSharePct, cac: scenario.cac
       });
       acc += share * u.contributionAfterMarketing;
       accVar += share * u.variableCost;
+      accWear += share * u.depreciation;
       accRev += share * u.realisedRevenue;
       accContrib += share * u.contribution;
     });
@@ -242,6 +254,7 @@
     return {
       revenuePerOrder: accRev / total,
       variablePerOrder: accVar / total,
+      depreciationPerOrder: accWear / total,
       contributionPerOrder: accContrib / total,
       contributionAfterMarketingPerOrder: acc / total,
       marginPct: pct(accContrib / total, accRev / total),
@@ -296,15 +309,16 @@
     var fixed = n(inputs.fixed.salaries) + n(inputs.fixed.tech) + n(inputs.fixed.office) + n(inputs.fixed.other);
     var contribution = netRevenue - variableCost;
     var contributionAfterMarketing = contribution - marketing;
-    var ebitda = contributionAfterMarketing - fixed;
+    // Machine wear is inside the variable cost. EBITDA is before it, and it is not cash.
+    var depreciation = delivered * blend.depreciationPerOrder;
+    var ebitda = contributionAfterMarketing - fixed + depreciation;
 
     var printersNeededForDemand = perPrinter > 0 ? (demandOrders * madePerOrder) / perPrinter : 0;
     var printersBought = Math.max(0, Math.ceil(printersNeededForDemand) - printers);
     var capex = printersBought * n(inputs.machine.capex);
 
-    var kgNeeded = (n(inputs.material.weightG) / 1000) * (1 + n(inputs.material.wastePct) / 100) * units;
-    var kgPerUnit = (n(inputs.material.weightG) / 1000) * (1 + n(inputs.material.wastePct) / 100);
-    var inventoryKg = kgPerUnit * units * (n(inputs.workingCapital.inventoryDays) / n(inputs.capacity.daysPerMonth || 30));
+    var kgNeeded = (n(inputs.material.weightG) / 1000) * (1 + n(inputs.material.wastePct) / 100) * units / Math.max(0.05, n(inputs.capacity.yieldPct) / 100);
+    var inventoryKg = kgNeeded * (n(inputs.workingCapital.inventoryDays) / n(inputs.capacity.daysPerMonth || 30));
     var inventoryValue = inventoryKg * n(inputs.material.filamentPerKg);
     var capacityUtilPct = capacityOrders > 0 ? (orders / capacityOrders) * 100 : 0;
 
@@ -315,7 +329,7 @@
       grossSales: grossSales, netRevenue: netRevenue,
       variableCost: variableCost, contribution: contribution,
       marketing: marketing, contributionAfterMarketing: contributionAfterMarketing,
-      fixed: fixed, ebitda: ebitda,
+      fixed: fixed, depreciation: depreciation, ebitda: ebitda,
       printersAtStart: printers, printersBought: printersBought, printersEnd: printers + printersBought,
       capex: capex,
       printersNeeded: printersNeededForDemand, capacityUtilPct: Math.min(100, capacityUtilPct),
@@ -354,7 +368,7 @@
       var cashCollected = row.grossSales - (receivables - prevReceivables);
       prevReceivables = receivables;
       row.receivables = receivables; row.cashCollected = cashCollected;
-      var cashFlow = cashCollected - row.variableCost - row.marketing - row.fixed - inventoryDelta - gstDue - row.capex;
+      var cashFlow = cashCollected - row.variableCost + row.depreciation - row.marketing - row.fixed - inventoryDelta - gstDue - row.capex;
       cash += cashFlow;
       cumulativeEbitda += row.ebitda;
       if (firstProfitableMonth === null && row.ebitda > 0) firstProfitableMonth = m;
@@ -372,10 +386,10 @@
       acc.netRevenue += r.netRevenue; acc.variableCost += r.variableCost;
       acc.contribution += r.contribution; acc.marketing += r.marketing;
       acc.contributionAfterMarketing += r.contributionAfterMarketing;
-      acc.fixed += r.fixed; acc.ebitda += r.ebitda;
+      acc.fixed += r.fixed; acc.depreciation += r.depreciation; acc.ebitda += r.ebitda;
       acc.unshipped += r.unshippedOrders; acc.capex += r.capex; acc.printersBought += r.printersBought;
       return acc;
-    }, { orders: 0, delivered: 0, units: 0, grossSales: 0, netRevenue: 0, variableCost: 0, contribution: 0, marketing: 0, contributionAfterMarketing: 0, fixed: 0, ebitda: 0, unshipped: 0, capex: 0, printersBought: 0 });
+    }, { orders: 0, delivered: 0, units: 0, grossSales: 0, netRevenue: 0, variableCost: 0, contribution: 0, marketing: 0, contributionAfterMarketing: 0, fixed: 0, depreciation: 0, ebitda: 0, unshipped: 0, capex: 0, printersBought: 0 });
 
     var blend = blendedUnit(inputs, scenario);
     var aovInfo = effectiveAov(inputs, scenario);
@@ -440,7 +454,7 @@
     // Swap this method's making cost into the shared unit economics.
     var copy = JSON.parse(JSON.stringify(inputs));
     copy.material.filamentPerKg = 0; copy.machine.powerW = 0; copy.machine.capex = 0; copy.machine.maintPerHour = 0;
-    copy.labour.minutes = 0; copy.overheads.cad = made; copy.overheads.qa = 0;
+    copy.labour.minutes = 0; copy.capacity.yieldPct = 100; copy.overheads.cad = made; copy.overheads.qa = 0;
     copy.fulfilment.packaging = m.packaging != null ? n(m.packaging) : copy.fulfilment.packaging;
     copy.fulfilment.forwardShipping = m.shipping != null ? n(m.shipping) : copy.fulfilment.forwardShipping;
     var s = scenario || {};

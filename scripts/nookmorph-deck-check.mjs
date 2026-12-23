@@ -7,7 +7,7 @@ import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdir } from 'node:fs/promises';
 import { site } from '../nookmorph.config.mjs';
-import { GOOGLE_CLIENT_ID, ROLES } from '../d2c-business-deck/auth.mjs';
+import { GOOGLE_CLIENT_ID, ROLES, emailKey } from '../d2c-business-deck/auth.mjs';
 import { handleBusinessDeck } from '../d2c-business-deck/handler.mjs';
 
 const shots = process.env.SHOTS;
@@ -26,7 +26,7 @@ async function token(email) {
   return head + '.' + b64(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(head))));
 }
 const db = new DatabaseSync(':memory:');
-const st = (sql, a) => { const s = db.prepare(sql); return { first: async () => s.get(...a) ?? null, all: async () => ({ results: s.all(...a) }), run: async () => ({ meta: s.run(...a) }) }; };
+const st = (sql, a) => { const s = { get: (...x) => db.prepare(sql).get(...x), all: (...x) => db.prepare(sql).all(...x), run: (...x) => db.prepare(sql).run(...x) }; return { first: async () => s.get(...a) ?? null, all: async () => ({ results: s.all(...a) }), run: async () => ({ meta: s.run(...a) }) }; };
 const env = { ORDERS_DB: { prepare: (q) => ({ ...st(q, []), bind: (...a) => st(q, a) }), batch: async (l) => { for (const x of l) await x.run(); } } };
 
 const server = createServer(async (req, res) => {
@@ -37,7 +37,8 @@ const server = createServer(async (req, res) => {
 const ask = (p, i) => handleBusinessDeck(new Request('http://localhost:8123' + site.deck + p, i), env);
 
 console.log('Who gets in');
-const owner = await token(Object.keys(ROLES)[0]), stranger = await token('someone@example.com');
+ROLES[await emailKey('owner@example.com')] = 'owner';
+const owner = await token('owner@example.com'), stranger = await token('someone@example.com');
 const signIn = await (await ask('')).text();
 ok('no session: sign-in page, no figures', !/contribution|₹|NMEngine/i.test(signIn));
 ok('no session: workspace redirects', (await ask('/app')).status === 303);

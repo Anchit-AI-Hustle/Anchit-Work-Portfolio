@@ -133,7 +133,7 @@
 
     var mixRows = chans.map(function (k) {
       var c = E.channels()[k];
-      var u = E.unit(state.inputs, { price: aovNow().aov, channel: k, returnPct: sc.returnPct, rtoPct: rtoNow(), codSharePct: sc.codSharePct, cac: sc.cac });
+      var u = E.unit(state.inputs, { price: aovNow().aov, units: state.inputs.price.unitsPerOrder, channel: k, returnPct: sc.returnPct, rtoPct: rtoNow(), codSharePct: sc.codSharePct, cac: sc.cac });
       return '<tr><td><b>' + esc(c.label) + '</b></td><td class="r">' + inputNum('scenarios.' + state.scenario + '.channel.' + k, sc.channel[k], { min: 0, max: 100, step: 5 }) + '%</td>' +
         '<td class="r num">' + money(u.realisedRevenue) + '</td><td class="r num">' + money(u.variableCost) + '</td>' +
         '<td class="r num ' + cls(u.contributionAfterMarketing) + '">' + money(u.contributionAfterMarketing) + '</td>' +
@@ -224,6 +224,7 @@
       ['Marketing', -t.marketing, 'acquisition at plan CAC', 'derived'],
       ['Contribution after marketing', t.contributionAfterMarketing, pc((t.contributionAfterMarketing / net) * 100) + ' of net', 'derived'],
       ['Fixed operating costs', -t.fixed, money(fixedMonthly()) + ' / month', 'assumption'],
+      ['Machine wear added back', t.depreciation, 'Not cash: printers are bought in the cash plan', 'derived'],
       ['EBITDA', t.ebitda, pc(ebitdaMargin) + ' of net', 'derived']
     ];
     html += panel('Twelve-month waterfall, ' + scen().label.toLowerCase() + ' case', '<div class="tbl-wrap"><table><thead><tr><th>Line</th><th class="r">₹</th><th class="r">% of net revenue</th><th>Basis</th></tr></thead><tbody>' +

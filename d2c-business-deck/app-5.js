@@ -177,6 +177,15 @@
       deskSend({ ref: ref, stage: box.querySelector('select').value, note: box.querySelector('input').value });
       return true;
     }
+    var cx = e.target.closest('[data-desk-cancel]');
+    if (cx) {
+      // Two presses, because the shopper sees a cancellation at once.
+      if (cx.getAttribute('data-sure')) deskSend({ ref: cx.getAttribute('data-desk-cancel'), cancel: true });
+      else { cx.setAttribute('data-sure', '1'); cx.textContent = 'Press again to cancel'; }
+      return true;
+    }
+    var rf = e.target.closest('[data-desk-refund]');
+    if (rf) { deskSend({ ref: rf.getAttribute('data-desk-refund'), refunded: true }); return true; }
     var ms = e.target.closest('[data-desk-msg]');
     if (ms) { deskSend({ message: ms.getAttribute('data-desk-msg'), done: ms.getAttribute('data-done') === '1' }); return true; }
     return false;
@@ -190,14 +199,16 @@
     var d = desk.data, name = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
     var ready = d.orders.filter(function (o) { return o.status === 'paid' || o.status === 'cod_placed'; });
     var open = d.messages.filter(function (m) { return m.status === 'open'; });
-    html += '<div class="grid g4" style="margin-bottom:14px">' + kpi('To work on', num(ready.filter(function (o) { return ['delivered', 'returned'].indexOf(o.stage) < 0; }).length), 'Paid or cash, not yet delivered', 'actual') + kpi('Not paid', num(d.orders.length - ready.length), 'Never make these', 'actual') + kpi('Open messages', num(open.length), 'Complaints: answer within 48 hours', 'actual', open.length ? 'warnc' : '') + kpi('Last 100 orders', compact(ready.reduce(function (a, o) { return a + o.totals.total; }, 0)), 'Paid and cash total, test orders included', 'actual') + '</div>';
+    html += '<div class="grid g4" style="margin-bottom:14px">' + kpi('To work on', num(ready.filter(function (o) { return ['delivered', 'returned'].indexOf(o.stage) < 0; }).length), 'Paid or cash, not yet delivered', 'actual') + kpi('Not paid', num(d.unpaid), 'Never make these', 'actual') + kpi('Open messages', num(open.length), 'Complaints: answer within 48 hours', 'actual', open.length ? 'warnc' : '') + kpi('Value shown', compact(ready.reduce(function (a, o) { return a + o.totals.total; }, 0)), 'Paid and cash total, test orders included', 'actual') + '</div>';
     html += panel('Orders', d.orders.length ? d.orders.map(function (o) {
       var can = ready.indexOf(o) > -1;
       return '<article class="desk-order"><header><b class="num">' + esc(o.ref) + '</b> <span class="pill">' + esc(o.statusLabel) + '</span>' + (o.mode === 'test' ? ' <span class="pill">Test</span>' : '') + '<span class="num" style="margin-left:auto">' + money(o.totals.total) + '</span></header>' +
         '<p class="small">' + esc(o.customer.name) + ' · ' + esc(o.customer.phone) + ' · ' + esc(o.customer.email) + '<br>' + esc([o.shipTo && o.shipTo.line1, o.shipTo && o.shipTo.city, o.shipTo && o.shipTo.state, o.shipTo && o.shipTo.pincode].filter(Boolean).join(', ')) + '</p>' +
         '<ul class="clean">' + o.items.map(function (i) { return '<li><b>' + i.qty + ' × ' + esc(i.name) + '</b>, ' + esc(i.finish) + '<span class="sub">' + esc(Object.keys(i.measurements).map(function (k) { return k + ' ' + i.measurements[k]; }).join(' · ')) + '</span></li>'; }).join('') + '</ul>' +
-        (can ? '<div class="desk-move"><select aria-label="Stage for ' + esc(o.ref) + '">' + d.stages.map(function (s) { return '<option value="' + s + '"' + (s === o.stage ? ' selected' : '') + '>' + name(s) + '</option>'; }).join('') + '</select><input type="text" maxlength="120" placeholder="Note the customer sees, e.g. tracking" aria-label="Note for ' + esc(o.ref) + '"><button class="btn" data-desk-move="' + esc(o.ref) + '">Update</button></div>' : '<p class="small warnc">Not paid. Do not make this.</p>') + '</article>';
-    }).join('') : '<p class="muted">No orders yet. They appear here the moment a checkout completes.</p>', d.orders.length + ' shown');
+        (can ? '<div class="desk-move"><select aria-label="Stage for ' + esc(o.ref) + '">' + d.stages.map(function (s) { return '<option value="' + s + '"' + (s === o.stage ? ' selected' : '') + '>' + name(s) + '</option>'; }).join('') + '</select><input type="text" maxlength="120" placeholder="Note the customer sees, e.g. tracking" aria-label="Note for ' + esc(o.ref) + '"><button class="btn" data-desk-move="' + esc(o.ref) + '">Update</button></div>' : o.status === 'cancelled' ? '<p class="small' + (o.refund === 'due' ? ' warnc' : '') + '">' + (o.refund === 'due' ? 'Cancelled after payment. Refund ' + money(o.totals.total) + ' in the Razorpay dashboard, then mark it here.' : o.refund === 'sent' ? 'Cancelled and refunded.' : 'Cancelled. Nothing was paid.') + '</p>' : '<p class="small warnc">Not paid. Do not make this.</p>') +
+        (o.refund === 'due' ? '<button class="btn" data-desk-refund="' + esc(o.ref) + '">Refund sent</button>' : '') +
+        (o.status !== 'cancelled' && ['dispatched', 'delivered', 'returned'].indexOf(o.stage) < 0 ? '<button class="linklike" data-desk-cancel="' + esc(o.ref) + '">Cancel this order</button>' : '') + '</article>';
+    }).join('') : '<p class="muted">No orders yet. They appear here the moment a checkout completes.</p>', d.orders.length + ' of ' + d.total + ', open orders first');
     html += gap(panel('Messages', d.messages.length ? d.messages.map(function (m) {
       return '<article class="desk-order"><header><b>' + esc(m.name) + '</b> <span class="pill">' + esc(name(m.topic)) + '</span><span class="small muted" style="margin-left:auto">' + esc(new Date(m.created_at).toLocaleString('en-IN')) + '</span></header><p>' + esc(m.body) + '</p><p class="small"><a href="mailto:' + encodeURIComponent(m.email) + '">' + esc(m.email) + '</a>' + (m.order_ref ? ' · Order ' + esc(m.order_ref) : '') + '</p><button class="btn" data-desk-msg="' + m.id + '" data-done="' + (m.status === 'open' ? '1' : '0') + '">' + (m.status === 'open' ? 'Mark answered' : 'Reopen') + '</button></article>';
     }).join('') : '<p class="muted">No messages. The store\'s contact page sends them here.</p>'));

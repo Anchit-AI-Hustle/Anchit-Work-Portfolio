@@ -182,7 +182,7 @@
   function scen() { return state.scenarios[state.scenario]; }
   function aovNow(key) { return E.effectiveAov(state.inputs, state.scenarios[key || state.scenario]); }
   function rtoNow(key) { return E.rtoPct(state.inputs, state.scenarios[key || state.scenario]); }
-  function unitNow(opts) { return E.unit(state.inputs, Object.assign({ price: aovNow().aov, returnPct: scen().returnPct, rtoPct: rtoNow(), codSharePct: scen().codSharePct, cac: scen().cac }, opts || {})); }
+  function unitNow(opts) { return E.unit(state.inputs, Object.assign({ price: aovNow().aov, units: state.inputs.price.unitsPerOrder, returnPct: scen().returnPct, rtoPct: rtoNow(), codSharePct: scen().codSharePct, cac: scen().cac }, opts || {})); }
   function proj(scenarioKey) { return E.projection(state.inputs, state.scenarios[scenarioKey || state.scenario]); }
   function blend(scenarioKey) { return E.blendedUnit(state.inputs, state.scenarios[scenarioKey || state.scenario]); }
   function fixedMonthly() { var f = state.inputs.fixed; return f.salaries + f.tech + f.office + f.other; }
@@ -209,7 +209,7 @@
       kpi('Orders, month 1', num(rows[0].orders), esc(scen().label) + ' scenario, ' + pc(scen().growthPct) + ' monthly growth', 'assumption') +
       kpi('Gross sales, 12 months', compact(yearRevenue), money(yearRevenue), 'derived') +
       kpi('Contribution after marketing', compact(p.totals.contributionAfterMarketing), pc((p.totals.contributionAfterMarketing / p.totals.netRevenue) * 100) + ' of net revenue', 'derived', cls(p.totals.contributionAfterMarketing)) +
-      kpi('EBITDA, 12 months', compact(p.totals.ebitda), 'Before owner salary and tax', 'derived', cls(p.totals.ebitda)) +
+      kpi('EBITDA, 12 months', compact(p.totals.ebitda), 'Before machine wear, owner salary and tax', 'derived', cls(p.totals.ebitda)) +
       '</div>';
 
     html += '<div class="grid g4" style="margin-bottom:16px">' +

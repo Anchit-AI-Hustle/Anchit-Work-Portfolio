@@ -348,7 +348,7 @@ export function shopPage({ collectionSlug, problemSlug, status } = {}) {
     body, active: 'Shop all',
     jsonld: {
       '@context': 'https://schema.org', '@type': 'CollectionPage', name: title,
-      hasPart: (activeCollection ? products.filter((p) => p.collectionSlug === activeCollection.slug) : products.slice(0, 12)).map((p) => ({ '@type': 'Product', name: p.name, sku: p.sku, offers: { '@type': 'Offer', price: p.price, priceCurrency: 'INR', availability: 'https://schema.org/PreOrder' } }))
+      hasPart: (activeCollection ? products.filter((p) => p.collectionSlug === activeCollection.slug) : products.slice(0, 12)).map((p) => ({ '@type': 'Product', name: p.name, sku: p.sku, offers: { '@type': 'Offer', price: p.price, priceCurrency: 'INR', availability: 'https://schema.org/OutOfStock' } }))
     }
   });
 }
@@ -489,7 +489,7 @@ export function productPage(p) {
     jsonld: {
       '@context': 'https://schema.org', '@type': 'Product',
       name: p.name, sku: p.sku, description: p.solution, brand: { '@type': 'Brand', name: 'NOOKMORPH' }, image: site.origin + site.base + '/models/' + p.sku + '.webp',
-      offers: { '@type': 'Offer', price: p.price, priceCurrency: 'INR', availability: 'https://schema.org/PreOrder', url: site.origin + site.base + '/p/' + p.sku + '/' }
+      offers: { '@type': 'Offer', price: p.price, priceCurrency: 'INR', availability: 'https://schema.org/OutOfStock', url: site.origin + site.base + '/p/' + p.sku + '/' }
     }
   });
 }
@@ -556,9 +556,9 @@ export function checkoutPage() {
             <label class="pay-option"><input type="radio" name="pay" value="cod"> <span><b>Cash on delivery</b><small>Up to ₹2,000, ₹35 handling fee</small></span></label>
           </div>
         </fieldset>
-        <p class="small muted">Payments are taken by Razorpay. The order is recorded only after Razorpay confirms the payment to our server; a closed window or a failed card creates no order and takes no money.</p>
+        <p class="small muted">Payments are taken by Razorpay. If you close the window or the card fails, no money moves: the order stays marked unpaid and nothing is made.</p>
         <button type="submit" class="btn primary lg" id="payBtn">Place order</button>
-        <p class="gateway-note" id="gatewayNote" role="status"></p>
+        <p class="gateway-note" id="gatewayNote" role="status" hidden></p>
       </form>
     </div>
     <aside class="summary" id="checkoutSummary"></aside>
