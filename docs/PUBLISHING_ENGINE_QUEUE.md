@@ -1146,7 +1146,7 @@ This maps the five thriller works in the supplied 16-title royalty view to four 
 ### Current financial evidence
 
 - Gmail's latest KDP payment notice is dated 20 Dec 2026 and states a scheduled **29 Dec 2026** payment for IN Kindle Store sales, reference **100000112618441**. It gives no amount. Since the scheduled date is still in the future, this is not a completed payment.
-- Gmail search after 28 Dec returned no matching payment message; this date filter is future relative to this run and does not establish bank receipt.
+- A post-due-date payment check is not yet possible because 29 Dec 2026 is still in the future; no completed payment or bank receipt is claimed.
 - No current KDP Bookshelf All Titles export, Orders report, Royalties report, KENP report or Payments report was retrieved. The supplied 1–18 Dec estimate remains ₹250.30 for 16 visible titles. The separate 26 processed orders / 722 KENP observation remains a separate historical dashboard view.
 - Gross sales, paid units, refunds, current KENP, bank receipt, organic sessions, conversion, opt-ins, repeat purchases and read-through remain unverified.
 
