@@ -79,7 +79,16 @@ try{
    if(slug==='gaana-study'){
     for(const img of await page.locator('.media-card.phone img').all()){
      await img.scrollIntoViewIfNeeded();
-     await img.evaluate(el=>el.decode());
+     // Wait for the lazy load, then decode the file's own bytes. el.decode() on a
+     // lazy image is rejected by Chrome 161 even when the file is valid.
+     const file=await img.evaluate(async el=>{
+      if(!el.complete)await new Promise((done,fail)=>{el.onload=done;el.onerror=()=>fail(new Error('Screenshot did not load: '+el.src));});
+      const res=await fetch(el.src);
+      const blob=await res.blob();
+      try{const bmp=await createImageBitmap(blob);return {src:el.src,status:res.status,width:bmp.width};}
+      catch(e){return {src:el.src,status:res.status,type:blob.type,bytes:blob.size,error:String(e)};}
+     });
+     assert(file.width>0,'Local audit screenshot must decode: '+JSON.stringify(file));
      assert(await img.evaluate(el=>el.naturalWidth>0),'Local audit screenshot must decode');
     }
    }

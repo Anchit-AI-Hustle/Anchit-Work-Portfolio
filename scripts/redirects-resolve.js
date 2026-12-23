@@ -92,11 +92,14 @@ const CANONICAL = {
   Phone: /tel:(\+?[0-9]+)/g,
 };
 // Pages that speak as another business, not as me. See the identity check.
-const SHOP_ROUTE = /^\/(deli-chic|gram-street-coffee|xazina-revamp)(?:\/|$)/;
+const SHOP_ROUTE = /^\/(deli-chic|gram-street-coffee|xazina-revamp|d2c-storefront)(?:\/|$)/;
 // Xazina's storefront also carries the house's own mailboxes (sales@ on every
 // page, support@ on one captured section). Two mailboxes are two identities,
 // so each address is held to one spelling of itself, not compared with mine.
-const SHOP_EMAIL = new Set(['xazina-revamp']);
+const SHOP_EMAIL = new Set(['xazina-revamp', 'd2c-storefront']);
+// Other people whose public profile a page cites as a source. Listed by handle,
+// so a misspelling of mine is still caught.
+const CITED_PROFILES = new Set(['berndschoner']);
 // Pages that speak as another PERSON. Ayushi's portfolio carries her own email
 // and phone; they are held to one spelling of her details, not compared with mine.
 const PERSON_ROUTE = /^\/(ayushi)(?:-rawat)?(?:\/|$)/;
@@ -175,7 +178,13 @@ const PERSON_ROUTE = /^\/(ayushi)(?:-rawat)?(?:\/|$)/;
       const av = document.documentElement.innerHTML.match(/ALL_VIEWS\s*=\s*\[([^\]]*)\]/);
       if (av) for (const m of av[1].matchAll(/'([^']+)'/g)) views.add(m[1]);
       for (const el of document.querySelectorAll('[data-view]')) views.add(el.getAttribute('data-view'));
-      return { ids: [...ids], views: [...views], schedule: typeof window.openScheduleModal === 'function' };
+      // Pages that route on the hash themselves: hash==="plan" is a screen, and
+      // hash.startsWith("article/") is a screen per known id.
+      const src = [...document.querySelectorAll('script:not([src])')].map((s) => s.textContent).join('\n');
+      const screens = [...src.matchAll(/\bhash\s*===\s*["']([\w-]+)["']/g)].map((m) => m[1]);
+      const prefixes = [...src.matchAll(/\bhash\.startsWith\(["']([\w-]+)\/["']\)/g)].map((m) => m[1]);
+      const recordIds = prefixes.length ? [...src.matchAll(/\bid["']?\s*:\s*["']([\w-]+)["']/g)].map((m) => m[1]) : [];
+      return { screens, prefixes, recordIds, ids: [...ids], views: [...views], schedule: typeof window.openScheduleModal === 'function' };
     }));
 
     const content = await page.content();
@@ -208,6 +217,7 @@ const PERSON_ROUTE = /^\/(ayushi)(?:-rawat)?(?:\/|$)/;
       const key = shop && name === 'Phone' ? `${name} (${shop})`
         : person && (name === 'Email' || name === 'Phone') ? `${name} (${person})` : name;
       for (const m of content.matchAll(new RegExp(re.source, 'g'))) {
+        if (name === 'LinkedIn' && CITED_PROFILES.has(m[1])) continue;
         const k = SHOP_EMAIL.has(shop) && name === 'Email' ? `${name} (${shop}: ${m[1].toLowerCase()})` : key;
         (identity[k] ||= new Map()).set(m[1], (identity[k].get(m[1]) || new Set()).add(route));
       }
@@ -280,7 +290,9 @@ const PERSON_ROUTE = /^\/(ayushi)(?:-rawat)?(?:\/|$)/;
     const ok = idx.ids.includes(f.frag)
       || idx.ids.includes('ch-' + f.frag)                    // marketing-101's chapter router
       || (idx.views.includes(head) && (!tail || idx.ids.includes(tail)))
-      || (idx.schedule && head === 'schedule');
+      || (idx.schedule && head === 'schedule')
+      || idx.screens.includes(f.frag)
+      || (idx.prefixes.includes(head) && idx.recordIds.includes(tail));
     if (!ok) orphanFrag.push(`${f.from}  ${f.raw}  -> no "${f.frag}" on ${f.target}`);
   }
 

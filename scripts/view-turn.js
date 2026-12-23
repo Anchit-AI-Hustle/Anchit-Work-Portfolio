@@ -298,9 +298,11 @@ const check = (ok, label, detail) => {
     await pg.keyboard.press('Enter');
     await pg.waitForTimeout(800);
     const went = await pg.evaluate(() => ({ open: document.getElementById('fdDeck').classList.contains('is-open'), view: document.querySelector('.view.active').id,
-      sector: document.querySelector('[data-fd-sector]').textContent }));
+      sector: document.querySelector('[data-fd-sector]').textContent,
+      label: document.querySelector('.sidebar-item[data-view="now"]').getAttribute('aria-label') }));
     check(!went.open && went.view === 'view-now', `${name}: typing and Enter in the deck opens that page`, JSON.stringify(went));
-    check(/Now/i.test(went.sector), `${name}: the rail names the current sector`, went.sector);
+    // Against the sidebar's own label, so renaming the page does not fail this.
+    check(!!went.label && went.sector.toLowerCase().includes(went.label.toLowerCase()), `${name}: the rail names the current sector`, JSON.stringify(went));
     await pg.keyboard.press('Control+k'); await pg.waitForTimeout(200); await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
     check(!(await pg.evaluate(() => document.getElementById('fdDeck').classList.contains('is-open'))), `${name}: Escape closes the deck`);
     check(errors.length === 0, `${name}: the flight deck throws nothing`, errors.slice(0, 2).join(' | '));
