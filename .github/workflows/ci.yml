@@ -131,6 +131,13 @@ jobs:
           npm run test:timeslayout
           npm run test:telecalling
 
+      - name: NOOKMORPH model, orders, storefront and workspace
+        run: |
+          npm run test:d2c-model
+          npm run test:orders
+          npm run test:d2c-deck
+          npm run test:d2c-store
+
       - name: Layout suites
         run: |
           npm run test:design
