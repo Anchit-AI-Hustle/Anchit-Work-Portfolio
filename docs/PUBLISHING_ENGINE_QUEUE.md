@@ -1158,3 +1158,66 @@ This maps the five thriller works in the supplied 16-title royalty view to four 
 4. Verify live Amazon detail pages and their current purchase URLs before adding any title-level CTA.
 5. Keep India/US rights checks title-specific ahead of 26 Feb 2027; do not change territories without rights evidence.
 6. Resolve Cloudflare credentials and the unrelated Case Studies image-decoding test separately. No KDP upload, new sale, completed payment or deployment is claimed.
+
+
+## Run update — 26 December 2026, 22:16 IST
+
+### New authenticated distribution evidence — Awesomegang submissions
+
+Connected Gmail returned three separate acknowledgements dated 26 Dec 2026 (04:11–04:12 UTC). Each says the book is scheduled to be live on the requested date; this is acceptance/scheduling confirmation, not proof that the public page is already live.
+
+| Title | Amazon destination supplied in submission | Requested publication date |
+|---|---|---|
+| How to Draw Winter and Snow Friends | https://www.amazon.com/dp/B0HR5QP4FH | 30 Dec 2026 |
+| How to Draw 239 Cute Things | https://www.amazon.com/dp/B0HQYPHX21 | 31 Dec 2026 |
+| How to Draw Cute Bugs and Garden Friends | https://www.amazon.com/dp/B0HSHQ4KSK | 1 Jan 2027 |
+
+Gmail source thread: https://mail.google.com/mail/u/0/#all/thread-f:1885610494837596678
+
+The forms include ASINs, Amazon destination URLs, covers, synopses, audience (ages 6–9), 8.5 × 11 paperback format and Doodle Lane series positioning. Winter and Snow Friends and Cute Bugs and Garden Friends each specify 32 drawings, 4–7 numbered steps, short instructions and a practice page per drawing. 239 Cute Things is described as a 239-drawing collection across animals, vehicles, dinosaurs, food, unicorns and space.
+
+**Verification boundary:** Amazon product URLs were inaccessible to the public web verifier in this run. Treat these as owner-Gmail-sourced submission destinations and ASIN evidence, not independently verified live listings. Do not mark the books as newly published or use these as verified live purchase CTAs until each Amazon page is checked.
+
+### Separate Doodle Lane reader/sales site discovered
+
+Search-indexed pages at https://doodle-lane-studio.vercel.app/books/ and /gifts/ describe eight individual drawing books plus the 239-drawing collection, with 239 free drawing tutorials and Amazon CTAs. This is a distinct Doodle Lane book funnel, not the portfolio's nine interactive web playbooks.
+
+The indexed catalogue lists Cute Animals (41 drawings), Things That Go (40), Cute Food (32), Dinosaurs (32), Magical Creatures (32), Space and Robots (32), Christmas (32), Winter and Snow Friends (32), and the 239 Cute Things collection. Cute Bugs and Garden Friends is absent from the returned catalogue snippet. The current main repository tree (2,722 paths, non-truncated) contains no Doodle Lane site source, manuscript/interior or book asset path; it contains the existing publishing queue and web-playbook assets only.
+
+**Reconciliation item:** the supplied KDP royalty view has 11 children's drawing titles, while the indexed Doodle Lane catalogue shows nine products. This is not a confirmed inventory mismatch until Bookshelf All Titles and the current Doodle Lane site are checked; it is a two-title coverage question for P0. The Doodle Lane search result was last crawled last month and was not directly accessible to the web opener in this run.
+
+### Current public market research — KDPTop v2, updated 21 Dec 2026
+
+Data window: 21 Nov–20 Dec 2026; sample: 1,876 books on Amazon.com Best Sellers/New Releases lists. Third-party rank/search estimates:
+- 6,246 estimated daily sales across the tracked niche.
+- “drawing book”: 63,021 searches / 1,714 purchases.
+- “how to draw books”: 29,727 / 936.
+- “kids drawing book”: 11,896 / 1,106.
+- Median 27 reviews; 57.3% had fewer than 50 reviews; only 7.6% were estimated at 100+ monthly units.
+- “How to draw, ages 6–8” scored 67 across 363 books; median 43 reviews.
+
+Source: https://kdptop.com/research/niches/how-to-draw-kdp/ (v2, updated 21 Dec 2026). These estimates use a different window/sample from the 3 Dec keyword snapshot and must not be combined. The signal supports improving the existing age-6–9 title funnel and differentiating actual interiors, not mass-producing generic books.
+
+### Current main / CI / deployment refresh
+
+- Main: d8d848c53308dfbdc8d2b807c611c960f1e89604 (24 Dec 2026 17:39:16 UTC), signed/verified; sitemap lastmod refresh, not publishing code.
+- Main CI #2149 failed (run 51636277885); structural browser suite: 2,413/2,415 passed. Two unrelated portfolio failures: brand-font ownership on /ET_Study/problems and /ET_Study/gaps.
+- Cloudflare Sync #399 for the same main SHA failed after local build and browser QA passed: 96/96 TeleSuite checks and TOI/ET journeys across four widths passed. Deployment was skipped because CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID were empty.
+- side-hustle sync #88 for the same SHA succeeded; this is not KDP publication or proof of a live Cloudflare deployment.
+- Vercel was queried for a production deployment matching the current main SHA; the interactive card was returned, but no text result was available to claim READY or successful deployment for this SHA.
+
+### Financial / KDP access status
+
+- Gmail search over the last seven days found no newer KDP Orders, Royalties, KENP or Payments report and no new KDP payment confirmation.
+- ₹250.30 estimated royalties for 1–18 Dec remains the only supplied dated royalty baseline. The separate 26 processed orders / 722 KENP observation remains a different historical view.
+- Scheduled 29 Dec payment notice (reference 100000112618441) remains future-dated; no payment or bank receipt is verified.
+- No authenticated Bookshelf All Titles export or current Orders, Royalties, KENP or Payments reports were retrieved.
+
+### Next actions
+
+1. On 30 Dec, check the Awesomegang page for Winter and Snow Friends and verify its Amazon destination resolves to B0HR5QP4FH.
+2. On 31 Dec, verify the 239 Cute Things placement and B0HQYPHX21.
+3. On 1 Jan, verify Cute Bugs and Garden Friends and B0HSHQ4KSK; add it to Doodle Lane only after confirming the live listing and rights to its free tutorials.
+4. Reconcile the nine Doodle Lane products against the 11 drawing-title royalty baseline and Bookshelf All Titles; keep both separate from the nine interactive web playbooks.
+5. Obtain Bookshelf All Titles, archived titles, Series and the four current financial reports. Keep the 29 Dec notification separate from actual bank receipt.
+6. Restore the two Cloudflare secrets and investigate the two unrelated ET Study font assertions. No KDP metadata, rights, pricing or territories were changed.
