@@ -1158,3 +1158,22 @@ This maps the five thriller works in the supplied 16-title royalty view to four 
 4. Verify live Amazon detail pages and their current purchase URLs before adding any title-level CTA.
 5. Keep India/US rights checks title-specific ahead of 26 Feb 2027; do not change territories without rights evidence.
 6. Resolve Cloudflare credentials and the unrelated Case Studies image-decoding test separately. No KDP upload, new sale, completed payment or deployment is claimed.
+
+
+## Organic distribution update — 26 December 2026
+
+### Awesomegang free editorial submissions accepted; publication scheduled
+
+Authenticated Gmail received three submission acknowledgements from Awesomegang on 26 Dec 2026. Each acknowledgement states the submission will be published on the requested date. The submission receipts show a total of **$0.00** and newsletter opt-in **No**. These are scheduled placements, not yet live listings, traffic, orders or sales.
+
+| Title | Requested publication date | Amazon URL supplied in submission | ASIN supplied |
+|---|---|---|---|
+| How to Draw Winter and Snow Friends | 30 Dec 2026 | https://www.amazon.com/dp/B0HR5QP4FH | B0HR5QP4FH |
+| How to Draw 239 Cute Things | 31 Dec 2026 | https://www.amazon.com/dp/B0HQYPHX21 | B0HQYPHX21 |
+| How to Draw Cute Bugs and Garden Friends | 1 Jan 2027 | https://www.amazon.com/dp/B0HSHQ4KSK | B0HSHQ4KSK |
+
+Evidence: Gmail thread received 26 Dec 2026 from vinny@awesomegang.com, subject “Thanks for Submission to Awesomegang.com” (three submission receipts in one thread). The receipts include the submitted synopsis, cover image URL, author website, supplied Amazon URL, requested date, and $0.00 total. The author selected “Subscribe To Our Free Newsletter: No”; no newsletter consent is claimed.
+
+**Follow-up protocol:** On/after each scheduled date, locate the public Awesomegang listing, verify title/cover/description/link accuracy, and record its exact URL. If a listing is absent or inaccurate, contact the publisher through the existing email thread. Do not infer traffic or sales from publication. Do not post the publisher's promotional tweet or join mailing lists/groups unless separately approved.
+
+The Amazon URLs above are copied from the submission receipts, not independently confirmed live listing pages in this run. No KDP Bookshelf export or current sales report was attached to the emails.
