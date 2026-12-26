@@ -1221,3 +1221,42 @@ Source: https://kdptop.com/research/niches/how-to-draw-kdp/ (v2, updated 21 Dec 
 4. Reconcile the nine Doodle Lane products against the 11 drawing-title royalty baseline and Bookshelf All Titles; keep both separate from the nine interactive web playbooks.
 5. Obtain Bookshelf All Titles, archived titles, Series and the four current financial reports. Keep the 29 Dec notification separate from actual bank receipt.
 6. Restore the two Cloudflare secrets and investigate the two unrelated ET Study font assertions. No KDP metadata, rights, pricing or territories were changed.
+
+## Run update — 27 December 2026, 01:16 IST
+
+### KDP reporting interpretation — official FAQ rechecked
+
+- Since Kindle+ launched on 21 Oct 2026, the KENP report combines Kindle+ pages read and pages listened (including eligible ACX and Virtual Voice activity); use the report's format filter to separate reading from listening.
+- KENP and Royalties Estimator historical data were also changed to remove Virtual Voice listening through Audible Plus. Where applicable, those Audible Plus royalties are grouped in the Audible Royalties column in Prior Months' Royalties and Payments reports.
+- The Royalties Estimator does not estimate Audible Plus listening royalties. Do not treat a lower estimator or changed historical KENP total as proof that paid royalties disappeared.
+- For cash reconciliation, use the Payments report as the payment evidence; reconcile any Audible Royalties separately. Keep every report's date window and currency explicit.
+- The earlier 722 KENP observation remains a separate historical screenshot. Its format/filter and reporting window were not supplied, so do not restate or adjust it using the newer reporting definitions.
+
+Official source: https://www.kdpcommunity.com/s/article/KDP-Reporting-Updates-FAQ?forum=undefined&language=en_US
+
+### GBP check-payment deadline — conditional owner check
+
+- From 1 Jan 2027, KDP's banking partner stops GBP check payments for royalties from Amazon.fr, .es, .it, .nl, .de, .ie and .be.
+- Only an account actually receiving GBP paper checks for those marketplaces is affected. If affected and EFT is available, update the bank method by 31 Dec 2026. Otherwise KDP says it may convert the payment to a USD check, including conversion fees, with a USD 100 minimum.
+- Prior Months' Royalties may retain GBP while the Payments dashboard shows converted USD. Do not infer that this applies to the author's India marketplace payment or any EFT payment; inspect the actual payment method and marketplace rows first.
+
+Official source: https://www.kdpcommunity.com/s/article/GBP-Check-Payments-Changing-in-2027?forum=KDP+Forum&language=en_US
+
+### Drawing-book market snapshot — directional, not author sales
+
+- KDPTop's report updated 21 Dec 2026 covers 21 Nov–20 Dec 2026 and 1,876 books on Amazon.com lists. It estimates 6,246 daily sales across the sampled niche; these are third-party rank-derived estimates, not the author's sales.
+- Its keyword estimates for the same report: "kids drawing book" 11,896 searches / 1,106 purchases / 32,305 competing products; "how to draw books" 29,727 / 936 / 8,833; "drawing book" 63,021 / 1,714 / 91,016.
+- Specific age/subject positioning may be worth testing only after the actual interior confirms the promise. No title metadata, categories, keywords or prices were changed from this market snapshot alone.
+
+Source: https://kdptop.com/research/niches/how-to-draw-kdp/
+
+### Run checks — 27 Dec 2026
+
+- Production portfolio HTML was rechecked. The WEB marker, nine-web-playbook count and explicit separate-KDP-catalogue wording remain correct (live page lines 703–715 and 804–816).
+- Main remains `da3078fab3a288158457c46deeb71b4f8e65f699`; this run's CI #2151 failed at `scripts/nookmorph-store-check.mjs` line 122 after the other listed smoke, build, browser and structural steps passed. Timeout: `page.waitForFunction: Timeout 30000ms exceeded`. This is unrelated to KDP publishing content.
+- Cloudflare Sync #400 passed static build, Telecalling QA and TOI/ET browser QA, then failed at the deployment step. The previous run's exact missing secret values remain unverified on this run; do not assert them without a fresh log excerpt.
+- Latest production Vercel deployment still points to SHA `91023d2217d7466127b1d7ff9032bb7650794ce5`, not current main. Current-main deployment is not verified.
+- Gmail search after 26 Dec found the three 26 Dec Awesomegang acknowledgements and no new KDP Orders, Royalties, KENP or payment statement. The 29 Dec payment notice (reference `100000112618441`) remains future-dated; no amount or receipt is verified.
+- Amazon product URLs for ASINs B0HR5QP4FH, B0HQYPHX21 and B0HSHQ4KSK could not be independently opened. Keep them as Gmail-sourced submission destinations, not verified live purchase CTAs. Awesomegang publication dates remain 30 Dec, 31 Dec and 1 Jan respectively.
+- Doodle Lane's indexed catalogue still lists eight individual books plus the 239-book compilation; Cute Bugs and Garden Friends is not yet listed in the returned catalogue. Direct live-site access failed, so this is a search-index observation only. No source repository for Doodle Lane was found in the connected Anchit-AI-Hustle organization search.
+- No authenticated KDP Bookshelf, Orders, Royalties, KENP or Payments export was retrieved. No KDP metadata, rights, pricing, territory, manuscript or publication changes were made.
