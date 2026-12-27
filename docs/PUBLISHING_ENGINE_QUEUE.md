@@ -1260,3 +1260,45 @@ Source: https://kdptop.com/research/niches/how-to-draw-kdp/
 - Amazon product URLs for ASINs B0HR5QP4FH, B0HQYPHX21 and B0HSHQ4KSK could not be independently opened. Keep them as Gmail-sourced submission destinations, not verified live purchase CTAs. Awesomegang publication dates remain 30 Dec, 31 Dec and 1 Jan respectively.
 - Doodle Lane's indexed catalogue still lists eight individual books plus the 239-book compilation; Cute Bugs and Garden Friends is not yet listed in the returned catalogue. Direct live-site access failed, so this is a search-index observation only. No source repository for Doodle Lane was found in the connected Anchit-AI-Hustle organization search.
 - No authenticated KDP Bookshelf, Orders, Royalties, KENP or Payments export was retrieved. No KDP metadata, rights, pricing, territory, manuscript or publication changes were made.
+
+
+## Run update — 27 December 2026, 09:20 IST
+
+### New authenticated organic-promotion receipts — separate batch
+Gmail returned three new Awesomegang acknowledgements dated 27 Dec 2026 (UTC). These are additional submissions, not the previously recorded Dec 30–Jan 1 batch:
+
+| Title | Submission-sourced Amazon destination (not independently verified live) | Requested publication date | Evidence |
+|---|---|---|---|
+| How to Draw Cute Ocean Animals | https://www.amazon.com/dp/B0HSHCRBDF | 2 Jan 2027 | Gmail thread 1a2b5b33153e4759, message 1 |
+| The Palace Writer | https://www.amazon.com/dp/B0HKTMMDYP | 3 Jan 2027 | Gmail thread 1a2b5b33153e4759, message 2 |
+| The Stamp Vendor | https://www.amazon.com/dp/B0HL66B5WR | 4 Jan 2027 | Gmail thread 1a2b5b33153e4759, message 3 |
+
+All three acknowledgements state that Awesomegang will publish on the requested date. This confirms receipt and scheduling only, not a live promotional page, live Amazon listing, traffic, orders or sales. Do not substitute these titles/ASINs for the earlier Winter and Snow Friends, 239 Cute Things and Cute Bugs and Garden Friends batch.
+
+The Ocean Animals submission states 32 sea creatures/shells/beach subjects, ages 6–9, 4–7 numbered steps and an individual practice page per drawing. Those are submission claims; verify against the actual interior before reusing them elsewhere. Its submitted author site is https://doodle-lane-studio.vercel.app and its submitted free-resource destination is https://doodle-lane-studio.vercel.app (239 tutorials claimed in the submission). Verify both live before campaign distribution.
+
+The Palace Writer and The Stamp Vendor submissions identify The Watermark Files as a linked thriller series and supply the existing free first-chapter route: https://watermarkfiles.anchit-tandon.com/read/the-palace-writer-chapter-1/. This is a submission-sourced sample URL, not a verified live sample or Amazon listing. Their supplied descriptions position each as a complete case within a continuing series; verify against the manuscripts and live series metadata before editing public copy.
+
+### Current repository evidence refresh
+- Authenticated GitHub repository: Anchit-AI-Hustle/Anchit-Work-Portfolio; default branch main.
+- Current main SHA at this check: 5fa3a84ab0e6daf35278f5489dfce2bcf2ad5e59.
+- Queue blob before this update: 533153197b813c51db01bd5a8a6a7b59363dfced.
+- Current main Vercel status check reports failure, linking to Vercel's deployment-blocked help page. No successful deployment for this SHA is established.
+- The latest main commit has no workflow runs returned by the commit-specific push-run lookup. Do not reuse older CI run numbers as current results. Inspect repository Actions separately for the latest workflow batch.
+- The package scripts include build, sitemap, SEO, route, link and storefront tests; there is no `deploy` script. Deployment must use the existing GitHub/Vercel/Cloudflare infrastructure, not an invented npm command.
+
+### Official KDP reporting guidance rechecked
+- Orders and payment statements are separate report views. KDP says eBook orders can take up to 24 hours to appear; print orders display after shipment. Source: https://kdp.amazon.com/en_US/help/topic/GKEPUW32CTE6LFDA
+- Dashboard estimates update every 15 minutes, but the Today tab can differ from Orders, Royalties Estimator, KENP and downloadable reports. Source: https://kdp.amazon.com/en_US/help/topic/GX7EGDFGS9CZCA2F
+- KENP monthly totals may change until finalized near the 15th of the following month. Source: https://kdp.amazon.com/en_US/help/topic/GNRKU6NDYY2AGTTK
+- The Payment Report distinguishes Paid/Failed, payment date, method, net earnings, withholding, FX rate and payout amount; payout amount can remain Pending until bank confirmation. Source: https://kdp.amazon.com/en_US/help/topic/G201436840
+- India Kindle transition: Amazon.com purchasing from 1 Dec 2026; Amazon.in Kindle purchases and India KU/Prime Reading end after 26 Feb 2027. Territory changes require US rights evidence. Source: https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7
+
+### Financial evidence
+A new Gmail search covering 26–27 Dec found no KDP Orders, Royalties, KENP or Payments export and no bank-credit confirmation. The latest supplied financial baseline remains ₹250.30 estimated royalties for 1–18 Dec; the earlier 26 processed orders and 722 KENP observation remain separate, older observations. Do not present the ₹250.30 as gross sales or paid cash.
+
+### Next distribution action
+Maintain a six-placement ledger across the two Awesomegang batches. On each requested publication date, verify the public Awesomegang page and separately test the submitted Amazon destination. Only then prepare/share platform posts with the verified destination. For the two Watermark Files titles, link readers to the verified first-chapter sample and clearly identify Book 1/Book 2 without inventing a series purchase page.
+
+### Owner-only KDP checklist
+In KDP Reports, export separate date-scoped Orders, Royalties Estimator, KENP and Payments reports. For payment reference 100000112618441, check payment status and payout amount, then independently confirm bank credit. In Bookshelf choose All titles, include archived editions and inspect Series. Export title, format, ASIN/ISBN, status, series, list price, territories and rights evidence. No authenticated KDP Bookshelf or reports access was established in this run.
