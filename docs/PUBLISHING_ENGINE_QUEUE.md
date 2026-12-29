@@ -1169,7 +1169,7 @@ Connected Gmail returned three separate acknowledgements dated 26 Dec 2026 (04:1
 | Title | Amazon destination supplied in submission | Requested publication date |
 |---|---|---|
 | How to Draw Winter and Snow Friends | https://www.amazon.com/dp/B0HR5QP4FH | 30 Dec 2026 |
-| How to Draw 239 Cute Things | https://www.amazon.com/dp/B0HQYPHX21 | 31 Dec 2026 |
+| How to Draw 239 Cute Things | https://www.amazon.com/dp/B0HQYPAHX21 | 31 Dec 2026 |
 | How to Draw Cute Bugs and Garden Friends | https://www.amazon.com/dp/B0HSHQ4KSK | 1 Jan 2027 |
 
 Gmail source thread: https://mail.google.com/mail/u/0/#all/thread-f:1885610494837596678
@@ -1216,7 +1216,7 @@ Source: https://kdptop.com/research/niches/how-to-draw-kdp/ (v2, updated 21 Dec 
 ### Next actions
 
 1. On 30 Dec, check the Awesomegang page for Winter and Snow Friends and verify its Amazon destination resolves to B0HR5QP4FH.
-2. On 31 Dec, verify the 239 Cute Things placement and B0HQYPHX21.
+2. On 31 Dec, verify the 239 Cute Things placement against the KDP-confirmed paperback destination B0HQYPAHX21. The 26 Dec Awesomegang submission contains B0HQYPHX21, which is not the KDP-confirmed paperback identifier; do not use it as the purchase destination.
 3. On 1 Jan, verify Cute Bugs and Garden Friends and B0HSHQ4KSK; add it to Doodle Lane only after confirming the live listing and rights to its free tutorials.
 4. Reconcile the nine Doodle Lane products against the 11 drawing-title royalty baseline and Bookshelf All Titles; keep both separate from the nine interactive web playbooks.
 5. Obtain Bookshelf All Titles, archived titles, Series and the four current financial reports. Keep the 29 Dec notification separate from actual bank receipt.
@@ -1257,7 +1257,7 @@ Source: https://kdptop.com/research/niches/how-to-draw-kdp/
 - Cloudflare Sync #400 passed static build, Telecalling QA and TOI/ET browser QA, then failed at the deployment step. The previous run's exact missing secret values remain unverified on this run; do not assert them without a fresh log excerpt.
 - Latest production Vercel deployment still points to SHA `91023d2217d7466127b1d7ff9032bb7650794ce5`, not current main. Current-main deployment is not verified.
 - Gmail search after 26 Dec found the three 26 Dec Awesomegang acknowledgements and no new KDP Orders, Royalties, KENP or payment statement. The 29 Dec payment notice (reference `100000112618441`) remains future-dated; no amount or receipt is verified.
-- Amazon product URLs for ASINs B0HR5QP4FH, B0HQYPHX21 and B0HSHQ4KSK could not be independently opened. Keep them as Gmail-sourced submission destinations, not verified live purchase CTAs. Awesomegang publication dates remain 30 Dec, 31 Dec and 1 Jan respectively.
+- Amazon product URLs for B0HR5QP4FH (Winter paperback), B0HQYPAHX21 (239 Cute Things paperback) and B0HSHQ4KSK (Cute Bugs paperback) could not be independently opened. The 26 Dec Awesomegang submission supplied the mismatched 239 identifier B0HQYPHX21; preserve it as historical submission evidence only. Treat KDP email identifiers as source-backed, not as independent live-page verification. Awesomegang publication dates remain 30 Dec, 31 Dec and 1 Jan respectively.
 - Doodle Lane's indexed catalogue still lists eight individual books plus the 239-book compilation; Cute Bugs and Garden Friends is not yet listed in the returned catalogue. Direct live-site access failed, so this is a search-index observation only. No source repository for Doodle Lane was found in the connected Anchit-AI-Hustle organization search.
 - No authenticated KDP Bookshelf, Orders, Royalties, KENP or Payments export was retrieved. No KDP metadata, rights, pricing, territory, manuscript or publication changes were made.
 
