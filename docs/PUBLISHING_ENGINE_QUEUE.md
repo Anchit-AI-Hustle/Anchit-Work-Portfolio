@@ -1302,3 +1302,26 @@ Maintain a six-placement ledger across the two Awesomegang batches. On each requ
 
 ### Owner-only KDP checklist
 In KDP Reports, export separate date-scoped Orders, Royalties Estimator, KENP and Payments reports. For payment reference 100000112618441, check payment status and payout amount, then independently confirm bank credit. In Bookshelf choose All titles, include archived editions and inspect Series. Export title, format, ASIN/ISBN, status, series, list price, territories and rights evidence. No authenticated KDP Bookshelf or reports access was established in this run.
+
+## Run update — 29 December 2026, 19:17 IST
+
+### Operational correction: 239 Cute Things promotion destination
+- The historical Awesomegang submission record above retains the destination supplied on submission, `B0HQYPHX21`. Do not rewrite that historical evidence.
+- The original KDP publication email dated 9 Nov 2026 supplies the paperback destination `https://www.amazon.com/dp/B0HQYPAHX21` (ASIN `B0HQYPAHX21`). Use this KDP-sourced destination for future catalogue references, subject to live listing verification. The hardcover remains a separate format, ASIN `B0HQYJBQ22`.
+- Before the 31 Dec Awesomegang placement is treated as a valid purchase referral, inspect the live placement and correct its destination if the submission workflow permits. Do not report the submission URL as the canonical KDP listing.
+
+### Current evidence check
+- Live Playbook Library checked 29 Dec: nine interactive web playbooks remain explicitly separate from the KDP catalogue. The India reader notice still omits the 27 Jan 2027 stop for new Kindle Unlimited memberships/renewals; PR #495 contains that correction but remains open.
+- GitHub main remains `61be6c21c481a6ed83699e6523eb32754592c69a`. The scheduled side-hustle sync run `52520965210` succeeded; it is not a book-sales or deployment test.
+- PR #495 smoke test fails on the unrelated TimesHealth_Study heading `USERS STOP` at 1440px; its structural suite reports 2,415/2,415 passing. Cloudflare Worker builds for the PR failed and did not deploy.
+- Vercel status on main reports `failure`, description `Account is blocked.`; exact-SHA deployment lookup for main returned zero deployments. The latest returned READY production deployment is on older commit `91023d2217d7466127b1d7ff9032bb7650794ce5`. Do not claim current-main deployment.
+- Gmail recheck: no new KDP Orders, Royalties, KENP or Bookshelf export. The 27 Dec automatic Kindle Deals renewal failure for The Palace Writer remains the latest KDP-specific alert found. Three Awesomegang acknowledgements from 27 Dec remain submission evidence only; no new placement or sale is verified.
+- Bank email confirms an Amazon Asia-Pacific NEFT credit of ₹23.72 on 29 Dec (bank reference `BOFAH26363013845`). The KDP payment notification carries payment number `100000112618441` and the same scheduled date, but no KDP Payments Report was retrieved to map the amount to that payment. Do not classify ₹23.72 as gross sales.
+- Official KDP India guidance checked 29 Dec: India Kindle eBook purchases end on Amazon.in after 26 Feb 2027; Indian readers can buy on Amazon.com from 1 Dec 2026, subject to enabled US/India rights. See https://kdp.amazon.com/en_US/help/topic/GK7ZLSRK7P8B9TV7.
+
+### Next actions
+1. 30 Dec: verify the public Awesomegang Winter and Snow Friends placement and its purchase destination.
+2. 31 Dec: verify the 239 Cute Things placement; use the KDP-email-confirmed paperback ASIN `B0HQYPAHX21`, not the malformed submission destination, for catalogue matching.
+3. Obtain owner-authenticated Bookshelf All Titles (including archived and Series records) and separate Orders, Royalties, KENP and Payments reports.
+4. Resolve the Vercel account-blocked status through the authorised account owner; do not attempt credential workarounds. Keep the unrelated TimesHealth layout failure separate from publishing QA.
+5. Inspect the actual Cute Animals interior before preparing companion resources. No manuscript, price, territory, rights or listing changes are authorised by the evidence currently available.
