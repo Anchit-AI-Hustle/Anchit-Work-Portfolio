@@ -525,6 +525,7 @@ ${meta.keywords.map((k, i) => `  ${i + 1}. \`${k}\``).join('\n')}
 
 ## Step 3: Rights & Pricing
 - **Territories**: ${meta.pricing.territories}
+- **Rights gate**: Select only territories for which the owner has verified distribution rights; never assume worldwide rights.
 - **Primary Marketplace (Amazon.com)**: $${meta.pricing.amazonComUsd}
 - **Amazon.in**: Rs ${meta.pricing.amazonInInr}
 - Click **Publish Your Paperback Book**.
