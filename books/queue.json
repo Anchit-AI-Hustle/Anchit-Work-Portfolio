@@ -27,7 +27,7 @@
       "trimWidthIn": 8.5,
       "trimHeightIn": 11,
       "accentColor": "#F97316",
-      "status": "queued",
+      "status": "generated",
       "priceUsd": 7.99,
       "priceInr": 499,
       "keywords": [
@@ -46,39 +46,231 @@
       ],
       "description": "Help young artists draw 32 super-cute kawaii pets with simple, confidence-building steps! Every lesson breaks a friendly pet into 4 easy stages with light guide lines, followed by a full framed grid practice page so kids can sketch, trace, and color right inside the book.",
       "subjects": [
-        { "name": "Corgi Puppy", "archetype": "pet-sitting", "ears": "pointy", "accent": "collar", "tip": "Color the corgi golden tan with a white belly!" },
-        { "name": "Sleepy Kitten", "archetype": "pet-sitting", "ears": "pointy", "whiskers": true, "accent": "bow", "tip": "Add soft tiger stripes on the forehead!" },
-        { "name": "Lop-Eared Bunny", "archetype": "pet-sitting", "ears": "floppy", "accent": "heart", "tip": "Shade the inner ears a gentle pastel pink!" },
-        { "name": "Chubby Hamster", "archetype": "pet-sitting", "ears": "round", "whiskers": true, "accent": "star", "tip": "Give your hamster rosy cheeks and a tiny seed!" },
-        { "name": "Golden Retriever Pup", "archetype": "pet-sitting", "ears": "floppy", "accent": "collar", "tip": "Try warm honey yellow for the fluffy coat!" },
-        { "name": "Calico Cat", "archetype": "pet-sitting", "ears": "pointy", "whiskers": true, "accent": "heart", "tip": "Color patches in orange, charcoal, and cream!" },
-        { "name": "Dutch Rabbit", "archetype": "pet-sitting", "ears": "long", "accent": "leaf", "tip": "Leave the face blaze white for a classic Dutch look!" },
-        { "name": "Guinea Pig", "archetype": "pet-sitting", "ears": "floppy", "expr": "snout", "accent": "leaf", "tip": "Add two cozy color bands across the body!" },
-        { "name": "Parakeet", "archetype": "bird", "accent": "star", "tip": "Bright sky blue and sunny yellow look great on wings!" },
-        { "name": "Goldfish", "archetype": "fish", "accent": "bubbles", "tip": "Blend bright orange and gold along the tail fin!" },
-        { "name": "Baby Box Turtle", "archetype": "turtle", "accent": "leaf", "tip": "Decorate the shell panels with sunny green shapes!" },
-        { "name": "Pug Puppy", "archetype": "pet-sitting", "ears": "floppy", "expr": "snout", "accent": "collar", "tip": "Shade the ears and muzzle a soft dark brown!" },
-        { "name": "Cockatiel", "archetype": "bird", "accent": "heart", "tip": "Add bright orange cheek spots for a happy cockatiel!" },
-        { "name": "Hedgehog", "archetype": "pet-sitting", "ears": "round", "accent": "leaf", "tip": "Add tiny zigzag spikes around the cozy back!" },
-        { "name": "Betta Fish", "archetype": "fish", "accent": "bubbles", "tip": "Use royal blue and violet for flowing fins!" },
-        { "name": "Poodle Pup", "archetype": "pet-sitting", "ears": "floppy", "accent": "bow", "tip": "Keep the top puff fluffy with soft curls!" },
-        { "name": "Siamese Kitten", "archetype": "pet-sitting", "ears": "pointy", "whiskers": true, "accent": "crown", "tip": "Color the ears and paws cocoa brown!" },
-        { "name": "Dwarf Bunny", "archetype": "pet-sitting", "ears": "long", "accent": "bow", "tip": "Try snow white with soft gray spots!" },
-        { "name": "Lovebird", "archetype": "bird", "accent": "heart", "tip": "Mix peach, lime green, and sunny yellow!" },
-        { "name": "Pond Terrapin", "archetype": "turtle", "accent": "bubbles", "tip": "Draw tiny ripples in the water underneath!" },
-        { "name": "Beagle Pup", "archetype": "pet-sitting", "ears": "floppy", "accent": "collar", "tip": "Use chestnut brown, black, and white patches!" },
-        { "name": "Chinchilla", "archetype": "pet-sitting", "ears": "round", "whiskers": true, "accent": "star", "tip": "Shade softly with silver-gray pencil!" },
-        { "name": "Canary", "archetype": "bird", "accent": "star", "tip": "Lemon yellow makes this singing bird shine!" },
-        { "name": "Koi Fish", "archetype": "fish", "accent": "bubbles", "tip": "Add red and orange spots on a white body!" },
-        { "name": "Husky Puppy", "archetype": "pet-sitting", "ears": "pointy", "accent": "collar", "tip": "Try icy blue eyes with silver-gray fur!" },
-        { "name": "Scottish Fold Cat", "archetype": "pet-sitting", "ears": "floppy", "whiskers": true, "accent": "bow", "tip": "Add soft gray stripes across the cheeks!" },
-        { "name": "Ferret Friend", "archetype": "pet-sitting", "ears": "round", "accent": "heart", "tip": "Draw a cute bandit mask across the eyes!" },
-        { "name": "Baby Duckling", "archetype": "bird", "accent": "bubbles", "tip": "Sunny yellow feathers with an orange beak!" },
-        { "name": "Pomeranian", "archetype": "pet-sitting", "ears": "pointy", "accent": "crown", "tip": "Warm cream and peach make it extra fluffy!" },
-        { "name": "Mini Piglet", "archetype": "pet-sitting", "ears": "pointy", "expr": "snout", "accent": "heart", "tip": "Soft bubblegum pink with tiny darker hooves!" },
-        { "name": "Tuxedo Kitten", "archetype": "pet-sitting", "ears": "pointy", "whiskers": true, "accent": "bow", "tip": "Leave the belly and paws crisp white!" },
-        { "name": "Guppy Fish", "archetype": "fish", "accent": "bubbles", "tip": "Color the tail in rainbow stripes!" }
-      ]
+        {
+          "name": "Corgi Puppy",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "collar",
+          "tip": "Color the corgi golden tan with a white belly!"
+        },
+        {
+          "name": "Sleepy Kitten",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "whiskers": true,
+          "accent": "bow",
+          "tip": "Add soft tiger stripes on the forehead!"
+        },
+        {
+          "name": "Lop-Eared Bunny",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "accent": "heart",
+          "tip": "Shade the inner ears a gentle pastel pink!"
+        },
+        {
+          "name": "Chubby Hamster",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "whiskers": true,
+          "accent": "star",
+          "tip": "Give your hamster rosy cheeks and a tiny seed!"
+        },
+        {
+          "name": "Golden Retriever Pup",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "accent": "collar",
+          "tip": "Try warm honey yellow for the fluffy coat!"
+        },
+        {
+          "name": "Calico Cat",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "whiskers": true,
+          "accent": "heart",
+          "tip": "Color patches in orange, charcoal, and cream!"
+        },
+        {
+          "name": "Dutch Rabbit",
+          "archetype": "pet-sitting",
+          "ears": "long",
+          "accent": "leaf",
+          "tip": "Leave the face blaze white for a classic Dutch look!"
+        },
+        {
+          "name": "Guinea Pig",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "expr": "snout",
+          "accent": "leaf",
+          "tip": "Add two cozy color bands across the body!"
+        },
+        {
+          "name": "Parakeet",
+          "archetype": "bird",
+          "accent": "star",
+          "tip": "Bright sky blue and sunny yellow look great on wings!"
+        },
+        {
+          "name": "Goldfish",
+          "archetype": "fish",
+          "accent": "bubbles",
+          "tip": "Blend bright orange and gold along the tail fin!"
+        },
+        {
+          "name": "Baby Box Turtle",
+          "archetype": "turtle",
+          "accent": "leaf",
+          "tip": "Decorate the shell panels with sunny green shapes!"
+        },
+        {
+          "name": "Pug Puppy",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "expr": "snout",
+          "accent": "collar",
+          "tip": "Shade the ears and muzzle a soft dark brown!"
+        },
+        {
+          "name": "Cockatiel",
+          "archetype": "bird",
+          "accent": "heart",
+          "tip": "Add bright orange cheek spots for a happy cockatiel!"
+        },
+        {
+          "name": "Hedgehog",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "leaf",
+          "tip": "Add tiny zigzag spikes around the cozy back!"
+        },
+        {
+          "name": "Betta Fish",
+          "archetype": "fish",
+          "accent": "bubbles",
+          "tip": "Use royal blue and violet for flowing fins!"
+        },
+        {
+          "name": "Poodle Pup",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "accent": "bow",
+          "tip": "Keep the top puff fluffy with soft curls!"
+        },
+        {
+          "name": "Siamese Kitten",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "whiskers": true,
+          "accent": "crown",
+          "tip": "Color the ears and paws cocoa brown!"
+        },
+        {
+          "name": "Dwarf Bunny",
+          "archetype": "pet-sitting",
+          "ears": "long",
+          "accent": "bow",
+          "tip": "Try snow white with soft gray spots!"
+        },
+        {
+          "name": "Lovebird",
+          "archetype": "bird",
+          "accent": "heart",
+          "tip": "Mix peach, lime green, and sunny yellow!"
+        },
+        {
+          "name": "Pond Terrapin",
+          "archetype": "turtle",
+          "accent": "bubbles",
+          "tip": "Draw tiny ripples in the water underneath!"
+        },
+        {
+          "name": "Beagle Pup",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "accent": "collar",
+          "tip": "Use chestnut brown, black, and white patches!"
+        },
+        {
+          "name": "Chinchilla",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "whiskers": true,
+          "accent": "star",
+          "tip": "Shade softly with silver-gray pencil!"
+        },
+        {
+          "name": "Canary",
+          "archetype": "bird",
+          "accent": "star",
+          "tip": "Lemon yellow makes this singing bird shine!"
+        },
+        {
+          "name": "Koi Fish",
+          "archetype": "fish",
+          "accent": "bubbles",
+          "tip": "Add red and orange spots on a white body!"
+        },
+        {
+          "name": "Husky Puppy",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "collar",
+          "tip": "Try icy blue eyes with silver-gray fur!"
+        },
+        {
+          "name": "Scottish Fold Cat",
+          "archetype": "pet-sitting",
+          "ears": "floppy",
+          "whiskers": true,
+          "accent": "bow",
+          "tip": "Add soft gray stripes across the cheeks!"
+        },
+        {
+          "name": "Ferret Friend",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "heart",
+          "tip": "Draw a cute bandit mask across the eyes!"
+        },
+        {
+          "name": "Baby Duckling",
+          "archetype": "bird",
+          "accent": "bubbles",
+          "tip": "Sunny yellow feathers with an orange beak!"
+        },
+        {
+          "name": "Pomeranian",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "crown",
+          "tip": "Warm cream and peach make it extra fluffy!"
+        },
+        {
+          "name": "Mini Piglet",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "expr": "snout",
+          "accent": "heart",
+          "tip": "Soft bubblegum pink with tiny darker hooves!"
+        },
+        {
+          "name": "Tuxedo Kitten",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "whiskers": true,
+          "accent": "bow",
+          "tip": "Leave the belly and paws crisp white!"
+        },
+        {
+          "name": "Guppy Fish",
+          "archetype": "fish",
+          "accent": "bubbles",
+          "tip": "Color the tail in rainbow stripes!"
+        }
+      ],
+      "lastGeneratedAt": "2026-12-30T13:16:22.842Z"
     },
     {
       "slug": "cute-forest-friends",
@@ -108,38 +300,191 @@
       ],
       "description": "Explore the cozy woodland and learn to draw 32 adorable forest friends! From clever red foxes and sleepy owls to baby fawns and happy hedgehogs, every page uses 4 clear steps plus a full practice grid.",
       "subjects": [
-        { "name": "Red Fox", "archetype": "pet-sitting", "ears": "pointy", "accent": "leaf" },
-        { "name": "Barn Owl", "archetype": "bird", "accent": "star" },
-        { "name": "Baby Fawn", "archetype": "pet-sitting", "ears": "antler", "accent": "leaf" },
-        { "name": "Brown Bear Cub", "archetype": "pet-sitting", "ears": "round", "accent": "heart" },
-        { "name": "Raccoon", "archetype": "pet-sitting", "ears": "pointy", "accent": "leaf" },
-        { "name": "Woodland Bunny", "archetype": "pet-sitting", "ears": "long", "accent": "leaf" },
-        { "name": "Squirrel", "archetype": "pet-sitting", "ears": "round", "accent": "leaf" },
-        { "name": "Hedgehog", "archetype": "pet-sitting", "ears": "round", "accent": "heart" },
-        { "name": "Blue Jay", "archetype": "bird", "accent": "leaf" },
-        { "name": "River Otter", "archetype": "pet-sitting", "ears": "round", "whiskers": true, "accent": "bubbles" },
-        { "name": "Forest Turtle", "archetype": "turtle", "accent": "leaf" },
-        { "name": "Badger", "archetype": "pet-sitting", "ears": "round", "accent": "leaf" },
-        { "name": "Robin", "archetype": "bird", "accent": "heart" },
-        { "name": "Chipmunk", "archetype": "pet-sitting", "ears": "round", "accent": "star" },
-        { "name": "Wolf Pup", "archetype": "pet-sitting", "ears": "pointy", "accent": "star" },
-        { "name": "Moose Calf", "archetype": "pet-sitting", "ears": "antler", "accent": "leaf" },
-        { "name": "Beaver", "archetype": "pet-sitting", "ears": "round", "accent": "leaf" },
-        { "name": "Woodpecker", "archetype": "bird", "accent": "leaf" },
-        { "name": "Stream Trout", "archetype": "fish", "accent": "bubbles" },
-        { "name": "Lynx Kitten", "archetype": "pet-sitting", "ears": "pointy", "whiskers": true, "accent": "star" },
-        { "name": "Dormouse", "archetype": "pet-sitting", "ears": "round", "whiskers": true, "accent": "heart" },
-        { "name": "Skunk Kit", "archetype": "pet-sitting", "ears": "round", "accent": "heart" },
-        { "name": "Cardinal", "archetype": "bird", "accent": "leaf" },
-        { "name": "Porcupine", "archetype": "pet-sitting", "ears": "round", "accent": "leaf" },
-        { "name": "Reindeer Calf", "archetype": "pet-sitting", "ears": "antler", "accent": "star" },
-        { "name": "Snowy Owl", "archetype": "bird", "accent": "star" },
-        { "name": "Pine Marten", "archetype": "pet-sitting", "ears": "round", "accent": "leaf" },
-        { "name": "Wild Boar Piglet", "archetype": "pet-sitting", "ears": "pointy", "expr": "snout", "accent": "leaf" },
-        { "name": "Wood Duck", "archetype": "bird", "accent": "bubbles" },
-        { "name": "Creek Salmon", "archetype": "fish", "accent": "bubbles" },
-        { "name": "Grizzly Cub", "archetype": "pet-sitting", "ears": "round", "accent": "crown" },
-        { "name": "Mossy Tortoise", "archetype": "turtle", "accent": "leaf" }
+        {
+          "name": "Red Fox",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "leaf"
+        },
+        {
+          "name": "Barn Owl",
+          "archetype": "bird",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Fawn",
+          "archetype": "pet-sitting",
+          "ears": "antler",
+          "accent": "leaf"
+        },
+        {
+          "name": "Brown Bear Cub",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "heart"
+        },
+        {
+          "name": "Raccoon",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "leaf"
+        },
+        {
+          "name": "Woodland Bunny",
+          "archetype": "pet-sitting",
+          "ears": "long",
+          "accent": "leaf"
+        },
+        {
+          "name": "Squirrel",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "leaf"
+        },
+        {
+          "name": "Hedgehog",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "heart"
+        },
+        {
+          "name": "Blue Jay",
+          "archetype": "bird",
+          "accent": "leaf"
+        },
+        {
+          "name": "River Otter",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "whiskers": true,
+          "accent": "bubbles"
+        },
+        {
+          "name": "Forest Turtle",
+          "archetype": "turtle",
+          "accent": "leaf"
+        },
+        {
+          "name": "Badger",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "leaf"
+        },
+        {
+          "name": "Robin",
+          "archetype": "bird",
+          "accent": "heart"
+        },
+        {
+          "name": "Chipmunk",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "star"
+        },
+        {
+          "name": "Wolf Pup",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "star"
+        },
+        {
+          "name": "Moose Calf",
+          "archetype": "pet-sitting",
+          "ears": "antler",
+          "accent": "leaf"
+        },
+        {
+          "name": "Beaver",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "leaf"
+        },
+        {
+          "name": "Woodpecker",
+          "archetype": "bird",
+          "accent": "leaf"
+        },
+        {
+          "name": "Stream Trout",
+          "archetype": "fish",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Lynx Kitten",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "whiskers": true,
+          "accent": "star"
+        },
+        {
+          "name": "Dormouse",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "whiskers": true,
+          "accent": "heart"
+        },
+        {
+          "name": "Skunk Kit",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "heart"
+        },
+        {
+          "name": "Cardinal",
+          "archetype": "bird",
+          "accent": "leaf"
+        },
+        {
+          "name": "Porcupine",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "leaf"
+        },
+        {
+          "name": "Reindeer Calf",
+          "archetype": "pet-sitting",
+          "ears": "antler",
+          "accent": "star"
+        },
+        {
+          "name": "Snowy Owl",
+          "archetype": "bird",
+          "accent": "star"
+        },
+        {
+          "name": "Pine Marten",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "leaf"
+        },
+        {
+          "name": "Wild Boar Piglet",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "expr": "snout",
+          "accent": "leaf"
+        },
+        {
+          "name": "Wood Duck",
+          "archetype": "bird",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Creek Salmon",
+          "archetype": "fish",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Grizzly Cub",
+          "archetype": "pet-sitting",
+          "ears": "round",
+          "accent": "crown"
+        },
+        {
+          "name": "Mossy Tortoise",
+          "archetype": "turtle",
+          "accent": "leaf"
+        }
       ]
     },
     {
@@ -170,38 +515,166 @@
       ],
       "description": "Stomp into prehistoric fun with 32 smiling baby dinosaurs! Every dino is broken down into 4 simple steps with a full grid practice page on the facing page.",
       "subjects": [
-        { "name": "Baby T-Rex", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Triceratops", "archetype": "dino", "accent": "leaf" },
-        { "name": "Baby Stegosaurus", "archetype": "dino", "accent": "heart" },
-        { "name": "Baby Brontosaurus", "archetype": "dino", "accent": "leaf" },
-        { "name": "Baby Velociraptor", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Ankylosaurus", "archetype": "turtle", "accent": "leaf" },
-        { "name": "Baby Pterodactyl", "archetype": "bird", "accent": "star" },
-        { "name": "Baby Spinosaurus", "archetype": "dino", "accent": "bubbles" },
-        { "name": "Baby Diplodocus", "archetype": "dino", "accent": "leaf" },
-        { "name": "Baby Parasaurolophus", "archetype": "dino", "accent": "heart" },
-        { "name": "Baby Plesiosaur", "archetype": "fish", "accent": "bubbles" },
-        { "name": "Baby Allosaurus", "archetype": "dino", "accent": "crown" },
-        { "name": "Baby Iguanodon", "archetype": "dino", "accent": "leaf" },
-        { "name": "Baby Brachiosaurus", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Carnotaurus", "archetype": "dino", "accent": "heart" },
-        { "name": "Baby Archaeopteryx", "archetype": "bird", "accent": "leaf" },
-        { "name": "Baby Dilophosaurus", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Corythosaurus", "archetype": "dino", "accent": "crown" },
-        { "name": "Baby Mosasaur", "archetype": "fish", "accent": "bubbles" },
-        { "name": "Baby Kentrosaurus", "archetype": "dino", "accent": "leaf" },
-        { "name": "Baby Styracosaurus", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Troodon", "archetype": "dino", "accent": "heart" },
-        { "name": "Baby Protoceratops", "archetype": "dino", "accent": "leaf" },
-        { "name": "Baby Oviraptor", "archetype": "bird", "accent": "heart" },
-        { "name": "Baby Pachycephalosaurus", "archetype": "dino", "accent": "crown" },
-        { "name": "Baby Dimetrodon", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Ichthyosaur", "archetype": "fish", "accent": "bubbles" },
-        { "name": "Baby Maiasaura", "archetype": "dino", "accent": "heart" },
-        { "name": "Baby Gallimimus", "archetype": "dino", "accent": "star" },
-        { "name": "Baby Archelon", "archetype": "turtle", "accent": "bubbles" },
-        { "name": "Baby Compsognathus", "archetype": "dino", "accent": "leaf" },
-        { "name": "Birthday Party Dino", "archetype": "dino", "accent": "crown" }
+        {
+          "name": "Baby T-Rex",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Triceratops",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Stegosaurus",
+          "archetype": "dino",
+          "accent": "heart"
+        },
+        {
+          "name": "Baby Brontosaurus",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Velociraptor",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Ankylosaurus",
+          "archetype": "turtle",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Pterodactyl",
+          "archetype": "bird",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Spinosaurus",
+          "archetype": "dino",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Baby Diplodocus",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Parasaurolophus",
+          "archetype": "dino",
+          "accent": "heart"
+        },
+        {
+          "name": "Baby Plesiosaur",
+          "archetype": "fish",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Baby Allosaurus",
+          "archetype": "dino",
+          "accent": "crown"
+        },
+        {
+          "name": "Baby Iguanodon",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Brachiosaurus",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Carnotaurus",
+          "archetype": "dino",
+          "accent": "heart"
+        },
+        {
+          "name": "Baby Archaeopteryx",
+          "archetype": "bird",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Dilophosaurus",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Corythosaurus",
+          "archetype": "dino",
+          "accent": "crown"
+        },
+        {
+          "name": "Baby Mosasaur",
+          "archetype": "fish",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Baby Kentrosaurus",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Styracosaurus",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Troodon",
+          "archetype": "dino",
+          "accent": "heart"
+        },
+        {
+          "name": "Baby Protoceratops",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Baby Oviraptor",
+          "archetype": "bird",
+          "accent": "heart"
+        },
+        {
+          "name": "Baby Pachycephalosaurus",
+          "archetype": "dino",
+          "accent": "crown"
+        },
+        {
+          "name": "Baby Dimetrodon",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Ichthyosaur",
+          "archetype": "fish",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Baby Maiasaura",
+          "archetype": "dino",
+          "accent": "heart"
+        },
+        {
+          "name": "Baby Gallimimus",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Archelon",
+          "archetype": "turtle",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Baby Compsognathus",
+          "archetype": "dino",
+          "accent": "leaf"
+        },
+        {
+          "name": "Birthday Party Dino",
+          "archetype": "dino",
+          "accent": "crown"
+        }
       ]
     },
     {
@@ -232,38 +705,166 @@
       ],
       "description": "Draw 32 smiling kawaii desserts in 4 easy steps! Features cupcakes, boba tea, birthday cakes, sundaes, macarons, and bakery treats with a full practice grid page for every drawing.",
       "subjects": [
-        { "name": "Strawberry Cupcake", "archetype": "dessert-cup", "accent": "heart" },
-        { "name": "Birthday Layer Cake", "archetype": "dessert-cake", "accent": "star" },
-        { "name": "Boba Milk Tea", "archetype": "dessert-cup", "accent": "bubbles" },
-        { "name": "Ice Cream Sundae", "archetype": "dessert-cup", "accent": "heart" },
-        { "name": "Rainbow Frosting Cake", "archetype": "dessert-cake", "accent": "crown" },
-        { "name": "Hot Cocoa Mug", "archetype": "dessert-cup", "accent": "heart" },
-        { "name": "Chocolate Muffin", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Berry Cheesecake", "archetype": "dessert-cake", "accent": "leaf" },
-        { "name": "Matcha Smoothie", "archetype": "dessert-cup", "accent": "leaf" },
-        { "name": "Vanilla Swirl Cone", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Sprinkle Donut Cake", "archetype": "dessert-cake", "accent": "heart" },
-        { "name": "Caramel Pudding", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Blueberry Tart", "archetype": "dessert-cake", "accent": "leaf" },
-        { "name": "Mango Parfait", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Mochi Stack", "archetype": "dessert-cake", "accent": "heart" },
-        { "name": "Mint Chip Cup", "archetype": "dessert-cup", "accent": "leaf" },
-        { "name": "Red Velvet Slice", "archetype": "dessert-cake", "accent": "heart" },
-        { "name": "Pink Lemonade Float", "archetype": "dessert-cup", "accent": "bubbles" },
-        { "name": "Peach Shortcake", "archetype": "dessert-cake", "accent": "leaf" },
-        { "name": "Cotton Candy Cup", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Pancake Stack", "archetype": "dessert-cake", "accent": "heart" },
-        { "name": "Waffle Sundae", "archetype": "dessert-cup", "accent": "crown" },
-        { "name": "Cherry Pie", "archetype": "dessert-cake", "accent": "heart" },
-        { "name": "Chocolate Milkshake", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Lemon Bundt Cake", "archetype": "dessert-cake", "accent": "leaf" },
-        { "name": "Cookie Ice Cream", "archetype": "dessert-cup", "accent": "heart" },
-        { "name": "Honey Toast", "archetype": "dessert-cake", "accent": "star" },
-        { "name": "Berry Slushie", "archetype": "dessert-cup", "accent": "bubbles" },
-        { "name": "Tiramisu Cup", "archetype": "dessert-cup", "accent": "heart" },
-        { "name": "Funfetti Cake", "archetype": "dessert-cake", "accent": "star" },
-        { "name": "Apple Crumble", "archetype": "dessert-cake", "accent": "leaf" },
-        { "name": "Royal Crown Cake", "archetype": "dessert-cake", "accent": "crown" }
+        {
+          "name": "Strawberry Cupcake",
+          "archetype": "dessert-cup",
+          "accent": "heart"
+        },
+        {
+          "name": "Birthday Layer Cake",
+          "archetype": "dessert-cake",
+          "accent": "star"
+        },
+        {
+          "name": "Boba Milk Tea",
+          "archetype": "dessert-cup",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Ice Cream Sundae",
+          "archetype": "dessert-cup",
+          "accent": "heart"
+        },
+        {
+          "name": "Rainbow Frosting Cake",
+          "archetype": "dessert-cake",
+          "accent": "crown"
+        },
+        {
+          "name": "Hot Cocoa Mug",
+          "archetype": "dessert-cup",
+          "accent": "heart"
+        },
+        {
+          "name": "Chocolate Muffin",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Berry Cheesecake",
+          "archetype": "dessert-cake",
+          "accent": "leaf"
+        },
+        {
+          "name": "Matcha Smoothie",
+          "archetype": "dessert-cup",
+          "accent": "leaf"
+        },
+        {
+          "name": "Vanilla Swirl Cone",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Sprinkle Donut Cake",
+          "archetype": "dessert-cake",
+          "accent": "heart"
+        },
+        {
+          "name": "Caramel Pudding",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Blueberry Tart",
+          "archetype": "dessert-cake",
+          "accent": "leaf"
+        },
+        {
+          "name": "Mango Parfait",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Mochi Stack",
+          "archetype": "dessert-cake",
+          "accent": "heart"
+        },
+        {
+          "name": "Mint Chip Cup",
+          "archetype": "dessert-cup",
+          "accent": "leaf"
+        },
+        {
+          "name": "Red Velvet Slice",
+          "archetype": "dessert-cake",
+          "accent": "heart"
+        },
+        {
+          "name": "Pink Lemonade Float",
+          "archetype": "dessert-cup",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Peach Shortcake",
+          "archetype": "dessert-cake",
+          "accent": "leaf"
+        },
+        {
+          "name": "Cotton Candy Cup",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Pancake Stack",
+          "archetype": "dessert-cake",
+          "accent": "heart"
+        },
+        {
+          "name": "Waffle Sundae",
+          "archetype": "dessert-cup",
+          "accent": "crown"
+        },
+        {
+          "name": "Cherry Pie",
+          "archetype": "dessert-cake",
+          "accent": "heart"
+        },
+        {
+          "name": "Chocolate Milkshake",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Lemon Bundt Cake",
+          "archetype": "dessert-cake",
+          "accent": "leaf"
+        },
+        {
+          "name": "Cookie Ice Cream",
+          "archetype": "dessert-cup",
+          "accent": "heart"
+        },
+        {
+          "name": "Honey Toast",
+          "archetype": "dessert-cake",
+          "accent": "star"
+        },
+        {
+          "name": "Berry Slushie",
+          "archetype": "dessert-cup",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Tiramisu Cup",
+          "archetype": "dessert-cup",
+          "accent": "heart"
+        },
+        {
+          "name": "Funfetti Cake",
+          "archetype": "dessert-cake",
+          "accent": "star"
+        },
+        {
+          "name": "Apple Crumble",
+          "archetype": "dessert-cake",
+          "accent": "leaf"
+        },
+        {
+          "name": "Royal Crown Cake",
+          "archetype": "dessert-cake",
+          "accent": "crown"
+        }
       ]
     },
     {
@@ -294,38 +895,170 @@
       ],
       "description": "Spark imagination with 32 adorable unicorns and magical friends! Each page guides kids through 4 joyful drawing steps followed by a dedicated practice grid page.",
       "subjects": [
-        { "name": "Rainbow Unicorn", "archetype": "unicorn", "accent": "star" },
-        { "name": "Starlight Pegasus", "archetype": "unicorn", "accent": "star" },
-        { "name": "Baby Alicorn", "archetype": "unicorn", "accent": "crown" },
-        { "name": "Unicorn Kitty", "archetype": "unicorn", "accent": "heart" },
-        { "name": "Unicorn Puppy", "archetype": "unicorn", "accent": "bow" },
-        { "name": "Cloud Unicorn", "archetype": "unicorn", "accent": "halo" },
-        { "name": "Cupcake Unicorn", "archetype": "dessert-cup", "accent": "star" },
-        { "name": "Fairy Owl", "archetype": "bird", "accent": "star" },
-        { "name": "Crystal Dragon", "archetype": "dino", "accent": "star" },
-        { "name": "Mermaid Fish", "archetype": "fish", "accent": "crown" },
-        { "name": "Flower Unicorn", "archetype": "unicorn", "accent": "leaf" },
-        { "name": "Sleepy Moon Unicorn", "archetype": "unicorn", "accent": "star" },
-        { "name": "Crown Unicorn", "archetype": "unicorn", "accent": "crown" },
-        { "name": "Berry Unicorn", "archetype": "unicorn", "accent": "heart" },
-        { "name": "Sparkle Bunny", "archetype": "pet-sitting", "ears": "long", "accent": "star" },
-        { "name": "Magic Turtle", "archetype": "turtle", "accent": "star" },
-        { "name": "Winter Unicorn", "archetype": "unicorn", "accent": "star" },
-        { "name": "Sunny Unicorn", "archetype": "unicorn", "accent": "halo" },
-        { "name": "Boba Unicorn", "archetype": "dessert-cup", "accent": "bubbles" },
-        { "name": "Magic Fox", "archetype": "pet-sitting", "ears": "pointy", "accent": "star" },
-        { "name": "Star Cake", "archetype": "dessert-cake", "accent": "star" },
-        { "name": "Phoenix Chick", "archetype": "bird", "accent": "crown" },
-        { "name": "Galaxy Unicorn", "archetype": "unicorn", "accent": "star" },
-        { "name": "Ballet Unicorn", "archetype": "unicorn", "accent": "bow" },
-        { "name": "Garden Unicorn", "archetype": "unicorn", "accent": "leaf" },
-        { "name": "Gemstone Dino", "archetype": "dino", "accent": "crown" },
-        { "name": "Wish Unicorn", "archetype": "unicorn", "accent": "heart" },
-        { "name": "Rainbow Fish", "archetype": "fish", "accent": "star" },
-        { "name": "Cloud Kitty", "archetype": "pet-sitting", "ears": "pointy", "whiskers": true, "accent": "halo" },
-        { "name": "Fairy Cake", "archetype": "dessert-cake", "accent": "crown" },
-        { "name": "Comet Unicorn", "archetype": "unicorn", "accent": "star" },
-        { "name": "Royal Unicorn", "archetype": "unicorn", "accent": "crown" }
+        {
+          "name": "Rainbow Unicorn",
+          "archetype": "unicorn",
+          "accent": "star"
+        },
+        {
+          "name": "Starlight Pegasus",
+          "archetype": "unicorn",
+          "accent": "star"
+        },
+        {
+          "name": "Baby Alicorn",
+          "archetype": "unicorn",
+          "accent": "crown"
+        },
+        {
+          "name": "Unicorn Kitty",
+          "archetype": "unicorn",
+          "accent": "heart"
+        },
+        {
+          "name": "Unicorn Puppy",
+          "archetype": "unicorn",
+          "accent": "bow"
+        },
+        {
+          "name": "Cloud Unicorn",
+          "archetype": "unicorn",
+          "accent": "halo"
+        },
+        {
+          "name": "Cupcake Unicorn",
+          "archetype": "dessert-cup",
+          "accent": "star"
+        },
+        {
+          "name": "Fairy Owl",
+          "archetype": "bird",
+          "accent": "star"
+        },
+        {
+          "name": "Crystal Dragon",
+          "archetype": "dino",
+          "accent": "star"
+        },
+        {
+          "name": "Mermaid Fish",
+          "archetype": "fish",
+          "accent": "crown"
+        },
+        {
+          "name": "Flower Unicorn",
+          "archetype": "unicorn",
+          "accent": "leaf"
+        },
+        {
+          "name": "Sleepy Moon Unicorn",
+          "archetype": "unicorn",
+          "accent": "star"
+        },
+        {
+          "name": "Crown Unicorn",
+          "archetype": "unicorn",
+          "accent": "crown"
+        },
+        {
+          "name": "Berry Unicorn",
+          "archetype": "unicorn",
+          "accent": "heart"
+        },
+        {
+          "name": "Sparkle Bunny",
+          "archetype": "pet-sitting",
+          "ears": "long",
+          "accent": "star"
+        },
+        {
+          "name": "Magic Turtle",
+          "archetype": "turtle",
+          "accent": "star"
+        },
+        {
+          "name": "Winter Unicorn",
+          "archetype": "unicorn",
+          "accent": "star"
+        },
+        {
+          "name": "Sunny Unicorn",
+          "archetype": "unicorn",
+          "accent": "halo"
+        },
+        {
+          "name": "Boba Unicorn",
+          "archetype": "dessert-cup",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Magic Fox",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "accent": "star"
+        },
+        {
+          "name": "Star Cake",
+          "archetype": "dessert-cake",
+          "accent": "star"
+        },
+        {
+          "name": "Phoenix Chick",
+          "archetype": "bird",
+          "accent": "crown"
+        },
+        {
+          "name": "Galaxy Unicorn",
+          "archetype": "unicorn",
+          "accent": "star"
+        },
+        {
+          "name": "Ballet Unicorn",
+          "archetype": "unicorn",
+          "accent": "bow"
+        },
+        {
+          "name": "Garden Unicorn",
+          "archetype": "unicorn",
+          "accent": "leaf"
+        },
+        {
+          "name": "Gemstone Dino",
+          "archetype": "dino",
+          "accent": "crown"
+        },
+        {
+          "name": "Wish Unicorn",
+          "archetype": "unicorn",
+          "accent": "heart"
+        },
+        {
+          "name": "Rainbow Fish",
+          "archetype": "fish",
+          "accent": "star"
+        },
+        {
+          "name": "Cloud Kitty",
+          "archetype": "pet-sitting",
+          "ears": "pointy",
+          "whiskers": true,
+          "accent": "halo"
+        },
+        {
+          "name": "Fairy Cake",
+          "archetype": "dessert-cake",
+          "accent": "crown"
+        },
+        {
+          "name": "Comet Unicorn",
+          "archetype": "unicorn",
+          "accent": "star"
+        },
+        {
+          "name": "Royal Unicorn",
+          "archetype": "unicorn",
+          "accent": "crown"
+        }
       ]
     },
     {
@@ -356,38 +1089,166 @@
       ],
       "description": "Beep beep! Kids ages 6-9 can learn to draw 32 friendly rescue and construction trucks in 4 easy steps, with a full practice grid page after every lesson.",
       "subjects": [
-        { "name": "Fire Engine", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Dump Truck", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Ambulance", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "Police Cruiser", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Yellow Bulldozer", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Cement Mixer", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Tow Truck", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "School Bus", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Garbage Truck", "archetype": "vehicle-truck", "accent": "leaf" },
-        { "name": "Excavator", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Crane Truck", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Mail Van", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "Ice Cream Truck", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "Farm Tractor", "archetype": "vehicle-truck", "accent": "leaf" },
-        { "name": "Snow Plow", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Rescue Boat", "archetype": "fish", "accent": "bubbles" },
-        { "name": "Utility Van", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Front Loader", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Steam Roller", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Delivery Truck", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "Pickup Truck", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Camper Van", "archetype": "vehicle-truck", "accent": "leaf" },
-        { "name": "City Taxi", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Street Sweeper", "archetype": "vehicle-truck", "accent": "leaf" },
-        { "name": "Ladder Truck", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Forklift", "archetype": "vehicle-truck", "accent": "star" },
-        { "name": "Bookmobile", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "Monster Truck", "archetype": "vehicle-truck", "accent": "crown" },
-        { "name": "Food Truck", "archetype": "vehicle-truck", "accent": "heart" },
-        { "name": "Park Ranger Jeep", "archetype": "vehicle-truck", "accent": "leaf" },
-        { "name": "Tanker Truck", "archetype": "vehicle-truck", "accent": "bubbles" },
-        { "name": "Super Rescue Rig", "archetype": "vehicle-truck", "accent": "crown" }
+        {
+          "name": "Fire Engine",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Dump Truck",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Ambulance",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "Police Cruiser",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Yellow Bulldozer",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Cement Mixer",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Tow Truck",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "School Bus",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Garbage Truck",
+          "archetype": "vehicle-truck",
+          "accent": "leaf"
+        },
+        {
+          "name": "Excavator",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Crane Truck",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Mail Van",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "Ice Cream Truck",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "Farm Tractor",
+          "archetype": "vehicle-truck",
+          "accent": "leaf"
+        },
+        {
+          "name": "Snow Plow",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Rescue Boat",
+          "archetype": "fish",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Utility Van",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Front Loader",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Steam Roller",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Delivery Truck",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "Pickup Truck",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Camper Van",
+          "archetype": "vehicle-truck",
+          "accent": "leaf"
+        },
+        {
+          "name": "City Taxi",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Street Sweeper",
+          "archetype": "vehicle-truck",
+          "accent": "leaf"
+        },
+        {
+          "name": "Ladder Truck",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Forklift",
+          "archetype": "vehicle-truck",
+          "accent": "star"
+        },
+        {
+          "name": "Bookmobile",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "Monster Truck",
+          "archetype": "vehicle-truck",
+          "accent": "crown"
+        },
+        {
+          "name": "Food Truck",
+          "archetype": "vehicle-truck",
+          "accent": "heart"
+        },
+        {
+          "name": "Park Ranger Jeep",
+          "archetype": "vehicle-truck",
+          "accent": "leaf"
+        },
+        {
+          "name": "Tanker Truck",
+          "archetype": "vehicle-truck",
+          "accent": "bubbles"
+        },
+        {
+          "name": "Super Rescue Rig",
+          "archetype": "vehicle-truck",
+          "accent": "crown"
+        }
       ]
     }
   ]
