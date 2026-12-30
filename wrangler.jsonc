@@ -15,7 +15,9 @@
       "/linkedin-auto-pilot", "/linkedin-auto-pilot/*", "/money-minter", "/money-minter/*",
       "/markets-pro", "/markets-pro/*", "/net/*",
       "/d2c-business-deck", "/d2c-business-deck/*", "/d2c-idea", "/d2c-idea/*",
-      "/d2c-storefront/api", "/d2c-storefront/api/*"
+      "/d2c-storefront/api", "/d2c-storefront/api/*",
+      "/downloads/anchit-games.apk", "/downloads/anchit-games.ipa", "/downloads/anchit-games-simulator.zip",
+      "/downloads/anchit-movies.apk", "/downloads/anchit-movies.ipa", "/downloads/anchit-movies-simulator.zip"
     ],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"

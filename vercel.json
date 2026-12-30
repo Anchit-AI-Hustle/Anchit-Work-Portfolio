@@ -10,6 +10,36 @@
   },
   "redirects": [
     {
+      "source": "/downloads/anchit-games.apk",
+      "destination": "https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/games-app-latest/anchit-games.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/anchit-games.ipa",
+      "destination": "https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/games-app-latest/anchit-games.ipa",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/anchit-games-simulator.zip",
+      "destination": "https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/games-app-latest/anchit-games-simulator.zip",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/anchit-movies.apk",
+      "destination": "https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/movies-app-latest/anchit-movies.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/anchit-movies.ipa",
+      "destination": "https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/movies-app-latest/anchit-movies.ipa",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/anchit-movies-simulator.zip",
+      "destination": "https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/movies-app-latest/anchit-movies-simulator.zip",
+      "permanent": false
+    },
+    {
       "source": "/parwah-toi-integration",
       "destination": "/toi-life-integration",
       "permanent": true
@@ -821,6 +851,40 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/downloads/anchit-games.mobileconfig",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/x-apple-aspen-config"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"anchit-games.mobileconfig\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/downloads/anchit-movies.mobileconfig",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/x-apple-aspen-config"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"anchit-movies.mobileconfig\""
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     }

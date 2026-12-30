@@ -79,6 +79,18 @@ export default {
       return handleBusinessDeck(request, env);
     }
 
+    const APP_DOWNLOADS = {
+      '/downloads/anchit-games.apk': 'https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/games-app-latest/anchit-games.apk',
+      '/downloads/anchit-games.ipa': 'https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/games-app-latest/anchit-games.ipa',
+      '/downloads/anchit-games-simulator.zip': 'https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/games-app-latest/anchit-games-simulator.zip',
+      '/downloads/anchit-movies.apk': 'https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/movies-app-latest/anchit-movies.apk',
+      '/downloads/anchit-movies.ipa': 'https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/movies-app-latest/anchit-movies.ipa',
+      '/downloads/anchit-movies-simulator.zip': 'https://github.com/Anchit-AI-Hustle/Anchit-Work-Portfolio/releases/download/movies-app-latest/anchit-movies-simulator.zip',
+    };
+    if (APP_DOWNLOADS[path]) {
+      return Response.redirect(APP_DOWNLOADS[path], 302);
+    }
+
     if (path === '/teleprompter' || path === '/teleprompter/') {
       return Response.redirect('https://teleprompter.anchit-tandon.com/', 308);
     }

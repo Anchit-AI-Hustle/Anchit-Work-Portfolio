@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Get Anchit Movies App | Android &amp; iOS | Anchit Tandon</title>
+  <meta name="description" content="Install Anchit Movies on Android (APK) or iPhone and iPad (one-tap Home Screen profile or iOS IPA). Stream original AI-produced short films and screenplays full screen.">
+  <link rel="canonical" href="https://anchit-tandon.com/get-movies">
+  <meta name="theme-color" content="#0A0908">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Get Anchit Movies App | Android &amp; iOS">
+  <meta property="og:description" content="Download the Anchit Movies app for Android or install it on iPhone and iPad. Stream original short films full screen.">
+  <meta property="og:url" content="https://anchit-tandon.com/get-movies">
+  <meta property="og:image" content="https://anchit-tandon.com/AnchitTandon-AppLogo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0A0908;
+      --surface: #151210;
+      --border: rgba(251, 245, 236, 0.12);
+      --ink: #FBF5EC;
+      --ink-dim: #B5AA9C;
+      --accent: #FF6940;
+      --gold: #C9A96E;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+    a { color: inherit; }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 36px;
+      font-size: 13px;
+      color: var(--ink-dim);
+    }
+    .topbar a {
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .topbar a:hover { border-color: var(--gold); color: var(--ink); }
+    .hero {
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.08;
+      font-weight: 500;
+      margin: 0 0 12px;
+    }
+    .lead {
+      color: var(--ink-dim);
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 60ch;
+      margin: 0;
+    }
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, #100D0B 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0 0 12px;
+    }
+    .card p {
+      color: var(--ink-dim);
+      font-size: 14px;
+      line-height: 1.55;
+      margin: 0 0 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 105, 64, 0.45);
+      color: var(--accent);
+      background: transparent;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0A0908;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn.secondary {
+      border-color: var(--border);
+      color: var(--ink);
+      font-weight: 500;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    ol.steps {
+      margin: 16px 0 0;
+      padding-left: 20px;
+      color: var(--ink-dim);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .qr-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+    }
+    .qr-box {
+      width: 156px;
+      height: 156px;
+      flex: 0 0 auto;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hint {
+      background: rgba(255, 105, 64, 0.12);
+      border: 1px solid rgba(255, 105, 64, 0.32);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    details {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--ink-dim);
+    }
+    summary {
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .installed-banner {
+      background: rgba(201, 169, 110, 0.12);
+      border: 1px solid rgba(201, 169, 110, 0.4);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+    .footer-links {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-dim);
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: var(--gold);
+    }
+    .footer-links a:hover { text-decoration: underline; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="installRoot">
+    <nav class="topbar" aria-label="Navigation">
+      <a href="/movies">&larr; Watch in Browser</a>
+      <a href="/get-games">Get Games App &rarr;</a>
+    </nav>
+
+    <header class="hero">
+      <div class="eyebrow">ANCHIT MOVIES &middot; MOBILE APP</div>
+      <h1>Install Anchit Movies</h1>
+      <p class="lead">Stream original short films, teasers, and screenplays in a dedicated full-screen app for Android and iOS. Loads live releases automatically as new films drop.</p>
+    </header>
+
+    <div class="stack">
+      <section class="installed-banner" id="installedBanner" hidden>
+        <h2>You are already using the installed app</h2>
+        <p>Tap below to open the films library.</p>
+        <a class="btn primary" href="/movies">Open Anchit Movies</a>
+      </section>
+
+      <section class="card qr-card" id="qrCard">
+        <div class="qr-box">
+          <img src="/assets/qr-get-movies.svg" alt="QR code to open anchit-tandon.com/get-movies on your phone" width="136" height="136">
+        </div>
+        <div>
+          <h2>Point your phone camera here</h2>
+          <p>Android downloads the native APK directly. iPhone adds Anchit Movies to your home screen as a full-screen app.</p>
+          <p>Or open <code>anchit-tandon.com/get-movies</code> on your phone.</p>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card" id="androidCard">
+          <h2>Android</h2>
+          <p>Native Android app package (APK) for full-screen HLS and MP4 playback with captions and screenplay views.</p>
+          <a id="androidBtn" class="btn primary" href="/downloads/anchit-movies.apk">Download for Android (.apk)</a>
+          <ol class="steps">
+            <li>Open the downloaded <code>anchit-movies.apk</code> file.</li>
+            <li>If prompted, allow installs from your browser, then tap Install.</li>
+          </ol>
+        </section>
+
+        <section class="card" id="iosCard">
+          <h2>iPhone and iPad</h2>
+          <div id="safariHint" class="hint" hidden>Open this page in Safari first: Apple only installs configuration profiles from Safari.</div>
+          <p>One-tap iOS Home Screen profile. Opens full screen with no Safari toolbar, requires no Mac, and never expires.</p>
+          <a id="iosBtn" class="btn primary" href="/downloads/anchit-movies.mobileconfig">Install on iPhone</a>
+          <ol class="steps">
+            <li>Tap Allow when Safari asks to download the profile.</li>
+            <li>Open Settings, tap Profile Downloaded, then tap Install.</li>
+          </ol>
+          <details>
+            <summary>Native iOS .ipa file (for Sideloadly, AltStore, or Simulator)</summary>
+            <p style="margin-top:10px">Unsigned Capacitor iOS shell built from the same codebase. Install on a device using Sideloadly or AltStore with your Apple ID (free Apple ID signatures refresh every 7 days), or drag the Simulator bundle onto Xcode Simulator.</p>
+            <div class="btn-row">
+              <a class="btn secondary" href="/downloads/anchit-movies.ipa">Download iOS .ipa</a>
+              <a class="btn secondary" href="/downloads/anchit-movies-simulator.zip">iOS Simulator (.zip)</a>
+            </div>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer-links">
+      <a href="/movies">Open Web Cinema</a>
+      <span>&middot;</span>
+      <a href="/get-games">Install Anchit Games</a>
+      <span>&middot;</span>
+      <a href="/">Portfolio Home</a>
+    </footer>
+  </main>
+
+  <script defer src="/assets/app-install.js"></script>
+</body>
+</html>

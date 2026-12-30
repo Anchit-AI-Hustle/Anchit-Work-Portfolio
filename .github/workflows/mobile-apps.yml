@@ -1,0 +1,142 @@
+name: Mobile Apps (Games & Movies)
+# Builds downloadable Capacitor Android (.apk) and iOS (.ipa + Simulator .zip)
+# apps for both Anchit Games (/games) and Anchit Movies (/movies), following
+# The-Third-Eye's live-URL native shell pattern, and publishes them to public
+# GitHub Releases (`games-app-latest` and `movies-app-latest`) linked via
+# /downloads/* from /get-games and /get-movies.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'App to build (all, games, or movies)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - games
+          - movies
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'ios/**'
+      - 'capacitor.config.json'
+      - 'scripts/configure-mobile-app.mjs'
+      - '.github/workflows/mobile-apps.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mobile-apps-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Android APK (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [games, movies]
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == matrix.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - run: npm install --no-audit --no-fund
+      - name: Configure Capacitor shell for ${{ matrix.app }}
+        run: node scripts/configure-mobile-app.mjs --app=${{ matrix.app }}
+      - run: npx cap sync android
+      - name: Build signed release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          else
+            # Fallback self-signed release keystore so the APK is immediately installable
+            # until dedicated ANDROID_KEYSTORE_* repository secrets are configured.
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/fallback.keystore"
+            export ANDROID_KEYSTORE_PASSWORD="anchit-mobile-release"
+            export ANDROID_KEY_ALIAS="anchit"
+            export ANDROID_KEY_PASSWORD="anchit-mobile-release"
+            keytool -genkeypair -v -keystore "$ANDROID_KEYSTORE_PATH" \
+              -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" \
+              -keypass "$ANDROID_KEY_PASSWORD" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Anchit Tandon, OU=Apps, O=Anchit Tandon, L=New Delhi, C=IN"
+          fi
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "../anchit-${{ matrix.app }}.apk"
+          "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "../anchit-${{ matrix.app }}.apk" | grep -m1 "SHA-256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchit-${{ matrix.app }}-android
+          path: anchit-${{ matrix.app }}.apk
+          if-no-files-found: error
+      - name: Publish APK to ${{ matrix.app }}-app-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ matrix.app }}-app-latest"
+          TITLE="Anchit ${{ matrix.app == 'games' && 'Games' || 'Movies' }} App"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TITLE" --notes "Download and install anchit-${{ matrix.app }}.apk on Android, or anchit-${{ matrix.app }}.ipa on iOS via Sideloadly/AltStore. Loads the live site so updates arrive automatically."
+          gh release upload "$TAG" "anchit-${{ matrix.app }}.apk" --clobber
+
+  ios:
+    name: iOS IPA (${{ matrix.app }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [games, movies]
+    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == matrix.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Configure Capacitor shell for ${{ matrix.app }}
+        run: node scripts/configure-mobile-app.mjs --app=${{ matrix.app }}
+      - run: npx cap sync ios
+      - name: Build unsigned iOS device app (.ipa)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "anchit-${{ matrix.app }}.ipa" Payload
+      - name: Build iOS Simulator bundle (.zip)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent build-sim/Build/Products/Release-iphonesimulator/App.app "anchit-${{ matrix.app }}-simulator.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anchit-${{ matrix.app }}-ios
+          path: |
+            anchit-${{ matrix.app }}.ipa
+            anchit-${{ matrix.app }}-simulator.zip
+          if-no-files-found: error
+      - name: Publish iOS assets to ${{ matrix.app }}-app-latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ matrix.app }}-app-latest"
+          TITLE="Anchit ${{ matrix.app == 'games' && 'Games' || 'Movies' }} App"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TITLE" --notes "Download and install anchit-${{ matrix.app }}.apk on Android, or anchit-${{ matrix.app }}.ipa on iOS via Sideloadly/AltStore. Loads the live site so updates arrive automatically."
+          gh release upload "$TAG" "anchit-${{ matrix.app }}.ipa" "anchit-${{ matrix.app }}-simulator.zip" --clobber

@@ -16,6 +16,7 @@ import { buildXazina } from './build-xazina.mjs';
 import { buildInterviewBooks } from './build-interview-books.mjs';
 import { buildProblemFirstStudies } from './build-problem-first-studies.mjs';
 import { completeBuiltMetadata } from './build-page-metadata.mjs';
+import { buildWebClips } from './build-webclips.mjs';
 
 const BUILD_EXCLUDED_FILES = new Set(['movies/meter-down/teaser.mp4']);
 
@@ -143,6 +144,9 @@ const assets = [
   // JavaScript on one shared shell (games/shared/arcade.js), no bundler; the
   // build only versions their URLs and adds modulepreload (optimizeGames).
   'games',
+  // Mobile app install pages (/get-games, /get-movies)
+  'get-games.html',
+  'get-movies.html',
 ];
 
 // Stamp the service worker's cache name from the content it will serve.
@@ -608,6 +612,7 @@ async function main() {
   await buildXazina(WWW, ROOT);
   execSync('node scripts/epoch-reading-view.mjs www', { cwd: ROOT, stdio: 'inherit' });
   await completeBuiltMetadata(WWW);
+  await buildWebClips(ROOT, WWW);
   await fingerprintStudyAssets();
   await minifyGames();
   await optimizeGames();
