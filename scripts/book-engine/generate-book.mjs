@@ -481,11 +481,11 @@ function buildMetadata(book, queueMeta, pageCount, coverDims) {
     pricing: {
       amazonComUsd: book.priceUsd,
       amazonInInr: book.priceInr,
-      territories: 'All territories (worldwide rights)',
+      territories: 'OWNER CONFIRMATION REQUIRED — select only territories for which distribution rights are verified.',
     },
     kdpCompliance: {
-      aiGeneratedContentDisclosure: 'Disclose AI-assisted content accurately in KDP Bookshelf as required by Amazon KDP policy.',
-      dailyUploadCapNote: 'Amazon KDP limits new title submissions to 3 per day; schedule uploads steadily.',
+      aiGeneratedContentDisclosure: 'Answer KDP\'s disclosure question for AI-generated text, images, or translations. AI-assisted editing or brainstorming does not require disclosure under current KDP guidance.',
+      weeklyTitleLimitsNote: 'Current KDP limits: up to 2 new titles created per book format per week and up to 2 first-time submissions per book format per week. Separate counters; reset Sunday 00:00 UTC. Verify current limits before scheduling.',
     },
   };
 }
