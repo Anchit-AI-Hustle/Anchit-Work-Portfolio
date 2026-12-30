@@ -49,7 +49,7 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
-          node-version: '22'
+          node-version: '24'
       - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
       - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
@@ -119,7 +119,7 @@ jobs:
       - uses: actions/setup-node@v7.1.0
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
-          node-version: '22'
+          node-version: '24'
       - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         run: npm install --no-audit --no-fund
       - name: Configure Capacitor shell for ${{ matrix.app }}
