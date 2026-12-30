@@ -1325,3 +1325,22 @@ In KDP Reports, export separate date-scoped Orders, Royalties Estimator, KENP an
 3. Obtain owner-authenticated Bookshelf All Titles (including archived and Series records) and separate Orders, Royalties, KENP and Payments reports.
 4. Resolve the Vercel account-blocked status through the authorised account owner; do not attempt credential workarounds. Keep the unrelated TimesHealth layout failure separate from publishing QA.
 5. Inspect the actual Cute Animals interior before preparing companion resources. No manuscript, price, territory, rights or listing changes are authorised by the evidence currently available.
+
+## Run update — 30 December 2026, 18:35 IST
+
+### New owner-supplied KDP Dashboard screenshot evidence (`kdpreports.amazon.com/dashboard`)
+- **Orders (Last 30 days) chart**: Visible daily processed order bars occur from **1 Dec to 9 Dec 2026** (~26 processed orders total), followed by **0 processed orders from 10 Dec through 30 Dec 2026**.
+- **Top-earning books (This month — estimated royalties, across all formats and marketplaces)**:
+  - *How to Draw Christmas*: **₹251.97*** estimated royalties, 0 processed orders in the current tab view (consistent with seasonal print shipment / KENP lag).
+  - *How to Draw Cute Food*: **₹71.49*** estimated royalties, **8 processed orders**.
+  - *How to Draw Cute Animals*: **₹34.25*** estimated royalties, **18 processed orders**.
+- Keep this 30 Dec dashboard snapshot separate from the earlier 1–18 Dec ₹250.30 royalty view and do not treat estimated royalties as settled bank payments.
+
+### Fixes & continuous generation pipeline shipped
+1. **India Kindle Unlimited renewal cutoff**: Applied PR #494's correction (`27 January 2027` renewal/new-membership stop) directly to `index.html`.
+2. **Superseded PR cleanup**: PR #492 (which contained the earlier mismatched `239 Cute Things` ASIN `B0HQYPHX21`) is superseded by commits already on `main` (`be1ae7a`, `a01dede`, `e8d319b`, `c4fdf91`).
+3. **Continuous KDP Book Production Engine (`scripts/book-engine/` + `.github/workflows/book-engine.yml`)**:
+   - Added a repeatable, KDP-spec-validated book generation pipeline (`npm run books:generate`, `npm run books:validate`) backed by `books/queue.json` (deduplicated against existing KDP titles, focused on evergreen non-seasonal *How to Draw* volumes to address the post-Dec 9 seasonal drop-off).
+   - Generates print-ready **8.5" × 11" KDP interior PDFs** (32 step-by-step vector drawing lessons + 32 framed practice grid pages + front/back matter = 70 pages), **calculated-spine full-bleed wraparound cover PDFs**, **KDP metadata JSON**, and **per-book upload checklists**.
+   - **Platform boundary**: Amazon KDP has no public publishing API; the scheduled GitHub Actions workflow continuously produces and validates ready-to-upload KDP bundles as workflow artifacts/releases so the owner can upload them directly in KDP Bookshelf (with AI-generated content disclosure enabled and respecting KDP's 3-titles/day limit).
+

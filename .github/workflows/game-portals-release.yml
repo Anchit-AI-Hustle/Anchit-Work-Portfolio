@@ -1,0 +1,90 @@
+name: Game Portals Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'Comma-separated game slugs (leave blank for all 29 games)'
+        required: false
+        default: ''
+      gd_ids:
+        description: 'Optional GameDistribution IDs (e.g. kart-mela:id1,nitro-goal:id2)'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'games/**'
+      - 'scripts/build-portals.mjs'
+      - 'scripts/generate-portal-kit.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: game-portals-release
+  cancel-in-progress: true
+
+jobs:
+  package-portals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build ad-monetized portal ZIP packages
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.games }}" ]; then
+            ARGS="$ARGS --games=${{ github.event.inputs.games }}"
+          fi
+          if [ -n "${{ github.event.inputs.gd_ids }}" ]; then
+            ARGS="$ARGS --gd-ids=${{ github.event.inputs.gd_ids }}"
+          fi
+          node scripts/build-portals.mjs $ARGS
+          node scripts/generate-portal-kit.mjs
+
+      - name: Upload CrazyGames ZIPs
+        uses: actions/upload-artifact@v4
+        with:
+          name: portals-crazygames
+          path: |
+            dist-portals/crazygames/*.zip
+            dist-portals/PORTAL_SUBMISSION_KIT.md
+            dist-portals/REPORT.md
+          retention-days: 90
+
+      - name: Upload GameDistribution ZIPs
+        uses: actions/upload-artifact@v4
+        with:
+          name: portals-gamedistribution
+          path: |
+            dist-portals/gamedistribution/*.zip
+            dist-portals/PORTAL_SUBMISSION_KIT.md
+          retention-days: 90
+
+      - name: Upload Poki ZIPs
+        uses: actions/upload-artifact@v4
+        with:
+          name: portals-poki
+          path: |
+            dist-portals/poki/*.zip
+            dist-portals/PORTAL_SUBMISSION_KIT.md
+          retention-days: 90
+
+      - name: Upload Plain HTML5 ZIPs (Y8, itch.io, GamePix)
+        uses: actions/upload-artifact@v4
+        with:
+          name: portals-plain
+          path: |
+            dist-portals/plain/*.zip
+            dist-portals/PORTAL_SUBMISSION_KIT.md
+          retention-days: 90

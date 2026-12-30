@@ -53,3 +53,7 @@ Claude outputs/
 
 # Portal packages (npm run build:portals)
 dist-portals/
+
+# Generated KDP book packages (npm run books:generate)
+dist-books/
+

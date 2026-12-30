@@ -1,0 +1,81 @@
+name: KDP Book Engine
+
+on:
+  schedule:
+    # Runs every Monday at 05:30 UTC (11:00 IST) to continuously produce the next queued KDP book.
+    - cron: '30 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Optional book slug from books/queue.json (defaults to next queued title)'
+        required: false
+        default: ''
+      mark_generated:
+        description: 'Mark the generated book as generated in books/queue.json'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: kdp-book-engine
+  cancel-in-progress: false
+
+jobs:
+  generate-book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Generate next queued KDP book
+        id: gen
+        run: |
+          ARGS="--next"
+          if [ -n "${{ github.event.inputs.slug }}" ]; then
+            ARGS="--slug=${{ github.event.inputs.slug }}"
+          fi
+          if [ "${{ github.event.inputs.mark_generated }}" != "false" ]; then
+            ARGS="$ARGS --mark-generated"
+          fi
+          node scripts/book-engine/generate-book.mjs $ARGS | tee gen.log
+          SLUG=$(ls -1 dist-books | head -n 1)
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+
+      - name: Validate KDP print and metadata specs
+        run: node scripts/book-engine/validate-kdp.mjs --slug="${{ steps.gen.outputs.slug }}"
+
+      - name: Upload KDP print-ready bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kdp-book-${{ steps.gen.outputs.slug }}
+          path: dist-books/${{ steps.gen.outputs.slug }}/
+          retention-days: 90
+
+      - name: Commit queue state update (if changed)
+        run: |
+          if [ -z "$(git status --porcelain -- books/queue.json)" ]; then
+            echo "Queue unchanged"; exit 0
+          fi
+          git config user.name "kdp-book-engine"
+          git config user.email "noreply@anthropic.com"
+          git add books/queue.json
+          git commit -m "books: mark ${{ steps.gen.outputs.slug }} as generated"
+          git push
+
+      - name: Open KDP upload ready issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SLUG="${{ steps.gen.outputs.slug }}"
+          TITLE="KDP Ready to Publish: $SLUG"
+          BODY=$(cat "dist-books/$SLUG/UPLOAD_CHECKLIST.md")
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          FULL_BODY="Download the print-ready PDFs from this workflow run's **kdp-book-$SLUG** artifact: $RUN_URL"$'\n\n'"$BODY"
+          gh issue create --title "$TITLE" --body "$FULL_BODY" || true

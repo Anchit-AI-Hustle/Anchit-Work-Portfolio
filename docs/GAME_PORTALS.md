@@ -34,7 +34,9 @@ publishes (initial download 50 MB, total 250 MB, 1500 files).
 | CrazyGames | `dist-portals/crazygames` | Share of ad revenue after the game reaches Full Launch | Non-exclusive. Upload in the developer portal; it runs QA. Only its own SDK ads are allowed. |
 | Poki | `dist-portals/poki` | Revenue share, agreed per game | Curated: you pitch, they pick. The default deal makes a game exclusive to Poki on the open web for years, so offer one game, not the catalogue. |
 | GameDistribution | `dist-portals/gamedistribution` | Share of ads across the sites it supplies | Needs each game's id from its dashboard (see below). |
-| Anywhere else | `dist-portals/plain` | Depends on the site | No ad SDK. For sites that take an HTML5 zip and run their own ads or revenue share (for example Y8), or that pay by donation. |
+| Anywhere else | `dist-portals/plain` | Depends on the site | No ad SDK. For sites that take an HTML5 zip and run their own ads or revenue share (for example Y8, itch.io, Newgrounds), or that pay by donation. |
+
+> **Note on Miniclip:** Miniclip retired its open indie HTML5/Flash web portal and now operates primarily as a mobile and curated publisher (`miniclip.com/publishing`). For indie HTML5 web games earning ad-engagement revenue today, **CrazyGames**, **GameDistribution** (which syndicates across 1,000+ publisher sites), and **Poki** are the active equivalents.
 
 ### GameDistribution game id
 
@@ -53,12 +55,21 @@ and zip the folder again (`cd dist-portals/gamedistribution/<slug> && zip -r ../
 2. GameDistribution with the same set, once their ids exist.
 3. Poki for one flagship only (Sultan Bay or Last Ridge) if an exclusive is acceptable.
 
-Listings: use each game's own name and description from its `index.html`, and
-the posters in `games/<slug>/poster.png`. Do not name the games that inspired them.
+Listings: run `npm run portals:kit` to generate `dist-portals/PORTAL_SUBMISSION_KIT.md`
+with clean titles, descriptions, poster paths (`games/<slug>/poster.png`), and upload URLs.
+Do not name the games that inspired them.
+
+## Automated packaging
+
+The GitHub Actions workflow `.github/workflows/game-portals-release.yml` builds all
+portal ZIPs and `PORTAL_SUBMISSION_KIT.md` automatically on game updates (or via manual
+`workflow_dispatch` with optional `gd_ids`) and publishes them as 90-day downloadable
+artifacts (`portals-crazygames`, `portals-gamedistribution`, `portals-poki`, `portals-plain`).
 
 ## Checks
 
     npm run build:portals
+    npm run portals:kit
     npm run test:portals                  # every game on every portal
     PORTALS=poki GAMES=kart-mela npm run test:portals
     MUT=nobreak npm run test:portals      # must fail: proves the ad checks bite
@@ -67,3 +78,4 @@ The check serves each package from a deep folder on a host that is not the
 site, replaces each portal SDK with a fake that records calls, and fails on any
 failed request, console error, request to another host, link on the page, a
 round that starts during an ad, or sound left on during an ad.
+
