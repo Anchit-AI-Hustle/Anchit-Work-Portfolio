@@ -1432,6 +1432,11 @@ function drawFail(c) {
 
 function render(c, a) {
   arc = a;
+  if (!R3.booted) {
+    if (a.frame < 1) return;
+    R3.booted = true;
+    initRenderer();
+  }
   const now = performance.now();
   R3.realDt = R3.last ? (now - R3.last) / 1000 : 1 / 60; R3.last = now;
   const dt = Math.min(0.05, R3.realDt);
@@ -1503,9 +1508,11 @@ function boot() {
       if (!R3.renderer) return;
       applyQuality(); R3.camera.aspect = a.w / a.h; R3.camera.updateProjectionMatrix(); CAM.fitKey = '';
     },
-    init(a) { arc = a; a.debug = dbg; initRenderer(); reset(true); a.menu(); },
+    init(a) { arc = a; a.debug = dbg; reset(true); a.menu(); },
     start(a, ch) {
-      arc = a; reset(false, ch);
+      arc = a;
+      if (!R3.booted) { R3.booted = true; initRenderer(); }
+      reset(false, ch);
       R3.accT = 0; R3.accN = 0; R3.settle = 1;
       const label = G.mode === 'clear' ? 'Clear the board' : G.mode === 'practice' ? 'Practice table' : ((DIFF[G.diff] || DIFF.normal).time + ' seconds');
       arc.toast(label, 'Board Strike', 1400);

@@ -1789,9 +1789,10 @@ R.graphics = function (level) { if (!R.renderer) return; if (level === 'auto') {
 R.timeScale = function () { return VFX ? VFX.timeScale : 1; };
 R.moment = function (k) { const Gm = C.G, P = Gm && Gm.P; if (!P || !VFX) return; const ev = Gm.ev; if (k === 'stomp') ev.push({ t: 'stomp', x: P.x + 1, y: P.y, combo: 2 }); else if (k === 'power') ev.push({ t: 'power', x: P.x + 1, y: P.y + 1, kind: 'mango' }); else if (k === 'boss') ev.push({ t: 'bosshit', x: P.x + 3, y: P.y }); else if (k === 'bosswin') ev.push({ t: 'kiteback', x: P.x + 3, y: P.y }); else if (k === 'flag') ev.push({ t: 'flag', x: P.x + 2, y: P.y }); else if (k === 'coin') ev.push({ t: 'coin', x: P.x + 1, y: P.y + 1.5 }); };
 R.quality = function (q) { if (!R.renderer) return; R.lockQ = true; setQuality(q); };
-R.resize = function (a) { if (R.failed) return; resize(a); };
-R.init = function (a) {
-  ARC = a;
+R.resize = function (a) { if (R.failed || !R.renderer) return; resize(a); };
+R.ensureSetup = function (a) {
+  if (R.booted) return !R.failed;
+  R.booted = true;
   if (!setup(a)) {
     // WebGL refused to start after all: draw the same game with the 2D renderer on the HUD canvas.
     R.failed = false; R.fallback = true;
@@ -1806,9 +1807,18 @@ R.init = function (a) {
   if (VFX) setTimeout(() => { try { VFX.warm(); } catch (e) { /* compiles on first use */ } }, 300);
   return true;
 };
-R.onStart = function () { CAM.init = false; };
+R.init = function (a) {
+  ARC = a;
+  return true;
+};
+R.onStart = function () { if (ARC && !R.booted) R.ensureSetup(ARC); CAM.init = false; };
 
 R.render = function (ctx, a, Gm) {
+  if (!R.booted) {
+    if (a.frame < 1) return;
+    R.ensureSetup(a);
+    if (R.fallback) return R.render(ctx, a, Gm);
+  }
   const now = performance.now(), dtRaw = R.lastNow ? (now - R.lastNow) / 1000 : 1 / 60, dt = clamp(dtRaw, 0.001, 0.1); R.lastNow = now;
   if (R.lost || R.renderer.getContext().isContextLost()) {
     ctx.fillStyle = 'rgba(6,5,3,.85)'; ctx.fillRect(0, 0, a.w, a.h);

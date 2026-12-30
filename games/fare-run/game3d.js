@@ -1709,24 +1709,31 @@ A.create({
   },
   init(a) {
     arc = a; a.debug = dbg; G.D = DIFF.normal;
-    if (!setup3D(a)) { NO3D = true; showNo3D(a); return; }
     a.dev = { get R3() { return R3; }, W3, get FX() { return FX; }, AUTO, G, setQuality: (q) => { if (R3) R3.lockQ = true; setQuality(q); },
       ff: (sec) => { for (let i = 0, n = Math.round(sec * 60); i < n && a.state === 'play'; i++) update(1 / 60); } };
-    R3.qMax = 3;
-    setQuality(R3.soft ? 0 : 3); resize3D(a);
     reset(true); G.attractReady = true;
     a.menu();
   },
   start(a, ch) {
+    if (!R3 && !NO3D) {
+      if (!setup3D(a)) { NO3D = true; showNo3D(a); return; }
+      R3.qMax = 3; setQuality(R3.soft ? 0 : 3); resize3D(a);
+    }
     if (NO3D) return;
     arc = a; reset(false, ch);
     const label = G.mode === 'night' ? 'Ninety seconds' : G.mode === 'rush' ? 'Rush hour' : 'Bazaar run';
     arc.toast(label, 'Fare Run', 1400);
   },
-  update(dt) { if (!NO3D) update(dt); },
-  idle(dt) { if (!NO3D) idle(dt); },
+  update(dt) { if (!NO3D && R3) update(dt); },
+  idle(dt) { if (!NO3D && R3) idle(dt); },
   render(ctx, a) {
-    if (NO3D || !R3) return;
+    if (NO3D) return;
+    if (!R3) {
+      if (a.frame < 1) return;
+      if (!setup3D(a)) { NO3D = true; showNo3D(a); return; }
+      R3.qMax = 3; setQuality(R3.soft ? 0 : 3); resize3D(a);
+      G.mode = a.choices.mode || G.mode; applyLook(G.mode);
+    }
     const now = performance.now(), raw = R3.lastNow ? (now - R3.lastNow) / 1000 : 1 / 60, dtReal = clamp(raw, 0.001, 0.1); R3.lastNow = now;
     if (R3.lost || R3.renderer.getContext().isContextLost()) {
       ctx.fillStyle = 'rgba(15,13,10,.9)'; ctx.fillRect(0, 0, a.w, a.h);

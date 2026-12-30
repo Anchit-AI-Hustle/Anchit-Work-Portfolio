@@ -1289,6 +1289,12 @@ function drawFail(c) {
 
 function render(c, a) {
   arc = a;
+  if (!R3.booted) {
+    if (a.frame < 1) return;
+    R3.booted = true;
+    initRenderer();
+    if (R3.ok) layoutYard();
+  }
   const now = performance.now();
   R3.realDt = R3.last ? (now - R3.last) / 1000 : 1 / 60; R3.last = now;
   const dt = Math.min(0.05, R3.realDt);
@@ -1354,9 +1360,11 @@ function boot() {
       applyQuality(); W.key = '';
     },
     onMenu(a) { arc = a; reset(true); },
-    init(a) { arc = a; a.debug = dbg; G.D = DIFF.normal; initRenderer(); if (R3.ok) layoutYard(); reset(true); a.menu(); },
+    init(a) { arc = a; a.debug = dbg; G.D = DIFF.normal; reset(true); a.menu(); },
     start(a, ch) {
-      arc = a; reset(false, ch);
+      arc = a;
+      if (!R3.booted) { R3.booted = true; initRenderer(); if (R3.ok) layoutYard(); }
+      reset(false, ch);
       if (R3.ok) { FX.add.clear(); FX.norm.clear(); FX.stains.clear(); }
       if (HY.on) { HY.porter.stop(); HY.reacting = 0; HY.folk.forEach((f) => { if (!f.sit) f.h.stop(); }); }
       R3.accT = 0; R3.accN = 0; R3.settle = 1;

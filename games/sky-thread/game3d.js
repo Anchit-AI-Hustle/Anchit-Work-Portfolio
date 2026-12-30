@@ -2172,6 +2172,10 @@ function drawFallback(c, w, h) {
 
 function render(c, a) {
   arc = a;
+  if (!R3.booted) {
+    if (a.frame < 1) return;
+    ensureBoot(a);
+  }
   const w = arc.w, h = arc.h;
   const now = performance.now();
   const real = R3.lastNow ? (now - R3.lastNow) / 1000 : 1 / 60;
@@ -2292,7 +2296,6 @@ A.create({
         else if (k === 'win' && VFX) VFX.fireworks(VQ.set(0, 42, -95), { count: 7, size: 1.6 });
       },
     };
-    boot(a);
     resetWorld(true);
     const cvs = a.canvas;
     cvs.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') fingers.add(e.pointerId); });
@@ -2300,13 +2303,21 @@ A.create({
     cvs.addEventListener('pointerup', lift); cvs.addEventListener('pointercancel', lift); cvs.addEventListener('lostpointercapture', lift);
     window.addEventListener('blur', () => fingers.clear());
     a.menu();
-    if (VFX) setTimeout(() => { try { VFX.warm(); } catch (e) { /* compiles on first use */ } }, 250);
   },
   onPause() { fingers.clear(); },
   start(a, ch) {
-    arc = a; resetWorld(false, ch); fingers.clear();
+    arc = a;
+    if (!R3.booted) ensureBoot(a);
+    resetWorld(false, ch); fingers.clear();
     const label = G.mode === 'hunt' ? 'Cut six threads' : G.mode === 'endless' ? 'Endless sky' : 'Until dusk';
     arc.toast(label, 'Sky Thread', 1400);
   },
   update, idle, render,
 });
+
+function ensureBoot(a) {
+  if (R3.booted) return;
+  R3.booted = true;
+  boot(a);
+  if (VFX) setTimeout(() => { try { VFX.warm(); } catch (e) { /* compiles on first use */ } }, 250);
+}

@@ -3183,6 +3183,10 @@ function drawTouchHint(c) {
 /* ------------------------------------------------------------ the frame */
 function render(c, a) {
   arc = a; arcRef = a;
+  if (!W3.booted) {
+    if (a.frame < 1) return;
+    ensureWorld(a);
+  }
   try {
     const now = performance.now();
     const rawDt = (now - (W3.lastT || now)) / 1000, dtR = clamp(rawDt, 0.001, 0.1); W3.lastT = now;
@@ -3330,17 +3334,6 @@ A.create({
   },
   init(a) {
     arc = a; arcRef = a; computeView();
-    try {
-      const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-      W3.q = coarse ? 1 : 0;
-      W3.softHint = isSoftwareGL(); if (W3.softHint) W3.q = 4;
-      const qp = /[?&]q=(\d)/.exec(location.search); if (qp) W3.q = +qp[1];
-      W3.fixq = /[?&]fixq=1/.test(location.search); // dev only: ?q=N picks a quality level, ?fixq=1 stops the auto-scaler
-      buildWorld(a);
-    } catch (e) {
-      W3.failed = true;
-      try { console.warn('gully-champs: WebGL unavailable', e && e.message); } catch (e2) { /* ignore */ }
-    }
     resetScene();
     a.debug = dbg;
     window.__gully = { fxtest: () => { vfxSix(6); vfxOut('bowled', 0, 1, 0); vfxGlass(WIN[0]); vfxTrail(true); }, vfx: () => VFX, finish: () => finishMatch(false), HK, G, BALL, BAT, SW, FIELDERS, AUNTY, DOG, AUTO, CRATE, WIN, TEST, CAM, W3, startAuto, startAuntyScold: () => { AUNTY.state = 'scold'; AUNTY.t = 0; }, scareBirds, camera: () => camera, scene: () => scene, R: () => R, THREE, step: (n, dt) => { dt = dt || 1 / 60; for (let i = 0; i < (n || 1); i++) { arc.time += dt; update(dt, arc); arc.input.endFrame(); } } };
@@ -3354,6 +3347,7 @@ A.create({
   },
   start(a, ch) {
     arc = a;
+    if (!W3.booted) ensureWorld(a);
     G.mode = ch.mode || 'last'; G.diff = ch.diff || 'serious'; G.D = DIFF[G.diff];
     G.matchIx = 0; G.results = []; G.totalScore = 0; G.flags.autoCount = 0;
     resetScene();
@@ -3367,3 +3361,20 @@ A.create({
   render,
   pauseHtml() { return '<div class="eyebrow" style="margin:2px 0 8px">House rules</div>' + rulesHtml(); },
 });
+
+function ensureWorld(a) {
+  if (W3.booted) return;
+  W3.booted = true;
+  try {
+    const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    W3.q = coarse ? 1 : 0;
+    W3.softHint = isSoftwareGL(); if (W3.softHint) W3.q = 4;
+    const qp = /[?&]q=(\d)/.exec(location.search); if (qp) W3.q = +qp[1];
+    W3.fixq = /[?&]fixq=1/.test(location.search); // dev only: ?q=N picks a quality level, ?fixq=1 stops the auto-scaler
+    buildWorld(a);
+    resetScene();
+  } catch (e) {
+    W3.failed = true;
+    try { console.warn('gully-champs: WebGL unavailable', e && e.message); } catch (e2) { /* ignore */ }
+  }
+}

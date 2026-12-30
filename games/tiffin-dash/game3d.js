@@ -1977,24 +1977,30 @@ A.create({
         else if (k === 'win') finish('Shift over');
         else if (k === 'fireworks' && VFX) VFX.fireworks({ x: 0, y: 14, z: -18 }, { count: 3, size: 1 });
       } };
-    if (!setup3D(a)) { NO3D = true; showNo3D(a); return; }
-    R3.qMax = 3;
-    setQuality(R3.soft ? 0 : 3); resize3D(a);
     reset(true); G.attractReady = true;
     a.menu(); if (a.showStick) a.showStick(false);
-    // compile every effect's shader once the menu is up, so the first delivery never hitches
-    if (VFX) setTimeout(() => { try { VFX.warm(); } catch (e) { /* compiles on first use */ } }, 250);
   },
   start(a, ch) {
+    if (!R3 && !NO3D) {
+      if (!setup3D(a)) { NO3D = true; showNo3D(a); return; }
+      R3.qMax = 3; setQuality(R3.soft ? 0 : 3); resize3D(a);
+      if (VFX) setTimeout(() => { try { VFX.warm(); } catch (e) { /* compiles on first use */ } }, 250);
+    }
     if (NO3D) return;
     arc = a; reset(false, ch);
     const label = G.mode === 'shift' ? 'Ninety seconds' : G.mode === 'rush' ? 'Rush hour' : 'Street run';
     arc.toast(label, 'Tiffin Dash', 1400);
   },
-  update(dt) { if (!NO3D) update(dt); },
-  idle(dt) { if (!NO3D) idle(dt); },
+  update(dt) { if (!NO3D && R3) update(dt); },
+  idle(dt) { if (!NO3D && R3) idle(dt); },
   render(ctx, a) {
-    if (NO3D || !R3) return;
+    if (NO3D) return;
+    if (!R3) {
+      if (a.frame < 1) return;
+      if (!setup3D(a)) { NO3D = true; showNo3D(a); return; }
+      R3.qMax = 3; setQuality(R3.soft ? 0 : 3); resize3D(a);
+      if (VFX) setTimeout(() => { try { VFX.warm(); } catch (e) { /* compiles on first use */ } }, 250);
+    }
     const now = performance.now(), raw = R3.lastNow ? (now - R3.lastNow) / 1000 : 1 / 60, dtReal = clamp(raw, 0.001, 0.1); R3.lastNow = now;
     if (R3.lost || R3.renderer.getContext().isContextLost()) {
       ctx.fillStyle = 'rgba(15,13,10,.9)'; ctx.fillRect(0, 0, a.w, a.h);
