@@ -81,7 +81,7 @@
     "test:d2c-deck": "node scripts/nookmorph-deck-check.mjs"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.0",
+    "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.3",
     "@capacitor/core": "^9.2.0",
