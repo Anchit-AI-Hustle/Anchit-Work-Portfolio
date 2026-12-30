@@ -40,18 +40,27 @@ jobs:
       fail-fast: false
       matrix:
         app: [games, movies]
-    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == matrix.app
     steps:
+      - name: Skip unselected app on manual dispatch
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.app != 'all' && github.event.inputs.app != matrix.app
+        run: echo "Skipping ${{ matrix.app }}" && exit 0
       - uses: actions/checkout@v7
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
       - uses: actions/setup-node@v7.1.0
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           node-version: '22'
-      - run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
-      - run: npm install --no-audit --no-fund
+      - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
+        run: echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+      - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
+        run: npm install --no-audit --no-fund
       - name: Configure Capacitor shell for ${{ matrix.app }}
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         run: node scripts/configure-mobile-app.mjs --app=${{ matrix.app }}
-      - run: npx cap sync android
+      - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
+        run: npx cap sync android
       - name: Build signed release APK
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         working-directory: android
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -79,17 +88,18 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "../anchit-${{ matrix.app }}.apk"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "../anchit-${{ matrix.app }}.apk" | grep -m1 "SHA-256"
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           name: anchit-${{ matrix.app }}-android
           path: anchit-${{ matrix.app }}.apk
           if-no-files-found: error
       - name: Publish APK to ${{ matrix.app }}-app-latest release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ matrix.app }}-app-latest"
-          TITLE="Anchit ${{ matrix.app == 'games' && 'Games' || 'Movies' }} App"
+          if [ "${{ matrix.app }}" = "games" ]; then TITLE="Anchit Games App"; else TITLE="Anchit Movies App"; fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TITLE" --notes "Download and install anchit-${{ matrix.app }}.apk on Android, or anchit-${{ matrix.app }}.ipa on iOS via Sideloadly/AltStore. Loads the live site so updates arrive automatically."
           gh release upload "$TAG" "anchit-${{ matrix.app }}.apk" --clobber
 
@@ -100,17 +110,25 @@ jobs:
       fail-fast: false
       matrix:
         app: [games, movies]
-    if: github.event_name != 'workflow_dispatch' || inputs.app == 'all' || inputs.app == matrix.app
     steps:
+      - name: Skip unselected app on manual dispatch
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.app != 'all' && github.event.inputs.app != matrix.app
+        run: echo "Skipping ${{ matrix.app }}" && exit 0
       - uses: actions/checkout@v7
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
       - uses: actions/setup-node@v7.1.0
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
+        run: npm install --no-audit --no-fund
       - name: Configure Capacitor shell for ${{ matrix.app }}
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         run: node scripts/configure-mobile-app.mjs --app=${{ matrix.app }}
-      - run: npx cap sync ios
+      - if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
+        run: npx cap sync ios
       - name: Build unsigned iOS device app (.ipa)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
@@ -119,12 +137,14 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qry "anchit-${{ matrix.app }}.ipa" Payload
       - name: Build iOS Simulator bundle (.zip)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         run: |
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
             CODE_SIGNING_ALLOWED=NO build
           ditto -c -k --keepParent build-sim/Build/Products/Release-iphonesimulator/App.app "anchit-${{ matrix.app }}-simulator.zip"
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           name: anchit-${{ matrix.app }}-ios
           path: |
@@ -132,11 +152,11 @@ jobs:
             anchit-${{ matrix.app }}-simulator.zip
           if-no-files-found: error
       - name: Publish iOS assets to ${{ matrix.app }}-app-latest release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ matrix.app }}-app-latest"
-          TITLE="Anchit ${{ matrix.app == 'games' && 'Games' || 'Movies' }} App"
+          if [ "${{ matrix.app }}" = "games" ]; then TITLE="Anchit Games App"; else TITLE="Anchit Movies App"; fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TITLE" --notes "Download and install anchit-${{ matrix.app }}.apk on Android, or anchit-${{ matrix.app }}.ipa on iOS via Sideloadly/AltStore. Loads the live site so updates arrive automatically."
           gh release upload "$TAG" "anchit-${{ matrix.app }}.ipa" "anchit-${{ matrix.app }}-simulator.zip" --clobber
