@@ -53,8 +53,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ANCHIT_VOICE_CLONE: ${{ secrets.ANCHIT_VOICE_CLONE }}
+          GNANI_API_KEY: ${{ secrets.GNANI_API_KEY }}
         run: |
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            if [ -n "$ANCHIT_VOICE_CLONE" ]; then
+              printf '%s' "$ANCHIT_VOICE_CLONE" | npx wrangler secret put ANCHIT_VOICE_CLONE -c wrangler.et-telecalling.jsonc || true
+              printf '%s' "$ANCHIT_VOICE_CLONE" | npx wrangler secret put ANCHIT_VOICE_CLONE || true
+            fi
+            if [ -n "$GNANI_API_KEY" ]; then
+              printf '%s' "$GNANI_API_KEY" | npx wrangler secret put GNANI_API_KEY -c wrangler.et-telecalling.jsonc || true
+              printf '%s' "$GNANI_API_KEY" | npx wrangler secret put GNANI_API_KEY || true
+            fi
             yes | npx wrangler deploy -c wrangler.et-telecalling.jsonc
             yes | npx wrangler deploy
             node news-rag/sync-knowledge.mjs

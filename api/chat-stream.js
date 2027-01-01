@@ -32,6 +32,7 @@
 const { KEYS } = require('./_models.js');
 const { noDash } = require('./_nodash.js');
 const { guard } = require('./_guard.js');
+const { synthesizeGnaniRest } = require('./_gnani-voice.js');
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-sonnet-4-6';
 const XTTS_URL = (process.env.XTTS_PACKET_URL || process.env.XTTS_API_URL || '').replace(/\/$/, '');
@@ -121,12 +122,32 @@ function forSpeech(t) {
   return s;
 }
 
-async function synthesize(rawText) {
+async function ttsGnani(text) {
+  const out = await synthesizeGnaniRest(text);
+  if (!out || !out.buf || !out.buf.length) return null;
+  return { mime: out.type || 'audio/wav', buf: out.buf };
+}
+
+const TTS_PROVIDERS = [
+  ['gnani', ttsGnani],
+  ['xtts', ttsXtts],
+  ['elevenlabs', ttsElevenLabs],
+];
+
+// Pin the first working voice provider for the entire reply so consecutive
+// audio packets never switch voices mid-answer.
+async function synthesize(rawText, lockedProviderRef) {
   const text = forSpeech(rawText);
-  for (const provider of [ttsXtts, ttsElevenLabs]) {
+  const candidates = lockedProviderRef && lockedProviderRef.name
+    ? TTS_PROVIDERS.filter(([name]) => name === lockedProviderRef.name)
+    : TTS_PROVIDERS;
+  for (const [name, provider] of candidates) {
     try {
       const out = await provider(text);
-      if (out && out.buf && out.buf.length > 0) return out;
+      if (out && out.buf && out.buf.length > 0) {
+        if (lockedProviderRef && !lockedProviderRef.name) lockedProviderRef.name = name;
+        return out;
+      }
     } catch { /* try next */ }
   }
   return null;
@@ -199,12 +220,13 @@ async function handler(req, res) {
   let seq = 0;
   let ttsChain = Promise.resolve();
   let ttsFailures = 0;
+  const lockedProvider = { name: '' };
   const enqueueTts = (chunkText) => {
     const mySeq = seq++;
     ttsChain = ttsChain.then(async () => {
       if (ttsFailures >= 2) { writeEvent(res, 'audio-skipped', { seq: mySeq }); return; }
       writeEvent(res, 'state', { status: 'buffering-audio', seq: mySeq });
-      const out = await synthesize(chunkText);
+      const out = await synthesize(chunkText, lockedProvider);
       if (out) {
         writeEvent(res, 'audio', {
           seq: mySeq, mime: out.mime, audioBase64: out.buf.toString('base64'), text: chunkText,

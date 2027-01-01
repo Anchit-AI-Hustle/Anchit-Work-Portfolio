@@ -130,6 +130,8 @@ const KEYS = {
     'ElevenLabs_API_Key', 'ELEVENLABS_KEY'),
   elevenlabsVoice: () => envAny('ELEVENLABS_VOICE_ID', 'ELEVEN_LABS_VOICE_ID',
     'ElevenLabs_Voice_Id', 'ELEVENLABS_VOICE'),
+  gnani: () => envAny('GNANI_API_KEY', 'GNANI_VACHANA_API_KEY', 'VACHANA_API_KEY'),
+  anchitVoiceClone: () => envAny('ANCHIT_VOICE_CLONE'),
 };
 
 // ── the free cascade ───────────────────────────────────────────────────────

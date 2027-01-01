@@ -5,62 +5,48 @@ lesser version of the feature, it is a stranger claiming to be Anchit. So
 `api/tts.js` refuses to answer in one: it skips every non-cloning provider
 unless somebody deliberately sets `VOICE_ALLOW_STOCK=true`.
 
-## What production is doing right now
+## Native Gnani AI Voice Cloning (Primary)
 
-```
-GET https://anchit-tandon.com/api/tts?debug=1
-```
+`api/_gnani-voice.js` implements Gnani AI's native Vachana VC v1 API
+(`https://api.vachana.ai`) as the primary voice provider in both `/api/tts` and
+`/api/chat-stream`:
 
-At the time of writing it answers:
+1. **Speaker embedding extraction** (cached once per warm instance if only an API key is provided):
+   `POST https://api.vachana.ai/api/v1/tts/voice-clone/embeddings` with `X-API-Key-ID` and `audio/anchit-xtts-sample.wav`.
+2. **Cloned speech synthesis**:
+   `POST https://api.vachana.ai/api/v1/tts/inference` (REST) and `/api/v1/tts/sse` (Streaming) with `model: "vachana-vc-v1"` and `speaker_embedding` passed unchanged (no `voice` or `language` field).
 
-```json
-{
-  "order": ["elevenlabs","cartesia","fish","huggingface","xtts","sarvam"],
-  "configured": { "elevenlabs": false, "cartesia": false, "fish": false,
-                  "huggingface": false, "xtts": false, "sarvam": true },
-  "clonedVoiceReady": false,
-  "clonedOnly": true,
-  "sarvam": { "speaker": "shubh", "clonedVoice": false }
-}
-```
+### Supported `ANCHIT_VOICE_CLONE` secret formats
 
-Read that as: **no cloning provider has credentials.** The one provider that is
-wired, Sarvam, only exposes preset speakers through its REST API, cloning is
-Studio-only, so it would answer in "shubh", which is not Anchit. The server
-correctly refuses, returns 503, and the browser falls back to its own device
-voice. That fallback is why the site currently speaks in a voice that is not his.
+Set the `ANCHIT_VOICE_CLONE` GitHub organization secret (synced to Cloudflare Workers by `.github/workflows/cloudflare-sync.yml` and read from environment variables on Vercel/Node). It accepts any of:
 
-## Fixing it
-
-Set **one** cloning provider. ElevenLabs is first in the cascade and supports
-instant cloning from a few minutes of audio:
-
-| variable | value |
+| Format | Example / Pairing |
 | --- | --- |
-| `ELEVENLABS_API_KEY` | the API key from elevenlabs.io → Profile |
-| `ELEVENLABS_VOICE_ID` | the voice id of the cloned voice, from VoiceLab |
-| `ELEVENLABS_MODEL` | optional; defaults to `eleven_multilingual_v2` |
+| JSON bundle (raw or base64) | `{"api_key":"...","speaker_embedding":{"embedding":"...","shape":[1,768],"dtype":"torch.bfloat16"}}` |
+| Speaker embedding JSON | `{"embedding":"...","shape":[1,768],"dtype":"torch.bfloat16"}` paired with `GNANI_API_KEY` |
+| Gnani API key string | Raw key string paired with `GNANI_SPEAKER_EMBEDDING` or auto-extracted from `audio/anchit-xtts-sample.wav` |
 
-Set them in **Vercel → the project → Settings → Environment Variables**, for
-Production (and Preview if you want previews to speak), then redeploy so the
-functions pick them up.
+Never commit secrets to the repository.
 
-Never put these in the repo, in a commit, or in a chat message, they are
-secrets, and `api/tts.js` only ever reads them from the environment.
+## Provider cascade
 
-Cartesia, Fish and a self-hosted XTTS are wired as alternatives in the same
-cascade; any one of them being configured is enough, and the cascade falls
-through to the next when one is out of credits.
+```
+gnani -> elevenlabs -> cartesia -> fish -> huggingface -> xtts -> sarvam
+```
+
+Every clone-capable provider runs before Sarvam. If Gnani hits a quota limit (`429`/`402`/`403`), the cascade falls through automatically.
 
 ## Checking it worked
 
 ```
-GET /api/tts?debug=1     → "clonedVoiceReady": true
-POST /api/tts            → responds with audio, and the headers say who spoke:
-                           X-Voice-Provider: elevenlabs
-                           X-Voice-Clone: true
+GET /api/tts?debug=1     -> "clonedVoiceReady": true, "configured": { "gnani": true, ... }
+POST /api/tts            -> responds with audio, and headers report:
+                            X-Voice-Provider: gnani
+                            X-Voice-Clone: true
 ```
 
-Until `clonedVoiceReady` is true, the page sets `data-voice="stock"` on `<html>`
-and the audio controls carry a small "device voice" badge, the substitution
-stays visible instead of quietly passing itself off as him.
+Run unit verification locally:
+
+```bash
+node scripts/gnani-voice-check.js
+```

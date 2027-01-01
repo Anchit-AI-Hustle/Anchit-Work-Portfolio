@@ -33,6 +33,16 @@
 // Signals "this provider is spent, move to the next one".
 const { KEYS } = require('./_models.js');
 const { guard } = require('./_guard.js');
+const {
+  isGnaniConfigured,
+  gnaniDiagnostics,
+  synthesizeGnaniRest,
+} = require('./_gnani-voice.js');
+
+// 0) Gnani AI Vachana VC v1, native cloned voice using ANCHIT_VOICE_CLONE.
+async function viaGnani(text) {
+  return synthesizeGnaniRest(text);
+}
 
 function isQuota(status) { return status === 429 || status === 402 || status === 403; }
 
@@ -281,6 +291,7 @@ async function viaSarvam(text, opts) {
 // is tried before the one that can only be a stock voice. Within the clone
 // group, hosted free tiers are chained first and the self-host is last.
 const PROVIDERS = [
+  { name: 'gnani',       clone: true,  run: viaGnani },
   { name: 'elevenlabs',  clone: true,  run: viaElevenLabs },
   { name: 'cartesia',    clone: true,  run: viaCartesia },
   { name: 'fish',        clone: true,  run: viaFish },
@@ -293,6 +304,7 @@ const PROVIDERS = [
 function configured() {
   const e = process.env;
   return {
+    gnani: isGnaniConfigured(),
     elevenlabs: !!(KEYS.elevenlabs() && KEYS.elevenlabsVoice()),
     cartesia: !!(e.CARTESIA_API_KEY && e.CARTESIA_VOICE_ID),
     fish: !!(e.FISH_API_KEY && e.FISH_VOICE_ID),
@@ -335,7 +347,9 @@ async function handler(req, res) {
         // That is the "my key did not work" confusion this block exists to
         // prevent, produced by the block itself.
         const env = (v) => !!process.env[v];
+        const gnaniDiag = gnaniDiagnostics();
         const need = {
+          gnani:      [['ANCHIT_VOICE_CLONE / GNANI_API_KEY', gnaniDiag.hasApiKey], ['speaker_embedding / reference audio', gnaniDiag.hasEmbedding || gnaniDiag.hasReferenceAudio]],
           elevenlabs: [['ELEVENLABS_API_KEY', !!KEYS.elevenlabs()], ['ELEVENLABS_VOICE_ID', !!KEYS.elevenlabsVoice()]],
           cartesia:   [['CARTESIA_API_KEY', env('CARTESIA_API_KEY')], ['CARTESIA_VOICE_ID', env('CARTESIA_VOICE_ID')]],
           fish:       [['FISH_API_KEY', env('FISH_API_KEY')], ['FISH_VOICE_ID', env('FISH_VOICE_ID')]],
@@ -350,6 +364,7 @@ async function handler(req, res) {
         }
         return out;
       })(),
+      gnani: gnaniDiagnostics(),
       // What Sarvam would actually be sent, after validation. No secrets.
       sarvam: (() => {
         const s = sarvamConfig();
