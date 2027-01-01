@@ -57,7 +57,9 @@ async function validateBook(slug, existingTitles) {
   assert(/up to 2 first-time submissions per book format per week/i.test(limitsNote), 'Missing current KDP weekly submission limit (2 per format)');
   assert(!/3\s+per\s+day/i.test(limitsNote), 'Obsolete KDP 3-per-day upload claim found');
   assert(/owner confirmation required/i.test(String(meta.pricing?.territories || '')), 'Territories must remain owner-confirmed; do not assume worldwide rights');
-  assert(String(meta.kdpCompliance?.aiGeneratedContentDisclosure || '').trim().length > 20, 'Missing AI disclosure owner instruction');
+  const aiDisclosureNote = String(meta.kdpCompliance?.aiGeneratedContentDisclosure || '').toLowerCase();
+  assert(aiDisclosureNote.includes('ai-generated text, images, or translations'), 'AI disclosure guidance must identify AI-generated text, images, and translations');
+  assert(aiDisclosureNote.includes('ai-assisted editing or brainstorming does not require disclosure'), 'AI disclosure guidance must distinguish AI-assisted work from AI-generated content');
 
   // Interior PDF checks
   const interiorStr = interiorBuf.toString('latin1');
