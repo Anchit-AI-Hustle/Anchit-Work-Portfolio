@@ -120,6 +120,12 @@ export function drawSubjectStep(page, subject, stepNum, cx, cy, boxSize) {
       if (ears === 'floppy') {
         page.ellipse(cx - 29 * s, cy - 4 * s, 9 * s, 18 * s, 'S');
         page.ellipse(cx + 29 * s, cy - 4 * s, 9 * s, 18 * s, 'S');
+      } else if (ears === 'folded') {
+        // Scottish Fold ears are short and folded forward, not long and drooping.
+        page.polyline([[cx - 25 * s, cy - 22 * s], [cx - 17 * s, cy - 34 * s], [cx - 8 * s, cy - 25 * s], [cx - 15 * s, cy - 21 * s]], true, 'S');
+        page.polyline([[cx + 25 * s, cy - 22 * s], [cx + 17 * s, cy - 34 * s], [cx + 8 * s, cy - 25 * s], [cx + 15 * s, cy - 21 * s]], true, 'S');
+        page.line(cx - 18 * s, cy - 25 * s, cx - 12 * s, cy - 24 * s);
+        page.line(cx + 18 * s, cy - 25 * s, cx + 12 * s, cy - 24 * s);
       } else if (ears === 'pointy') {
         page.polyline([[cx - 24 * s, cy - 22 * s], [cx - 18 * s, cy - 44 * s], [cx - 5 * s, cy - 31 * s]], false, 'S');
         page.polyline([[cx + 24 * s, cy - 22 * s], [cx + 18 * s, cy - 44 * s], [cx + 5 * s, cy - 31 * s]], false, 'S');
