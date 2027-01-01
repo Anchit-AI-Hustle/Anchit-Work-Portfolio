@@ -225,7 +225,7 @@
         {
           "name": "Scottish Fold Cat",
           "archetype": "pet-sitting",
-          "ears": "floppy",
+          "ears": "folded",
           "whiskers": true,
           "accent": "bow",
           "tip": "Add soft gray stripes across the cheeks!"
