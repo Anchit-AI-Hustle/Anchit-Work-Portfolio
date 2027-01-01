@@ -50,6 +50,17 @@ async function validateBook(slug, existingTitles) {
   }
   assert(meta.descriptionHtml.length <= 4000, `Description exceeds 4000-char KDP limit`);
 
+  // Current KDP policy and rights-safety checks. Prevent stale upload bundles
+  // from carrying obsolete title caps or asserting territories without owner review.
+  const limitsNote = String(meta.kdpCompliance?.weeklyTitleLimitsNote || '');
+  assert(/up to 2 new titles created per book format per week/i.test(limitsNote), 'Missing current KDP weekly creation limit (2 per format)');
+  assert(/up to 2 first-time submissions per book format per week/i.test(limitsNote), 'Missing current KDP weekly submission limit (2 per format)');
+  assert(!/3\s+per\s+day/i.test(limitsNote), 'Obsolete KDP 3-per-day upload claim found');
+  assert(/owner confirmation required/i.test(String(meta.pricing?.territories || '')), 'Territories must remain owner-confirmed; do not assume worldwide rights');
+  const aiDisclosureNote = String(meta.kdpCompliance?.aiGeneratedContentDisclosure || '').toLowerCase();
+  assert(aiDisclosureNote.includes('ai-generated text, images, or translations'), 'AI disclosure guidance must identify AI-generated text, images, and translations');
+  assert(aiDisclosureNote.includes('ai-assisted editing or brainstorming does not require disclosure'), 'AI disclosure guidance must distinguish AI-assisted work from AI-generated content');
+
   // Interior PDF checks
   const interiorStr = interiorBuf.toString('latin1');
   assert(interiorStr.startsWith('%PDF-1.4'), 'Interior PDF missing %PDF-1.4 header');
