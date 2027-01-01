@@ -345,10 +345,13 @@
           "accent": "leaf"
         },
         {
-          "name": "Hedgehog",
+          "name": "Mole Pup",
           "archetype": "pet-sitting",
           "ears": "round",
-          "accent": "heart"
+          "accent": "leaf",
+          "expr": "snout",
+          "whiskers": true,
+          "tip": "Give the mole a soft rounded nose, tiny whiskers, and short digging paws."
         },
         {
           "name": "Blue Jay",
