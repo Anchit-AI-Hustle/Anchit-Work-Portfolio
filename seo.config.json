@@ -15,7 +15,7 @@
     },
     {
       "loc": "https://anchit-tandon.com/freelancer",
-      "lastmod": "2026-09-11",
+      "lastmod": "2027-01-01",
       "changefreq": "monthly",
       "priority": "0.8"
     },
@@ -2499,12 +2499,31 @@
     {
       "file": "freelancer.html",
       "route": "/freelancer",
-      "title": "Anchit Tandon | Freelance Product, AI & Growth Builder",
-      "description": "Work with Anchit Tandon on useful AI workflows, conversion-focused websites, web MVPs and fractional product and growth. Engineering foundations.",
+      "title": "D2C Growth, CRO & Retention Consultant | Anchit Tandon",
+      "description": "D2C conversion and repeat-revenue consulting by Anchit Tandon: storefront audits, CRO experiments, lifecycle flows and product-led growth sprints.",
       "canonical": "https://anchit-tandon.com/freelancer",
       "og": {
-        "title": "Anchit Tandon | Product, AI & Growth Builder",
-        "description": "Good ideas. Useful products. Measurable growth. Freelance builds and fractional product & growth for founders and teams."
+        "title": "D2C Growth, CRO & Retention | Anchit Tandon",
+        "description": "Fixed-scope D2C audits and implementation sprints across storefront conversion, lifecycle marketing and repeat purchase.",
+        "type": "website",
+        "url": "https://anchit-tandon.com/freelancer"
+      },
+      "keywords": [
+        "D2C growth consultant India",
+        "ecommerce conversion rate optimisation",
+        "D2C retention consulting",
+        "Shopify CRO audit",
+        "repeat purchase strategy",
+        "lifecycle marketing",
+        "Klaviyo flows",
+        "WebEngage lifecycle",
+        "subscription growth",
+        "product growth consultant"
+      ],
+      "twitter": {
+        "card": "summary_large_image",
+        "title": "D2C Growth, CRO & Retention | Anchit Tandon",
+        "description": "Fixed-scope D2C audits and implementation sprints across storefront conversion, lifecycle marketing and repeat purchase."
       }
     },
     {
