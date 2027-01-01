@@ -46,7 +46,7 @@ jobs:
         run: echo "Skipping ${{ matrix.app }}" && exit 0
       - uses: actions/checkout@v7
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           node-version: '24'
@@ -116,7 +116,7 @@ jobs:
         run: echo "Skipping ${{ matrix.app }}" && exit 0
       - uses: actions/checkout@v7
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           node-version: '24'
