@@ -87,7 +87,7 @@ jobs:
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "../anchit-${{ matrix.app }}.apk"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner" verify --print-certs "../anchit-${{ matrix.app }}.apk" | grep -m1 "SHA-256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           name: anchit-${{ matrix.app }}-android
@@ -143,7 +143,7 @@ jobs:
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim \
             CODE_SIGNING_ALLOWED=NO build
           ditto -c -k --keepParent build-sim/Build/Products/Release-iphonesimulator/App.app "anchit-${{ matrix.app }}-simulator.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: github.event_name != 'workflow_dispatch' || github.event.inputs.app == 'all' || github.event.inputs.app == matrix.app
         with:
           name: anchit-${{ matrix.app }}-ios

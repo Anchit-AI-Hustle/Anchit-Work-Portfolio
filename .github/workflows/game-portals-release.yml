@@ -53,7 +53,7 @@ jobs:
           node scripts/generate-portal-kit.mjs
 
       - name: Upload CrazyGames ZIPs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: portals-crazygames
           path: |
@@ -63,7 +63,7 @@ jobs:
           retention-days: 90
 
       - name: Upload GameDistribution ZIPs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: portals-gamedistribution
           path: |
@@ -72,7 +72,7 @@ jobs:
           retention-days: 90
 
       - name: Upload Poki ZIPs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: portals-poki
           path: |
@@ -81,7 +81,7 @@ jobs:
           retention-days: 90
 
       - name: Upload Plain HTML5 ZIPs (Y8, itch.io, GamePix)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: portals-plain
           path: |
