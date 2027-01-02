@@ -24,7 +24,18 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
-async function validateBook(slug, existingTitles) {
+async function validateBook(slug, existingTitles, queueEntry) {
+  // A KDP-valid PDF can still be a weak activity book if most lessons reuse
+  // one generic pose. For the Pets volume, fail closed until subject-specific
+  // archetypes are sufficiently varied; this is a metadata proxy, not visual QA.
+  if (slug === 'cute-kawaii-pets') {
+    const subjects = Array.isArray(queueEntry?.subjects) ? queueEntry.subjects : [];
+    assert(subjects.length === 32, `Pets volume must contain 32 subject definitions, got ${subjects.length}`);
+    const genericPetPoseCount = subjects.filter((subject) => subject.archetype === 'pet-sitting').length;
+    assert(genericPetPoseCount <= 16,
+      `Pets illustration diversity gate: ${genericPetPoseCount}/${subjects.length} subjects reuse generic pet-sitting archetype; maximum is 16. Add subject-specific poses before approval.`);
+  }
+
   const dir = join(OUT_ROOT, slug);
   const interiorPath = join(dir, `${slug}-interior.pdf`);
   const coverPath = join(dir, `${slug}-cover.pdf`);
@@ -103,7 +114,8 @@ async function main() {
 
   assert(slugs.length > 0, 'No generated books found in dist-books/. Run npm run books:generate first.');
   for (const slug of slugs) {
-    await validateBook(slug, existingTitles);
+    const queueEntry = (queueData.queue || []).find((entry) => entry.slug === slug);
+    await validateBook(slug, existingTitles, queueEntry);
   }
   console.log(`[book-engine] Validated ${slugs.length} KDP book package(s) cleanly.`);
 }
