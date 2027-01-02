@@ -1176,7 +1176,7 @@
         },
         {
           "name": "Rescue Boat",
-          "archetype": "fish",
+          "archetype": "vehicle-boat",
           "accent": "bubbles"
         },
         {
