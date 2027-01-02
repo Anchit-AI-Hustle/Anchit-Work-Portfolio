@@ -339,6 +339,39 @@ export function drawSubjectStep(page, subject, stepNum, cx, cy, boxSize) {
       page.line(cx + 8 * s, cy - 18 * s, cx + 13 * s, cy - 15 * s);
       page.line(cx - 2 * s, cy - 12 * s, cx + 3 * s, cy - 11 * s);
     });
+  } else if (arch === 'vehicle-boat') {
+    // Rescue boat: a hull, raised cabin, porthole, rescue ring and waterline.
+    paint(1, () => {
+      page.polyline([
+        [cx - 40 * s, cy + 2 * s],
+        [cx + 40 * s, cy + 2 * s],
+        [cx + 30 * s, cy + 24 * s],
+        [cx - 28 * s, cy + 24 * s],
+      ], true, 'S');
+    });
+    paint(2, () => {
+      page.roundRect(cx - 17 * s, cy - 24 * s, 34 * s, 25 * s, 5 * s, 'S');
+      page.line(cx - 11 * s, cy - 15 * s, cx + 11 * s, cy - 15 * s);
+      page.circle(cx + 25 * s, cy + 10 * s, 7 * s, 'S');
+      page.circle(cx + 25 * s, cy + 10 * s, 3 * s, 'S');
+    });
+    paint(3, () => {
+      drawKawaiiFace(page, cx, cy - 12 * s, s * 0.62, 'happy');
+      page.line(cx - 25 * s, cy + 11 * s, cx - 9 * s, cy + 11 * s);
+      page.line(cx - 25 * s, cy + 16 * s, cx - 5 * s, cy + 16 * s);
+    });
+    paint(4, () => {
+      page.polyline([
+        [cx - 43 * s, cy + 31 * s],
+        [cx - 28 * s, cy + 27 * s],
+        [cx - 12 * s, cy + 31 * s],
+        [cx + 4 * s, cy + 27 * s],
+        [cx + 20 * s, cy + 31 * s],
+        [cx + 38 * s, cy + 27 * s],
+      ], false, 'S');
+      page.line(cx - 12 * s, cy - 24 * s, cx - 12 * s, cy - 31 * s);
+      page.circle(cx - 12 * s, cy - 33 * s, 3 * s, 'S');
+    });
   } else {
     // Vehicle (truck / rescue / air)
     paint(1, () => {
@@ -365,12 +398,14 @@ export function drawSubjectStep(page, subject, stepNum, cx, cy, boxSize) {
 export function stepInstruction(subject, stepNum) {
   const arch = subject.archetype || 'pet-sitting';
   if (stepNum === 1) {
-    if (arch === 'vehicle-truck') return 'Draw the rounded body rectangle first.';
+    if (arch === 'vehicle-boat') return 'Sketch a long, shallow hull with a pointed front.';
+    if (arch === 'vehicle-truck') return 'Draw the rounded body rectangle first.'
     if (arch === 'dessert-cup' || arch === 'dessert-cake') return 'Sketch the main cup or cake base lightly.';
     return `Start with simple circles for the ${subject.name.toLowerCase()} head and body.`;
   }
   if (stepNum === 2) {
-    if (arch === 'vehicle-truck') return 'Add the cab roof and two big round wheels.';
+    if (arch === 'vehicle-boat') return 'Add the raised cabin, porthole, and rescue ring.';
+    if (arch === 'vehicle-truck') return 'Add the cab roof and two big round wheels.'
     if (arch === 'dessert-cup' || arch === 'dessert-cake') return 'Top it with puffy frosting and a cherry.';
     if (arch === 'bird') return 'Draw both wings and two little feet.';
     if (arch === 'fish') return 'Add the tail fin, top fin, and side fin.';
@@ -378,6 +413,7 @@ export function stepInstruction(subject, stepNum) {
     return 'Add the ears, paws, and cute tail.';
   }
   if (stepNum === 3) {
+    if (arch === 'vehicle-boat') return 'Give the cabin friendly eyes and a smiling face.';
     return 'Draw big sparkly eyes, a happy smile, and details.';
   }
   return subject.tip || 'Add final accents, trace neatly, and color it in!';
