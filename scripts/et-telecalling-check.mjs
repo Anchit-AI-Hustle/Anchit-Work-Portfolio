@@ -162,6 +162,26 @@ async function runBrowserQa(customerRefUrl) {
             check(`[${width}] membership:${brand} no horizontal scroll`, geometry.overflow <= 0, `overflow ${geometry.overflow}px; offenders=${JSON.stringify(geometry.offenders)}`);
 
             if (width === 1440) {
+              // These panels load their images lazily, so an image only starts
+              // fetching once it comes near the viewport. Reading complete and
+              // naturalWidth 500 ms after opening the tab therefore measured
+              // images that had not been asked to load yet, and reported the four
+              // marathon photographs as broken while their URLs answered 200.
+              // Scroll each image into view, wait for it to settle, then read the
+              // same assertion as before.
+              await page.evaluate(async (b) => {
+                const panel = document.querySelector(`[data-shop-panel="${b}"]`);
+                if (!panel) return;
+                for (const img of panel.querySelectorAll('img')) {
+                  img.scrollIntoView({ block: 'center' });
+                  await new Promise((resolve) => {
+                    if (img.complete && img.naturalWidth > 0) return resolve();
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                    setTimeout(resolve, 8000);
+                  });
+                }
+              }, brand);
               const imgs = await page.evaluate((b) => {
                 const panel = document.querySelector(`[data-shop-panel="${b}"]`);
                 return [...panel.querySelectorAll('img')].map((i) => ({
