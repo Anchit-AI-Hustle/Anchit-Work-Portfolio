@@ -119,7 +119,8 @@
           "name": "Goldfish",
           "archetype": "fish",
           "accent": "bubbles",
-          "tip": "Blend bright orange and gold along the tail fin!"
+          "tip": "Blend bright orange and gold along the tail fin!",
+          "fishStyle": "deep-fan"
         },
         {
           "name": "Baby Box Turtle",
@@ -152,7 +153,8 @@
           "name": "Betta Fish",
           "archetype": "fish",
           "accent": "bubbles",
-          "tip": "Use royal blue and violet for flowing fins!"
+          "tip": "Use royal blue and violet for flowing fins!",
+          "fishStyle": "flowing-betta"
         },
         {
           "name": "Poodle Pup",
@@ -213,7 +215,8 @@
           "name": "Koi Fish",
           "archetype": "fish",
           "accent": "bubbles",
-          "tip": "Add red and orange spots on a white body!"
+          "tip": "Add red and orange spots on a white body!",
+          "fishStyle": "streamlined-koi"
         },
         {
           "name": "Husky Puppy",
@@ -270,7 +273,8 @@
           "name": "Guppy Fish",
           "archetype": "fish",
           "accent": "bubbles",
-          "tip": "Color the tail in rainbow stripes!"
+          "tip": "Color the tail in rainbow stripes!",
+          "fishStyle": "slim-guppy"
         }
       ],
       "lastGeneratedAt": "2026-12-30T13:16:22.842Z"
