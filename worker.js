@@ -13,7 +13,7 @@
 import { handleEpochDemo } from './epoch-demo/handler.mjs';
 import { handleNet, GameRoom, Lobby, Board } from './net/index.js';
 import { handleChat, handleEtRag } from './chat-cf.mjs';
-import { handleCascade, handleAnalysis, handleTts, handleChatStream } from './api-cf.mjs';
+import { handleCascade, handleAnalysis, handleTts, handleChatStream, handleJobhunt } from './api-cf.mjs';
 import { handleTelecallingRequest, runScheduledSync } from './news-rag/telecalling-worker.mjs';
 
 import { handleMyra, MyraTrip } from './myra/worker.mjs';
@@ -107,6 +107,7 @@ export default {
     if (path === '/api/analysis' || path === '/api/analysis/') return handleAnalysis(request);
     if (path === '/api/tts' || path === '/api/tts/') return handleTts(request);
     if (path === '/api/chat-stream' || path === '/api/chat-stream/') return handleChatStream(request);
+    if (path === '/api/jobhunt' || path === '/api/jobhunt/') return handleJobhunt(request);
     if (path.startsWith('/et-telecalling/api/')) {
       const handled = await handleTelecallingRequest(request, env, null, ctx);
       if (handled) return handled;

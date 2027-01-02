@@ -15,6 +15,7 @@ import cascadeHandler from './api/cascade.js';
 import analysisHandler from './api/analysis.js';
 import ttsHandler from './api/tts.js';
 import chatStreamHandler from './api/chat-stream.js';
+import jobhuntHandler from './api/jobhunt.js';
 
 function makeReq(request, body, url) {
   const headers = {};
@@ -123,3 +124,7 @@ export const handleCascade = buffered(cascadeHandler);
 export const handleAnalysis = buffered(analysisHandler);
 export const handleTts = buffered(ttsHandler);
 export const handleChatStream = streaming(chatStreamHandler);
+// JobHunt answered 503 for every call because worker.js passed /api/jobhunt to
+// the Vercel alias, and that deployment is paused. The handler itself is fine;
+// it just has to run here, the way cascade and analysis already do.
+export const handleJobhunt = buffered(jobhuntHandler);
