@@ -186,20 +186,61 @@ export function drawSubjectStep(page, subject, stepNum, cx, cy, boxSize) {
       page.line(cx - 34 * s, cy + 43 * s, cx + 34 * s, cy + 43 * s);
     });
   } else if (arch === 'fish') {
+    const fishStyle = subject.fishStyle || 'deep-fan';
+    // Each fish family receives a distinct silhouette and fin profile.
     paint(1, () => {
-      page.ellipse(cx - 6 * s, cy, 30 * s, 22 * s, 'S');
+      if (fishStyle === 'deep-fan') {
+        page.ellipse(cx - 7 * s, cy, 28 * s, 23 * s, 'S');
+      } else if (fishStyle === 'flowing-betta') {
+        page.ellipse(cx - 8 * s, cy, 30 * s, 17 * s, 'S');
+      } else if (fishStyle === 'streamlined-koi') {
+        page.ellipse(cx - 8 * s, cy, 34 * s, 15 * s, 'S');
+      } else {
+        page.ellipse(cx - 8 * s, cy, 31 * s, 13 * s, 'S');
+      }
     });
     paint(2, () => {
-      page.polyline([[cx + 22 * s, cy], [cx + 42 * s, cy - 16 * s], [cx + 42 * s, cy + 16 * s]], true, 'S');
-      page.curve(cx - 14 * s, cy - 21 * s, cx - 4 * s, cy - 36 * s, cx + 10 * s, cy - 32 * s, cx + 12 * s, cy - 19 * s, 'S');
-      page.ellipse(cx - 6 * s, cy + 16 * s, 9 * s, 5 * s, 'S');
+      if (fishStyle === 'deep-fan') {
+        page.polyline([[cx + 20 * s, cy], [cx + 45 * s, cy - 22 * s], [cx + 48 * s, cy], [cx + 45 * s, cy + 22 * s]], true, 'S');
+        page.polyline([[cx - 10 * s, cy - 20 * s], [cx + 8 * s, cy - 34 * s], [cx + 16 * s, cy - 17 * s]], true, 'S');
+        page.polyline([[cx - 4 * s, cy + 19 * s], [cx + 12 * s, cy + 31 * s], [cx + 17 * s, cy + 17 * s]], true, 'S');
+      } else if (fishStyle === 'flowing-betta') {
+        page.curve(cx + 17 * s, cy - 3 * s, cx + 39 * s, cy - 32 * s, cx + 48 * s, cy - 25 * s, cx + 43 * s, cy - 4 * s, 'S');
+        page.curve(cx + 17 * s, cy + 3 * s, cx + 39 * s, cy + 32 * s, cx + 48 * s, cy + 25 * s, cx + 43 * s, cy + 4 * s, 'S');
+        page.curve(cx - 5 * s, cy - 13 * s, cx + 5 * s, cy - 30 * s, cx + 22 * s, cy - 25 * s, cx + 23 * s, cy - 12 * s, 'S');
+      } else if (fishStyle === 'streamlined-koi') {
+        page.polyline([[cx + 24 * s, cy], [cx + 43 * s, cy - 13 * s], [cx + 49 * s, cy], [cx + 43 * s, cy + 13 * s]], true, 'S');
+        page.polyline([[cx - 8 * s, cy - 14 * s], [cx + 8 * s, cy - 23 * s], [cx + 16 * s, cy - 13 * s]], true, 'S');
+        page.polyline([[cx - 2 * s, cy + 13 * s], [cx + 12 * s, cy + 22 * s], [cx + 17 * s, cy + 12 * s]], true, 'S');
+      } else {
+        page.polyline([[cx + 20 * s, cy], [cx + 46 * s, cy - 21 * s], [cx + 43 * s, cy], [cx + 46 * s, cy + 21 * s]], true, 'S');
+        page.polyline([[cx - 8 * s, cy - 12 * s], [cx + 9 * s, cy - 22 * s], [cx + 16 * s, cy - 10 * s]], true, 'S');
+        page.polyline([[cx - 3 * s, cy + 12 * s], [cx + 12 * s, cy + 22 * s], [cx + 16 * s, cy + 10 * s]], true, 'S');
+      }
     });
     paint(3, () => {
-      drawKawaiiFace(page, cx - 14 * s, cy - 1 * s, s * 0.85, 'happy');
-      page.arc(cx + 4 * s, cy, 8 * s, 14 * s, -70, 70, 10, 'S');
+      drawKawaiiFace(page, cx - 17 * s, cy - 1 * s, s * 0.82, 'happy');
+      page.arc(cx + 1 * s, cy, 7 * s, 9 * s, -70, 70, 10, 'S');
+      if (fishStyle === 'streamlined-koi') {
+        page.curve(cx - 2 * s, cy - 12 * s, cx + 8 * s, cy - 19 * s, cx + 18 * s, cy - 15 * s, cx + 21 * s, cy - 7 * s, 'S');
+        page.curve(cx + 1 * s, cy + 9 * s, cx + 12 * s, cy + 17 * s, cx + 22 * s, cy + 13 * s, cx + 25 * s, cy + 5 * s, 'S');
+      } else if (fishStyle === 'slim-guppy') {
+        page.circle(cx + 3 * s, cy - 8 * s, 2.2 * s, 'S');
+        page.circle(cx + 11 * s, cy - 6 * s, 1.8 * s, 'S');
+      }
     });
     paint(4, () => {
       drawAccent(page, cx, cy, s, 'bubbles');
+      if (fishStyle === 'deep-fan') {
+        page.arc(cx + 34 * s, cy, 11 * s, 18 * s, -65, 65, 8, 'S');
+      } else if (fishStyle === 'flowing-betta') {
+        page.curve(cx + 20 * s, cy - 18 * s, cx + 35 * s, cy - 38 * s, cx + 49 * s, cy - 32 * s, cx + 43 * s, cy - 16 * s, 'S');
+      } else if (fishStyle === 'streamlined-koi') {
+        page.circle(cx + 5 * s, cy - 5 * s, 3 * s, 'S');
+        page.circle(cx + 17 * s, cy + 5 * s, 2.5 * s, 'S');
+      } else {
+        page.polyline([[cx + 27 * s, cy - 6 * s], [cx + 38 * s, cy - 15 * s], [cx + 43 * s, cy - 5 * s]], false, 'S');
+      }
     });
   } else if (arch === 'turtle') {
     paint(1, () => {
