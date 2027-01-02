@@ -5,7 +5,7 @@
 //
 // Access is gated behind Google sign-in (via Supabase): every POST must carry a
 // valid Supabase session token. The search itself pulls live openings from free,
-// no-key public job APIs (Remotive, RemoteOK, Arbeitnow, The Muse), so it's
+// no-key public job APIs (Remotive, RemoteOK, Arbeitnow, Jobicy), so it's
 // genuinely free, has no API-key or per-minute rate-limit to hit, and always
 // returns real results with direct apply links.
 //
@@ -17,7 +17,7 @@
 // searches on the page. Free boards have direct keyless APIs.
 const { originAllowed } = require('./_guard.js');
 const BIG_BOARDS = ['LinkedIn', 'Indeed', 'Glassdoor', 'Upwork'];
-const FREE_BOARDS = ['Remotive', 'RemoteOK', 'Arbeitnow', 'The Muse'];
+const FREE_BOARDS = ['Remotive', 'RemoteOK', 'Arbeitnow', 'Jobicy'];
 const ALL_BOARDS = BIG_BOARDS.concat(FREE_BOARDS);
 const UA = 'Mozilla/5.0 (compatible; JobHunt/1.0; +https://anchit-tandon.com/jobhunt)';
 
@@ -61,16 +61,13 @@ async function fromArbeitnow() {
   const arr = (d && d.data) || [];
   return arr.map((x) => clean({ title: x.title, company: x.company_name, location: x.location || (x.remote ? 'Remote' : ''), link: x.url, source: 'Arbeitnow' }));
 }
-async function fromMuse(role) {
-  const d = await fetchJSON('https://www.themuse.com/api/public/jobs?page=1');
-  const arr = (d && d.results) || [];
-  return arr.map((x) => clean({
-    title: x.name,
-    company: (x.company || {}).name,
-    location: ((x.locations || [])[0] || {}).name || '',
-    link: (x.refs || {}).landing_page,
-    source: 'The Muse',
-  }));
+async function fromJobicy(role) {
+  // Jobicy replaces the Muse board here: its public API began answering 403 to
+  // every call (checked 2027-01-02), which left a request that asked only for
+  // that board with nothing to fetch and a 503 to the page.
+  const d = await fetchJSON('https://jobicy.com/api/v2/remote-jobs?count=40&tag=' + encodeURIComponent(role));
+  const arr = (d && d.jobs) || [];
+  return arr.map((x) => clean({ title: x.jobTitle, company: x.companyName, location: x.jobGeo, link: x.url, source: 'Jobicy' }));
 }
 
 // Adzuna aggregates real listings across the big boards (incl. LinkedIn/Indeed-
@@ -110,7 +107,7 @@ const FETCHERS = {
   Remotive: fromRemotive,
   RemoteOK: fromRemoteOK,
   Arbeitnow: fromArbeitnow,
-  'The Muse': fromMuse,
+  Jobicy: fromJobicy,
 };
 
 function words(s) {
